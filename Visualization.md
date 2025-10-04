@@ -187,7 +187,7 @@ The visualization uses different arrow styles for different relationship types:
 | `references` | `-->` | General connection | Blog post → research notes |
 | `implements` | `==>` | Implementation | Code → specification |
 | `clarifies` | `-.->` | Explanation | Docs → complex feature |
-| `evolves_from` | `-->>` | Iteration | V2 → V1 |
+| `evolves_from` | `-->` | Iteration | V2 → V1 |
 | `response_to` | `<-->` | Reply | Answer → question |
 
 ### Visual Examples
@@ -210,10 +210,10 @@ graph LR
     A["Documentation"] -.-> B["Feature"]
 ```
 
-**Evolves From (double arrow):**
+**Evolves From (solid arrow with label):**
 ```mermaid
 graph LR
-    A["Version 2"] -->> B["Version 1"]
+    A["Version 2"] -->|evolves from| B["Version 1"]
 ```
 
 ---
