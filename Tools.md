@@ -1,0 +1,559 @@
+# Tools Reference
+
+Complete guide to all 15 MCP tools available in Memory Journal v1.1.0.
+
+---
+
+## Core CRUD Tools
+
+### `create_entry`
+
+Create a new journal entry with automatic context capture.
+
+**Parameters:**
+- `content` (required, string): Entry content (max 50KB)
+- `entry_type` (optional, string): Type of entry (default: `personal_reflection`)
+- `is_personal` (optional, boolean): Personal vs project entry (default: `true`)
+- `tags` (optional, array): List of tag names
+- `significance_type` (optional, string): Mark as significant
+- `auto_context` (optional, boolean): Capture Git context (default: `true`)
+
+**Example:**
+```javascript
+create_entry({
+  content: "Implemented lazy loading for ML dependencies - startup time improved from 14s to 2s!",
+  entry_type: "technical_achievement",
+  is_personal: false,
+  tags: ["performance", "optimization", "ml"],
+  significance_type: "technical_breakthrough",
+  auto_context: true
+})
+```
+
+**Output:**
+```
+✅ Created journal entry #42
+Type: technical_achievement
+Personal: False
+Tags: performance, optimization, ml
+```
+
+**Entry Types:**
+- `personal_reflection` - Personal thoughts and reflections
+- `technical_achievement` - Technical wins and breakthroughs
+- `development_note` - Work in progress, decisions
+- `milestone` - Project milestones
+- `enhancement` - Improvements and optimizations
+- `bug_fix` - Bug resolutions
+- `technical_note` - Technical documentation
+
+**Significance Types:**
+- `technical_breakthrough` - Major technical achievement
+- `milestone` - Important project milestone
+- `major_breakthrough` - Significant breakthrough
+- `project_completion` - Project completed
+- `identity_development` - Personal growth milestone
+
+---
+
+### `update_entry`
+
+Update an existing journal entry.
+
+**Parameters:**
+- `entry_id` (required, integer): ID of entry to update
+- `content` (optional, string): New content
+- `entry_type` (optional, string): New entry type
+- `tags` (optional, array): Replace tags (not additive)
+- `is_personal` (optional, boolean): Update personal flag
+
+**Example:**
+```javascript
+update_entry({
+  entry_id: 42,
+  content: "Updated: Lazy loading improved startup from 14s to 2-3s consistently",
+  tags: ["performance", "optimization", "ml", "verified"]
+})
+```
+
+**Output:**
+```
+✅ Updated entry #42
+Updated fields: content, tags
+```
+
+---
+
+### `delete_entry`
+
+Delete a journal entry (soft or permanent).
+
+**Parameters:**
+- `entry_id` (required, integer): ID of entry to delete
+- `permanent` (optional, boolean): Permanent deletion (default: `false`)
+
+**Example:**
+```javascript
+// Soft delete (recoverable)
+delete_entry({
+  entry_id: 42,
+  permanent: false
+})
+
+// Permanent delete
+delete_entry({
+  entry_id: 42,
+  permanent: true
+})
+```
+
+**Output:**
+```
+✅ Entry #42 soft deleted
+```
+
+**Note:** Soft-deleted entries are excluded from searches but remain in the database with a `deleted_at` timestamp.
+
+---
+
+### `get_entry_by_id`
+
+Retrieve a specific journal entry with full details.
+
+**Parameters:**
+- `entry_id` (required, integer): ID of entry to retrieve
+- `include_relationships` (optional, boolean): Include related entries (default: `true`)
+
+**Example:**
+```javascript
+get_entry_by_id({
+  entry_id: 42,
+  include_relationships: true
+})
+```
+
+**Output:**
+```
+**Entry #42** (technical_achievement)
+Timestamp: 2025-10-04 16:45:30
+Personal: False
+
+**Content:**
+Implemented lazy loading for ML dependencies...
+
+**Tags:** performance, optimization, ml
+
+**Relationships:**
+  → implements: Entry #40 (Feature spec...)
+  ← clarifies: Entry #43 (Documentation...)
+```
+
+---
+
+## Search & Discovery Tools
+
+### `search_entries`
+
+Full-text search with FTS5 and result highlighting.
+
+**Parameters:**
+- `query` (required, string): Search terms
+- `limit` (optional, integer): Max results (default: 10)
+- `is_personal` (optional, boolean): Filter by personal vs project
+
+**Example:**
+```javascript
+search_entries({
+  query: "performance optimization lazy loading",
+  limit: 5,
+  is_personal: false
+})
+```
+
+**Output:**
+```
+Found 3 entries:
+
+#42 (technical_achievement) - 2025-10-04 16:45:30
+Personal: False
+Snippet: Implemented **lazy** **loading** for ML dependencies - **performance** improved...
+
+#38 (development_note) - 2025-10-03 14:20:15
+Personal: False
+Snippet: Researching **lazy** initialization patterns for **performance** **optimization**...
+```
+
+**Features:**
+- SQLite FTS5 full-text search
+- Automatic query term highlighting
+- Rank-ordered results
+- Stop word filtering
+
+---
+
+### `search_by_date_range`
+
+Search entries within a specific date range.
+
+**Parameters:**
+- `start_date` (required, string): Start date (YYYY-MM-DD)
+- `end_date` (required, string): End date (YYYY-MM-DD)
+- `is_personal` (optional, boolean): Filter by personal vs project
+- `entry_type` (optional, string): Filter by entry type
+- `tags` (optional, array): Filter by tags
+
+**Example:**
+```javascript
+search_by_date_range({
+  start_date: "2025-10-01",
+  end_date: "2025-10-31",
+  tags: ["performance", "optimization"],
+  is_personal: false
+})
+```
+
+**Output:**
+```
+📅 Found 5 entries between 2025-10-01 and 2025-10-31:
+
+**Entry #42** (technical_achievement) - 2025-10-04 16:45:30
+Implemented lazy loading for ML dependencies...
+```
+
+---
+
+### `semantic_search`
+
+Vector similarity search using ML embeddings (requires optional dependencies).
+
+**Parameters:**
+- `query` (required, string): Search query
+- `limit` (optional, integer): Max results (default: 10)
+- `similarity_threshold` (optional, float): Min score 0.0-1.0 (default: 0.3)
+- `is_personal` (optional, boolean): Filter by personal vs project
+
+**Example:**
+```javascript
+semantic_search({
+  query: "improving application startup time and reducing initial load delays",
+  limit: 3,
+  similarity_threshold: 0.4
+})
+```
+
+**Output:**
+```
+🔍 Semantic Search Results for: 'improving application startup time...'
+Found 3 semantically similar entries:
+
+**Entry #42** (similarity: 0.687)
+Type: technical_achievement | Personal: False | 2025-10-04 16:45:30
+Content: Implemented lazy loading for ML dependencies...
+
+**Entry #38** (similarity: 0.521)
+Type: development_note | Personal: False | 2025-10-03 14:20:15
+Content: Researching lazy initialization patterns...
+```
+
+**Requirements:**
+```bash
+pip install sentence-transformers faiss-cpu
+```
+
+**Model:** `all-MiniLM-L6-v2` (384-dimensional embeddings)
+
+---
+
+### `get_recent_entries`
+
+Retrieve most recent journal entries.
+
+**Parameters:**
+- `limit` (optional, integer): Number of entries (default: 5)
+- `is_personal` (optional, boolean): Filter by personal vs project
+
+**Example:**
+```javascript
+get_recent_entries({
+  limit: 3,
+  is_personal: false
+})
+```
+
+---
+
+## Relationship & Organization Tools
+
+### `link_entries`
+
+Create a typed relationship between two entries.
+
+**Parameters:**
+- `from_entry_id` (required, integer): Source entry ID
+- `to_entry_id` (required, integer): Target entry ID
+- `relationship_type` (optional, string): Type of relationship (default: `references`)
+- `description` (optional, string): Description of the relationship
+
+**Relationship Types:**
+- `references` - General connection
+- `implements` - Implementation of a spec/plan
+- `clarifies` - Explanation or elaboration
+- `evolves_from` - Iteration or improvement
+- `response_to` - Reply or follow-up
+
+**Example:**
+```javascript
+link_entries({
+  from_entry_id: 42,
+  to_entry_id: 40,
+  relationship_type: "implements",
+  description: "Implements the lazy loading optimization described in entry 40"
+})
+```
+
+**Output:**
+```
+✅ Created relationship: Entry #42 -implements-> Entry #40
+```
+
+---
+
+### `list_tags`
+
+Show all tags with usage statistics.
+
+**Example:**
+```javascript
+list_tags()
+```
+
+**Output:**
+```
+Available tags (89):
+
+• performance - used 15 times
+• optimization - used 12 times
+• ml - used 8 times
+• bug-fix - used 7 times
+...
+```
+
+---
+
+## Analytics & Export Tools
+
+### `get_statistics`
+
+Get comprehensive journal analytics.
+
+**Parameters:**
+- `start_date` (optional, string): Start date (YYYY-MM-DD)
+- `end_date` (optional, string): End date (YYYY-MM-DD)
+- `group_by` (optional, string): Group by period (`day`, `week`, `month`, default: `week`)
+
+**Example:**
+```javascript
+get_statistics({
+  group_by: "week"
+})
+```
+
+**Output:**
+```
+📊 Journal Statistics
+
+**Total Entries:** 54
+**Personal:** 18 | **Project:** 36
+
+**Entries by Type:**
+  • technical_achievement: 12
+  • development_note: 15
+  • milestone: 8
+  ...
+
+**Top Tags:**
+  • performance: 15
+  • optimization: 12
+  • ml: 8
+  ...
+
+**Significant Entries:**
+  • technical_breakthrough: 5
+  • milestone: 8
+  ...
+
+**Activity by Week:**
+  • 2025-W39: 12 entries
+  • 2025-W40: 18 entries
+  ...
+```
+
+---
+
+### `export_entries`
+
+Export journal entries to JSON or Markdown.
+
+**Parameters:**
+- `format` (optional, string): Export format (`json` or `markdown`, default: `json`)
+- `start_date` (optional, string): Start date (YYYY-MM-DD)
+- `end_date` (optional, string): End date (YYYY-MM-DD)
+- `tags` (optional, array): Filter by tags
+- `entry_types` (optional, array): Filter by entry types
+
+**Example:**
+```javascript
+export_entries({
+  format: "markdown",
+  start_date: "2025-10-01",
+  end_date: "2025-10-31",
+  tags: ["milestone", "technical-achievement"]
+})
+```
+
+**Output (Markdown):**
+```markdown
+# Memory Journal Export
+
+Export Date: 2025-10-04
+Entries: 8
+
+## Entry #42 - 2025-10-04 16:45:30
+
+**Type:** technical_achievement  
+**Personal:** False  
+**Tags:** performance, optimization, ml  
+
+Implemented lazy loading for ML dependencies...
+
+---
+```
+
+**Output (JSON):**
+```json
+[
+  {
+    "id": 42,
+    "entry_type": "technical_achievement",
+    "content": "Implemented lazy loading...",
+    "timestamp": "2025-10-04 16:45:30",
+    "tags": ["performance", "optimization", "ml"]
+  }
+]
+```
+
+---
+
+### `visualize_relationships`
+
+Generate a Mermaid diagram visualization of entry relationships.
+
+**Parameters:**
+- `entry_id` (optional, integer): Root entry for visualization
+- `tags` (optional, array): Filter entries by tags
+- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
+- `limit` (optional, integer): Max entries to include (default: 20)
+
+**Example:**
+```javascript
+visualize_relationships({
+  entry_id: 42,
+  depth: 2
+})
+```
+
+**Output:**
+```
+🔗 Relationship Graph
+
+**Entries:** 5
+**Relationships:** 4
+**Root Entry:** #42
+**Depth:** 2
+
+```mermaid
+graph TD
+    E40["#40: Performance optimization spec<br/>development_note"]
+    E42["#42: Lazy loading implementation<br/>technical_achievement"]
+    E43["#43: Documentation update<br/>enhancement"]
+    
+    E42 -->>|implements| E40
+    E43 -.->|clarifies| E42
+    
+    style E40 fill:#FFF3E0
+    style E42 fill:#FFF3E0
+    style E43 fill:#FFF3E0
+```
+
+**Legend:**
+- Blue nodes: Personal entries
+- Orange nodes: Project entries
+- `-->` references | `==>` implements | `-.->` clarifies | `-->>` evolves_from
+```
+
+See **[Visualization](Visualization)** page for more details.
+
+---
+
+## Diagnostic Tools
+
+### `test_simple`
+
+Basic connectivity test.
+
+**Example:**
+```javascript
+test_simple({ message: "Hello!" })
+```
+
+**Output:**
+```
+✅ Simple test successful! Message: Hello!
+```
+
+---
+
+### `create_entry_minimal`
+
+Minimal entry creation for debugging (no Git operations).
+
+**Parameters:**
+- `content` (required, string): Entry content
+
+**Example:**
+```javascript
+create_entry_minimal({
+  content: "Quick test entry"
+})
+```
+
+**Output:**
+```
+✅ Minimal entry created #55
+```
+
+---
+
+## Quick Reference
+
+| Tool | Purpose | Common Use |
+|------|---------|------------|
+| `create_entry` | Create entries | Log work, achievements, notes |
+| `update_entry` | Edit entries | Fix mistakes, add details |
+| `delete_entry` | Remove entries | Clean up, soft delete |
+| `get_entry_by_id` | Get specific entry | Review entry + relationships |
+| `search_entries` | Full-text search | Find by keywords |
+| `search_by_date_range` | Date filtering | Sprint reviews, monthly summaries |
+| `semantic_search` | Concept search | Find similar ideas |
+| `get_recent_entries` | Recent activity | Quick review |
+| `link_entries` | Create relationships | Build knowledge graph |
+| `list_tags` | Show all tags | Tag management |
+| `get_statistics` | Analytics | Track progress |
+| `export_entries` | Data export | Backups, reports |
+| `visualize_relationships` | Visual graphs | See connections |
+| `test_simple` | Test connection | Debugging |
+| `create_entry_minimal` | Quick entry | Testing, minimal overhead |
+
+---
+
+**Next:** Learn about [Workflow Prompts](Prompts) or explore [Visualization](Visualization).

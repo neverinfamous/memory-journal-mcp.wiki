@@ -1,0 +1,529 @@
+# Relationship Visualization
+
+Generate beautiful Mermaid diagrams to visualize how your journal entries connect.
+
+**New in v1.1.0!** 🎨
+
+---
+
+## Overview
+
+The visualization feature generates Mermaid diagram syntax showing entry relationships. These diagrams render in:
+- GitHub (README, issues, wiki, PRs)
+- Obsidian
+- Many Markdown viewers
+- MCP clients with Mermaid support
+
+---
+
+## The `visualize_relationships` Tool
+
+Generate relationship graphs with flexible filtering and depth control.
+
+### Basic Usage
+
+**Visualize a specific entry:**
+```javascript
+visualize_relationships({
+  entry_id: 55,
+  depth: 2
+})
+```
+
+**Output:**
+```
+🔗 Relationship Graph
+
+**Entries:** 5
+**Relationships:** 4
+**Root Entry:** #55
+**Depth:** 2
+
+```mermaid
+graph TD
+    E50["#50: Race test alpha<br/>personal_reflection"]
+    E51["#51: Race test beta<br/>personal_reflection"]
+    E55["#55: Implementing visualization<br/>development_note"]
+    E56["#56: Testing the new tool<br/>technical_note"]
+    E57["#57: Documentation improvements<br/>enhancement"]
+
+    E50 -->|references| E51
+    E56 ==>|implements| E55
+    E57 -.->|clarifies| E55
+    E55 -->>|evolves_from| E50
+
+    style E50 fill:#FFF3E0
+    style E51 fill:#FFF3E0
+    style E55 fill:#FFF3E0
+    style E56 fill:#FFF3E0
+    style E57 fill:#FFF3E0
+```
+
+**Legend:**
+- Blue nodes: Personal entries
+- Orange nodes: Project entries
+- `-->` references | `==>` implements | `-.->` clarifies | `-->>` evolves_from
+```
+
+### Parameters
+
+- `entry_id` (optional, integer): Root entry for visualization
+- `tags` (optional, array): Filter entries by tags
+- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
+- `limit` (optional, integer): Max entries to include (default: 20)
+
+---
+
+## Visualization Modes
+
+### Mode 1: Entry-Centric Graph
+
+Visualize a specific entry and all connected entries.
+
+```javascript
+visualize_relationships({
+  entry_id: 42,
+  depth: 2
+})
+```
+
+**Use Cases:**
+- See how an idea evolved
+- Find related work for context
+- Understand dependencies
+- Trace implementation history
+
+**How It Works:**
+- Starts at the specified entry
+- Traverses relationships up to `depth` hops
+- Includes entries `depth` connections away
+- Shows all relationships between included entries
+
+**Depth Examples:**
+- `depth: 1` - Only directly connected entries
+- `depth: 2` - Entries within 2 hops (friends of friends)
+- `depth: 3` - Extended network (3 hops out)
+
+---
+
+### Mode 2: Tag-Based Graph
+
+Visualize all entries with specific tags and their relationships.
+
+```javascript
+visualize_relationships({
+  tags: ["visualization", "relationships"],
+  limit: 20
+})
+```
+
+**Use Cases:**
+- See all work on a feature
+- Visualize project components
+- Track tagged initiatives
+- Review sprint work
+
+**How It Works:**
+- Finds all entries with ANY of the specified tags
+- Includes up to `limit` entries
+- Shows relationships between tagged entries only
+
+---
+
+### Mode 3: Recent Activity Graph
+
+Visualize recent entries that have relationships (no parameters).
+
+```javascript
+visualize_relationships()
+```
+
+**Use Cases:**
+- Quick overview of recent work
+- See current project structure
+- Identify active areas
+- Default exploration
+
+**How It Works:**
+- Gets 20 most recent entries with relationships
+- Ordered by timestamp (newest first)
+- Shows all relationships between these entries
+
+---
+
+## The `memory://graph/recent` Resource
+
+Access a live relationship graph as an MCP resource.
+
+### Usage
+
+```javascript
+// Access the resource
+memory://graph/recent
+```
+
+**Output:** Mermaid diagram of 20 most recent entries with relationships.
+
+**Use Cases:**
+- Quick visual overview
+- Dashboard display
+- Embed in prompts
+- Always-updated graph
+
+**Benefits:**
+- No parameters needed
+- Always shows latest work
+- Auto-refreshes when accessed
+- Perfect for dashboards
+
+---
+
+## Relationship Types & Arrows
+
+The visualization uses different arrow styles for different relationship types:
+
+| Type | Arrow | Meaning | Example |
+|------|-------|---------|---------|
+| `references` | `-->` | General connection | Blog post → research notes |
+| `implements` | `==>` | Implementation | Code → specification |
+| `clarifies` | `-.->` | Explanation | Docs → complex feature |
+| `evolves_from` | `-->>` | Iteration | V2 → V1 |
+| `response_to` | `<-->` | Reply | Answer → question |
+
+### Visual Examples
+
+**References (solid arrow):**
+```mermaid
+graph LR
+    A["Blog Post"] --> B["Research"]
+```
+
+**Implements (thick arrow):**
+```mermaid
+graph LR
+    A["Implementation"] ==> B["Specification"]
+```
+
+**Clarifies (dotted arrow):**
+```mermaid
+graph LR
+    A["Documentation"] -.-> B["Feature"]
+```
+
+**Evolves From (double arrow):**
+```mermaid
+graph LR
+    A["Version 2"] -->> B["Version 1"]
+```
+
+---
+
+## Node Styling
+
+Entries are color-coded in the visualization:
+
+**Personal Entries (Blue):**
+- Fill color: `#E3F2FD` (light blue)
+- Examples: reflections, learning notes, personal thoughts
+
+**Project Entries (Orange):**
+- Fill color: `#FFF3E0` (light orange)
+- Examples: technical work, milestones, development notes
+
+**Node Content:**
+- Entry ID number
+- First 40 characters of content
+- Entry type
+
+Example node:
+```
+#42: Implemented lazy loading for ML de...
+technical_achievement
+```
+
+---
+
+## Complete Example Workflow
+
+### 1. Create Related Entries
+
+```javascript
+// Create a feature spec
+create_entry({
+  content: "Specification for lazy loading ML dependencies to improve startup time from 14s to <3s",
+  entry_type: "development_note",
+  tags: ["performance", "ml", "optimization"],
+  is_personal: false
+})
+// Returns: Entry #40
+
+// Implement the feature
+create_entry({
+  content: "Implemented lazy loading for ML dependencies. Achieved 2-3s startup time!",
+  entry_type: "technical_achievement",
+  tags: ["performance", "ml", "optimization"],
+  significance_type: "technical_breakthrough",
+  is_personal: false
+})
+// Returns: Entry #42
+
+// Add documentation
+create_entry({
+  content: "Documented the lazy loading pattern and added usage examples to the README",
+  entry_type: "enhancement",
+  tags: ["documentation", "optimization"],
+  is_personal: false
+})
+// Returns: Entry #43
+```
+
+### 2. Link the Entries
+
+```javascript
+// Link implementation to spec
+link_entries({
+  from_entry_id: 42,
+  to_entry_id: 40,
+  relationship_type: "implements"
+})
+
+// Link documentation to implementation
+link_entries({
+  from_entry_id: 43,
+  to_entry_id: 42,
+  relationship_type: "clarifies"
+})
+```
+
+### 3. Visualize the Knowledge Graph
+
+```javascript
+visualize_relationships({
+  entry_id: 42,
+  depth: 2
+})
+```
+
+**Result:**
+```mermaid
+graph TD
+    E40["#40: Specification for lazy loading ML...<br/>development_note"]
+    E42["#42: Implemented lazy loading for ML d...<br/>technical_achievement"]
+    E43["#43: Documented the lazy loading patte...<br/>enhancement"]
+    
+    E42 ==>|implements| E40
+    E43 -.->|clarifies| E42
+    
+    style E40 fill:#FFF3E0
+    style E42 fill:#FFF3E0
+    style E43 fill:#FFF3E0
+```
+
+---
+
+## Advanced Use Cases
+
+### Sprint Retrospective Visualization
+
+```javascript
+// Visualize all sprint work
+visualize_relationships({
+  tags: ["sprint-15", "performance"],
+  limit: 30
+})
+```
+
+### Feature Evolution Timeline
+
+```javascript
+// See how a feature evolved
+visualize_relationships({
+  entry_id: 1,  // Original feature request
+  depth: 3      // See full evolution chain
+})
+```
+
+### Project Architecture Map
+
+```javascript
+// Visualize project components
+visualize_relationships({
+  tags: ["architecture", "core-feature"],
+  limit: 50
+})
+```
+
+### Bug Investigation Graph
+
+```javascript
+// Trace bug from report to fix
+visualize_relationships({
+  entry_id: 87,  // Bug report entry
+  depth: 2       // See investigation and fix
+})
+```
+
+---
+
+## Tips & Best Practices
+
+### Creating Good Visualizations
+
+**1. Use Meaningful Relationships**
+- Link related entries as you create them
+- Use specific relationship types (not just `references`)
+- Add descriptions to complex relationships
+
+**2. Consistent Tagging**
+- Use consistent tags for related work
+- Tag by project, feature, or sprint
+- Makes tag-based visualization powerful
+
+**3. Appropriate Depth**
+- `depth: 1` - Direct connections only
+- `depth: 2` - Good balance (default)
+- `depth: 3` - Comprehensive but can be large
+
+**4. Limit Size**
+- Default limit: 20 entries (good for most cases)
+- Increase for comprehensive project views
+- Decrease for focused feature views
+
+### Performance Considerations
+
+**Graph Generation Speed:**
+- Entry-centric: Fast (recursive CTE query)
+- Tag-based: Fast (indexed tag lookup)
+- Recent: Fast (sorted by timestamp)
+
+**Rendering:**
+- Mermaid rendering happens client-side
+- Large graphs (50+ nodes) may be slow to render
+- Consider splitting into multiple focused graphs
+
+---
+
+## Viewing Mermaid Diagrams
+
+### GitHub
+
+Mermaid renders automatically in:
+- README files
+- Wiki pages
+- Issues and PRs
+- Gists
+
+Just paste the Mermaid code block!
+
+### Obsidian
+
+Obsidian has built-in Mermaid support:
+1. Paste the Mermaid code block
+2. Switch to preview mode
+3. Diagram renders automatically
+
+### Cursor/Claude
+
+Copy the Mermaid output and ask:
+```
+"Can you render this Mermaid diagram?"
+```
+
+### Online Viewers
+
+- [Mermaid Live Editor](https://mermaid.live/)
+- [Mermaid Chart](https://www.mermaidchart.com/)
+
+---
+
+## Integration Examples
+
+### Export for Documentation
+
+```javascript
+// Generate graph for project README
+visualize_relationships({
+  tags: ["core-feature"],
+  limit: 15
+})
+
+// Copy Mermaid output to README.md
+```
+
+### Sprint Demo Preparation
+
+```javascript
+// Show sprint work visually
+visualize_relationships({
+  tags: ["sprint-15"],
+  limit: 20
+})
+
+// Present the graph in retrospective
+```
+
+### Onboarding New Team Members
+
+```javascript
+// Show project structure
+visualize_relationships({
+  tags: ["architecture", "getting-started"],
+  limit: 25
+})
+
+// Include in onboarding docs
+```
+
+---
+
+## Troubleshooting
+
+### Empty Graph
+
+**Problem:** No relationships shown.
+**Solution:**
+- Create entries first
+- Link entries with `link_entries`
+- Check entries aren't deleted
+
+### Too Many Nodes
+
+**Problem:** Graph is overwhelming.
+**Solution:**
+- Reduce `depth` parameter
+- Lower `limit` parameter
+- Use more specific tags
+- Focus on specific entry
+
+### Missing Relationships
+
+**Problem:** Expected relationships not shown.
+**Solution:**
+- Verify relationships exist (`get_entry_by_id`)
+- Check entry IDs are correct
+- Ensure entries aren't deleted
+
+### Won't Render
+
+**Problem:** Mermaid syntax error.
+**Solution:**
+- Copy exact output from tool
+- Check for special characters in content
+- Try in Mermaid Live Editor first
+
+---
+
+## Future Enhancements
+
+Planned improvements to visualization:
+
+- **Interactive graphs** - Click nodes to explore
+- **Timeline view** - Chronological relationship view
+- **Cluster visualization** - Group by tags or projects
+- **Export formats** - SVG, PNG, PDF
+- **Custom styling** - User-defined colors and shapes
+- **Filter controls** - Interactive filtering
+
+---
+
+**Next:** Explore [Examples](Examples) or learn about [Entry Relationships](Relationships).

@@ -1,0 +1,312 @@
+# Installation Guide
+
+Complete installation instructions for Memory Journal MCP Server v1.1.0.
+
+## Prerequisites
+
+- **MCP Client**: Cursor IDE, Claude Desktop, or any MCP-compatible client
+- **Python 3.10+** (for PyPI installation)
+- **Docker** (for Docker installation)
+
+---
+
+## Option 1: PyPI Package (Recommended for Simplicity)
+
+The fastest way to get started. Installs directly from PyPI.
+
+### Installation Steps
+
+**1. Install the Package**
+
+```bash
+pip install memory-journal-mcp
+```
+
+**2. Configure Your MCP Client**
+
+Add to your `~/.cursor/mcp.json` (or equivalent for your MCP client):
+
+```json
+{
+  "mcpServers": {
+    "memory-journal": {
+      "command": "memory-journal-mcp"
+    }
+  }
+}
+```
+
+**3. Restart Your Client**
+
+Restart Cursor or your MCP client. The server should appear in your MCP servers list.
+
+**4. Verify Installation**
+
+Try the test tool:
+```javascript
+test_simple({ message: "Hello Memory Journal!" })
+```
+
+### Optional: Semantic Search
+
+For ML-powered semantic search capabilities:
+
+```bash
+pip install sentence-transformers faiss-cpu
+```
+
+Note: This adds ~500MB of dependencies. The server works perfectly without them.
+
+---
+
+## Option 2: Docker (Recommended for Full Features)
+
+Single optimized Alpine-based image (225MB) with all features included.
+
+### Installation Steps
+
+**1. Pull the Image**
+
+```bash
+docker pull writenotenow/memory-journal-mcp:latest
+```
+
+For supply chain security (SHA-pinned):
+```bash
+# Find SHA tags at: https://hub.docker.com/r/writenotenow/memory-journal-mcp/tags
+docker pull writenotenow/memory-journal-mcp:sha256-<manifest-digest>
+```
+
+**2. Create Data Directory**
+
+```bash
+mkdir data
+```
+
+This directory will persist your SQLite database on your host machine.
+
+**3. Configure Your MCP Client**
+
+Add to your `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "memory-journal": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i",
+        "-v", "./data:/app/data",
+        "writenotenow/memory-journal-mcp:latest",
+        "python", "src/server.py"
+      ]
+    }
+  }
+}
+```
+
+**4. Restart Your Client**
+
+Restart Cursor or your MCP client.
+
+**5. Verify Installation**
+
+The server should start in ~2-3 seconds and show 15 tools, 8 prompts, and 3 resources.
+
+### Docker Configuration Options
+
+**Custom database path:**
+```json
+{
+  "command": "docker",
+  "args": [
+    "run", "--rm", "-i",
+    "-v", "/path/to/your/data:/app/data",
+    "-e", "DB_PATH=/app/data/custom.db",
+    "writenotenow/memory-journal-mcp:latest",
+    "python", "src/server.py"
+  ]
+}
+```
+
+**Enable debug logging:**
+```json
+{
+  "args": [
+    "run", "--rm", "-i",
+    "-v", "./data:/app/data",
+    "-e", "DEBUG=true",
+    "writenotenow/memory-journal-mcp:latest",
+    "python", "src/server.py"
+  ]
+}
+```
+
+---
+
+## Option 3: From Source
+
+For development or customization.
+
+### Installation Steps
+
+**1. Clone the Repository**
+
+```bash
+git clone https://github.com/neverinfamous/memory-journal-mcp.git
+cd memory-journal-mcp
+```
+
+**2. Install Dependencies**
+
+```bash
+pip install -r requirements.txt
+```
+
+**3. Optional: Install Semantic Search**
+
+```bash
+pip install sentence-transformers faiss-cpu
+```
+
+**4. Configure Your MCP Client**
+
+Add to your `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "memory-journal": {
+      "command": "python",
+      "args": ["/full/path/to/memory-journal-mcp/src/server.py"]
+    }
+  }
+}
+```
+
+**5. Restart Your Client**
+
+---
+
+## Verification
+
+After installation, verify the server is running:
+
+### Check Server Status
+
+1. Open your MCP client
+2. Look for "memory-journal" in the MCP servers list
+3. Status should show green/connected
+
+### Test Basic Functionality
+
+Try creating a simple entry:
+
+```javascript
+create_entry_minimal({
+  content: "Testing Memory Journal installation"
+})
+```
+
+You should see: `✅ Minimal entry created #1`
+
+### Check Available Tools
+
+The server should provide:
+- **15 Tools**: create_entry, search_entries, semantic_search, etc.
+- **8 Prompts**: get-context-bundle, prepare-standup, etc.
+- **3 Resources**: memory://recent, memory://significant, memory://graph/recent
+
+---
+
+## Troubleshooting
+
+### Server Won't Start
+
+**PyPI Installation:**
+- Check Python version: `python --version` (need 3.10+)
+- Reinstall: `pip uninstall memory-journal-mcp && pip install memory-journal-mcp`
+- Check logs in your MCP client
+
+**Docker Installation:**
+- Verify Docker is running: `docker ps`
+- Check image exists: `docker images | grep memory-journal`
+- Test manually: `docker run --rm writenotenow/memory-journal-mcp:latest python src/server.py`
+- Check data directory permissions
+
+### Slow Startup (>10 seconds)
+
+This shouldn't happen in v1.1.0! If it does:
+- Check you're on latest version
+- For PyPI: Try Docker image instead
+- Check system resources (CPU/memory)
+
+### Semantic Search Not Working
+
+If `semantic_search` tool is missing:
+- For PyPI: Install optional dependencies
+  ```bash
+  pip install sentence-transformers faiss-cpu
+  ```
+- For Docker: Semantic search is included by default
+- Check server logs for "Vector search capabilities available"
+
+### Database Errors
+
+- Check data directory exists and is writable
+- For Docker: Verify volume mount `-v ./data:/app/data`
+- Database auto-creates on first run
+- Backup existing database before troubleshooting
+
+### MCP Client Issues
+
+- Restart the client after configuration changes
+- Check JSON syntax in `mcp.json`
+- Look for error messages in client logs
+- Try the test_simple tool to verify connectivity
+
+---
+
+## Next Steps
+
+- **[Quick Start Guide](Quick-Start)** - Learn basic usage
+- **[Configuration](Configuration)** - Customize your setup
+- **[Tools Reference](Tools)** - Explore all 15 tools
+- **[Examples](Examples)** - See real-world usage patterns
+
+---
+
+## System Requirements
+
+### Minimum
+- **Python**: 3.10+
+- **Memory**: 512MB RAM
+- **Disk**: 100MB (without semantic search) or 1GB (with semantic search)
+- **OS**: Windows, macOS, Linux
+
+### Recommended
+- **Python**: 3.11+
+- **Memory**: 2GB RAM (for semantic search)
+- **Disk**: 2GB (for models + data)
+- **Docker**: 20.10+ (for Docker installation)
+
+---
+
+## Security Considerations
+
+### PyPI Installation
+- Installs to user's Python environment
+- Database stored in package directory or custom path
+- No network access required after installation
+
+### Docker Installation
+- Non-root container execution
+- Minimal Alpine Linux base
+- Volume-mounted data directory
+- No privileged access required
+- Supply chain security with SHA-pinned images
+
+---
+
+**Need Help?** Open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+

@@ -1,0 +1,352 @@
+# Quick Start Guide
+
+Get up and running with Memory Journal in 2 minutes!
+
+## 5-Minute Tutorial
+
+### Step 1: Install (Choose One)
+
+**PyPI (30 seconds):**
+```bash
+pip install memory-journal-mcp
+```
+
+**Docker (1 minute):**
+```bash
+docker pull writenotenow/memory-journal-mcp:latest
+mkdir data
+```
+
+### Step 2: Configure (30 seconds)
+
+Add to `~/.cursor/mcp.json`:
+
+**PyPI:**
+```json
+{
+  "mcpServers": {
+    "memory-journal": {
+      "command": "memory-journal-mcp"
+    }
+  }
+}
+```
+
+**Docker:**
+```json
+{
+  "mcpServers": {
+    "memory-journal": {
+      "command": "docker",
+      "args": [
+        "run", "--rm", "-i",
+        "-v", "./data:/app/data",
+        "writenotenow/memory-journal-mcp:latest",
+        "python", "src/server.py"
+      ]
+    }
+  }
+}
+```
+
+### Step 3: Restart Cursor (10 seconds)
+
+The server should show green/connected with:
+- 15 tools
+- 8 prompts  
+- 3 resources
+
+### Step 4: Create Your First Entry (1 minute)
+
+```javascript
+create_entry({
+  content: "Just set up Memory Journal! Excited to track my development work with automatic Git context.",
+  entry_type: "milestone",
+  tags: ["setup", "journal", "productivity"],
+  is_personal: false
+})
+```
+
+**Output:**
+```
+✅ Created journal entry #1
+Type: milestone
+Personal: False
+Tags: setup, journal, productivity
+```
+
+### Step 5: Try Searching (30 seconds)
+
+```javascript
+search_entries({
+  query: "journal setup",
+  limit: 5
+})
+```
+
+**Output:**
+```
+Found 1 entries:
+
+#1 (milestone) - 2025-10-04 16:30:22
+Personal: False
+Snippet: Just set up Memory **Journal**! Excited to track my development work...
+```
+
+---
+
+## Common First Tasks
+
+### Log a Technical Achievement
+
+```javascript
+create_entry({
+  content: "Fixed the memory leak in the caching layer. Root cause was unclosed database connections in the connection pool.",
+  entry_type: "technical_achievement",
+  tags: ["bug-fix", "performance", "database"],
+  significance_type: "technical_breakthrough"
+})
+```
+
+### Link Related Entries
+
+```javascript
+// Create a follow-up entry
+create_entry({
+  content: "Added connection pool monitoring to prevent future memory leaks",
+  entry_type: "enhancement",
+  tags: ["monitoring", "database"]
+})
+// Returns: Entry #3
+
+// Link the enhancement to the original fix
+link_entries({
+  from_entry_id: 3,
+  to_entry_id: 2,
+  relationship_type: "evolves_from"
+})
+```
+
+### Visualize Your Work
+
+```javascript
+// Generate a relationship graph
+visualize_relationships({
+  entry_id: 2,
+  depth: 2
+})
+```
+
+**Output:** Mermaid diagram showing connected entries!
+
+### Prepare Your Daily Standup
+
+Use the prompt palette (type `/` in Cursor):
+
+```
+/prepare-standup days_back:1
+```
+
+**Output:**
+```
+📋 Daily Standup - October 4, 2025
+
+What I Did Yesterday:
+- Fixed memory leak in caching layer
+- Added connection pool monitoring
+
+Blockers/Issues:
+(None identified)
+
+What's Next:
+- Continue monitoring system performance
+```
+
+### Get Recent Entries
+
+```javascript
+get_recent_entries({
+  limit: 5,
+  is_personal: false
+})
+```
+
+---
+
+## Essential Commands
+
+### Creating Entries
+
+```javascript
+// Minimal entry
+create_entry_minimal({
+  content: "Quick note about the API refactor"
+})
+
+// Full entry with all options
+create_entry({
+  content: "Detailed technical description...",
+  entry_type: "development_note",
+  is_personal: false,
+  tags: ["api", "refactor", "breaking-change"],
+  significance_type: "major_milestone",
+  auto_context: true  // Captures Git info
+})
+```
+
+### Searching
+
+```javascript
+// Full-text search
+search_entries({ query: "API refactor", limit: 10 })
+
+// Semantic search (requires ML dependencies)
+semantic_search({ query: "performance optimization challenges" })
+
+// Date range
+search_by_date_range({
+  start_date: "2025-10-01",
+  end_date: "2025-10-31",
+  tags: ["bug-fix"]
+})
+```
+
+### Managing Entries
+
+```javascript
+// Update an entry
+update_entry({
+  entry_id: 1,
+  content: "Updated content...",
+  tags: ["new-tag"]
+})
+
+// Soft delete (recoverable)
+delete_entry({
+  entry_id: 1,
+  permanent: false
+})
+
+// Get specific entry with relationships
+get_entry_by_id({
+  entry_id: 1,
+  include_relationships: true
+})
+```
+
+### Analytics
+
+```javascript
+// Get statistics
+get_statistics({
+  group_by: "week"
+})
+
+// List all tags
+list_tags()
+
+// Export to Markdown
+export_entries({
+  format: "markdown",
+  start_date: "2025-10-01",
+  tags: ["milestone"]
+})
+```
+
+---
+
+## Using Workflow Prompts
+
+Access prompts through your MCP client's prompt palette (type `/` in Cursor):
+
+### Daily Standup
+```
+/prepare-standup days_back:1
+```
+
+### Sprint Retrospective
+```
+/prepare-retro sprint_start:2025-10-01 sprint_end:2025-10-14
+```
+
+### Weekly Digest
+```
+/weekly-digest week_offset:0
+```
+
+### Period Analysis
+```
+/analyze-period start_date:2025-10-01 end_date:2025-10-31 focus_area:performance
+```
+
+### Goal Tracking
+```
+/goal-tracker project_name:memory-journal
+```
+
+### Find Related Entries
+```
+/find-related entry_id:1
+```
+
+---
+
+## Tips for Success
+
+### Entry Types to Use
+
+- **`personal_reflection`** - Thoughts, learning, growth
+- **`technical_achievement`** - Breakthroughs, wins
+- **`development_note`** - Work in progress, decisions
+- **`milestone`** - Project milestones, releases
+- **`enhancement`** - Improvements, optimizations
+- **`bug_fix`** - Bug resolutions
+
+### Tagging Strategy
+
+**Be consistent:**
+- Use lowercase
+- Use hyphens for multi-word tags
+- Create a core set of tags you use regularly
+
+**Good tags:**
+- `performance`, `bug-fix`, `api-design`
+- `learning`, `documentation`, `testing`
+- Project-specific: `memory-journal`, `postgres-mcp`
+
+### Relationship Types
+
+- **`references`** - General connection between entries
+- **`implements`** - Implementation of a spec/plan
+- **`clarifies`** - Explanation or elaboration
+- **`evolves_from`** - Iteration or improvement
+- **`response_to`** - Reply or follow-up
+
+### Auto-Context Capture
+
+Set `auto_context: true` (default) to automatically capture:
+- Git repository name and path
+- Current branch
+- Latest commit (hash + message)
+- GitHub issues (if `gh` CLI installed)
+- Working directory
+
+---
+
+## Next Steps
+
+**Learn More:**
+- **[Tools Reference](Tools)** - Complete guide to all 15 tools
+- **[Prompts Guide](Prompts)** - All 8 workflow prompts
+- **[Visualization](Visualization)** - Relationship graphs
+- **[Examples](Examples)** - Real-world usage patterns
+
+**Advanced Features:**
+- **[Relationships](Relationships)** - Building knowledge graphs
+- **[Semantic Search](Semantic-Search)** - ML-powered search
+- **[Analytics](Performance)** - Statistics and insights
+
+---
+
+**Questions?** Check the [Examples](Examples) page or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+

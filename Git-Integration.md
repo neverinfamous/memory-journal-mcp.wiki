@@ -1,0 +1,531 @@
+# Git Integration
+
+Auto-capture Git and GitHub context with journal entries.
+
+---
+
+## Overview
+
+Memory Journal automatically captures Git context when creating entries, providing:
+- Repository information
+- Current branch
+- Latest commit
+- GitHub issues (optional)
+- Working directory
+
+This context helps you remember **where** and **when** work was done.
+
+---
+
+## Auto-Context Capture
+
+### Enabled by Default
+
+```javascript
+create_entry({
+  content: "Fixed memory leak in connection pool",
+  entry_type: "bug_fix",
+  tags: ["database", "memory-leak"]
+  // auto_context: true (default)
+})
+```
+
+**Captured automatically:**
+```json
+{
+  "repo_name": "memory-journal-mcp",
+  "repo_path": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
+  "branch": "main",
+  "last_commit": {
+    "hash": "5ee4651",
+    "message": "Add relationship visualization feature"
+  },
+  "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
+  "timestamp": "2025-10-04T16:45:30.123456"
+}
+```
+
+---
+
+## Disabling Auto-Context
+
+### For Single Entry
+
+```javascript
+create_entry({
+  content: "Personal reflection...",
+  auto_context: false  // Skip Git operations
+})
+```
+
+### When to Disable
+
+- Personal entries outside projects
+- Performance-critical operations
+- Not in a Git repository
+- Git commands are slow
+
+---
+
+## Git Information Captured
+
+### Repository Details
+
+**Repository name:**
+```bash
+git rev-parse --show-toplevel
+```
+
+**Output example:** `memory-journal-mcp`
+
+**Use cases:**
+- Identify which project entry belongs to
+- Group entries by project
+- Track multi-repo work
+
+---
+
+### Branch Information
+
+**Current branch:**
+```bash
+git rev-parse --abbrev-ref HEAD
+```
+
+**Output example:** `main`, `feature/visualization`, `bugfix/locking`
+
+**Use cases:**
+- Track work by feature branch
+- Correlate entries with PRs
+- Sprint planning
+
+---
+
+### Commit Information
+
+**Latest commit:**
+```bash
+git log -1 --format=%H,%s
+```
+
+**Output example:**
+```
+5ee4651ab3d, Add relationship visualization feature
+```
+
+**Use cases:**
+- Link entries to specific commits
+- Track code changes over time
+- Find entry context in git history
+
+---
+
+## GitHub Integration
+
+### GitHub CLI (`gh`)
+
+Memory Journal can capture GitHub issues if `gh` CLI is installed.
+
+**Installation:**
+
+```bash
+# macOS
+brew install gh
+
+# Windows
+winget install GitHub.cli
+
+# Linux
+sudo apt install gh
+```
+
+**Authentication:**
+```bash
+gh auth login
+```
+
+**Captured data:**
+- Issue numbers
+- Issue titles
+- Issue states (OPEN/CLOSED)
+- Recent issues only (limit 5)
+
+---
+
+### GitHub Context Example
+
+```json
+{
+  "github_issues": {
+    "count": 2,
+    "recent_issues": [
+      {
+        "number": 15,
+        "title": "Add visual relationship mapping",
+        "state": "CLOSED"
+      },
+      {
+        "number": 14,
+        "title": "Database locking under concurrent updates",
+        "state": "CLOSED"
+      }
+    ]
+  }
+}
+```
+
+---
+
+## Context Bundle Prompt
+
+### `get-context-bundle`
+
+Get comprehensive project context as JSON.
+
+**Usage:**
+```
+/get-context-bundle include_git:true
+```
+
+**Output:**
+```json
+{
+  "repo_name": "memory-journal-mcp",
+  "repo_path": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
+  "branch": "main",
+  "last_commit": {
+    "hash": "5ee4651",
+    "message": "Add relationship visualization feature"
+  },
+  "github_issues": {
+    "count": 2,
+    "recent_issues": [...]
+  },
+  "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
+  "timestamp": "2025-10-04T16:45:30.123456"
+}
+```
+
+**Use cases:**
+- Provide context to AI assistant
+- Start new chat with project state
+- Debugging with environment details
+
+---
+
+## Async Execution
+
+### Non-Blocking Git Commands
+
+Git operations run asynchronously to prevent blocking:
+
+```python
+async def get_git_context() -> dict:
+    """Capture Git context without blocking"""
+    loop = asyncio.get_event_loop()
+    
+    # Run in thread pool
+    repo_name = await loop.run_in_executor(
+        thread_pool,
+        lambda: subprocess.run(['git', 'rev-parse', ...], ...)
+    )
+    
+    return context
+```
+
+**Benefits:**
+- No UI freezing
+- Fast response times
+- Graceful failure
+
+---
+
+## Error Handling
+
+### Graceful Degradation
+
+**Not in Git repository:**
+```python
+try:
+    git_context = await get_git_context()
+except Exception:
+    git_context = None  # Continue without Git context
+```
+
+**`gh` CLI not installed:**
+```python
+try:
+    issues = subprocess.run(['gh', 'issue', 'list'], ...)
+except FileNotFoundError:
+    issues = None  # Continue without GitHub issues
+```
+
+**Result:** Entry still created, just without Git context.
+
+---
+
+## Performance Considerations
+
+### Git Command Timing
+
+| Command | Typical Time |
+|---------|--------------|
+| `git rev-parse` (repo) | 5-10ms |
+| `git rev-parse` (branch) | 5-10ms |
+| `git log -1` (commit) | 10-20ms |
+| `gh issue list` | 100-500ms |
+| **Total** | **50-100ms** |
+
+**Impact on entry creation:**
+- Without auto_context: 5-10ms
+- With auto_context: 50-100ms
+
+---
+
+### Optimization Tips
+
+**1. Disable for personal entries:**
+```javascript
+create_entry({
+  content: "Personal thought...",
+  is_personal: true,
+  auto_context: false  // Skip Git
+})
+```
+
+**2. Batch entry creation:**
+- Git context is per-entry
+- Consider creating fewer, more detailed entries
+
+**3. Use `create_entry_minimal` for testing:**
+```javascript
+create_entry_minimal({
+  content: "Test entry"
+  // No Git operations
+})
+```
+
+---
+
+## Use Cases
+
+### Feature Development
+
+**Track work by branch:**
+
+```javascript
+create_entry({
+  content: "Implemented relationship visualization with Mermaid diagrams",
+  entry_type: "technical_achievement",
+  tags: ["visualization", "mermaid", "feature"],
+  auto_context: true
+})
+// Captures: branch = "feature/visualization"
+```
+
+**Later, find all entries from that branch:**
+```javascript
+search_entries({ query: "feature/visualization" })
+```
+
+---
+
+### Bug Tracking
+
+**Link entries to commits:**
+
+```javascript
+create_entry({
+  content: "Fixed database locking by using single connection transactions",
+  entry_type: "bug_fix",
+  tags: ["database", "concurrency", "fix"],
+  auto_context: true
+})
+// Captures: commit = "a3b5c7d, Fix database locking issues"
+```
+
+**Later, find the code change:**
+```bash
+git show a3b5c7d
+```
+
+---
+
+### Sprint Retrospectives
+
+**Generate context bundle:**
+```
+/get-context-bundle
+```
+
+**Shows:**
+- What branch you were on during sprint
+- What commits were made
+- What issues were addressed
+- Working directory
+
+---
+
+## Troubleshooting
+
+### Git Context Not Captured
+
+**Check:**
+- Are you in a Git repository?
+- Is Git installed and in PATH?
+- Do you have read access to `.git` directory?
+
+**Test:**
+```bash
+git rev-parse --show-toplevel
+```
+
+**Fix:**
+- Initialize Git: `git init`
+- Install Git if missing
+- Check file permissions
+
+---
+
+### GitHub Issues Not Showing
+
+**Check:**
+- Is `gh` CLI installed?
+- Are you authenticated?
+- Does repo have issues enabled?
+
+**Test:**
+```bash
+gh issue list
+```
+
+**Fix:**
+```bash
+# Install gh CLI
+brew install gh  # macOS
+winget install GitHub.cli  # Windows
+
+# Authenticate
+gh auth login
+```
+
+---
+
+### Slow Git Operations
+
+**Symptoms:**
+- Entry creation takes >1 second
+- UI feels sluggish
+
+**Solutions:**
+- Disable auto_context: `auto_context: false`
+- Use `create_entry_minimal` for testing
+- Check Git repository size (large repos are slower)
+- Disable `gh` issue capture (slowest operation)
+
+---
+
+## Security & Privacy
+
+### What's NOT Captured
+
+- File contents
+- Uncommitted changes
+- Credentials
+- Remote repository data
+- Other users' information
+
+### What IS Captured
+
+- Repository metadata (name, path)
+- Branch name
+- Commit hash + message (already public if pushed)
+- Working directory path
+- GitHub issue metadata (already public)
+
+### Data Storage
+
+All Git context stored locally in SQLite:
+```sql
+auto_context TEXT  -- JSON string in memory_journal table
+```
+
+**No external transmission:** Everything stays on your machine.
+
+---
+
+## Advanced Usage
+
+### Custom Context Parsing
+
+The `auto_context` field contains JSON:
+
+```javascript
+// Get entry with context
+get_entry_by_id({ entry_id: 42 })
+
+// auto_context field:
+{
+  "repo_name": "...",
+  "branch": "...",
+  "last_commit": { ... },
+  ...
+}
+```
+
+**Parse for analysis:**
+- Group entries by repository
+- Filter by branch
+- Track commits over time
+
+---
+
+### Context-Based Search
+
+Search for entries from specific branches:
+
+```javascript
+search_entries({ query: "feature/visualization" })
+```
+
+Search for entries from specific repos:
+
+```javascript
+search_entries({ query: "memory-journal-mcp" })
+```
+
+---
+
+## Best Practices
+
+**1. Enable for project work:**
+```javascript
+create_entry({
+  content: "...",
+  is_personal: false,
+  auto_context: true  // Project work
+})
+```
+
+**2. Disable for personal thoughts:**
+```javascript
+create_entry({
+  content: "...",
+  is_personal: true,
+  auto_context: false  // Personal reflection
+})
+```
+
+**3. Use context bundles for AI:**
+```
+/get-context-bundle
+```
+Then share with AI for better context.
+
+**4. Link entries to commits:**
+Include commit hashes in entry content when relevant.
+
+---
+
+**Next:** Explore [Semantic Search](Semantic-Search) or [Examples](Examples).
+
