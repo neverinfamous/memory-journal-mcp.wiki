@@ -1,6 +1,6 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v1.1.0!
+Welcome to the complete documentation for Memory Journal MCP Server v1.1.2!
 
 ## 🚀 Quick Navigation
 
@@ -118,6 +118,7 @@ Each page includes code examples, screenshots, and best practices.
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package
 - **[MCP Registry](https://registry.modelcontextprotocol.io/)** - Official listing
+- **[AI Documentation Search](https://search.adamic.tech)** - Search all 151 tools across all MCP servers
 - **[Issues & Support](https://github.com/neverinfamous/memory-journal-mcp/issues)** - Bug reports
 
 ---
