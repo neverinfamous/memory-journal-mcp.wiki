@@ -2,7 +2,7 @@
 
 Build a knowledge graph by linking journal entries with typed relationships.
 
-**New in v1.1.2!** 🔗
+**New in v1.1.3!** 🔗
 
 ---
 
