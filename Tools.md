@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 15 MCP tools available in Memory Journal v1.1.0.
+Complete guide to all 15 MCP tools available in Memory Journal v1.1.2.
 
 ---
 

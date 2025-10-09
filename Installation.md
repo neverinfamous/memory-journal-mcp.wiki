@@ -1,6 +1,6 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v1.1.0.
+Complete installation instructions for Memory Journal MCP Server v1.1.2.
 
 ## Prerequisites
 
@@ -236,7 +236,7 @@ The server should provide:
 
 ### Slow Startup (>10 seconds)
 
-This shouldn't happen in v1.1.0! If it does:
+This shouldn't happen in v1.1.2! If it does:
 - Check you're on latest version
 - For PyPI: Try Docker image instead
 - Check system resources (CPU/memory)

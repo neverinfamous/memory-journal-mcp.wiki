@@ -2,7 +2,7 @@
 
 Generate beautiful Mermaid diagrams to visualize how your journal entries connect.
 
-**New in v1.1.0!** 🎨
+**New in v1.1.2!** 🎨
 
 ---
 

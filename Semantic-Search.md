@@ -148,7 +148,7 @@ semantic_search({ query: "..." })
 
 ---
 
-### Lazy Loading (v1.1.0)
+### Lazy Loading (v1.1.2)
 
 **Optimization:**
 - ML model NOT loaded at startup

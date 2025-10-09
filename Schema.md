@@ -283,7 +283,7 @@ END;
 
 ## Schema Migrations
 
-### Version 1.1.0 Migration
+### version 1.1.2 Migration
 
 Added soft delete and relationships.
 
@@ -440,7 +440,7 @@ ANALYZE;
 - After schema changes
 - Typically monthly
 
-**Note:** v1.1.0 removed automatic ANALYZE from startup (too expensive).
+**Note:** v1.1.2 removed automatic ANALYZE from startup (too expensive).
 
 ### Integrity Check
 

@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 8 interactive workflow prompts available in Memory Journal v1.1.0.
+Complete guide to all 8 interactive workflow prompts available in Memory Journal v1.1.2.
 
 Prompts are accessed through your MCP client's prompt palette (type `/` in Cursor).
 
@@ -447,7 +447,7 @@ Track progress on goals and milestones from journal entries.
 **Prompts not appearing?**
 - Restart your MCP client
 - Check server is connected
-- Verify server version (v1.1.0+)
+- Verify server version (v1.1.2+)
 
 **No data in prompt output?**
 - Create some journal entries first
