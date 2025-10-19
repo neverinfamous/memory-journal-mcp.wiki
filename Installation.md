@@ -10,6 +10,31 @@ Complete installation instructions for Memory Journal MCP Server v1.1.3.
 
 ---
 
+## ⚡ **Install to Cursor IDE (Fastest)**
+
+### **One-Click Installation**
+
+Click the button below to install directly into Cursor:
+
+[![Install to Cursor](https://img.shields.io/badge/Install%20to%20Cursor-Click%20Here-blue?style=for-the-badge)](cursor://anysphere.cursor-deeplink/mcp/install?name=Memory%20Journal%20MCP&config=eyJtZW1vcnktam91cm5hbCI6eyJhcmdzIjpbInJ1biIsIi0tcm0iLCItaSIsIi12IiwiLi9kYXRhOi9hcHAvZGF0YSIsIndyaXRlbm90ZW5vdy9tZW1vcnktam91cm5hbC1tY3A6bGF0ZXN0IiwicHl0aG9uIiwic3JjL3NlcnZlci5weSJdLCJjb21tYW5kIjoiZG9ja2VyIn19)
+
+Or copy this deep link and paste into your browser:
+```
+cursor://anysphere.cursor-deeplink/mcp/install?name=Memory%20Journal%20MCP&config=eyJtZW1vcnktam91cm5hbCI6eyJhcmdzIjpbInJ1biIsIi0tcm0iLCItaSIsIi12IiwiLi9kYXRhOi9hcHAvZGF0YSIsIndyaXRlbm90ZW5vdy9tZW1vcnktam91cm5hbC1tY3A6bGF0ZXN0IiwicHl0aG9uIiwic3JjL3NlcnZlci5weSJdLCJjb21tYW5kIjoiZG9ja2VyIn19
+```
+
+**Requirements:**
+- ✅ Docker installed and running
+- ✅ ~500MB disk space available
+
+**What happens:**
+1. Cursor prompts you to install the server
+2. Automatically configures the Docker setup
+3. Creates a `./data` directory for your journal database
+4. Restarts Cursor and connects to Memory Journal
+
+---
+
 ## Option 1: PyPI Package (Recommended for Simplicity)
 
 The fastest way to get started. Installs directly from PyPI.
