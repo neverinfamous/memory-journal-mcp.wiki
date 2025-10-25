@@ -114,6 +114,7 @@ Each page includes code examples, screenshots, and best practices.
 
 ## 🔗 External Resources
 
+- **[📰 v1.1.2 Release Article](https://adamic.tech/articles/2025-10-04-memory-journal-mcp-v1-1-2)** - Knowledge graphs, performance optimizations, and relationship mapping
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package
