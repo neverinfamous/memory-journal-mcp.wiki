@@ -1,6 +1,6 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v1.1.3!
+Welcome to the complete documentation for Memory Journal MCP Server v1.2.1!
 
 ## 🚀 Quick Navigation
 
@@ -10,8 +10,8 @@ Welcome to the complete documentation for Memory Journal MCP Server v1.1.3!
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 
 ### Features & Usage
-- **[Tools Reference](Tools)** - Complete guide to all 15 MCP tools
-- **[Prompts Guide](Prompts)** - 8 interactive workflow prompts
+- **[Tools Reference](Tools)** - Complete guide to all 16 MCP tools
+- **[Prompts Guide](Prompts)** - 10 interactive workflow prompts
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -24,6 +24,9 @@ Welcome to the complete documentation for Memory Journal MCP Server v1.1.3!
 
 ### Advanced Topics
 - **[Git Integration](Git-Integration)** - Auto-context capture
+- **[GitHub Projects Integration](GitHub-Projects-Integration)** - Phase 1 foundation
+- **[Phase 2: Advanced Projects](Phase-2-Advanced-Projects)** - Analytics & tracking
+- **[Phase 3: Organization Support](Phase-3-Organization-Support)** - Team collaboration (NEW)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
 - **[Data Export](Export)** - JSON and Markdown formats
@@ -36,20 +39,23 @@ Memory Journal is an MCP server that captures your development work as structure
 
 ### Key Features
 
-**🛠️ 15 MCP Tools**
+**🛠️ 16 MCP Tools**
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
+- Cross-project insights (NEW in v1.2.0)
 - Data export (JSON/Markdown)
 
-**🎯 8 Workflow Prompts**
+**🎯 10 Workflow Prompts**
 - Daily standups
 - Sprint retrospectives
 - Weekly digests
 - Period analysis
 - Goal tracking
 - Context bundles
+- Project status summaries (NEW in v1.2.0)
+- Milestone tracking (NEW in v1.2.0)
 
 **🔗 Entry Relationships**
 - Link entries with typed relationships

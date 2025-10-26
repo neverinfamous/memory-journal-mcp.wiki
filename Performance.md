@@ -6,11 +6,11 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 ## Performance Overview
 
-Memory Journal v1.1.3 achieves:
+Memory Journal v1.2.1 achieves:
 - **2-3 second startup** (10x improvement from v1.0)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
-- **<1s semantic search** (after first load)
+- **<1s semantic search** (reliable on first load after v1.2.1 fix)
 
 ---
 
@@ -133,7 +133,7 @@ def update_entry(...):
         db.auto_create_tags(tags)  # Opens conn2
 ```
 
-**Correct pattern (v1.1.3):**
+**Correct pattern (v1.2.1):**
 ```python
 def update_entry(...):
     with db.get_connection() as conn:
@@ -473,12 +473,12 @@ PRAGMA integrity_check;
 ### Slow Startup
 
 **Check:**
-- Version (should be v1.1.3+)
-- ML dependencies installed (delays first semantic search only)
+- Version (should be v1.2.1+)
+- ML dependencies installed (v1.2.1 fixed first-load delay)
 - System resources (CPU, disk)
 
 **Fix:**
-- Update to v1.1.3
+- Update to v1.2.1 (includes semantic search initialization fix)
 - Use Docker image (optimized)
 - Remove ML dependencies if not needed
 
@@ -503,7 +503,7 @@ PRAGMA integrity_check;
 - Nested database calls
 
 **Fix:**
-- Update to v1.1.3 (fixes locking)
+- Update to v1.2.1 (includes all locking fixes)
 - Use single connection per transaction
 - Avoid nested database calls
 
