@@ -6,7 +6,7 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 ## Performance Overview
 
-Memory Journal v1.2.1 achieves:
+Memory Journal v1.2.2 achieves:
 - **2-3 second startup** (10x improvement from v1.0)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
@@ -473,12 +473,12 @@ PRAGMA integrity_check;
 ### Slow Startup
 
 **Check:**
-- Version (should be v1.2.1+)
+- Version (should be v1.2.2+)
 - ML dependencies installed (v1.2.1 fixed first-load delay)
 - System resources (CPU, disk)
 
 **Fix:**
-- Update to v1.2.1 (includes semantic search initialization fix)
+- Update to v1.2.2 (includes semantic search initialization fix from v1.2.1)
 - Use Docker image (optimized)
 - Remove ML dependencies if not needed
 
@@ -503,7 +503,7 @@ PRAGMA integrity_check;
 - Nested database calls
 
 **Fix:**
-- Update to v1.2.1 (includes all locking fixes)
+- Update to v1.2.2 (includes all locking fixes from v1.2.1)
 - Use single connection per transaction
 - Avoid nested database calls
 

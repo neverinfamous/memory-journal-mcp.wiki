@@ -122,8 +122,8 @@ These settings provide:
 
 ### Startup Performance
 
-**v1.2.1 optimization:**
-- Lazy loading of ML dependencies with initialization fix
+**v1.2.2 optimization:**
+- Lazy loading of ML dependencies with initialization fix (from v1.2.1)
 - Startup time: 2-3 seconds (vs 14s in v1.0)
 - First semantic search: <1 second (v1.2.1 fixed async deadlock)
 
@@ -376,7 +376,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ### Performance Issues
 
 **Slow startup:**
-- Check you're on v1.2.1 (includes initialization fix)
+- Check you're on v1.2.2 (includes initialization fix from v1.2.1)
 - Verify ML dependencies aren't blocking
 - Check system resources
 

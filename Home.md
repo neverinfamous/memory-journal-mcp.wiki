@@ -1,6 +1,6 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v1.2.1!
+Welcome to the complete documentation for Memory Journal MCP Server v1.2.2!
 
 ## 🚀 Quick Navigation
 
