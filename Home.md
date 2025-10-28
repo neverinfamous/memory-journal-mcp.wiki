@@ -16,7 +16,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.0.0!
 
 ### Features & Usage
 - **[Tools Reference](Tools)** - Complete guide to all 16 MCP tools
-- **[Prompts Guide](Prompts)** - 10 interactive workflow prompts
+- **[Prompts Guide](Prompts)** - 13 interactive workflow prompts (including PR workflows)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -55,15 +55,18 @@ Memory Journal is a **project context management system** designed to solve the 
 - Cross-project insights (NEW in v1.2.0)
 - Data export (JSON/Markdown)
 
-**🎯 10 Workflow Prompts**
+**🎯 13 Workflow Prompts**
 - Daily standups
 - Sprint retrospectives
 - Weekly digests
 - Period analysis
 - Goal tracking
 - Context bundles
-- Project status summaries (NEW in v1.2.0)
-- Milestone tracking (NEW in v1.2.0)
+- Project status summaries
+- Milestone tracking
+- PR summary with journal activity
+- Code review preparation
+- PR retrospective analysis
 
 **🔗 Entry Relationships**
 - Link entries with typed relationships

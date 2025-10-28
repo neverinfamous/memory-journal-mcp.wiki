@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 10 interactive workflow prompts available in Memory Journal v2.0.0.
+Complete guide to all 13 interactive workflow prompts available in Memory Journal v2.0.0.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -414,6 +414,301 @@ Track progress on goals and milestones from journal entries.
 
 ---
 
+## GitHub Projects Prompts
+
+### `project-status-summary`
+
+Generate comprehensive status summary for a GitHub Project with journal activity and GitHub data.
+
+**Arguments:**
+- `project_name` (optional): Filter by repository name
+- `time_period` (optional, default: `sprint`): Time period (week, sprint, month)
+- `include_items` (optional, default: `true`): Include GitHub Project items
+
+**When to Use:**
+- Sprint planning
+- Project status updates
+- Stakeholder reporting
+- Team coordination
+
+**Example Usage:**
+```
+/project-status-summary project_name:memory-journal-mcp time_period:sprint
+```
+
+**Sample Output:**
+```
+📊 Project Status Summary: memory-journal-mcp
+Period: Current Sprint (Oct 15-29, 2025)
+
+**Project Overview:**
+- Total Items: 12
+- Completed: 7 (58%)
+- In Progress: 3
+- Todo: 2
+
+**Journal Activity:**
+- Total Entries: 15
+- Technical Achievements: 4
+- Milestones: 2
+- Active Days: 10/14
+
+**Key Insights:**
+✅ Performance optimization completed ahead of schedule
+✅ Strong testing coverage maintained
+⚠️ Documentation needs update for new features
+🎯 On track for sprint goals
+```
+
+---
+
+### `project-milestone-tracker`
+
+Track milestone progress with velocity charts and journal activity summary.
+
+**Arguments:**
+- `project_name` (optional): Filter by repository name
+- `milestone_name` (optional): Filter by milestone name
+
+**When to Use:**
+- Milestone planning
+- Progress tracking
+- Velocity analysis
+- Retrospectives
+
+**Example Usage:**
+```
+/project-milestone-tracker project_name:memory-journal-mcp milestone_name:v2.0.0
+```
+
+**Sample Output:**
+```
+🎯 Milestone Tracker: v2.0.0
+
+**Progress:**
+- Completed: 23/30 items (77%)
+- Open: 5 items
+- Closed: 2 items (won't fix)
+
+**Velocity:**
+Week 1: ████████░░ 8 items
+Week 2: ██████████ 10 items
+Week 3: ██████░░░░ 6 items
+Current: On pace for completion
+
+**Journal Activity:**
+- Related Entries: 42
+- Technical Achievements: 8
+- Blockers Resolved: 3
+
+**Estimated Completion:** Oct 30, 2025
+```
+
+---
+
+## Pull Request Workflow Prompts
+
+### `pr-summary`
+
+Generate comprehensive summary of journal activity for a specific Pull Request.
+
+**Arguments:**
+- `pr_number` (required): Pull request number
+- `include_commits` (optional, default: `false`): Include commit details
+
+**When to Use:**
+- PR review preparation
+- Documenting PR work
+- Team handoffs
+- Status updates
+
+**Example Usage:**
+```
+/pr-summary pr_number:21 include_commits:true
+```
+
+**Sample Output:**
+```
+📋 PR #21 Summary: GitHub Issues & Pull Requests Integration
+
+**PR Overview:**
+- Status: Open
+- Author: neverinfamous
+- Created: October 28, 2025
+- Changed Files: 12
+- Additions: +1,234 / Deletions: -56
+
+**Journal Activity:**
+- Total Entries: 18
+- Development Notes: 10
+- Technical Achievements: 3
+- Blockers Resolved: 2
+- Time Span: 5 days
+
+**Key Developments:**
+✅ Core API integration completed
+✅ Schema migration implemented
+✅ New prompts and resources added
+✅ Security vulnerabilities fixed
+
+**Linked Issues:**
+- Issue #19: Add GitHub Issues support
+- Issue #20: Add PR tracking
+
+**Stats:**
+- Entries per day: 3.6
+- Active development days: 5
+- Peak activity: Oct 28
+```
+
+---
+
+### `code-review-prep`
+
+Prepare for code review by gathering PR context, linked issues, and related journal entries.
+
+**Arguments:**
+- `pr_number` (required): Pull request number
+- `author` (optional): PR author username
+
+**When to Use:**
+- Before reviewing PRs
+- Understanding PR context
+- Preparing review questions
+- Catching up on work
+
+**Example Usage:**
+```
+/code-review-prep pr_number:21
+```
+
+**Sample Output:**
+```
+🔍 Code Review Preparation: PR #21
+
+**PR Context:**
+Title: GitHub Issues & Pull Requests Integration
+Author: neverinfamous
+Branch: phase3-issues-prs-integration → main
+
+**What This PR Does:**
+Adds full GitHub Issues and Pull Requests integration to Memory Journal:
+- Auto-fetch issues and PRs from GitHub API
+- Link journal entries to issues and PRs
+- 3 new workflow prompts for PR workflows
+- 3 new resources for issue/PR data
+- Smart caching (15min issues, 5min PRs)
+
+**Linked Issues & Context:**
+Issue #19: Add GitHub Issues support
+- Requested: Auto-link entries to issues
+- Requested: Issue timeline resources
+
+Issue #20: Add PR tracking
+- Requested: PR workflow prompts
+- Requested: Code review assistance
+
+**Related Journal Entries (18 total):**
+
+Oct 28, 3:45 PM - Technical Achievement
+✅ Fixed CodeQL security vulnerabilities in URL parsing
+
+Oct 28, 2:30 PM - Development Note
+Implemented code-review-prep prompt with full context gathering
+
+Oct 28, 11:15 AM - Development Note
+Added new resources for issue/PR entries and timelines
+
+**Key Discussion Points:**
+1. API caching strategy (15min vs 5min TTLs)
+2. Security fixes for URL parsing
+3. Database schema migration approach
+4. New prompt UX and naming
+
+**Review Checklist:**
+□ API error handling
+□ Database migration safety
+□ Cache TTL appropriateness
+□ Security fixes verified
+□ Documentation completeness
+```
+
+---
+
+### `pr-retrospective`
+
+Analyze completed PR for learnings, metrics, and insights from journal entries.
+
+**Arguments:**
+- `pr_number` (required): Completed PR number
+- `include_metrics` (optional, default: `true`): Include time metrics
+
+**When to Use:**
+- After PR merge
+- Team retrospectives
+- Process improvement
+- Knowledge capture
+
+**Example Usage:**
+```
+/pr-retrospective pr_number:21 include_metrics:true
+```
+
+**Sample Output:**
+```
+🔄 PR Retrospective: PR #21
+
+**PR Details:**
+Title: GitHub Issues & Pull Requests Integration
+Status: Merged ✅
+Duration: 6 days (Oct 23 - Oct 28)
+Merged by: neverinfamous
+
+**Metrics:**
+- Time to first review: 4 hours
+- Time to merge: 6 days
+- Journal entries: 18
+- Files changed: 12 (+1,234 / -56)
+- Commits: 15
+
+**What Went Well:**
+✅ Modular architecture made integration straightforward
+✅ Comprehensive testing caught issues early
+✅ Security scanning prevented vulnerabilities
+✅ Good documentation from journal entries
+
+**Challenges Encountered:**
+⚠️ CodeQL found URL parsing vulnerabilities (fixed)
+⚠️ Type checking errors in optional handling
+⚠️ CI workflow had redundant testing
+
+**Key Learnings:**
+💡 Always use anchored regex for URL validation
+💡 Explicit null checks prevent type errors
+💡 Smoke tests before full CI save time
+💡 Journal entries provided excellent PR context
+
+**Impact:**
+- Added 3 new workflow prompts
+- Added 3 new MCP resources
+- Enhanced GitHub integration significantly
+- Fixed 2 security vulnerabilities
+
+**Action Items for Future PRs:**
+1. Run security scanning earlier in development
+2. Add type checking to pre-commit hooks
+3. Review CI workflows for efficiency
+4. Continue journaling development process
+
+**Journal Entry Highlights:**
+- 18 entries over 6 days
+- 3 technical achievements
+- 2 security fixes documented
+- Strong development narrative
+```
+
+---
+
 ## Quick Reference
 
 | Prompt | Purpose | Arguments | Output |
@@ -426,6 +721,11 @@ Track progress on goals and milestones from journal entries.
 | `prepare-retro` | Sprint retro | sprint_start, sprint_end | Retrospective |
 | `weekly-digest` | Weekly summary | week_offset | Day-by-day |
 | `goal-tracker` | Milestone tracking | project_name, goal_type | Progress report |
+| `project-status-summary` | Project status | project_name, time_period | Status report |
+| `project-milestone-tracker` | Milestone progress | project_name, milestone_name | Progress chart |
+| `pr-summary` | PR activity | pr_number, include_commits | PR summary |
+| `code-review-prep` | Review prep | pr_number, author | Review guide |
+| `pr-retrospective` | PR analysis | pr_number, include_metrics | Retrospective |
 
 ---
 

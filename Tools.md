@@ -22,6 +22,11 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `significance_type` (optional, string): Mark as significant
 - `auto_context` (optional, boolean): Capture Git context (default: `true`)
 - `share_with_team` (optional, boolean): Share entry with team via Git (default: `false`) - **NEW in v2.0.0**
+- `issue_number` (optional, integer): Link to GitHub Issue number - **v2.0.0**
+- `issue_url` (optional, string): GitHub Issue URL - **v2.0.0**
+- `pr_number` (optional, integer): Link to Pull Request number - **v2.0.0**
+- `pr_url` (optional, string): Pull Request URL - **v2.0.0**
+- `pr_status` (optional, string): PR status (draft/open/merged/closed) - **v2.0.0**
 
 **Example (Documenting a Technical Decision):**
 ```javascript
@@ -68,6 +73,32 @@ Tags: team, collaboration, git
 ```
 
 See **[Team Collaboration](Team-Collaboration)** for complete documentation on Git-based entry sharing.
+
+**GitHub Issues & Pull Requests (v2.0.0):**
+
+Link entries to GitHub Issues and Pull Requests:
+
+```javascript
+create_entry({
+  content: "Fixed authentication bug - users can now reset passwords via email",
+  entry_type: "bug_fix",
+  tags: ["auth", "bug-fix", "security"],
+  issue_number: 123,  // Auto-detected from branch name if not specified
+  pr_number: 456      // Auto-detected from current PR if not specified
+})
+```
+
+**Output with issue/PR linking:**
+```
+✅ Created journal entry #44
+Type: bug_fix
+Personal: false
+Tags: auth, bug-fix, security
+🔗 Linked to Issue #123
+🔗 Linked to PR #456
+```
+
+**Auto-detection:** If your branch is named `feature/issue-123-auth-fix` or you're on a PR branch, issue and PR numbers are automatically detected and linked!
 
 **Entry Types:**
 - `personal_reflection` - Personal thoughts and reflections
@@ -191,6 +222,9 @@ Full-text search with FTS5 and result highlighting.
 - `query` (required, string): Search terms
 - `limit` (optional, integer): Max results (default: 10)
 - `is_personal` (optional, boolean): Filter by personal vs project
+- `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
+- `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
+- `pr_status` (optional, string): Filter by PR status (draft/open/merged/closed) - **v2.0.0**
 
 **Example:**
 ```javascript
@@ -198,6 +232,27 @@ search_entries({
   query: "performance optimization lazy loading",
   limit: 5,
   is_personal: false
+})
+```
+
+**Example (Filter by Issue/PR - v2.0.0):**
+```javascript
+// Find all entries for Issue #123
+search_entries({
+  issue_number: 123,
+  limit: 10
+})
+
+// Find all entries for PR #456
+search_entries({
+  pr_number: 456,
+  limit: 10
+})
+
+// Find entries for merged PRs
+search_entries({
+  pr_status: "merged",
+  limit: 20
 })
 ```
 
@@ -232,6 +287,8 @@ Search entries within a specific date range.
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `entry_type` (optional, string): Filter by entry type
 - `tags` (optional, array): Filter by tags
+- `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
+- `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 
 **Example:**
 ```javascript
