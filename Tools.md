@@ -588,3 +588,4 @@ create_entry_minimal({
 ---
 
 **Next:** Learn about [Workflow Prompts](Prompts) or explore [Visualization](Visualization).
+

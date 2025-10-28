@@ -151,10 +151,23 @@ Results include both personal and team entries within the date range.
 
 ### memory://team/recent
 
-Access recent team-shared entries directly:
+Access recent team-shared entries directly.
+
+**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier:
 
 ```javascript
-// In Cursor or MCP client
+// ✅ CORRECT - Discovers actual server name
+list_mcp_resources()
+
+// Then fetch using exact identifier
+fetch_mcp_resource({
+  server: "user-memory-journal-mcp",  // Use exact name from list output
+  uri: "memory://team/recent"
+})
+```
+
+**Natural language (in Cursor):**
+```javascript
 "Read the memory://team/recent resource"
 ```
 
@@ -463,4 +476,5 @@ git ls-files | grep memory-journal-team
 ---
 
 **Questions?** See [Troubleshooting](#troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+
 

@@ -72,7 +72,7 @@ $env:DEFAULT_ORG="your-org-name"
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
         "GITHUB_TOKEN": "ghp_personal_token_here",
@@ -158,14 +158,25 @@ project-milestone-tracker({
 
 ### Access Org Project Timeline
 
-```javascript
-// Explicit format (full control)
-memory://projects/my-company/org/5/timeline
-// Returns: Org project timeline with journal + GitHub events
+**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier. MCP clients may prefix server names (e.g., Cursor adds `user-`).
 
-// Auto-detect format (recommended)
+```javascript
+// Three access formats supported (after getting exact server identifier):
+
+// 1. By project number (auto-detects user vs org)
 memory://projects/5/timeline
 // Auto-detects if project belongs to org and fetches accordingly
+
+// 2. By project name (auto-detects user vs org)
+memory://projects/my-org-project/timeline
+// Looks up current project name from GitHub context
+
+// 3. Explicit format (full control)
+memory://projects/my-company/org/5/timeline
+// Specify owner, type, and number explicitly
+
+// Note: Project names use the current name from GitHub.
+// Historical entries may have old names, but lookups use current names.
 ```
 
 ### Cross-Project Insights (User + Org)
@@ -478,4 +489,5 @@ Organization support is 100% backward compatible. If you don't use organization 
 **Estimated Setup Time:** 2 minutes (add org token to env)
 
 **Compatibility:** 100% backward compatible with all v1.2.0 features
+
 

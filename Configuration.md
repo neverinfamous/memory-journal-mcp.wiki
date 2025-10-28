@@ -14,7 +14,7 @@ Edit `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "memory-journal-mcp"
     }
   }
@@ -25,7 +25,7 @@ Edit `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "docker",
       "args": [
         "run", "--rm", "-i",
@@ -42,7 +42,7 @@ Edit `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "python",
       "args": ["/full/path/to/memory-journal-mcp/src/server.py"],
       "cwd": "/full/path/to/memory-journal-mcp",
@@ -420,7 +420,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "memory-journal-mcp"
     }
   }
@@ -432,7 +432,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "docker",
       "args": [
         "run", "--rm", "-i",
@@ -467,3 +467,4 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ---
 
 **Next:** Learn about [Tools](Tools) or check [Installation](Installation).
+

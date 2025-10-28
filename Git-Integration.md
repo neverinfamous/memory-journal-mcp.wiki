@@ -536,3 +536,4 @@ Include commit hashes in entry content when relevant.
 
 **Next:** Explore [Semantic Search](Semantic-Search) or [Examples](Examples).
 
+

@@ -110,9 +110,19 @@ project-milestone-tracker({
 ### 5. Project Timeline Resource
 Live activity feed combining journal entries and GitHub Project events.
 
-**Resource URI:** `memory://projects/{project_number}/timeline`
+**Resource URI:** `memory://projects/{identifier}/timeline`
 
-**Example:** `memory://projects/1/timeline`
+**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier. MCP clients may prefix server names (e.g., Cursor adds `user-`).
+
+**Three access formats:**
+```javascript
+// After listing resources and getting exact server identifier:
+memory://projects/1/timeline                    // By project number
+memory://projects/memory-journal-mcp/timeline   // By project name (current name from GitHub)
+memory://projects/neverinfamous/user/1/timeline // By owner/type/number
+```
+
+**Note:** Project names are looked up from the current GitHub context. Old journal entries may contain historical project names in their stored context, but the resource always uses the current project name.
 
 **Returns:**
 - Chronological Markdown timeline
@@ -183,9 +193,9 @@ get_cross_project_insights({
   min_entries: 5
 })
 
-// Access project timelines
+// Access project timelines (by number or name)
 memory://projects/1/timeline
-memory://projects/2/timeline
+memory://projects/memory-journal-mcp/timeline
 ```
 
 ## 🔧 Configuration
@@ -238,4 +248,5 @@ $env:GITHUB_TOKEN="your_github_personal_access_token"
 - ✅ Implemented smart caching system
 - ✅ Database schema update (cache table)
 - ✅ Fully backward compatible
+
 

@@ -63,7 +63,7 @@ Add to your `~/.cursor/mcp.json` (or equivalent for your MCP client):
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "memory-journal-mcp"
     }
   }
@@ -126,7 +126,7 @@ Add to your `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "docker",
       "args": [
         "run", "--rm", "-i",
@@ -210,7 +210,7 @@ Add to your `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "python",
       "args": ["/full/path/to/memory-journal-mcp/src/server.py"]
     }
@@ -249,7 +249,9 @@ You should see: `✅ Minimal entry created #1`
 The server should provide:
 - **16 Tools**: create_entry, search_entries, semantic_search, etc.
 - **10 Prompts**: get-context-bundle, prepare-standup, project-status-summary, etc.
-- **5 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{number}/timeline
+- **5 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{identifier}/timeline (supports number or name)
+
+**Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output.
 
 ---
 
@@ -343,4 +345,5 @@ If `semantic_search` tool is missing:
 ---
 
 **Need Help?** Open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+
 

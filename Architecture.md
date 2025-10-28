@@ -857,3 +857,4 @@ Planned enhancements:
 **Next:** Check out [Schema](Schema) or [Performance](Performance) pages.
 
 **Learn More:** See the complete [REFACTORING_SUMMARY.md](https://github.com/neverinfamous/memory-journal-mcp/blob/main/REFACTORING_SUMMARY.md) in the repository.
+

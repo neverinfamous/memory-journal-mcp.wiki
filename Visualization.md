@@ -165,10 +165,27 @@ visualize_relationships()
 
 Access a live relationship graph as an MCP resource.
 
+### Discovering Resources
+
+**Important:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier:
+
+```javascript
+// ✅ CORRECT - Discovers actual server name
+list_mcp_resources()
+
+// Then use exact identifier from output
+fetch_mcp_resource({
+  server: "user-memory-journal-mcp",  // Exact name from list output
+  uri: "memory://graph/recent"
+})
+```
+
+MCP clients like Cursor may prefix your config name (e.g., `memory-journal-mcp` becomes `user-memory-journal-mcp`).
+
 ### Usage
 
 ```javascript
-// Access the resource
+// Access the resource URI
 memory://graph/recent
 ```
 
@@ -537,3 +554,4 @@ Planned improvements to visualization:
 ---
 
 **Next:** Explore [Examples](Examples) or learn about [Entry Relationships](Relationships).
+

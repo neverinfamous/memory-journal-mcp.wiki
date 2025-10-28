@@ -507,3 +507,4 @@ All advanced GitHub Projects features are already available! See:
 - [GitHub CLI Authentication](https://cli.github.com/manual/gh_auth_login)
 - [Issue #15 - GitHub Projects Integration](https://github.com/neverinfamous/memory-journal-mcp/issues/15)
 
+

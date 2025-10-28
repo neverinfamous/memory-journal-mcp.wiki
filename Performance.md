@@ -528,3 +528,4 @@ PRAGMA integrity_check;
 ---
 
 **Next:** Check [Architecture](Architecture) or [Security](Security).
+

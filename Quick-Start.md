@@ -25,7 +25,7 @@ Add to `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "memory-journal-mcp"
     }
   }
@@ -36,7 +36,7 @@ Add to `~/.cursor/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "memory-journal": {
+    "memory-journal-mcp": {
       "command": "docker",
       "args": [
         "run", "--rm", "-i",
@@ -352,4 +352,5 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 ---
 
 **Questions?** Check the [Examples](Examples) page or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+
 
