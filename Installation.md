@@ -145,7 +145,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 15 tools, 8 prompts, and 3 resources.
+The server should start in ~2-3 seconds and show 16 tools, 13 prompts, and 8 resources.
 
 ### Docker Configuration Options
 
@@ -247,9 +247,9 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Tools
 
 The server should provide:
-- **16 Tools**: create_entry, search_entries, semantic_search, etc.
-- **10 Prompts**: get-context-bundle, prepare-standup, project-status-summary, etc.
-- **5 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{identifier}/timeline (supports number or name)
+- **16 Tools**: create_entry, search_entries, semantic_search, link_entries, etc.
+- **13 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, etc.
+- **8 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline
 
 **Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output.
 
@@ -307,7 +307,7 @@ If `semantic_search` tool is missing:
 
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 15 tools
+- **[Tools Reference](Tools)** - Explore all 16 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---
