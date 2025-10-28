@@ -1,4 +1,4 @@
-# Phase 3: Organization Support
+# Organization Support
 
 **Last Updated:** October 26, 2025  
 **Version:** v1.2.0  
@@ -6,7 +6,14 @@
 
 ## Overview
 
-Phase 3 extends Memory Journal MCP Server with full support for **organization-level GitHub Projects**, enabling team collaboration and enterprise use cases. All Phase 2 advanced features work seamlessly with both user and organization projects.
+Organization support extends Memory Journal with **organization-level GitHub Projects**, enabling AI context management for team collaboration and enterprise development.
+
+**Why This Matters for Teams:** In team environments, project context is often fragmented across multiple developers' work. Organization-level integration enables:
+- **Shared project memory** across team members
+- **Cross-developer context** understanding what teammates are working on
+- **Enterprise visibility** for project managers overseeing multiple teams
+
+All advanced GitHub Projects features work seamlessly with both user and organization projects.
 
 ## 🏢 Key Features
 
@@ -20,15 +27,15 @@ Phase 3 extends Memory Journal MCP Server with full support for **organization-l
 - Queries both user AND organization projects automatically
 - Prioritizes org projects for org repos, user projects for personal repos
 - Returns structured context with separate `user_projects` and `org_projects` arrays
-- Leverages Phase 2 smart caching (1hr TTL for projects)
+- Leverages advanced smart caching (1hr TTL for projects)
 
 ### Organization Project Analytics
-- All Phase 2 features work identically for org projects:
+- All advanced features work identically for org projects:
   - **Cross-Project Insights** - Analyze patterns across user + org projects
   - **Status Summaries** - Comprehensive reports for org project teams
   - **Milestone Tracking** - Track org-level milestones and team velocity
   - **Project Timelines** - Combined journal + GitHub activity feeds
-- Smart caching reduces API calls by 80%+ (same as Phase 2)
+- Smart caching reduces API calls by 80%+ (same as user projects)
 
 ### Separate Token Support
 - Optional `GITHUB_ORG_TOKEN` environment variable for org-specific permissions
@@ -234,9 +241,9 @@ Combine and prioritize based on owner type
 }
 ```
 
-## 📊 Context Structure (Phase 3)
+## 📊 Context Structure (Organization Support)
 
-### Before Phase 3 (Phase 1/2)
+### Before Organization Support (v1.2.0 base)
 ```json
 {
   "github_projects": [
@@ -245,7 +252,7 @@ Combine and prioritize based on owner type
 }
 ```
 
-### After Phase 3 (Backward Compatible)
+### With Organization Support (Backward Compatible)
 ```json
 {
   "github_projects": {
@@ -269,7 +276,7 @@ Combine and prioritize based on owner type
 }
 ```
 
-**Note:** The old Phase 1 format is still supported for backward compatibility. Auto-population logic handles both formats seamlessly.
+**Note:** The basic format is still supported for backward compatibility. Auto-population logic handles both formats seamlessly.
 
 ## 🚀 Performance & Caching
 
@@ -279,7 +286,7 @@ Combine and prioritize based on owner type
 |-------------------|-----|---------|
 | `owner_type:{owner}` | 24 hours | Owner type detection (new) |
 | `projects:org:{org}` | 1 hour | Org project list (new) |
-| `projects:user:{user}` | 1 hour | User project list (Phase 2) |
+| `projects:user:{user}` | 1 hour | User project list (v1.2.0) |
 | `project_details:{org}:{number}` | 1 hour | Project metadata |
 | `project_items_full:{org}:{number}:{limit}` | 15 minutes | Project items |
 | `milestones:{owner}:{repo}` | 1 hour | Repository milestones |
@@ -288,11 +295,11 @@ Combine and prioritize based on owner type
 - **Owner type detection**: 1 API call per owner (cached 24hr)
 - **Org project lookup**: 1 API call per org (cached 1hr)
 - **80%+ API reduction** via smart caching
-- **Zero performance degradation** vs Phase 2
+- **Zero performance degradation** vs base v1.2.0
 
 ### Cache Hit Rates
 - Owner type: 95%+ (rarely changes)
-- Org projects: 75-85% (same as Phase 2 user projects)
+- Org projects: 75-85% (same as user projects)
 - Project details: 80-90%
 - Project items: 70-80%
 
@@ -349,8 +356,6 @@ get_cross_project_insights({...})
 
 ## ✅ Backward Compatibility
 
-### Phase 1 & 2 Compatibility
-
 ✅ **All existing entries work unchanged**  
 ✅ **Old context format still supported**  
 ✅ **No database migration required**  
@@ -361,7 +366,7 @@ get_cross_project_insights({...})
 
 **No action required for existing users!**
 
-Phase 3 is 100% backward compatible. If you don't use organization projects:
+Organization support is 100% backward compatible. If you don't use organization projects:
 - Everything continues working exactly as before
 - No configuration changes needed
 - No performance impact
@@ -403,24 +408,24 @@ Phase 3 is 100% backward compatible. If you don't use organization projects:
 
 ### Old Format Breaking
 
-**Problem:** Legacy entries not working with Phase 3
+**Problem:** Legacy entries not working with organization support
 
 **Solutions:**
-1. This shouldn't happen! Phase 3 maintains full backward compatibility
+1. This shouldn't happen! Organization support maintains full backward compatibility
 2. If you encounter issues, please report at: https://github.com/neverinfamous/memory-journal-mcp/issues
 3. Include entry ID and error message in report
 
 ## 📚 Related Documentation
 
-- [GitHub Projects Integration (Phase 1)](GitHub-Projects-Integration.md)
-- [Phase 2: Advanced Projects](Phase-2-Advanced-Projects.md)
+- [GitHub Projects Integration](GitHub-Projects-Integration.md)
+- [Advanced GitHub Projects](Phase-2-Advanced-Projects.md)
 - [Configuration Guide](Configuration.md)
 - [Tools Reference](Tools.md)
 - [Security Best Practices](Security.md)
 
 ## 🔗 API Reference
 
-### New Methods (Phase 3)
+### New Methods (Organization Support)
 
 **`detect_owner_type(owner: str) -> str`**
 - Determines if owner is 'user' or 'org'
@@ -430,9 +435,9 @@ Phase 3 is 100% backward compatible. If you don't use organization projects:
 **`get_projects(owner: str, owner_type: str = 'user') -> List[Dict]`**
 - Unified method for user and org project lookup
 - Replaces and wraps `get_user_projects()`
-- Supports Phase 2 caching
+- Supports smart caching
 
-### Enhanced Methods (Phase 3)
+### Enhanced Methods (Organization Support)
 
 **`get_project_details(owner, number, owner_type='user')`**
 - Now supports org projects via owner_type parameter
@@ -449,7 +454,7 @@ Phase 3 is 100% backward compatible. If you don't use organization projects:
 - `project_owner` (optional) - Explicit owner name
 - `project_owner_type` (optional) - 'user' or 'org'
 
-**Phase 2 Prompts:**
+**Advanced Prompts:**
 - `project-status-summary` - Add `owner` and `owner_type` parameters
 - `project-milestone-tracker` - Add `owner` and `owner_type` parameters
 
@@ -461,16 +466,16 @@ Phase 3 is 100% backward compatible. If you don't use organization projects:
 ✅ Generate org project status summaries  
 ✅ Graceful degradation with insufficient permissions  
 ✅ Zero breaking changes for user-only workflows  
-✅ All Phase 2 features work with org projects  
+✅ All advanced features work with org projects  
 ✅ Cache performance maintained (80%+ API reduction)  
 ✅ FTS5 search works with org names (hyphens, special chars)  
 ✅ Complete documentation for org setup  
 
 ---
 
-**Phase 3 Status:** ✅ **Production/Stable** - Ready for enterprise use
+**Organization Support Status:** ✅ **Production/Stable** - Ready for enterprise use
 
 **Estimated Setup Time:** 2 minutes (add org token to env)
 
-**Compatibility:** 100% backward compatible with Phase 1 & 2
+**Compatibility:** 100% backward compatible with all v1.2.0 features
 

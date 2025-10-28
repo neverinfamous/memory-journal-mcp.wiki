@@ -1,19 +1,26 @@
-# Git Integration
+# Git Integration - Critical for AI Context Continuity
 
-Auto-capture Git and GitHub context with journal entries.
+Auto-capture Git and GitHub context with every entry, enabling AI to understand the temporal and spatial context of your work.
 
 ---
 
 ## Overview
 
-Memory Journal automatically captures Git context when creating entries, providing:
-- Repository information
-- Current branch
-- Latest commit
-- GitHub issues (optional)
-- Working directory
+Memory Journal automatically captures Git/GitHub state when creating entries, providing **critical context** for AI to understand:
+- **Which repository** and **branch** work was done in
+- **What commit** was current at the time
+- **What issues** were being addressed
+- **Where** in the codebase you were working
 
-This context helps you remember **where** and **when** work was done.
+**Why This Matters for AI:**
+
+Without Git context, AI sees entries as isolated notes with no connection to your actual codebase state. With Git context, AI understands:
+
+- **"This decision was made on the feature/auth branch"** (context about what you were building)
+- **"This was right after commit abc123"** (temporal sequencing of work)
+- **"This relates to GitHub issue #45"** (connects to broader project goals)
+
+This transforms disconnected notes into a **spatiotemporal knowledge graph** of your development work.
 
 ---
 

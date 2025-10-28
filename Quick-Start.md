@@ -60,9 +60,9 @@ The server should show green/connected with:
 
 ```javascript
 create_entry({
-  content: "Just set up Memory Journal! Excited to track my development work with automatic Git context.",
+  content: "Set up Memory Journal for project context management. Now AI can access complete project history across all threads.",
   entry_type: "milestone",
-  tags: ["setup", "journal", "productivity"],
+  tags: ["setup", "context-management", "ai-assistant"],
   is_personal: false
 })
 ```
@@ -97,34 +97,35 @@ Snippet: Just set up Memory **Journal**! Excited to track my development work...
 
 ## Common First Tasks
 
-### Log a Technical Achievement
+### Log a Technical Decision (Critical for AI Context)
 
 ```javascript
 create_entry({
-  content: "Fixed the memory leak in the caching layer. Root cause was unclosed database connections in the connection pool.",
-  entry_type: "technical_achievement",
-  tags: ["bug-fix", "performance", "database"],
-  significance_type: "technical_breakthrough"
+  content: "Decided to use Redis for session caching instead of in-memory store. Rationale: Better scalability for multi-instance deployment. Considered memcached but Redis provides persistence we need for disaster recovery.",
+  entry_type: "development_note",
+  tags: ["architecture", "caching", "decision"],
+  significance_type: "technical_decision"
 })
 ```
 
-### Link Related Entries
+### Build Knowledge Graphs (Connect Related Work)
 
 ```javascript
-// Create a follow-up entry
+// Document the implementation
 create_entry({
-  content: "Added connection pool monitoring to prevent future memory leaks",
-  entry_type: "enhancement",
-  tags: ["monitoring", "database"]
+  content: "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
+  entry_type: "technical_achievement",
+  tags: ["caching", "redis", "implementation"]
 })
 // Returns: Entry #3
 
-// Link the enhancement to the original fix
+// Link implementation to original decision (builds context chain)
 link_entries({
-  from_entry_id: 3,
-  to_entry_id: 2,
-  relationship_type: "evolves_from"
+  from_entry_id: 3,  // Implementation
+  to_entry_id: 2,    // Original decision
+  relationship_type: "implements"
 })
+// Now AI can trace: Decision → Implementation → Results
 ```
 
 ### Visualize Your Work
@@ -293,14 +294,15 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ## Tips for Success
 
-### Entry Types to Use
+### Entry Types for AI Context Management
 
-- **`personal_reflection`** - Thoughts, learning, growth
-- **`technical_achievement`** - Breakthroughs, wins
-- **`development_note`** - Work in progress, decisions
-- **`milestone`** - Project milestones, releases
-- **`enhancement`** - Improvements, optimizations
-- **`bug_fix`** - Bug resolutions
+- **`development_note`** - Technical decisions, architecture choices (MOST IMPORTANT for AI context)
+- **`technical_achievement`** - Implementations, breakthroughs
+- **`milestone`** - Project milestones, releases, version completions
+- **`bug_fix`** - Bug resolutions with root cause analysis
+- **`enhancement`** - Improvements, optimizations, refactorings
+- **`technical_note`** - API documentation, integration notes
+- **`personal_reflection`** - Learning insights, retrospectives (optional)
 
 ### Tagging Strategy
 
@@ -322,14 +324,15 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 - **`evolves_from`** - Iteration or improvement
 - **`response_to`** - Reply or follow-up
 
-### Auto-Context Capture
+### Auto-Context Capture (Critical for AI Context)
 
-Set `auto_context: true` (default) to automatically capture:
-- Git repository name and path
-- Current branch
-- Latest commit (hash + message)
-- GitHub issues (if `gh` CLI installed)
-- Working directory
+Set `auto_context: true` (default) to automatically capture Git/GitHub state with every entry:
+- **Repository context** - Repo name, path, working directory
+- **Branch information** - Current branch (e.g., `feature/redis-caching`)
+- **Commit details** - Latest commit hash and message
+- **GitHub integration** - Open issues, PR status (if `gh` CLI installed)
+
+**Why this matters:** AI can understand WHEN and WHERE work happened, making context reconstruction much more accurate across fragmented threads.
 
 ---
 

@@ -1,60 +1,86 @@
 # Examples & Tutorials
 
-Real-world usage patterns and complete workflows for Memory Journal MCP Server.
+Real-world usage patterns for managing project context in AI-assisted development workflows.
+
+---
+
+## AI-Assisted Development Workflow
+
+### Thread Context Problem
+
+**Without Memory Journal:**
+- Thread 1: Design API structure
+- Thread 2 (next day): AI has no memory of yesterday's design decisions
+- Thread 3 (next week): AI suggests approaches you already rejected
+- Result: Repeated explanations, lost context, inefficient development
+
+**With Memory Journal:**
+- Thread 1: Design API → logged in Memory Journal
+- Thread 2: AI queries journal → "Based on your Oct 15 design decision..."
+- Thread 3: AI finds related entries → shows complete evolution of the implementation
+- Result: Context continuity, informed suggestions, efficient iteration
 
 ---
 
 ## Daily Development Workflow
 
-### Morning: Start Your Day
+### Morning: Resume Context (After Thread Breaks)
 
-**1. Review yesterday's work:**
+**1. Provide AI with yesterday's context:**
 ```
-/prepare-standup days_back:1
+Use the prepare-standup prompt to show me what I worked on yesterday
 ```
+AI now has: Your recent work, decisions made, blockers encountered
 
-**2. Check recent context:**
+**2. Get full project state for AI:**
+```
+Use the get-context-bundle prompt to show current project status
+```
+AI receives: Git branch, recent commits, open issues, project state
+
+**3. Query specific past decisions:**
 ```javascript
-get_recent_entries({ limit: 5, is_personal: false })
-```
-
-**3. Get project state:**
-```
-/get-context-bundle
-```
-
-### During the Day: Log Your Work
-
-**Log a bug fix:**
-```javascript
-create_entry({
-  content: "Fixed memory leak in connection pool. Root cause: unclosed connections in error handling path. Added proper cleanup in finally blocks.",
-  entry_type: "bug_fix",
-  tags: ["database", "memory-leak", "bug-fix"],
-  is_personal: false
+search_entries({ 
+  query: "authentication decision", 
+  tags: ["architecture"]
 })
 ```
+AI can reference: Why you chose JWT, what you considered, implementation status
 
-**Document a technical decision:**
+### During the Day: Capture Context for Future AI Threads
+
+**Document architectural decisions (CRITICAL for AI context):**
 ```javascript
 create_entry({
-  content: "Decided to use lazy loading for ML dependencies instead of optional imports. Rationale: Better UX (instant startup), graceful degradation, no code duplication.",
+  content: "Architecture Decision: Using PostgreSQL for primary datastore instead of MongoDB. Reasoning: Need ACID guarantees for financial transactions, strong typing helps prevent bugs. Considered MongoDB for flexibility but transaction support is immature. Performance testing shows PostgreSQL handles our 10k TPS requirement with room to grow.",
   entry_type: "development_note",
-  tags: ["architecture", "performance", "decision"],
+  tags: ["architecture", "database", "decision", "postgresql"],
+  significance_type: "technical_decision",
+  is_personal: false
+})
+```
+**Why this matters:** Any future AI thread can query this decision, understand the rationale, and make informed suggestions.
+
+**Log implementation progress:**
+```javascript
+create_entry({
+  content: "Implemented PostgreSQL connection pooling with pgBouncer. Configuration: pool_size=20, max_overflow=10, timeout=30s. Load testing shows linear scaling to 50k connections.",
+  entry_type: "technical_achievement",
+  tags: ["postgresql", "implementation", "performance"],
   is_personal: false
 })
 ```
 
-**Celebrate a breakthrough:**
+**Capture what didn't work (prevents AI from suggesting failed approaches):**
 ```javascript
 create_entry({
-  content: "Achieved 10x startup performance improvement! Lazy loading reduced init time from 14s to 2-3s. Users will love this.",
-  entry_type: "technical_achievement",
-  tags: ["performance", "optimization", "ml"],
-  significance_type: "technical_breakthrough",
+  content: "Attempted MongoDB with multi-document transactions but hit performance issues at scale. Transaction overhead added 200ms latency - unacceptable for our use case. Rolled back to PostgreSQL approach.",
+  entry_type: "technical_note",
+  tags: ["mongodb", "failed-approach", "performance"],
   is_personal: false
 })
 ```
+**Why this matters:** AI won't waste time suggesting MongoDB when it can see you already tried and rejected it.
 
 ### End of Day: Reflect and Plan
 

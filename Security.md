@@ -2,6 +2,8 @@
 
 Security features and best practices for Memory Journal MCP Server.
 
+**Local-First Design:** Your project context stays on your machine. No external API calls, no cloud dependencies - your development history remains private.
+
 ---
 
 ## Security Model

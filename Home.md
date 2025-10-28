@@ -1,6 +1,11 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v1.2.2!
+Welcome to the complete documentation for Memory Journal MCP Server v2.0.0!
+
+**✨ New in v2.0.0**: 
+- Complete internal refactoring with 30 modular files (96% reduction in main file size) for improved maintainability
+- Git-based team collaboration - Share specific entries with your team while maintaining privacy
+- 100% backward compatibility maintained!
 
 ## 🚀 Quick Navigation
 
@@ -24,9 +29,10 @@ Welcome to the complete documentation for Memory Journal MCP Server v1.2.2!
 
 ### Advanced Topics
 - **[Git Integration](Git-Integration)** - Auto-context capture
-- **[GitHub Projects Integration](GitHub-Projects-Integration)** - Phase 1 foundation
-- **[Phase 2: Advanced Projects](Phase-2-Advanced-Projects)** - Analytics & tracking
-- **[Phase 3: Organization Support](Phase-3-Organization-Support)** - Team collaboration (NEW)
+- **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
+- **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - v1.2.0 analytics & tracking
+- **[Organization Support](Phase-3-Organization-Support)** - v1.2.0 team collaboration
+- **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing (NEW)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
 - **[Data Export](Export)** - JSON and Markdown formats
@@ -35,7 +41,9 @@ Welcome to the complete documentation for Memory Journal MCP Server v1.2.2!
 
 ## ✨ What is Memory Journal?
 
-Memory Journal is an MCP server that captures your development work as structured journal entries with automatic project context. Think of it as a scrapbook for your projects that understands Git, GitHub issues, and the relationships between your work.
+Memory Journal is a **project context management system** designed to solve the fragmented AI context problem in large-scale development. When working with AI assistance across multiple threads and sessions, context is constantly lost. Memory Journal maintains a persistent, searchable knowledge graph of your project work, decisions, and progress - ensuring every AI conversation has access to your complete development history.
+
+**Think of it as:** Long-term memory for AI-assisted development, bridging the gap between disconnected threads and enabling context continuity across your entire project lifecycle.
 
 ### Key Features
 
@@ -78,29 +86,29 @@ Memory Journal is an MCP server that captures your development work as structure
 
 ## 🎯 Common Use Cases
 
-### Daily Development Work
-- Log technical achievements and breakthroughs
-- Track bug fixes and debugging sessions
-- Document architecture decisions
-- Capture "aha!" moments
+### AI-Assisted Development (Primary Use Case)
+- **Context Continuity** - Provide AI with complete project history across threads
+- **Decision Recall** - Query past architectural decisions and their rationale
+- **Pattern Recognition** - Find similar problems and solutions from earlier work
+- **Progress Tracking** - Show AI your project timeline and current status
 
-### Team Collaboration
-- Prepare daily standups from recent entries
-- Generate sprint retrospectives
-- Share context bundles with teammates
-- Track project milestones
+### Development Teams & Project Management
+- **Thread Handoffs** - Transfer context between team members working with AI
+- **Sprint Planning** - Generate comprehensive project status from accumulated history
+- **Milestone Tracking** - Monitor progress across fragmented work sessions
+- **Knowledge Retention** - Build institutional memory as team composition changes
 
-### Personal Growth
-- Reflect on learning and growth
-- Track career milestones
-- Document thought processes
-- Build a knowledge base
+### Solo Developers
+- **Context Recovery** - Resume work after breaks with full project context
+- **Architecture Documentation** - Maintain living record of technical decisions
+- **Progress Visualization** - See how implementations evolve from initial designs
+- **Debugging History** - Track what you've tried when troubleshooting
 
-### Project Management
-- Link related work items
-- Visualize project dependencies
-- Track goal progress
-- Generate weekly summaries
+### Cross-Project Work
+- **Multi-Project Context** - Maintain separate knowledge graphs per project
+- **Pattern Transfer** - Find solutions from one project applicable to another
+- **Time Allocation** - Analyze where development effort is concentrated
+- **Team Coordination** - Share project context across organizational boundaries
 
 ---
 

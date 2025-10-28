@@ -1,12 +1,20 @@
-# Semantic Search
+# Semantic Search - Conceptual Context Discovery
 
-ML-powered similarity search to find conceptually related entries.
+ML-powered similarity search enabling AI to find conceptually related work even when exact keywords don't match.
+
+**Primary Use Case:** Find past decisions and implementations by **concept** rather than exact wording - critical when you can't remember the exact terms you used.
 
 ---
 
 ## Overview
 
-Semantic search finds entries based on **meaning**, not just keywords. It uses machine learning to understand the concepts in your entries and find similar ones, even if they use different words.
+Semantic search finds entries based on **meaning**, not just keywords. This is **essential for AI context management** because:
+
+- **You may not remember exact wording** from past decisions
+- **AI needs conceptual connections** beyond keyword matches
+- **Related work may use different terminology** across time periods
+
+The system uses machine learning embeddings to understand concepts in your entries and find semantically similar ones, even if they use completely different words.
 
 **Example:**
 - Query: "improving application startup time"

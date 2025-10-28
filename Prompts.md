@@ -1,6 +1,8 @@
 # Prompts Guide
 
-Complete guide to all 10 interactive workflow prompts available in Memory Journal v1.2.2.
+Complete guide to all 10 interactive workflow prompts available in Memory Journal v2.0.0.
+
+These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
 Prompts are accessed through your MCP client's prompt palette (type `/` in Cursor).
 
@@ -10,15 +12,18 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `get-context-bundle`
 
-Get current project context as structured JSON for the AI assistant.
+**PRIMARY USE FOR AI THREADS:** Load complete project state into AI's context at the start of any new conversation.
+
+Get current project context as structured JSON including Git state, recent commits, open issues, and working directory.
 
 **Arguments:**
 - `include_git` (optional, default: `true`): Include Git repository information
 
-**When to Use:**
-- Starting a new chat about a project
-- Providing project context to an AI assistant
-- Debugging with full environment details
+**When to Use (CRITICAL for AI context continuity):**
+- **Starting ANY new AI thread** about the project (gives AI full current state)
+- **Resuming work** after a break (AI sees what branch you're on, recent commits)
+- **Context handoffs** between team members (share complete project snapshot)
+- **Debugging sessions** (AI has full environment details)
 
 **Example Usage:**
 ```
@@ -60,16 +65,19 @@ Get current project context as structured JSON for the AI assistant.
 
 ### `get-recent-entries`
 
-Get formatted display of recent journal entries.
+**PRIMARY USE FOR AI THREADS:** Show AI what you've been working on recently, providing immediate context for new conversations.
+
+Get formatted display of recent project entries with full content, tags, and metadata.
 
 **Arguments:**
 - `count` (optional, default: `5`): Number of entries to retrieve
 - `personal_only` (optional, default: `false`): Only show personal entries
 
-**When to Use:**
-- Quick review of recent work
-- Starting a new chat with recent context
-- Checking what you've logged recently
+**When to Use (Essential for thread continuity):**
+- **Starting new AI threads** (AI sees your recent work immediately)
+- **Daily context loading** (give AI yesterday's + today's work)
+- **Status updates** (show AI what's been accomplished)
+- **Resume after breaks** (AI learns what happened while you were away)
 
 **Example Usage:**
 ```

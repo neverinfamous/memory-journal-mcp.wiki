@@ -1,6 +1,8 @@
 # Tools Reference
 
-Complete guide to all 16 MCP tools available in Memory Journal v1.2.2.
+Complete guide to all 16 MCP tools available in Memory Journal v2.0.0.
+
+These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 ---
 
@@ -8,7 +10,9 @@ Complete guide to all 16 MCP tools available in Memory Journal v1.2.2.
 
 ### `create_entry`
 
-Create a new journal entry with automatic context capture.
+Create a new project context entry with automatic Git/GitHub state capture.
+
+**Primary Use:** Document technical decisions, implementations, and project progress so future AI threads have complete context.
 
 **Parameters:**
 - `content` (required, string): Entry content (max 50KB)
@@ -17,18 +21,21 @@ Create a new journal entry with automatic context capture.
 - `tags` (optional, array): List of tag names
 - `significance_type` (optional, string): Mark as significant
 - `auto_context` (optional, boolean): Capture Git context (default: `true`)
+- `share_with_team` (optional, boolean): Share entry with team via Git (default: `false`) - **NEW in v2.0.0**
 
-**Example:**
+**Example (Documenting a Technical Decision):**
 ```javascript
 create_entry({
-  content: "Implemented lazy loading for ML dependencies - startup time improved from 14s to 2s!",
-  entry_type: "technical_achievement",
+  content: "Architecture Decision: Switched to event-driven architecture for order processing. Rationale: Need to decouple services for independent scaling. Considered microservices but overhead too high for current team size. Using RabbitMQ for message queue with 3-retry policy.",
+  entry_type: "development_note",
   is_personal: false,
-  tags: ["performance", "optimization", "ml"],
-  significance_type: "technical_breakthrough",
-  auto_context: true
+  tags: ["architecture", "event-driven", "decision", "rabbitmq"],
+  significance_type: "technical_decision",
+  auto_context: true  // Captures current Git branch, commit, repo state
 })
 ```
+
+**Why this example:** Future AI threads can query this decision, understand why you chose event-driven architecture, what you considered, and the implementation details.
 
 **Output:**
 ```
@@ -37,6 +44,30 @@ Type: technical_achievement
 Personal: False
 Tags: performance, optimization, ml
 ```
+
+**Team Collaboration (v2.0.0):**
+
+Share entries with your team by setting `share_with_team: true`:
+
+```javascript
+create_entry({
+  content: "Implemented Git-based team collaboration - entries can be shared via .memory-journal-team.db",
+  entry_type: "technical_achievement",
+  tags: ["team", "collaboration", "git"],
+  share_with_team: true  // ← Copies entry to team database
+})
+```
+
+**Output with sharing:**
+```
+✅ Created journal entry #43
+Type: technical_achievement
+Personal: false
+Tags: team, collaboration, git
+🔗 Entry shared with team (copied to .memory-journal-team.db)
+```
+
+See **[Team Collaboration](Team-Collaboration)** for complete documentation on Git-based entry sharing.
 
 **Entry Types:**
 - `personal_reflection` - Personal thoughts and reflections

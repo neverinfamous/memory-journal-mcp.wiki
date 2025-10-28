@@ -1,6 +1,6 @@
-# Entry Relationships
+# Entry Relationships - Building Knowledge Graphs for AI Context
 
-Build a knowledge graph by linking journal entries with typed relationships.
+Build a knowledge graph by linking project entries with typed relationships, enabling AI to understand how your work connects and evolves.
 
 **New in v1.1.3!** 🔗
 
@@ -8,7 +8,16 @@ Build a knowledge graph by linking journal entries with typed relationships.
 
 ## Overview
 
-Entry relationships let you connect related journal entries to build a knowledge graph of your work. Track how ideas evolve, link implementations to specs, and document dependencies between entries.
+Entry relationships are **critical for AI context management**. By linking related entries (design → implementation → testing), you create a knowledge graph that AI can traverse to understand:
+
+- **Decision chains** - Why you made certain choices and their outcomes
+- **Implementation history** - How features evolved from concept to production
+- **Failed approaches** - What you tried that didn't work (prevents repeated mistakes)
+- **Dependencies** - How different parts of your project connect
+
+**Without relationships:** AI sees isolated entries with no connection between design decisions and implementations.
+
+**With relationships:** AI traces complete context chains: "Design decision" → "Implementation" → "Bug fix" → "Optimization"
 
 ---
 
@@ -73,10 +82,12 @@ link_entries({
 
 **Implementation of a specification, plan, or design.**
 
+**CRITICAL for AI context:** This relationship type connects architectural decisions to their implementations, enabling AI to understand both the "why" and the "how".
+
 **Use when:**
-- Code implements a spec
-- Feature implements a design
-- Solution implements a plan
+- Code implements a design decision
+- Feature implements a specification
+- Solution implements an architectural plan
 
 **Example:**
 ```javascript

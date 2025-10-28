@@ -1,16 +1,18 @@
 # Search Guide
 
-Complete guide to the triple search system in Memory Journal.
+Complete guide to the triple search system for querying project context and providing AI with historical decisions.
 
 ---
 
 ## Triple Search System
 
-Memory Journal provides three complementary search methods:
+Memory Journal provides three complementary search methods designed to help AI find relevant context across your project history:
 
-1. **Full-Text Search** - SQLite FTS5 with highlighting
-2. **Date Range Search** - Time-based filtering with tags
-3. **Semantic Search** - ML-powered similarity (optional)
+1. **Full-Text Search** - Find exact keywords (e.g., "Redis caching decision")
+2. **Date Range Search** - Find context from specific time periods (e.g., "what did we decide in Q3?")
+3. **Semantic Search** - Find conceptually similar work (e.g., find "authentication" when searching for "user login")
+
+**Why This Matters for AI:** Different types of questions need different search approaches. Combined, these three methods ensure AI can always find relevant context, regardless of how you phrase the query.
 
 ---
 
@@ -18,12 +20,14 @@ Memory Journal provides three complementary search methods:
 
 ### `search_entries` Tool
 
-Fast keyword-based search with result highlighting.
+Fast keyword-based search with result highlighting - **use this when you know the exact terms** in past decisions or implementations.
 
-**Basic Usage:**
+**Primary AI Use Case:** Find specific technical decisions, architecture choices, or implementation details by exact keywords.
+
+**Basic Usage (Finding Past Decisions):**
 ```javascript
 search_entries({
-  query: "performance optimization",
+  query: "PostgreSQL decision",  // Find that database architecture decision
   limit: 10
 })
 ```

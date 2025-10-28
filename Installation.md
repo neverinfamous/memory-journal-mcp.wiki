@@ -1,12 +1,21 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v1.2.2.
+Complete installation instructions for Memory Journal MCP Server v2.0.0 - Project context management for AI-assisted development.
 
 ## Prerequisites
 
 - **MCP Client**: Cursor IDE, Claude Desktop, or any MCP-compatible client
 - **Python 3.10+** (for PyPI installation)
 - **Docker** (for Docker installation)
+
+## Why Install Memory Journal?
+
+If you're working on large projects with AI assistance, you're likely experiencing:
+- **Thread amnesia** - Each AI conversation starts from scratch
+- **Lost decisions** - Architecture choices scattered across disconnected threads
+- **Repeated work** - AI suggests solutions you've already tried
+
+Memory Journal solves this by providing **persistent project memory** that makes every AI conversation informed by your complete development history.
 
 ---
 
@@ -238,9 +247,9 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Tools
 
 The server should provide:
-- **15 Tools**: create_entry, search_entries, semantic_search, etc.
-- **8 Prompts**: get-context-bundle, prepare-standup, etc.
-- **3 Resources**: memory://recent, memory://significant, memory://graph/recent
+- **16 Tools**: create_entry, search_entries, semantic_search, etc.
+- **10 Prompts**: get-context-bundle, prepare-standup, project-status-summary, etc.
+- **5 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{number}/timeline
 
 ---
 

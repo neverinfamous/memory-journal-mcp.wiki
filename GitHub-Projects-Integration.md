@@ -1,10 +1,17 @@
 # GitHub Projects Integration Guide
 
-*Added in v1.2.0 (Phase 1)*
+*Added in v1.2.0*
 
 ## Overview
 
-Memory Journal MCP now seamlessly integrates with GitHub Projects, automatically detecting and linking your journal entries to your active GitHub Projects. This enhances context awareness and helps you track work across projects more effectively.
+Memory Journal integrates with GitHub Projects to provide AI with **project-level context** beyond individual repository state. This enables AI to understand:
+
+- **What projects** you're working on across multiple repositories
+- **What project items** (issues, PRs) are currently active
+- **Project milestones** and sprint goals
+- **Team coordination** through organization-level projects
+
+**Why This Matters for AI:** GitHub Projects represent high-level work organization. By connecting journal entries to projects, AI understands not just *what code* you're writing, but *what business goals* you're working toward.
 
 ## Features
 
@@ -64,14 +71,16 @@ set GITHUB_TOKEN=ghp_your_token_here
 
 **Required Scopes:**
 - `repo` - Access to repositories
-- `project` - Access to GitHub Projects (read)
+- `read:project` or `project` - Access to GitHub Projects v2 (GraphQL API)
 
 **Create a Token:**
 1. Go to GitHub Settings → Developer settings → Personal access tokens → Tokens (classic)
 2. Click "Generate new token (classic)"
-3. Select scopes: `repo` and `project`
+3. Select scopes: `repo` and `project` (includes `read:project`)
 4. Generate and copy the token
 5. Set as environment variable
+
+**Important:** GitHub Projects v2 uses GraphQL API. The old REST API endpoints have been deprecated (return HTTP 410). Ensure your token has `read:project` or `project` scope.
 
 #### Option 2: GitHub CLI Fallback
 
@@ -102,7 +111,7 @@ Create an entry with automatic context capture:
 
 ```javascript
 create_entry({
-  content: "Completed Phase 1 implementation of GitHub Projects integration",
+  content: "Completed initial implementation of GitHub Projects integration (v1.2.0)",
   entry_type: "technical_achievement",
   tags: ["github-projects", "integration"],
   auto_context: true  // Default - includes GitHub Projects info
@@ -235,7 +244,7 @@ When `auto_context` is enabled, the context bundle includes GitHub Projects info
 GitHub Projects integration adds three new columns to the `memory_journal` table:
 
 ```sql
--- GitHub Projects integration (Phase 1)
+-- GitHub Projects integration (v1.2.0)
 project_number INTEGER,        -- GitHub Project number
 project_item_id INTEGER,       -- GitHub Project item ID  
 github_project_url TEXT,       -- Full URL to GitHub Project
@@ -466,20 +475,20 @@ Minimum required scopes for GitHub Projects integration:
 - No sensitive data in API requests
 - Error messages sanitized
 
-## Roadmap
+## Advanced Features (Available Now in v1.2.0)
 
-### Phase 2 (Planned)
+All advanced GitHub Projects features are already available! See:
 
-- **Organization Projects** - Support for org-level projects
+- **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - Cross-project analytics, milestone tracking, status summaries
+- **[Organization Support](Phase-3-Organization-Support)** - Full org-level project integration
+
+## Future Roadmap
+
 - **Advanced Filtering** - Filter by project status, priority, assignee
 - **Bidirectional Sync** - Update project items from journal entries
 - **Project Webhooks** - Real-time updates from GitHub
 - **Custom Fields** - Support for project custom fields
-
-### Phase 3 (Planned)
-
 - **GraphQL API** - More efficient project queries
-- **Project Analytics** - Visualize work distribution across projects
 - **Smart Recommendations** - Suggest project links based on content
 - **Multi-Repository** - Track work across multiple repos in same project
 

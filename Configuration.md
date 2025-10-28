@@ -1,6 +1,6 @@
 # Configuration
 
-Configure Memory Journal MCP Server for your workflow.
+Configure Memory Journal MCP Server for project context management in AI-assisted development workflows.
 
 ---
 
@@ -44,11 +44,17 @@ Edit `~/.cursor/mcp.json`:
   "mcpServers": {
     "memory-journal": {
       "command": "python",
-      "args": ["/full/path/to/memory-journal-mcp/src/server.py"]
+      "args": ["/full/path/to/memory-journal-mcp/src/server.py"],
+      "cwd": "/full/path/to/memory-journal-mcp",
+      "env": {
+        "GITHUB_TOKEN": "your_token_here"
+      }
     }
   }
 }
 ```
+
+**Note:** The `cwd` parameter is required for proper Git context detection. The server will change to the project root directory on startup.
 
 ---
 
@@ -385,6 +391,26 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 - Check database size: `ls -lh ./data/memory_journal.db`
 - Consider archiving old entries
 
+### Windows-Specific Issues
+
+**Git operations hang or timeout:**
+- **Cause:** Git subprocess calls inherit stdin from MCP server's stdio channel
+- **Fixed in:** v2.0.1+ (all subprocess calls use `stdin=DEVNULL`)
+- **Symptom:** Context gathering times out, Git commands never complete
+- **Solution:** Upgrade to latest version
+
+**GitHub Projects return empty arrays:**
+- **Check token scope:** Token must have `read:project` or `project` scope
+- **Verify in Cursor MCP config:** `env.GITHUB_TOKEN` is set correctly
+- **Test token:** Run `gh api graphql -f query='{ viewer { login } }'` to verify
+- **Note:** Old REST API endpoints return HTTP 410 (deprecated)
+
+**Working directory issues:**
+- **Symptom:** Git context shows "Not a Git repository"
+- **Cause:** MCP server not starting in project directory  
+- **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration
+- **Note:** Server automatically changes to project root on startup (v2.0.1+)
+
 ---
 
 ## Configuration Templates
@@ -427,9 +453,11 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-dev": {
       "command": "python",
       "args": ["/path/to/memory-journal-mcp/src/server.py"],
+      "cwd": "/path/to/memory-journal-mcp",
       "env": {
         "DEBUG": "true",
-        "DB_PATH": "/path/to/test.db"
+        "DB_PATH": "/path/to/test.db",
+        "GITHUB_TOKEN": "your_token_here"
       }
     }
   }

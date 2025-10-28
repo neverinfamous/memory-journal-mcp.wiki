@@ -1,12 +1,12 @@
 # Data Export
 
-Export journal entries in JSON or Markdown formats.
+Export project context and development history in JSON or Markdown formats for archival, analysis, or team sharing.
 
 ---
 
 ## Overview
 
-The `export_entries` tool lets you export journal data for:
+The `export_entries` tool lets you export project context for:
 - Backups
 - Reports
 - Sharing

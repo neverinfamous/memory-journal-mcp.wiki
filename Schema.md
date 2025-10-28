@@ -1,6 +1,8 @@
 # Database Schema
 
-Complete reference for Memory Journal's SQLite database schema.
+Complete reference for Memory Journal's SQLite database schema - the persistent storage layer for project context.
+
+**Schema Design:** Optimized for three critical AI context operations: fast entry retrieval, relationship graph traversal, and full-text search.
 
 ---
 

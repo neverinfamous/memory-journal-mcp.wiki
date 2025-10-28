@@ -1,6 +1,6 @@
-# Relationship Visualization
+# Relationship Visualization - Show AI How Work Connects
 
-Generate beautiful Mermaid diagrams to visualize how your journal entries connect.
+Generate Mermaid diagrams to visualize knowledge graphs, enabling AI to see how decisions, implementations, and results connect across your project history.
 
 **New in v1.1.3!** 🎨
 
@@ -8,11 +8,21 @@ Generate beautiful Mermaid diagrams to visualize how your journal entries connec
 
 ## Overview
 
-The visualization feature generates Mermaid diagram syntax showing entry relationships. These diagrams render in:
-- GitHub (README, issues, wiki, PRs)
-- Obsidian
-- Many Markdown viewers
-- MCP clients with Mermaid support
+The visualization feature creates **visual knowledge graphs** showing how your work connects. These diagrams help AI understand:
+
+- **Decision chains** - How architectural choices led to implementations
+- **Evolution paths** - How features evolved from initial design to final form
+- **Dependency networks** - What work depends on what other work
+- **Context relationships** - How different project areas relate
+
+**Why Visualization Matters for AI Context:**
+
+When AI can **see** the relationships between entries (not just read them), it gains deeper understanding of:
+- **Causality** - What decision led to what implementation
+- **Sequence** - What order work happened in
+- **Scope** - How much of the project a decision affects
+
+**Diagrams render in:** GitHub, Obsidian, Markdown viewers, MCP clients with Mermaid support
 
 ---
 
