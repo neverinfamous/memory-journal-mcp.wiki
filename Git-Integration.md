@@ -183,6 +183,80 @@ gh auth login
 
 ---
 
+## GitHub Pull Requests (v2.0.0)
+
+### Auto-Detection & Linking
+
+Memory Journal automatically captures Pull Request context and allows linking entries to PRs.
+
+**Auto-detection:**
+- Detects current PR from your branch
+- Captures PR title, status, and metadata
+- Shows recent open PRs in context
+
+**Manual linking:**
+```javascript
+create_entry({
+  content: "Implemented code review feedback - refactored auth service",
+  entry_type: "development_note",
+  tags: ["code-review", "refactoring", "auth"],
+  pr_number: 456,  // Link to PR #456
+  pr_status: "open"
+})
+```
+
+**Captured PR data:**
+- PR number
+- PR title
+- PR state (draft/open/merged/closed)
+- Linked issues
+- Author, reviewers
+- Creation date
+- File changes
+
+**PR Context Example:**
+
+```json
+{
+  "current_pr": {
+    "number": 21,
+    "title": "GitHub Issues & Pull Requests Integration",
+    "state": "OPEN",
+    "author": "neverinfamous",
+    "created_at": "2025-10-28T10:30:00Z",
+    "draft": false
+  },
+  "github_pull_requests": {
+    "count": 3,
+    "recent_prs": [
+      {
+        "number": 21,
+        "title": "GitHub Issues & Pull Requests Integration",
+        "state": "OPEN"
+      },
+      {
+        "number": 20,
+        "title": "Add semantic search optimization",
+        "state": "MERGED"
+      }
+    ]
+  }
+}
+```
+
+**Branch Name Auto-Detection:**
+
+If your branch is associated with a PR, it's automatically detected:
+- `feature/pr-123` → Links to PR #123
+- Any branch with open PR → Auto-detects and links
+
+**Smart Caching:**
+- Issues: 15 minute TTL
+- PRs: 5 minute TTL
+- Reduces API calls by 80%+
+
+---
+
 ## Context Bundle Prompt
 
 ### `get-context-bundle`
@@ -199,17 +273,27 @@ Get comprehensive project context as JSON.
 {
   "repo_name": "memory-journal-mcp",
   "repo_path": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "branch": "main",
+  "branch": "phase3-issues-prs-integration",
   "last_commit": {
-    "hash": "5ee4651",
-    "message": "Add relationship visualization feature"
+    "hash": "a1187e8",
+    "message": "Update README and DOCKER_README with v2.0.0 GitHub Issues & PRs"
   },
   "github_issues": {
     "count": 2,
     "recent_issues": [...]
   },
+  "current_pr": {
+    "number": 21,
+    "title": "GitHub Issues & Pull Requests Integration",
+    "state": "OPEN",
+    "author": "neverinfamous"
+  },
+  "github_pull_requests": {
+    "count": 3,
+    "recent_prs": [...]
+  },
   "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "timestamp": "2025-10-04T16:45:30.123456"
+  "timestamp": "2025-10-28T16:45:30.123456"
 }
 ```
 
@@ -418,6 +502,39 @@ gh auth login
 
 ---
 
+### GitHub Pull Requests Not Showing (v2.0.0)
+
+**Check:**
+- Is `GITHUB_TOKEN` environment variable set?
+- Does repo have PRs enabled?
+- Are you on a branch with an open PR?
+
+**Test:**
+```bash
+# Check token
+echo $GITHUB_TOKEN  # Linux/macOS
+echo $env:GITHUB_TOKEN  # Windows PowerShell
+
+# List PRs via CLI
+gh pr list
+```
+
+**Fix:**
+```bash
+# Set GITHUB_TOKEN
+export GITHUB_TOKEN="your_token_here"  # Linux/macOS
+$env:GITHUB_TOKEN="your_token_here"  # Windows PowerShell
+
+# Or authenticate with gh CLI (fallback)
+gh auth login
+```
+
+**Token Scopes Required:**
+- `repo` - Access repositories
+- `read:org` - Read organization data (optional, for org repos)
+
+---
+
 ### Slow Git Operations
 
 **Symptoms:**
@@ -449,6 +566,7 @@ gh auth login
 - Commit hash + message (already public if pushed)
 - Working directory path
 - GitHub issue metadata (already public)
+- GitHub PR metadata (already public - title, status, author)
 
 ### Data Storage
 
