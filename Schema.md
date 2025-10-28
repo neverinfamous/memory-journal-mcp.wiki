@@ -32,7 +32,19 @@ CREATE TABLE memory_journal (
     is_personal INTEGER DEFAULT 1,
     significance_type TEXT,
     auto_context TEXT,
-    deleted_at TEXT
+    deleted_at TEXT,
+    -- GitHub Projects (v1.2.0)
+    project_number INTEGER,
+    project_item_id INTEGER,
+    github_project_url TEXT,
+    -- GitHub Issues & PRs (v2.0.0)
+    issue_number INTEGER,
+    issue_url TEXT,
+    pr_number INTEGER,
+    pr_url TEXT,
+    pr_status TEXT,
+    -- Team Collaboration (v2.0.0)
+    share_with_team INTEGER DEFAULT 0
 );
 ```
 
@@ -48,6 +60,15 @@ CREATE TABLE memory_journal (
 | `significance_type` | TEXT | Yes | Significance marker (technical_breakthrough, milestone, etc.) |
 | `auto_context` | TEXT | Yes | JSON string of Git/GitHub context |
 | `deleted_at` | TEXT | Yes | Soft delete timestamp (NULL = not deleted) |
+| `project_number` | INTEGER | Yes | GitHub Project number (v1.2.0) |
+| `project_item_id` | INTEGER | Yes | GitHub Project item ID (v1.2.0) |
+| `github_project_url` | TEXT | Yes | Full URL to GitHub Project (v1.2.0) |
+| `issue_number` | INTEGER | Yes | GitHub Issue number (v2.0.0) |
+| `issue_url` | TEXT | Yes | Full URL to GitHub Issue (v2.0.0) |
+| `pr_number` | INTEGER | Yes | Pull Request number (v2.0.0) |
+| `pr_url` | TEXT | Yes | Full URL to Pull Request (v2.0.0) |
+| `pr_status` | TEXT | Yes | PR status: draft/open/merged/closed (v2.0.0) |
+| `share_with_team` | INTEGER | No | 1 = shared with team, 0 = not shared (v2.0.0) |
 
 **Indexes:**
 ```sql
@@ -55,6 +76,12 @@ CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
+-- GitHub Projects indexes (v1.2.0)
+CREATE INDEX idx_memory_journal_project_number ON memory_journal(project_number);
+CREATE INDEX idx_memory_journal_project_item_id ON memory_journal(project_item_id);
+-- GitHub Issues & PRs indexes (v2.0.0)
+CREATE INDEX idx_memory_journal_issue_number ON memory_journal(issue_number);
+CREATE INDEX idx_memory_journal_pr_number ON memory_journal(pr_number);
 ```
 
 **Entry Types:**
