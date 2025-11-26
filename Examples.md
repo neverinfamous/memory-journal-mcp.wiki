@@ -595,6 +595,91 @@ create_entry({
 
 ---
 
+## CI/CD Integration (v2.1.0)
+
+### Linking Entries to Workflow Runs
+
+Track CI pipeline issues and fixes by linking entries to GitHub Actions workflow runs:
+
+```javascript
+// Document CI fix
+create_entry({
+  content: "Fixed flaky test - was timing-dependent. Added retry logic and mocked external API calls.",
+  entry_type: "bug_fix",
+  tags: ["ci", "testing", "flaky-tests"],
+  workflow_run_id: 12345678,
+  workflow_name: "CI Tests",
+  workflow_status: "completed"
+})
+```
+
+### CI Status in Context
+
+The context bundle automatically includes CI status for the current branch:
+
+```json
+{
+  "ci_status": "passing",
+  "github_workflow_runs": [
+    {
+      "id": 12345678,
+      "name": "CI Tests",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ]
+}
+```
+
+### Finding Entries by Workflow Run
+
+```javascript
+// Find all entries related to a specific CI run
+search_entries({
+  workflow_run_id: 12345678,
+  limit: 10
+})
+```
+
+### GitHub Actions Resources (v2.1.0)
+
+**Get CI status for current repository:**
+```
+// MCP Resource
+memory://actions/recent
+```
+
+**Filter workflow runs by branch and workflow name:**
+```
+// MCP Resource with query params
+memory://actions/recent?branch=main&workflow=CI&limit=5
+```
+
+**View timeline for a specific workflow:**
+```
+// MCP Resource
+memory://actions/workflows/CI/timeline
+```
+
+**Returns Markdown timeline blending:**
+- Workflow runs with status icons (✅/❌/🔄)
+- Related journal entries
+- PR events if workflow is PR-triggered
+
+**View CI timeline for a branch:**
+```
+// MCP Resource
+memory://actions/branches/main/timeline
+```
+
+**View CI timeline for a specific commit:**
+```
+// MCP Resource (requires full SHA)
+memory://actions/commits/abc1234def5678901234567890123456789012ab/timeline
+```
+
+---
+
 ## Tips & Tricks
 
 ### Effective Tagging

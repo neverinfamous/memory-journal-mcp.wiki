@@ -484,6 +484,7 @@ All advanced GitHub Projects features are already available! See:
 
 ## Future Roadmap
 
+- **GitHub Actions Integration** - Workflow run tracking and CI status in context (in development)
 - **Advanced Filtering** - Filter by project status, priority, assignee
 - **Bidirectional Sync** - Update project items from journal entries
 - **Project Webhooks** - Real-time updates from GitHub

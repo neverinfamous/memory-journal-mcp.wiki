@@ -44,7 +44,11 @@ CREATE TABLE memory_journal (
     pr_url TEXT,
     pr_status TEXT,
     -- Team Collaboration (v2.0.0)
-    share_with_team INTEGER DEFAULT 0
+    share_with_team INTEGER DEFAULT 0,
+    -- GitHub Actions (v2.1.0)
+    workflow_run_id INTEGER,
+    workflow_name TEXT,
+    workflow_status TEXT
 );
 ```
 
@@ -69,6 +73,9 @@ CREATE TABLE memory_journal (
 | `pr_url` | TEXT | Yes | Full URL to Pull Request (v2.0.0) |
 | `pr_status` | TEXT | Yes | PR status: draft/open/merged/closed (v2.0.0) |
 | `share_with_team` | INTEGER | No | 1 = shared with team, 0 = not shared (v2.0.0) |
+| `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
+| `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
+| `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed (v2.1.0) |
 
 **Indexes:**
 ```sql
@@ -82,6 +89,8 @@ CREATE INDEX idx_memory_journal_project_item_id ON memory_journal(project_item_i
 -- GitHub Issues & PRs indexes (v2.0.0)
 CREATE INDEX idx_memory_journal_issue_number ON memory_journal(issue_number);
 CREATE INDEX idx_memory_journal_pr_number ON memory_journal(pr_number);
+-- GitHub Actions index (v2.1.0)
+CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_id);
 ```
 
 **Entry Types:**

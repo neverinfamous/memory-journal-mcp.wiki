@@ -1,11 +1,12 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v2.0.0!
+Welcome to the complete documentation for Memory Journal MCP Server v2.1.0!
 
-**✨ New in v2.0.0**: 
-- Complete internal refactoring with 30 modular files (96% reduction in main file size) for improved maintainability
-- Git-based team collaboration - Share specific entries with your team while maintaining privacy
-- 100% backward compatibility maintained!
+**✨ New in v2.1.0**: 
+- Complete GitHub Actions integration with 5 new resources and CI/CD narrative visualization
+- GitHub Issues & Pull Requests auto-detection and linking
+- True Pyright Strict compliance - 700+ type issues fixed, zero exclusions
+- New `actions-failure-digest` prompt for CI/CD failure analysis
 
 ## 🚀 Quick Navigation
 
@@ -16,7 +17,8 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.0.0!
 
 ### Features & Usage
 - **[Tools Reference](Tools)** - Complete guide to all 16 MCP tools
-- **[Prompts Guide](Prompts)** - 13 interactive workflow prompts (including PR workflows)
+- **[Prompts Guide](Prompts)** - 14 interactive workflow prompts (including PR workflows & CI/CD failure analysis)
+- **[Resources Guide](Git-Integration#github-actions-resources)** - 13 MCP resources (including 5 GitHub Actions resources)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -32,7 +34,8 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.0.0!
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
 - **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - v1.2.0 analytics & tracking
 - **[Organization Support](Phase-3-Organization-Support)** - v1.2.0 team collaboration
-- **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing (NEW)
+- **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing
+- **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
 - **[Data Export](Export)** - JSON and Markdown formats
@@ -55,7 +58,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Cross-project insights (NEW in v1.2.0)
 - Data export (JSON/Markdown)
 
-**🎯 13 Workflow Prompts**
+**🎯 14 Workflow Prompts**
 - Daily standups
 - Sprint retrospectives
 - Weekly digests
@@ -131,7 +134,8 @@ Each page includes code examples, screenshots, and best practices.
 
 ## 🔗 External Resources
 
-- **[📰 v2.0.0 Release Article](https://adamic.tech/articles/2025-10-28-memory-journal-mcp-v2-0-0)** - Modular architecture, team collaboration, GitHub Issues/PRs integration
+- **[📰 v2.0.0 Release Article](https://adamic.tech/articles/2025-10-28-memory-journal-mcp-v2-0-0)** - Modular architecture, team collaboration
+- **[v2.1.0 Release](https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v2.1.0)** - GitHub Actions integration, Issues/PRs, Pyright strict
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package

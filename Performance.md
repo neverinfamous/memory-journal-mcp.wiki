@@ -8,12 +8,12 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 ## Performance Overview
 
-Memory Journal v2.0.0 achieves:
+Memory Journal v2.1.0 achieves:
 - **2-3 second startup** (10x improvement from v1.0)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
 - **<1s semantic search** (reliable on first load after v1.2.1 fix)
-- **No performance degradation** from v2.0.0 refactoring (all async operations maintained)
+- **No performance degradation** from v2.x refactoring (all async operations maintained)
 
 ---
 
@@ -43,6 +43,7 @@ Memory Journal v2.0.0 achieves:
 - ✅ **Same startup time** - 2-3 seconds maintained
 - ✅ **Same operation speed** - No overhead from modularization
 - ✅ **Better maintainability** - 10x easier to optimize specific components
+- ✅ **True Pyright strict** - 700+ type issues fixed, zero exclusions (better IDE support)
 
 The modular architecture makes it easier to identify and optimize performance bottlenecks in the future!
 
@@ -491,12 +492,12 @@ PRAGMA integrity_check;
 ### Slow Startup
 
 **Check:**
-- Version (should be v1.2.2+)
+- Version (should be v2.1.0+)
 - ML dependencies installed (v1.2.1 fixed first-load delay)
 - System resources (CPU, disk)
 
 **Fix:**
-- Update to v1.2.2 (includes semantic search initialization fix from v1.2.1)
+- Update to v2.1.0 (includes all performance optimizations)
 - Use Docker image (optimized)
 - Remove ML dependencies if not needed
 
@@ -521,7 +522,7 @@ PRAGMA integrity_check;
 - Nested database calls
 
 **Fix:**
-- Update to v1.2.2 (includes all locking fixes from v1.2.1)
+- Update to v2.1.0 (includes all locking fixes)
 - Use single connection per transaction
 - Avoid nested database calls
 

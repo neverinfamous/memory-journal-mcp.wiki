@@ -53,8 +53,8 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 - 16 tools
-- 13 prompts  
-- 8 resources
+- 14 prompts  
+- 13 resources (including GitHub Actions resources)
 
 ### Step 4: Create Your First Entry (1 minute)
 
@@ -340,7 +340,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Learn More:**
 - **[Tools Reference](Tools)** - Complete guide to all 16 tools
-- **[Prompts Guide](Prompts)** - All 13 workflow prompts
+- **[Prompts Guide](Prompts)** - All 14 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 

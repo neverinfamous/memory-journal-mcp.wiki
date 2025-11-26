@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 16 MCP tools available in Memory Journal v2.0.0.
+Complete guide to all 16 MCP tools available in Memory Journal v2.1.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -27,6 +27,9 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `pr_number` (optional, integer): Link to Pull Request number - **v2.0.0**
 - `pr_url` (optional, string): Pull Request URL - **v2.0.0**
 - `pr_status` (optional, string): PR status (draft/open/merged/closed) - **v2.0.0**
+- `workflow_run_id` (optional, integer): GitHub Actions workflow run ID - **v2.1.0**
+- `workflow_name` (optional, string): Workflow name - **v2.1.0**
+- `workflow_status` (optional, string): Workflow status (queued/in_progress/completed/success/failure/cancelled) - **v2.1.0**
 
 **Example (Documenting a Technical Decision):**
 ```javascript
@@ -99,6 +102,32 @@ Tags: auth, bug-fix, security
 ```
 
 **Auto-detection:** If your branch is named `feature/issue-123-auth-fix` or you're on a PR branch, issue and PR numbers are automatically detected and linked!
+
+**GitHub Actions Workflow Runs (v2.1.0):**
+
+Link entries to GitHub Actions workflow runs:
+
+```javascript
+create_entry({
+  content: "CI pipeline fixed - tests now passing after dependency update",
+  entry_type: "bug_fix",
+  tags: ["ci", "dependencies", "testing"],
+  workflow_run_id: 12345678,
+  workflow_name: "CI Tests",
+  workflow_status: "completed"
+})
+```
+
+**Output with workflow linking:**
+```
+✅ Created journal entry #46
+Type: bug_fix
+Personal: false
+Tags: ci, dependencies, testing
+🔗 Linked to Workflow Run #12345678 (CI Tests) [completed]
+```
+
+**CI Status in Context:** When you create an entry, the context bundle automatically includes the current CI status (`passing`, `failing`, `pending`, `unknown`) computed from recent workflow runs.
 
 **Entry Types:**
 - `personal_reflection` - Personal thoughts and reflections
@@ -225,6 +254,7 @@ Full-text search with FTS5 and result highlighting.
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `pr_status` (optional, string): Filter by PR status (draft/open/merged/closed) - **v2.0.0**
+- `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
 
 **Example:**
 ```javascript
@@ -289,6 +319,7 @@ Search entries within a specific date range.
 - `tags` (optional, array): Filter by tags
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
+- `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
 
 **Example:**
 ```javascript

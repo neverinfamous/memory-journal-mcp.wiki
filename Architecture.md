@@ -112,6 +112,7 @@ src/ (30 Python files, ~4500 total lines)
 - **Reusability**: Modules can be used outside the MCP context
 - **Performance**: No degradation, all async operations maintained
 - **Compatibility**: 100% backward compatible with v1.x
+- **Type Safety**: True Pyright strict compliance with 700+ issues fixed and zero exclusions
 
 ---
 
@@ -335,6 +336,9 @@ class GitHubProjectsIntegration:
 - Projects list: 1 hour
 - Project items: 15 minutes
 - Milestones: 15 minutes
+- Issues: 15 minutes
+- Pull requests: 5 minutes
+- Workflow runs: 5 minutes
 
 #### `github/api.py`
 **API operation functions** (used by `GitHubProjectsIntegration`)
@@ -352,6 +356,29 @@ def get_repository_milestones(integration, owner, repo) -> List[Dict]:
 
 def get_project_timeline(integration, owner, project_number, days=30) -> List[Dict]:
     """Generate combined journal + GitHub activity timeline"""
+
+# GitHub Actions
+def get_repo_workflow_runs(integration, owner, repo, branch=None, status=None, limit=10) -> List[Dict]:
+    """Fetch workflow runs with caching and optional filters"""
+
+def get_workflow_run_details(integration, owner, repo, run_id) -> Dict:
+    """Get detailed workflow run information"""
+
+def get_workflow_runs_for_commit(integration, owner, repo, sha) -> List[Dict]:
+    """Find workflow runs for a specific commit"""
+
+def get_workflow_runs_for_pr(integration, owner, repo, pr_number) -> List[Dict]:
+    """Find workflow runs associated with a PR"""
+
+def compute_ci_status(runs: List[Dict]) -> str:
+    """Compute overall CI status from workflow runs ('passing', 'failing', 'pending', 'unknown')"""
+
+# GitHub Actions Resources (v2.1.0)
+def get_workflow_runs_by_name(integration, owner, repo, workflow_name, branch=None, limit=10) -> List[Dict]:
+    """Filter runs by workflow name (case-insensitive)"""
+
+def get_unique_workflow_names(integration, owner, repo, limit=50) -> List[str]:
+    """Extract unique workflow names from recent runs"""
 ```
 
 ### 5. Git Integration Layer

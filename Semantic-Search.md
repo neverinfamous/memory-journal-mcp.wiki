@@ -156,13 +156,13 @@ semantic_search({ query: "..." })
 
 ---
 
-### Lazy Loading (v1.2.1 with initialization fix)
+### Lazy Loading (v2.1.0)
 
 **Optimization:**
 - ML model NOT loaded at startup
 - Loads only on first semantic search
 - Server startup: 2-3 seconds (regardless of ML installation)
-- First search: <1 second (v1.2.1 fixed async deadlock that caused 30s+ delays)
+- First search: <1 second
 - Subsequent: <1 second
 
 ---

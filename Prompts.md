@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 13 interactive workflow prompts available in Memory Journal v2.0.0.
+Complete guide to all 14 interactive workflow prompts available in Memory Journal v2.1.0.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -50,10 +50,21 @@ Get current project context as structured JSON including Git state, recent commi
       }
     ]
   },
+  "ci_status": "passing",
+  "github_workflow_runs": [
+    {
+      "id": 12345678,
+      "name": "CI Tests",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
   "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
   "timestamp": "2025-10-04T16:45:30.123456"
 }
 ```
+
+**Note:** `ci_status` and `github_workflow_runs` are added in an upcoming release.
 
 **Requirements:**
 - Git repository (optional)
@@ -709,6 +720,112 @@ Merged by: neverinfamous
 
 ---
 
+## GitHub Actions Prompts
+
+### `actions-failure-digest`
+
+**NEW in v2.1.0:** Generate comprehensive analysis of recent GitHub Actions failures with root cause analysis and actionable next steps.
+
+**Arguments:**
+- `branch` (optional): Filter failures to a specific branch
+- `workflow_name` (optional): Filter by workflow name
+- `pr_number` (optional): Filter by associated Pull Request number
+- `days_back` (optional, default: `7`): How many days back to look for failures
+- `limit` (optional, default: `5`): Maximum number of failures to analyze
+
+**When to Use:**
+- **Debugging CI/CD failures** - Get comprehensive context on why builds are failing
+- **Identifying recurring issues** - Find patterns across similar failures
+- **Preparing fix strategies** - Get AI-assisted root cause analysis
+- **Team coordination** - Share failure context with team members
+
+**Example Usage:**
+```
+/actions-failure-digest days_back:7 limit:5
+```
+
+```
+/actions-failure-digest branch:main workflow_name:CI
+```
+
+```
+/actions-failure-digest pr_number:42
+```
+
+**Sample Output:**
+```
+# 🚨 GitHub Actions Failure Digest for owner/repo
+
+Analyzing 3 recent failure(s) from the last 7 days.
+
+## ❌ Failing Jobs Summary
+
+### 1. Workflow: [CI Tests (main - a1b2c3d)](https://github.com/...)
+   - **Run ID**: 12345678
+   - **Triggered**: 2025-11-25 14:30
+   - **Event**: push
+   - **Actor**: neverinfamous
+   - **Failed Jobs**:
+     - [Build](https://github.com/...)
+       - **Failed Steps**:
+         - Run tests (Status: completed, Conclusion: failure)
+
+## 🔗 Linked Journal Entries
+
+- **Entry #123** (development_note) - 2025-11-25
+  Content: Working on fixing the authentication module...
+  Commit: a1b2c3d
+  PR: #42
+
+## 📝 Recent Code/PR Changes
+
+**Repository**: memory-journal-mcp
+**Branch**: main
+**Latest Commit**: a1b2c3d
+**Associated PR**: [Fix authentication timeout](https://github.com/...)
+  - Author: neverinfamous
+  - Changes: +45 -12 lines across 3 files
+
+## 🔍 Previous Similar Failures
+
+*Found similar past journal entries that might indicate recurring issues:*
+- **Entry #98** (Similarity: 0.72): Fixed similar auth timeout in login module...
+- **Entry #85** (Similarity: 0.65): Authentication service refactor notes...
+
+## 💡 Possible Root Causes
+
+- Recurring failure in workflow 'CI Tests'.
+- Specific steps failing: Step 'Run tests' failed in job 'Build'.
+- Recent changes in commit a1b2c3d might be a factor.
+- Associated with PR #42.
+
+## ➡️ Next Steps
+
+1. **Review detailed workflow logs**: Access the full logs for the failed runs to pinpoint exact error messages and stack traces.
+   - [CI Tests Run #789](https://github.com/...)
+2. **Examine recent code changes**: Compare the failing commit with the last successful commit on the branch.
+3. **Consult linked journal entries**: Review entries related to the affected code or PRs for context on recent development decisions or known issues.
+4. **Communicate with PR author/reviewers**: Discuss the failure with the team involved in PR #42.
+5. **Reproduce locally**: Attempt to reproduce the failure in a local development environment.
+6. **Implement targeted fixes**: Based on the investigation, develop and test a fix.
+7. **Monitor subsequent runs**: Ensure the fix resolves the issue and no new regressions are introduced.
+```
+
+**Requirements:**
+- GitHub repository with Actions enabled
+- `GITHUB_TOKEN` environment variable or GitHub CLI (`gh`) authentication
+- Semantic search enabled for "Previous Similar Failures" feature (optional but recommended)
+
+**How It Works:**
+1. Fetches recent failed workflow runs from GitHub API
+2. Gets job-level details including failed steps
+3. Links to journal entries via commit SHA and PR numbers
+4. Uses semantic search to find similar past failures
+5. Generates AI-assisted root cause analysis
+6. Provides actionable next steps
+
+---
+
 ## Quick Reference
 
 | Prompt | Purpose | Arguments | Output |
@@ -726,6 +843,7 @@ Merged by: neverinfamous
 | `pr-summary` | PR activity | pr_number, include_commits | PR summary |
 | `code-review-prep` | Review prep | pr_number, author | Review guide |
 | `pr-retrospective` | PR analysis | pr_number, include_metrics | Retrospective |
+| `actions-failure-digest` | CI/CD failure analysis | branch, workflow_name, pr_number, days_back, limit | Failure digest |
 
 ---
 
@@ -755,7 +873,7 @@ Merged by: neverinfamous
 **Prompts not appearing?**
 - Restart your MCP client
 - Check server is connected
-- Verify server version (v1.2.2+)
+- Verify server version (v2.1.0+)
 
 **No data in prompt output?**
 - Create some journal entries first

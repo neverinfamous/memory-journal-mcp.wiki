@@ -253,7 +253,214 @@ If your branch is associated with a PR, it's automatically detected:
 **Smart Caching:**
 - Issues: 15 minute TTL
 - PRs: 5 minute TTL
+- Workflow runs: 5 minute TTL
 - Reduces API calls by 80%+
+
+---
+
+## GitHub Actions (v2.1.0)
+
+### CI Status in Context Bundle
+
+Memory Journal automatically captures GitHub Actions workflow run status and includes it in the context bundle.
+
+**Auto-detection:**
+- Fetches recent workflow runs for current branch
+- Computes overall CI status (`passing`, `failing`, `pending`, `unknown`)
+- Includes last 5 workflow runs in context
+
+**Manual linking:**
+```javascript
+create_entry({
+  content: "Fixed flaky test - mocked external API calls",
+  entry_type: "bug_fix",
+  tags: ["testing", "ci", "flaky-tests"],
+  workflow_run_id: 12345678,
+  workflow_name: "CI Tests",
+  workflow_status: "completed"
+})
+```
+
+**Captured workflow data:**
+- Run ID
+- Workflow name
+- Status (queued, in_progress, completed)
+- Conclusion (success, failure, cancelled, etc.)
+- Trigger event (push, pull_request, workflow_dispatch)
+- Commit SHA and branch
+- URLs to logs and details
+
+**CI Status Context Example:**
+
+```json
+{
+  "ci_status": "passing",
+  "github_workflow_runs": [
+    {
+      "id": 12345678,
+      "name": "CI Tests",
+      "head_branch": "main",
+      "head_sha": "abc123",
+      "status": "completed",
+      "conclusion": "success",
+      "event": "push",
+      "run_number": 42,
+      "html_url": "https://github.com/owner/repo/actions/runs/12345678"
+    }
+  ]
+}
+```
+
+**CI Status Values:**
+- `passing` - All recent workflow runs succeeded
+- `failing` - At least one recent workflow run failed
+- `pending` - Workflow runs are in progress or queued
+- `unknown` - No recent workflow runs found
+
+---
+
+## GitHub Actions Resources (v2.1.0)
+
+### Overview
+
+Five new MCP resources expose GitHub Actions as first-class queryable data, enabling AI to "see" CI health directly.
+
+### `memory://graph/actions`
+
+**Returns:** Mermaid diagram visualizing the CI/CD narrative flow.
+
+**Purpose:** Generate a visual graph showing how commits, workflow runs, failures, journal entries, and deployments connect in a narrative:
+
+```
+Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → Success → Deployment
+```
+
+**Query Parameters:**
+- `branch` - Filter by branch name
+- `workflow` - Filter by workflow name
+- `limit` - Max workflow runs to consider (default: 15)
+
+**Example Request:**
+```
+memory://graph/actions?branch=main&limit=10
+```
+
+**Node Types:**
+- **Commits** (hexagon) - Git commits that triggered workflows
+- **Pull Requests** (stadium) - PRs associated with runs
+- **Workflow Runs** (rectangle) - With status icons (✅/❌/🔄)
+- **Failed Jobs** (parallelogram) - Individual failed jobs
+- **Journal Entries** (rectangle) - Investigation/debugging entries
+- **Deployments** (stadium) - Successful deployment runs
+
+**Edge Types:**
+- `-->` triggers (commit → run, run → deployment)
+- `-->|failure|` run has failed job
+- `-.->|investigates|` entry investigates failure
+- `==>|fixes|` entry leads to fix commit
+
+**Color Coding:**
+- Commits: Light green (#E8F5E9)
+- Successful runs: Green (#C8E6C9)
+- Failed runs: Red (#FFCDD2)
+- Pending runs: Yellow (#FFF9C4)
+- Failed jobs: Dark red (#EF9A9A)
+- Journal entries: Blue (#BBDEFB)
+- Deployments: Teal (#B2DFDB)
+- Pull Requests: Purple (#E1BEE7)
+
+See [Visualization Wiki](Visualization#the-memorygraphactions-resource) for complete documentation.
+
+### `memory://actions/recent`
+
+**Returns:** JSON with recent workflow runs and CI status.
+
+**Query Parameters:**
+- `branch` - Filter by branch name
+- `workflow` - Filter by workflow name (case-insensitive)
+- `commit` - Filter by commit SHA
+- `pr` - Filter by PR number
+- `limit` - Max results (default: 10)
+
+**Example Request:**
+```
+memory://actions/recent?branch=main&workflow=CI&limit=5
+```
+
+**Example Response:**
+```json
+{
+  "repository": "owner/repo",
+  "ci_status": "passing",
+  "run_count": 5,
+  "runs": [
+    {
+      "id": 12345678,
+      "name": "CI",
+      "status": "completed",
+      "conclusion": "success",
+      "head_branch": "main",
+      "head_sha": "abc1234",
+      "event": "push",
+      "created_at": "2025-11-26T10:00:00Z",
+      "html_url": "https://github.com/owner/repo/actions/runs/12345678"
+    }
+  ],
+  "related_journal_entries": []
+}
+```
+
+### `memory://actions/workflows/{workflow_name}/timeline`
+
+**Returns:** Markdown timeline blending workflow runs, journal entries, and PR events for a specific workflow.
+
+**Example:** `memory://actions/workflows/CI/timeline`
+
+**Output:**
+```markdown
+# Workflow Timeline: CI
+
+**Repository:** owner/repo  
+**CI Status:** passing  
+*15 events*
+
+---
+
+## 2025-11-26
+
+### ✅ Workflow Run - 10:00
+**Status:** completed (success)  
+**Branch:** main  
+**Commit:** abc1234  
+**Trigger:** push  
+
+### 📝 Journal Entry #42 - 09:45
+**Type:** development_note  
+Fixed flaky test in CI pipeline...
+```
+
+### `memory://actions/branches/{branch}/timeline`
+
+**Returns:** Markdown timeline for a specific branch including workflow runs, journal entries, and PR lifecycle events.
+
+**Example:** `memory://actions/branches/main/timeline`
+
+**Includes:**
+- Workflow runs filtered by branch
+- Journal entries with matching branch in project_context
+- PR events (created, merged, closed) if branch has associated PR
+
+### `memory://actions/commits/{sha}/timeline`
+
+**Returns:** Markdown timeline for a specific commit SHA.
+
+**Example:** `memory://actions/commits/abc1234def5678/timeline`
+
+**Includes:**
+- Workflow runs for the specific commit
+- Journal entries referencing the commit
+
+**Note:** Requires full commit SHA (short SHAs may not return results from GitHub API).
 
 ---
 

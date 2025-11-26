@@ -128,10 +128,10 @@ These settings provide:
 
 ### Startup Performance
 
-**v1.2.2 optimization:**
-- Lazy loading of ML dependencies with initialization fix (from v1.2.1)
+**v2.1.0 optimization:**
+- Lazy loading of ML dependencies with initialization fix
 - Startup time: 2-3 seconds (vs 14s in v1.0)
-- First semantic search: <1 second (v1.2.1 fixed async deadlock)
+- First semantic search: <1 second
 
 **Disable semantic search (faster startup):**
 ```bash
@@ -382,7 +382,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ### Performance Issues
 
 **Slow startup:**
-- Check you're on v1.2.2 (includes initialization fix from v1.2.1)
+- Check you're on v2.1.0 (includes all performance optimizations)
 - Verify ML dependencies aren't blocking
 - Check system resources
 

@@ -1,6 +1,6 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v2.0.0 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server v2.1.0 - Project context management for AI-assisted development.
 
 ## Prerequisites
 
@@ -145,7 +145,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 16 tools, 13 prompts, and 8 resources.
+The server should start in ~2-3 seconds and show 16 tools, 14 prompts, and 8 resources.
 
 ### Docker Configuration Options
 
@@ -248,8 +248,8 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 - **16 Tools**: create_entry, search_entries, semantic_search, link_entries, etc.
-- **13 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, etc.
-- **8 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline
+- **14 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, etc.
+- **13 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://graph/actions, memory://actions/recent, memory://actions/workflows/{name}/timeline, memory://actions/branches/{branch}/timeline, memory://actions/commits/{sha}/timeline
 
 **Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output.
 
@@ -272,8 +272,8 @@ The server should provide:
 
 ### Slow Startup (>10 seconds)
 
-This shouldn't happen in v1.2.2! If it does:
-- Check you're on latest version (v1.2.2+)
+This shouldn't happen in v2.1.0! If it does:
+- Check you're on latest version (v2.1.0+)
 - For PyPI: Try Docker image instead
 - Check system resources (CPU/memory)
 
