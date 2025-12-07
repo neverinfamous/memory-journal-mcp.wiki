@@ -40,6 +40,9 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.1.0!
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
 - **[Data Export](Export)** - JSON and Markdown formats
 
+### Release Notes & Changelog
+- **[Changelog](CHANGELOG)** - Complete version history and release notes
+
 ---
 
 ## ✨ What is Memory Journal?
@@ -136,6 +139,7 @@ Each page includes code examples, screenshots, and best practices.
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/2025-10-28-memory-journal-mcp-v2-0-0)** - Modular architecture, team collaboration
 - **[v2.1.0 Release](https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v2.1.0)** - GitHub Actions integration, Issues/PRs, Pyright strict
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v2.1.0
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package
