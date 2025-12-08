@@ -242,9 +242,23 @@ pip install sentence-transformers faiss-cpu
 }
 ```
 
+**Tool filtering (reduce token usage by up to 69%):**
+```json
+{
+  "args": [
+    "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
+    ...
+  ]
+}
+```
+
 **All environment variables:**
 - `DEBUG` - Enable debug logging (default: false)
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
+- `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
+- `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
+- `GITHUB_ORG_TOKEN` - Separate token for organization projects (optional)
+- `DEFAULT_ORG` - Default organization name for org project lookups
 
 ---
 
@@ -444,6 +458,23 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
   }
 }
 ```
+
+### Lightweight (Core Only - 69% Token Savings)
+
+```json
+{
+  "mcpServers": {
+    "memory-journal-mcp": {
+      "command": "memory-journal-mcp",
+      "env": {
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-export,-admin,-test"
+      }
+    }
+  }
+}
+```
+
+See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
 
 ### Development (Source + Debug)
 

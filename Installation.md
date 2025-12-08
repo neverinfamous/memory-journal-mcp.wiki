@@ -1,6 +1,8 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v2.1.0 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server v2.2.0 - Project context management for AI-assisted development.
+
+**✨ New in v2.2.0**: [Tool Filtering](Tool-Filtering) - Reduce token usage by up to 69% by disabling unused tools.
 
 ## Prerequisites
 
@@ -306,6 +308,7 @@ If `semantic_search` tool is missing:
 ## Next Steps
 
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Configuration](Configuration)** - Customize your setup
 - **[Tools Reference](Tools)** - Explore all 16 tools
 - **[Examples](Examples)** - See real-world usage patterns

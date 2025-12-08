@@ -8,7 +8,7 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 ## Performance Overview
 
-Memory Journal v2.1.0 achieves:
+Memory Journal v2.2.0 achieves:
 - **2-3 second startup** (10x improvement from v1.0)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
@@ -348,6 +348,36 @@ visualize_relationships({ depth: 5, limit: 100 })  // Slow to render
 - Use specific search queries
 - Increase similarity_threshold
 - Consider database partitioning
+
+---
+
+## Token Efficiency (v2.2.0)
+
+### Tool Filtering
+
+Reduce context window consumption by disabling unused tools:
+
+```bash
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-test"
+```
+
+**Token savings by configuration:**
+
+| Configuration | Filter | Tools | Token Reduction |
+|---------------|--------|-------|-----------------|
+| Full (default) | *(none)* | 16 | Baseline (~2,450 tokens) |
+| Production | `-test` | 14 | ~12% |
+| Read-only | `-admin` | 14 | ~15% |
+| Focused | `-test,-admin` | 12 | ~25% |
+| Lightweight | (core only) | 5 | **~69%** |
+
+**Benefits:**
+- **Faster AI responses** - Smaller context = faster processing
+- **Reduced API costs** - Fewer tokens = lower bills
+- **Stay under client limits** - Essential for Windsurf (100-tool limit)
+- **Better tool selection** - AI makes better choices with fewer options
+
+**[Complete Tool Filtering Guide →](Tool-Filtering)**
 
 ---
 

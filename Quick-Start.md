@@ -340,6 +340,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Learn More:**
 - **[Tools Reference](Tools)** - Complete guide to all 16 tools
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Prompts Guide](Prompts)** - All 14 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns

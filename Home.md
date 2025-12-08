@@ -1,12 +1,13 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v2.1.0!
+Welcome to the complete documentation for Memory Journal MCP Server v2.2.0!
 
-**✨ New in v2.1.0**: 
-- Complete GitHub Actions integration with 5 new resources and CI/CD narrative visualization
-- GitHub Issues & Pull Requests auto-detection and linking
-- True Pyright Strict compliance - 700+ type issues fixed, zero exclusions
-- New `actions-failure-digest` prompt for CI/CD failure analysis
+**✨ New in v2.2.0**: 
+- **Tool Filtering** - Reduce token usage by up to 69% with `MEMORY_JOURNAL_MCP_TOOL_FILTER`
+- **Dark Mode Improvements** - Better contrast in Actions Visual Graph
+- **[Complete Tool Filtering Guide →](Tool-Filtering)**
+
+**v2.1.0 Highlights**: GitHub Actions integration, Issues/PRs auto-linking, Pyright strict compliance
 
 ## 🚀 Quick Navigation
 
@@ -30,6 +31,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.1.0!
 - **[Security](Security)** - Input validation, WAL mode, Docker hardening
 
 ### Advanced Topics
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69% (v2.2.0)
 - **[Git Integration](Git-Integration)** - Auto-context capture
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
 - **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - v1.2.0 analytics & tracking
@@ -137,9 +139,8 @@ Each page includes code examples, screenshots, and best practices.
 
 ## 🔗 External Resources
 
-- **[📰 v2.0.0 Release Article](https://adamic.tech/articles/2025-10-28-memory-journal-mcp-v2-0-0)** - Modular architecture, team collaboration
-- **[v2.1.0 Release](https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v2.1.0)** - GitHub Actions integration, Issues/PRs, Pyright strict
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v2.1.0
+- **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v2.2.0
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package

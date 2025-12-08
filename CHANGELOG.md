@@ -5,6 +5,54 @@ All notable changes to Memory Journal MCP will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2025-12-08
+
+### Added - Tool Filtering for Token Efficiency
+
+- **Tool Filtering** - Selectively enable/disable tools via `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable
+  - **Up to 69% token reduction** - Disable unused tools to save context window space
+  - **7 tool groups**: `core` (5), `search` (2), `analytics` (2), `relationships` (2), `export` (1), `admin` (2), `test` (2)
+  - **Filter syntax**: `-group` to disable group, `-tool` to disable specific tool, `+tool` to re-enable
+  - **Left-to-right processing**: Rules applied in order for precise control
+  - **Useful for MCP clients with tool limits** (e.g., Windsurf's 100-tool limit)
+  - **Default behavior**: All 16 tools enabled (backward compatible)
+  - **Token savings by configuration**:
+    - Production (`-test`): ~12% reduction (14 tools)
+    - Read-only (`-admin`): ~15% reduction (14 tools)
+    - Lightweight (core only): **~69% reduction** (5 tools)
+- **New module**: `src/tool_filtering.py` with complete filtering logic
+- **Comprehensive tests**: `tests/test_tool_filtering.py` with 100% coverage
+- **Documentation**: New wiki page [Tool-Filtering](Tool-Filtering) with detailed examples
+
+### Improved - Dark Mode Visualization
+
+- **Actions Visual Graph** (`memory://graph/actions`) - Improved color scheme for dark mode readability
+  - Medium-saturated fill colors with better contrast
+  - Black text on colored backgrounds for legibility
+  - Darker stroke/border colors for node definition
+  - Compact class-based Mermaid styling for smaller output
+  - Streamlined footer (single line vs multi-line legend)
+
+### Changed
+
+- **Server integration** - `handle_list_tools()` and `handle_call_tool()` now respect filtering configuration
+- **Error handling** - Disabled tools return clear error message when called
+- **Constants** - Actions graph colors moved to `src/constants.py` for easy customization
+
+### Documentation
+
+- Updated [README.md](https://github.com/neverinfamous/memory-journal-mcp#tool-filtering-optional) with tool filtering section and token savings
+- Updated [DOCKER_README.md](https://github.com/neverinfamous/memory-journal-mcp/blob/main/DOCKER_README.md#tool-filtering) with Docker-specific examples
+- Updated `mcp-config-example.json` with environment variable example
+- New wiki page: [Tool-Filtering.md](Tool-Filtering) with comprehensive guide
+
+### Technical Details
+
+- **Environment variable**: `MEMORY_JOURNAL_MCP_TOOL_FILTER` - comma-separated filter rules
+- **Caching**: Uses `@lru_cache(maxsize=1)` for performance
+- **Logging**: Info/warning messages logged to stderr for debugging
+- **Type safety**: Maintains Pyright strict compliance
+
 ## [2.1.0] - 2025-11-26
 
 ### Added - Actions Visual Graph Resource
@@ -365,7 +413,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v1.2.2...v2.0.0
