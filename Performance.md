@@ -8,7 +8,7 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 ## Performance Overview
 
-Memory Journal v2.2.0 achieves:
+Memory Journal v3.0.0 achieves:
 - **2-3 second startup** (10x improvement from v1.0)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)

@@ -1,25 +1,30 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v2.2.0!
+Welcome to the complete documentation for Memory Journal MCP Server v3.0.0!
 
-**✨ New in v2.2.0**: 
-- **Tool Filtering** - Reduce token usage by up to 69% with `MEMORY_JOURNAL_MCP_TOOL_FILTER`
-- **Dark Mode Improvements** - Better contrast in Actions Visual Graph
-- **[Complete Tool Filtering Guide →](Tool-Filtering)**
+**🎉 New in v3.0.0**: 
+- **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
+- **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`
+- **Server Health Resource** - `memory://health` for diagnostics
+- **Tool Annotations** - MCP 2025-11-25 compliant behavioral hints
+- **[Full Release Notes →](CHANGELOG#300---2025-12-28)**
 
-**v2.1.0 Highlights**: GitHub Actions integration, Issues/PRs auto-linking, Pyright strict compliance
+**Installation** (Node.js 18+):
+```bash
+npm install -g memory-journal-mcp
+```
 
 ## 🚀 Quick Navigation
 
 ### Getting Started
-- **[Installation](Installation)** - PyPI, Docker, and source installation
+- **[Installation](Installation)** - npm, Docker, and source installation
 - **[Quick Start Guide](Quick-Start)** - Get up and running in 2 minutes
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 
 ### Features & Usage
-- **[Tools Reference](Tools)** - Complete guide to all 16 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 27 MCP tools
 - **[Prompts Guide](Prompts)** - 14 interactive workflow prompts (including PR workflows & CI/CD failure analysis)
-- **[Resources Guide](Git-Integration#github-actions-resources)** - 13 MCP resources (including 5 GitHub Actions resources)
+- **[Resources Guide](Git-Integration#github-actions-resources)** - 14 MCP resources (including health & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -38,12 +43,13 @@ Welcome to the complete documentation for Memory Journal MCP Server v2.2.0!
 - **[Organization Support](Phase-3-Organization-Support)** - v1.2.0 team collaboration
 - **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing
 - **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
-- **[Semantic Search](Semantic-Search)** - ML-powered similarity
+- **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
 - **[Data Export](Export)** - JSON and Markdown formats
 
 ### Release Notes & Changelog
 - **[Changelog](CHANGELOG)** - Complete version history and release notes
+
 
 ---
 
@@ -55,12 +61,13 @@ Memory Journal is a **project context management system** designed to solve the 
 
 ### Key Features
 
-**🛠️ 16 MCP Tools**
+**🛠️ 27 MCP Tools**
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
-- Cross-project insights (NEW in v1.2.0)
+- **Backup & Restore** (NEW in v3.0.0)
+- Cross-project insights
 - Data export (JSON/Markdown)
 
 **🎯 14 Workflow Prompts**
@@ -91,7 +98,7 @@ Memory Journal is a **project context management system** designed to solve the 
 **🔍 Triple Search System**
 1. **Full-text** - SQLite FTS5 with highlighting
 2. **Date range** - Time-based filtering with tags
-3. **Semantic** - FAISS vector similarity
+3. **Semantic** - vectra vector similarity (included by default)
 
 ---
 
@@ -140,10 +147,10 @@ Each page includes code examples, screenshots, and best practices.
 ## 🔗 External Resources
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v2.2.0
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v3.0.0
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
-- **[PyPI Package](https://pypi.org/project/memory-journal-mcp/)** - Python package
+- **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package
 - **[MCP Registry](https://registry.modelcontextprotocol.io/)** - Official listing
 - **[AI Documentation Search](https://search.adamic.tech)** - Search all 152 tools across all MCP servers
 - **[Issues & Support](https://github.com/neverinfamous/memory-journal-mcp/issues)** - Bug reports

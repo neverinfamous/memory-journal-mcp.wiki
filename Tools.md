@@ -1,8 +1,10 @@
 # Tools Reference
 
-Complete guide to all 16 MCP tools available in Memory Journal v2.1.0.
+Complete guide to all 27 MCP tools available in Memory Journal v3.0.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
+
+> **New in v3.0.0:** Backup & Restore tools (`backup_journal`, `list_backups`, `restore_backup`) and Server Health resource
 
 ---
 
@@ -374,10 +376,7 @@ Type: development_note | Personal: False | 2025-10-03 14:20:15
 Content: Researching lazy initialization patterns...
 ```
 
-**Requirements:**
-```bash
-pip install sentence-transformers faiss-cpu
-```
+**Note:** Semantic search is included by default in v3.0.0 using @xenova/transformers.
 
 **Model:** `all-MiniLM-L6-v2` (384-dimensional embeddings)
 
@@ -614,6 +613,88 @@ See **[Visualization](Visualization)** page for more details.
 
 ---
 
+## Backup & Restore Tools (NEW in v3.0.0)
+
+### `backup_journal`
+
+Create a timestamped backup of your journal database.
+
+**Parameters:**
+- `name` (optional, string): Custom backup name (default: auto-generated timestamp)
+
+**Example:**
+```javascript
+backup_journal({ name: "before_migration" })
+```
+
+**Output:**
+```javascript
+{
+  success: true,
+  filename: "before_migration.db",
+  sizeBytes: 524288,
+  backupsDirectory: "~/.memory-journal/backups"
+}
+```
+
+---
+
+### `list_backups`
+
+List all available backup files with metadata.
+
+**Example:**
+```javascript
+list_backups()
+```
+
+**Output:**
+```javascript
+{
+  backups: [
+    { filename: "before_migration.db", createdAt: "2025-12-28T10:30:00Z", sizeBytes: 524288 },
+    { filename: "auto_2025-12-27_15-00.db", createdAt: "2025-12-27T15:00:00Z", sizeBytes: 512000 }
+  ],
+  total: 2,
+  backupsDirectory: "~/.memory-journal/backups"
+}
+```
+
+---
+
+### `restore_backup`
+
+Restore your journal from a backup file.
+
+**Parameters:**
+- `filename` (required, string): Backup file to restore from
+- `confirm` (required, boolean): Must be `true` to confirm (safety check)
+
+**Safety Features:**
+- Auto-creates a safety backup before restore
+- Validates backup file integrity
+- Returns entry count comparison
+
+**Example:**
+```javascript
+restore_backup({ 
+  filename: "before_migration.db", 
+  confirm: true 
+})
+```
+
+**Output:**
+```javascript
+{
+  success: true,
+  safetyBackup: "pre_restore_2025-12-28_11-00.db",
+  previousEntryCount: 50,
+  newEntryCount: 42
+}
+```
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -670,6 +751,9 @@ create_entry_minimal({
 | `get_statistics` | Analytics | Track progress |
 | `export_entries` | Data export | Backups, reports |
 | `visualize_relationships` | Visual graphs | See connections |
+| `backup_journal` | Create backup | **v3.0.0** Data protection |
+| `list_backups` | List backups | **v3.0.0** See available backups |
+| `restore_backup` | Restore backup | **v3.0.0** Recovery |
 | `test_simple` | Test connection | Debugging |
 | `create_entry_minimal` | Quick entry | Testing, minimal overhead |
 

@@ -24,17 +24,17 @@ The system uses machine learning embeddings to understand concepts in your entri
 
 ## Installation
 
-### PyPI
+### v3.0.0 - Included by Default!
+
+**No installation needed!** Semantic search is included by default in v3.0.0 using @xenova/transformers (pure JavaScript).
 
 ```bash
-pip install sentence-transformers faiss-cpu
+npm install -g memory-journal-mcp
 ```
-
-**Size:** ~500MB (model + dependencies)
 
 ### Docker
 
-Semantic search is **included by default** in the Docker image!
+Also included by default:
 
 ```bash
 docker pull writenotenow/memory-journal-mcp:latest
@@ -92,17 +92,17 @@ semantic_search({
 
 ### Vector Embeddings
 
-**Model:** `all-MiniLM-L6-v2` (SentenceTransformers)
+**Model:** `all-MiniLM-L6-v2` (@xenova/transformers)
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
-- **Size:** ~80MB
+- **Size:** ~23MB (pure JS, no native deps)
 - **Quality:** Excellent for semantic similarity
 
 **Process:**
 1. Entry content → Embedding (384D vector)
-2. Store in SQLite (BLOB) + FAISS index
+2. Store in SQLite (BLOB) + vectra index
 3. Query → Query embedding
-4. FAISS finds nearest neighbors
+4. vectra finds nearest neighbors
 5. Fetch and rank results
 
 ---
@@ -156,13 +156,13 @@ semantic_search({ query: "..." })
 
 ---
 
-### Lazy Loading (v2.1.0)
+### Lazy Loading (v3.0.0)
 
 **Optimization:**
 - ML model NOT loaded at startup
 - Loads only on first semantic search
-- Server startup: 2-3 seconds (regardless of ML installation)
-- First search: <1 second
+- Server startup: 2-3 seconds
+- First search: ~5 seconds (loads model)
 - Subsequent: <1 second
 
 ---
@@ -374,13 +374,13 @@ pip install sentence-transformers faiss-cpu
 ### Slow First Search
 
 **Expected behavior:**
-- First search: 15 seconds (loads model)
+- First search: ~5 seconds (loads model)
 - Subsequent: <1 second
 
 **If slower:**
 - Check system resources (CPU, RAM)
 - Try Docker image (optimized)
-- Ensure SSD (not HDD)
+- Ensure fast storage
 
 ---
 

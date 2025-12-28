@@ -5,6 +5,90 @@ All notable changes to Memory Journal MCP will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] - 2025-12-28
+
+### 🎉 Complete TypeScript Rewrite
+
+This release is a **complete ground-up rewrite in TypeScript**, delivering a pure JavaScript stack with zero native dependencies. The Python codebase is deprecated and archived in `archive/python-v2`.
+
+### Added - Backup & Restore Tools
+
+- **New Tool Group: `backup`** - Never lose your journal data again
+  - `backup_journal` - Create timestamped database backups with custom naming
+  - `list_backups` - List all available backup files with metadata
+  - `restore_backup` - Restore from any backup (auto-creates safety backup before restore)
+
+### Added - Server Health Resource
+
+- **New Resource: `memory://health`** - Comprehensive server diagnostics
+  - Database stats: path, size, entry count, relationship count, tag count
+  - Backup info: directory, count, last backup details
+  - Vector index: availability, indexed entries, model name
+  - Tool filter: active status, enabled/total counts
+
+### Added - Tool Annotations (MCP 2025-11-25)
+
+- All **27 tools** now include behavioral hints for AI safety:
+  - `readOnlyHint` - Indicates read-only operations
+  - `destructiveHint` - Warns of data modification
+  - `idempotentHint` - Safe to retry
+  - `openWorldHint` - External service calls (GitHub)
+
+### Added - Dynamic Structured Logging
+
+- **RFC 5424 severity levels** - emergency, alert, critical, error, warning, notice, info, debug
+- **Module-prefixed codes** - Operation-specific like `DB_CONNECT`, `VECTOR_SEARCH`
+- **Centralized logger** - All output to stderr (stdout reserved for MCP protocol)
+- **Debug mode** - Enable with `DEBUG=true` environment variable
+
+### Changed - Technology Stack
+
+- **Language**: Python → TypeScript (Node.js 18+)
+- **Database**: Python sqlite3 → sql.js (pure JavaScript)
+- **Vector Search**: FAISS + sentence-transformers → vectra + @xenova/transformers
+- **Distribution**: PyPI → npm
+- **Installation**: `pip install memory-journal-mcp` → `npm install -g memory-journal-mcp`
+
+### Changed - CI/CD Modernization
+
+- **Native ARM64 Builds** - No more slow QEMU emulation
+- **NPM Publishing** - Replaces PyPI distribution
+- **CodeQL Analysis** - JavaScript/TypeScript static security analysis
+- **Docker Scout** - Container vulnerability scanning with blocking gates
+- **Dependabot Auto-Merge** - Automatic patch/minor updates
+
+### Capabilities Summary
+
+| Category | Count | Notes |
+|----------|-------|-------|
+| **Tools** | 27 | +3 backup tools from v2.x |
+| **Tool Groups** | 8 | core, search, analytics, relationships, export, admin, github, backup |
+| **Prompts** | 14 | Unchanged from v2.x |
+| **Resources** | 14 | +1 health resource from v2.x |
+
+### Migration from v2.x
+
+**Breaking change:** Installation now via npm:
+
+```bash
+# Old (Python)
+pip install memory-journal-mcp
+
+# New (TypeScript)
+npm install -g memory-journal-mcp
+```
+
+**Database compatibility:** ✅ Existing databases work without migration!
+
+### Security
+
+- **Input validation** - Zod schemas for all tool parameters
+- **Path traversal protection** - Backup filename validation
+- **SQL injection prevention** - Parameterized queries throughout
+- **Content size limits** - Configurable per field
+
+
+
 ## [2.2.0] - 2025-12-08
 
 ### Added - Tool Filtering for Token Efficiency
@@ -413,7 +497,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.0.0...HEAD
+[3.0.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.0.0...v2.0.1
@@ -426,3 +511,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [1.1.1]: https://github.com/neverinfamous/memory-journal-mcp/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v1.0.2
+

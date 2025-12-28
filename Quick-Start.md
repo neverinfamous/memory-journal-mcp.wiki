@@ -6,9 +6,15 @@ Get up and running with Memory Journal in 2 minutes!
 
 ### Step 1: Install (Choose One)
 
-**PyPI (30 seconds):**
+**npm (30 seconds):**
 ```bash
-pip install memory-journal-mcp
+npm install -g memory-journal-mcp
+```
+
+**npx (zero install):**
+```bash
+# Add to MCP config and run directly
+npx -y memory-journal-mcp
 ```
 
 **Docker (1 minute):**
@@ -21,7 +27,7 @@ mkdir data
 
 Add to `~/.cursor/mcp.json`:
 
-**PyPI:**
+**npm:**
 ```json
 {
   "mcpServers": {
@@ -41,8 +47,7 @@ Add to `~/.cursor/mcp.json`:
       "args": [
         "run", "--rm", "-i",
         "-v", "./data:/app/data",
-        "writenotenow/memory-journal-mcp:latest",
-        "python", "src/server.py"
+        "writenotenow/memory-journal-mcp:latest"
       ]
     }
   }
@@ -52,9 +57,9 @@ Add to `~/.cursor/mcp.json`:
 ### Step 3: Restart Cursor (10 seconds)
 
 The server should show green/connected with:
-- 16 tools
+- 27 tools
 - 14 prompts  
-- 13 resources (including GitHub Actions resources)
+- 14 resources (including health and GitHub Actions resources)
 
 ### Step 4: Create Your First Entry (1 minute)
 
@@ -140,6 +145,18 @@ visualize_relationships({
 
 **Output:** Mermaid diagram showing connected entries!
 
+### Backup Your Journal (NEW in v3.0.0)
+
+```javascript
+// Create a named backup
+backup_journal({ name: "before_migration" })
+// → { success: true, filename: "before_migration.db", sizeBytes: 524288 }
+
+// List available backups
+list_backups()
+// → { backups: [...], total: 3 }
+```
+
 ### Prepare Your Daily Standup
 
 Use the prompt palette (type `/` in Cursor):
@@ -162,6 +179,15 @@ Blockers/Issues:
 What's Next:
 - Continue monitoring system performance
 ```
+
+### Check Server Health (NEW in v3.0.0)
+
+Read the health resource:
+```
+memory://health
+```
+
+Returns database stats, backup info, vector index status, and tool filter configuration.
 
 ### Get Recent Entries
 
@@ -201,7 +227,7 @@ create_entry({
 // Full-text search
 search_entries({ query: "API refactor", limit: 10 })
 
-// Semantic search (requires ML dependencies)
+// Semantic search (included by default in v3.0.0)
 semantic_search({ query: "performance optimization challenges" })
 
 // Date range
@@ -339,7 +365,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 ## Next Steps
 
 **Learn More:**
-- **[Tools Reference](Tools)** - Complete guide to all 16 tools
+- **[Tools Reference](Tools)** - Complete guide to all 27 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Prompts Guide](Prompts)** - All 14 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
@@ -353,5 +379,3 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 ---
 
 **Questions?** Check the [Examples](Examples) page or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
-
-

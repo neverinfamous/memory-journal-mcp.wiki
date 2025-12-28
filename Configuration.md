@@ -10,7 +10,7 @@ Configure Memory Journal MCP Server for project context management in AI-assiste
 
 Edit `~/.cursor/mcp.json`:
 
-**PyPI Installation:**
+**npm Installation:**
 ```json
 {
   "mcpServers": {
@@ -30,8 +30,7 @@ Edit `~/.cursor/mcp.json`:
       "args": [
         "run", "--rm", "-i",
         "-v", "./data:/app/data",
-        "writenotenow/memory-journal-mcp:latest",
-        "python", "src/server.py"
+        "writenotenow/memory-journal-mcp:latest"
       ]
     }
   }
@@ -43,8 +42,8 @@ Edit `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "memory-journal-mcp": {
-      "command": "python",
-      "args": ["/full/path/to/memory-journal-mcp/src/server.py"],
+      "command": "node",
+      "args": ["/full/path/to/memory-journal-mcp/dist/cli.js"],
       "cwd": "/full/path/to/memory-journal-mcp",
       "env": {
         "GITHUB_TOKEN": "your_token_here"
@@ -77,8 +76,7 @@ Edit `~/.cursor/mcp.json`:
     "run", "--rm", "-i",
     "-v", "/my/custom/path:/app/data",
     "-e", "DB_PATH=/app/data/my_journal.db",
-    "writenotenow/memory-journal-mcp:latest",
-    "python", "src/server.py"
+    "writenotenow/memory-journal-mcp:latest"
   ]
 }
 ```
@@ -128,17 +126,12 @@ These settings provide:
 
 ### Startup Performance
 
-**v2.1.0 optimization:**
-- Lazy loading of ML dependencies with initialization fix
-- Startup time: 2-3 seconds (vs 14s in v1.0)
-- First semantic search: <1 second
+**v3.0.0 optimization:**
+- Lazy loading of ML dependencies
+- Startup time: 2-3 seconds
+- First semantic search: ~5s (loads model)
 
-**Disable semantic search (faster startup):**
-```bash
-# Don't install optional dependencies
-pip install memory-journal-mcp
-# (skip: pip install sentence-transformers faiss-cpu)
-```
+**Note:** Semantic search is included by default in v3.0.0.
 
 ---
 
@@ -196,10 +189,9 @@ gh auth login
 
 ### Semantic Search
 
-**Enable:**
-```bash
-pip install sentence-transformers faiss-cpu
-```
+**Included by default in v3.0.0!**
+
+Uses @xenova/transformers (pure JS) instead of Python ML stack.
 
 **Features:**
 - Vector similarity search
@@ -207,14 +199,9 @@ pip install sentence-transformers faiss-cpu
 - ML-powered relevance
 
 **Requirements:**
-- ~500MB disk space (model + dependencies)
-- 2GB RAM recommended
-- First search: 15s (loads model)
+- First search: ~5s (loads model)
 - Subsequent: <1s
-
-**Disable:**
-- Don't install dependencies
-- Server works perfectly without semantic search
+- Models cached locally
 
 ---
 
@@ -302,8 +289,7 @@ Run multiple instances with different databases:
     "args": [
       "run", "--rm", "-i",
       "-v", "./work-data:/app/data",
-      "writenotenow/memory-journal-mcp:latest",
-      "python", "src/server.py"
+      "writenotenow/memory-journal-mcp:latest"
     ]
   }
 }
@@ -317,8 +303,7 @@ Run multiple instances with different databases:
     "args": [
       "run", "--rm", "-i",
       "-v", "./personal-data:/app/data",
-      "writenotenow/memory-journal-mcp:latest",
-      "python", "src/server.py"
+      "writenotenow/memory-journal-mcp:latest"
     ]
   }
 }
@@ -345,8 +330,7 @@ docker build -t my-memory-journal .
   "args": [
     "run", "--rm", "-i",
     "-v", "./data:/app/data",
-    "my-memory-journal",
-    "python", "src/server.py"
+    "my-memory-journal"
   ]
 }
 ```
@@ -359,20 +343,23 @@ docker build -t my-memory-journal .
 
 **Check MCP config syntax:**
 ```bash
-# Validate JSON
-python -m json.tool ~/.cursor/mcp.json
+# Validate JSON (Windows PowerShell)
+Get-Content ~/.cursor/mcp.json | ConvertFrom-Json | ConvertTo-Json
+
+# or (cross-platform with Node.js)
+node -e "console.log(JSON.parse(require('fs').readFileSync(process.env.HOME + '/.cursor/mcp.json')))"
 ```
 
 **Check paths:**
 ```bash
-# PyPI - verify package
-python -c "import memory_journal_mcp; print('OK')"
+# npm - verify package
+npm list -g memory-journal-mcp
 
 # Docker - verify image
 docker images | grep memory-journal
 
 # Source - verify path
-ls /full/path/to/memory-journal-mcp/src/server.py
+ls /full/path/to/memory-journal-mcp/dist/cli.js
 ```
 
 ### Database Issues
@@ -396,7 +383,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ### Performance Issues
 
 **Slow startup:**
-- Check you're on v2.1.0 (includes all performance optimizations)
+- Check you're on v3.0.0+ (TypeScript version with all optimizations)
 - Verify ML dependencies aren't blocking
 - Check system resources
 
@@ -451,8 +438,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
       "args": [
         "run", "--rm", "-i",
         "-v", "./memory-journal-data:/app/data",
-        "writenotenow/memory-journal-mcp:latest",
-        "python", "src/server.py"
+        "writenotenow/memory-journal-mcp:latest"
       ]
     }
   }
@@ -482,8 +468,8 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
 {
   "mcpServers": {
     "memory-journal-dev": {
-      "command": "python",
-      "args": ["/path/to/memory-journal-mcp/src/server.py"],
+      "command": "node",
+      "args": ["/path/to/memory-journal-mcp/dist/cli.js"],
       "cwd": "/path/to/memory-journal-mcp",
       "env": {
         "DEBUG": "true",

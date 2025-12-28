@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **16 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **27 tools** by default (was 16 in v2.x). While this is modest compared to some servers, some MCP clients:
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
 - Consume more tokens sending tool definitions
@@ -21,7 +21,7 @@ Tool filtering solves this by letting you **selectively enable/disable tools** a
 
 Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client configuration.
 
-### Cursor / Windsurf (PyPI)
+### Cursor / Windsurf (npm)
 
 ```json
 {
@@ -36,14 +36,13 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
 }
 ```
 
-### Claude Desktop (PyPI)
+### Claude Desktop (npm)
 
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
-      "command": "python",
-      "args": ["-m", "memory_journal_mcp"],
+      "command": "memory-journal-mcp",
       "env": {
         "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-test"
       }
@@ -63,8 +62,7 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
         "run", "-i", "--rm",
         "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
         "-v", "./data:/app/data",
-        "writenotenow/memory-journal-mcp:latest",
-        "python", "src/server.py"
+        "writenotenow/memory-journal-mcp:latest"
       ]
     }
   }
@@ -77,8 +75,7 @@ Or via shell:
 docker run -i --rm \
   -e MEMORY_JOURNAL_MCP_TOOL_FILTER="-test,-analytics" \
   -v ./data:/app/data \
-  writenotenow/memory-journal-mcp:latest \
-  python src/server.py
+  writenotenow/memory-journal-mcp:latest
 ```
 
 ---
@@ -117,9 +114,11 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 | `relationships` | 2 | link_entries, visualize_relationships |
 | `export` | 1 | export_entries |
 | `admin` | 2 | update_entry, delete_entry |
+| `backup` | 3 | **backup_journal, list_backups, restore_backup** (v3.0.0) |
+| `github` | 8 | GitHub integration tools |
 | `test` | 2 | test_simple, create_entry_minimal |
 
-**Total: 16 tools across 7 groups**
+**Total: 27 tools across 9 groups**
 
 ---
 
@@ -181,7 +180,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-test"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 16 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 27 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -274,7 +273,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 16 tools for maximum capability.
+No filtering - use all 27 tools for maximum capability.
 
 ---
 
@@ -360,8 +359,7 @@ docker run -i --rm \
   -e MEMORY_JOURNAL_MCP_TOOL_FILTER \
   -e GITHUB_TOKEN \
   -v ./data:/app/data \
-  writenotenow/memory-journal-mcp:latest \
-  python src/server.py
+  writenotenow/memory-journal-mcp:latest
 ```
 
 ---
