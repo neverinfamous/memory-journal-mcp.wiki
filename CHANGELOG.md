@@ -16,6 +16,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Symptom**: Dependabot security scans failed with `dependency_file_not_found: / not found`
   - **Resolution**: Replaced `pip` ecosystem with `npm` ecosystem and updated dependency groups to match TypeScript/Node.js packages (MCP SDK, Zod, sql.js, vectra, build tools, linting)
 
+### Changed
+- **Docker Base Image** — Upgraded from `node:22-alpine` to `node:24-alpine` (Active LTS)
+  - Node.js 24 is the current Active LTS release (support through April 2028)
+  - Node.js 25 was skipped as it's a non-LTS "Current" release (EOL June 2026)
+- **Dependency Updates**
+  - `@modelcontextprotocol/sdk` 1.25.1 → 1.25.2 (patch)
+  - `@octokit/rest` 21.1.1 → 22.0.1 (major)
+  - `globals` 16.5.0 → 17.0.0 (major)
+  - `typescript-eslint` 8.50.1 → 8.52.0 (minor)
+  - `vectra` 0.9.0 → 0.11.1 (minor) — Updated `queryItems` call to new API signature with BM25 hybrid search support
+  - `zod` 4.2.1 → 4.3.5 (minor)
+
 ## [3.0.0] - 2025-12-28
 
 ### 🎉 Complete TypeScript Rewrite
