@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **Server Instructions** — Usage instructions are now automatically provided to AI agents via the MCP protocol's `instructions` capability during server initialization. See [`src/constants/ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts).
 
+### Fixed
+- **Dependabot Configuration** — Migrated from deprecated `pip` ecosystem to `npm` ecosystem
+  - **Root Cause**: The v3.0.0 TypeScript rewrite removed all Python dependency files, but Dependabot was still configured for `pip`
+  - **Symptom**: Dependabot security scans failed with `dependency_file_not_found: / not found`
+  - **Resolution**: Replaced `pip` ecosystem with `npm` ecosystem and updated dependency groups to match TypeScript/Node.js packages (MCP SDK, Zod, sql.js, vectra, build tools, linting)
+
 ## [3.0.0] - 2025-12-28
 
 ### 🎉 Complete TypeScript Rewrite
