@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **27 tools** by default (was 16 in v2.x). While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **29 tools** by default (was 16 in v2.x). While this is modest compared to some servers, some MCP clients:
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
 - Consume more tokens sending tool definitions
@@ -109,16 +109,16 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 | Group | Tool Count | Tools |
 |-------|------------|-------|
 | `core` | 5 | create_entry, search_entries, get_recent_entries, get_entry_by_id, list_tags |
-| `search` | 2 | semantic_search, search_by_date_range |
+| `search` | 4 | semantic_search, search_by_date_range, get_vector_index_stats, rebuild_vector_index, add_to_vector_index |
 | `analytics` | 2 | get_statistics, get_cross_project_insights |
 | `relationships` | 2 | link_entries, visualize_relationships |
 | `export` | 1 | export_entries |
 | `admin` | 2 | update_entry, delete_entry |
 | `backup` | 3 | **backup_journal, list_backups, restore_backup** (v3.0.0) |
-| `github` | 8 | GitHub integration tools |
+| `github` | 7 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item |
 | `test` | 2 | test_simple, create_entry_minimal |
 
-**Total: 27 tools across 9 groups**
+**Total: 29 tools across 9 groups**
 
 ---
 
@@ -180,7 +180,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-test"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 27 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 29 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -273,7 +273,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 27 tools for maximum capability.
+No filtering - use all 29 tools for maximum capability.
 
 ---
 

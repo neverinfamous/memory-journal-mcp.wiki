@@ -165,7 +165,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 27 tools, 14 prompts, and 14 resources.
+The server should start in ~2-3 seconds and show 29 tools, 14 prompts, and 16 resources.
 
 ### Docker Configuration Options
 
@@ -265,7 +265,7 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Capabilities
 
 The server should provide:
-- **27 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, etc.
+- **29 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, etc.
 - **14 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, etc.
 - **14 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://graph/actions, memory://actions/recent, memory://actions/workflows/{name}/timeline, memory://actions/branches/{branch}/timeline, memory://actions/commits/{sha}/timeline
 
@@ -321,7 +321,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 27 tools
+- **[Tools Reference](Tools)** - Explore all 29 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

@@ -57,9 +57,9 @@ Add to `~/.cursor/mcp.json`:
 ### Step 3: Restart Cursor (10 seconds)
 
 The server should show green/connected with:
-- 27 tools
+- 29 tools
 - 14 prompts  
-- 14 resources (including health and GitHub Actions resources)
+- 16 resources (including health, GitHub Actions, and Kanban resources)
 
 ### Step 4: Create Your First Entry (1 minute)
 
@@ -365,7 +365,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 ## Next Steps
 
 **Learn More:**
-- **[Tools Reference](Tools)** - Complete guide to all 27 tools
+- **[Tools Reference](Tools)** - Complete guide to all 29 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Prompts Guide](Prompts)** - All 14 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
