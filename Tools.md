@@ -1,10 +1,10 @@
 # Tools Reference
 
-Complete guide to all 27 MCP tools available in Memory Journal v3.0.0.
+Complete guide to all 29 MCP tools available in Memory Journal v3.0.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
-> **New in v3.0.0:** Backup & Restore tools (`backup_journal`, `list_backups`, `restore_backup`) and Server Health resource
+> **New in v3.0.0:** Backup & Restore tools (`backup_journal`, `list_backups`, `restore_backup`), Server Health resource, and GitHub Projects v2 Kanban tools (`get_kanban_board`, `move_kanban_item`)
 
 ---
 
@@ -695,6 +695,92 @@ restore_backup({
 
 ---
 
+## GitHub Projects v2 Kanban Tools (NEW in v3.0.0+)
+
+These tools enable viewing and managing GitHub Projects v2 as Kanban boards directly from AI agents.
+
+### `get_kanban_board`
+
+View a GitHub Project v2 as a Kanban board with items grouped by Status columns.
+
+**Parameters:**
+- `project_number` (required, integer): GitHub Project number (from the project URL)
+- `owner` (optional, string): Repository owner - leave empty to auto-detect from git
+
+**Example:**
+```javascript
+get_kanban_board({ project_number: 5 })
+```
+
+**Output:**
+```javascript
+{
+  projectId: "PVT_...",
+  projectNumber: 5,
+  projectTitle: "memory-journal-mcp Development",
+  statusFieldId: "PVTSSF_...",
+  statusOptions: [
+    { id: "...", name: "Backlog", color: "GRAY" },
+    { id: "...", name: "Ready", color: "BLUE" },
+    { id: "...", name: "In progress", color: "YELLOW" },
+    { id: "...", name: "Done", color: "GREEN" }
+  ],
+  columns: [
+    {
+      status: "In progress",
+      statusOptionId: "...",
+      items: [
+        { id: "PVTI_...", title: "Implement Kanban support", type: "ISSUE", number: 42 }
+      ]
+    }
+  ],
+  totalItems: 15
+}
+```
+
+**Key Features:**
+- **Multi-level discovery**: Searches user → repository → organization projects automatically
+- **Auto-detect owner**: Extracts owner from git remote URL
+- **Status grouping**: Items automatically grouped by Status field
+
+---
+
+### `move_kanban_item`
+
+Move a project item to a different Status column.
+
+**Parameters:**
+- `project_number` (required, integer): GitHub Project number
+- `item_id` (required, string): Project item node ID (from `get_kanban_board`)
+- `target_status` (required, string): Target status name (e.g., "Done", "In Progress")
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+
+**Example:**
+```javascript
+move_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_lADOA...",
+  target_status: "Done"
+})
+```
+
+**Output:**
+```javascript
+{
+  success: true,
+  itemId: "PVTI_lADOA...",
+  newStatus: "Done",
+  projectNumber: 5,
+  message: "Item moved to \"Done\""
+}
+```
+
+**Error Handling:**
+- Returns available statuses if target status not found
+- Returns clear error if project not found
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -754,6 +840,8 @@ create_entry_minimal({
 | `backup_journal` | Create backup | **v3.0.0** Data protection |
 | `list_backups` | List backups | **v3.0.0** See available backups |
 | `restore_backup` | Restore backup | **v3.0.0** Recovery |
+| `get_kanban_board` | View Kanban board | **v3.0.0+** GitHub Projects v2 |
+| `move_kanban_item` | Move Kanban item | **v3.0.0+** Change item status |
 | `test_simple` | Test connection | Debugging |
 | `create_entry_minimal` | Quick entry | Testing, minimal overhead |
 

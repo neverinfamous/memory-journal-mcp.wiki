@@ -5,6 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v3.0.0!
 **🎉 New in v3.0.0**: 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`
+- **GitHub Projects v2 Kanban** - `get_kanban_board`, `move_kanban_item` tools
 - **Server Health Resource** - `memory://health` for diagnostics
 - **Tool Annotations** - MCP 2025-11-25 compliant behavioral hints
 - **[Full Release Notes →](CHANGELOG#300---2025-12-28)**
@@ -22,9 +23,9 @@ npm install -g memory-journal-mcp
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 
 ### Features & Usage
-- **[Tools Reference](Tools)** - Complete guide to all 27 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 29 MCP tools
 - **[Prompts Guide](Prompts)** - 14 interactive workflow prompts (including PR workflows & CI/CD failure analysis)
-- **[Resources Guide](Git-Integration#github-actions-resources)** - 14 MCP resources (including health & GitHub Actions)
+- **[Resources Guide](Git-Integration#github-actions-resources)** - 16 MCP resources (including health, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -61,12 +62,13 @@ Memory Journal is a **project context management system** designed to solve the 
 
 ### Key Features
 
-**🛠️ 27 MCP Tools**
+**🛠️ 29 MCP Tools**
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
-- **Backup & Restore** (NEW in v3.0.0)
+- **Backup & Restore** (v3.0.0)
+- **GitHub Projects v2 Kanban** (v3.0.0+)
 - Cross-project insights
 - Data export (JSON/Markdown)
 

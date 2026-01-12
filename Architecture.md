@@ -60,8 +60,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
     ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
     │SQLite Database  │   │ GitHub API   │  │  ML Models   │
     │ • WAL mode      │   │ • GraphQL v2 │  │• Transformers│
-    │ • FTS5 index    │   │ • gh CLI     │  │• FAISS index │
-    │ • Relationships │   │ • Caching    │  │(lazy loaded) │
+    │ • FTS5 index    │   │ • gh CLI     │  │• vectra      │
+    │ • Relationships │   │ • Kanban     │  │(lazy loaded) │
     └─────────────────┘   └──────────────┘  └──────────────┘
 ```
 

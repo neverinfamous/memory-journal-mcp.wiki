@@ -44,6 +44,14 @@ Filter journal entries by project:
 - `search_by_date_range` - Date range queries with project filter
 - `get_entry_by_id` - Retrieve entries with full project information
 
+### 📋 **Kanban Board Integration (v3.0.0+)**
+
+View and manage GitHub Projects v2 as Kanban boards:
+- **`get_kanban_board`** - View project items grouped by Status columns
+- **`move_kanban_item`** - Move items between Status columns
+- **`memory://kanban/{n}`** - Access Kanban data as MCP resource
+- **`memory://kanban/{n}/diagram`** - Mermaid visualization of the board
+
 ## Configuration
 
 ### Authentication
@@ -474,6 +482,67 @@ Minimum required scopes for GitHub Projects integration:
 - Timeout protection prevents hanging connections
 - No sensitive data in API requests
 - Error messages sanitized
+
+## Kanban Board Usage (v3.0.0+)
+
+GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and resources.
+
+### View a Kanban Board
+
+**Using the Tool:**
+```javascript
+get_kanban_board({ project_number: 5 })
+```
+
+**Using the Resource:**
+```
+memory://kanban/5
+```
+
+**Using the Diagram Resource:**
+```
+memory://kanban/5/diagram
+```
+
+Returns a Mermaid diagram for visualization:
+```mermaid
+flowchart LR
+    subgraph Backlog["📋 Backlog (3)"]
+        B1["Research OAuth flows"]
+        B2["Update dependencies"]
+    end
+    subgraph InProgress["🔄 In Progress (2)"]
+        I1["Implement Kanban support"]
+    end
+    subgraph Done["✅ Done (5)"]
+        D1["Add backup tools"]
+    end
+```
+
+### Move Items on the Board
+
+```javascript
+// Move an item to "Done"
+move_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_lADOA...",  // From get_kanban_board response
+  target_status: "Done"
+})
+```
+
+### Token Scope Requirements
+
+Kanban tools require the `project` scope:
+- `project` - Required for reading and modifying Projects v2
+
+### Multi-Level Project Discovery
+
+The Kanban tools automatically search for projects at multiple levels:
+1. **User-level projects** - Personal projects
+2. **Repository-level projects** - Projects linked to a specific repo
+3. **Organization-level projects** - Organization-wide projects
+
+This ensures the tool finds your project regardless of how it's configured.
 
 ## Advanced Features (Available Now in v1.2.0)
 

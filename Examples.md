@@ -680,6 +680,82 @@ memory://actions/commits/abc1234def5678901234567890123456789012ab/timeline
 
 ---
 
+## Kanban Board Workflow (v3.0.0+)
+
+### View Your Project Board
+
+**Get board overview:**
+```javascript
+get_kanban_board({ project_number: 5 })
+```
+
+**Or use the resource:**
+```
+memory://kanban/5
+```
+
+### Move Items Through Workflow
+
+**Move an item to "In Progress":**
+```javascript
+move_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_lADOA...",
+  target_status: "In Progress"
+})
+```
+
+**Complete an item:**
+```javascript
+move_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_lADOA...",
+  target_status: "Done"
+})
+```
+
+### Visualize Your Board
+
+**Get Mermaid diagram:**
+```
+memory://kanban/5/diagram
+```
+
+**Result (rendered):**
+```mermaid
+flowchart LR
+    subgraph Backlog["📋 Backlog"]
+        B1["Update docs"]
+    end
+    subgraph InProgress["🔄 In Progress"]
+        I1["Add Kanban support"]
+    end
+    subgraph Done["✅ Done"]
+        D1["Implement backup"]
+    end
+```
+
+### Combine with Journal Entries
+
+**Document work on a Kanban item:**
+```javascript
+create_entry({
+  content: "Completed Kanban item: Implement backup tools. Added backup_journal, list_backups, restore_backup with safety features.",
+  entry_type: "technical_achievement",
+  tags: ["kanban", "backup", "complete"],
+  is_personal: false
+})
+
+// Then move the item to Done
+move_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_...",
+  target_status: "Done"
+})
+```
+
+---
+
 ## Tips & Tricks
 
 ### Effective Tagging
