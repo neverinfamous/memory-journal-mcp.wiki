@@ -170,10 +170,7 @@ search_by_date_range({
 
 Find conceptually similar entries using ML embeddings.
 
-**Requirements:**
-```bash
-pip install sentence-transformers faiss-cpu
-```
+**Included by default in v3.0.0!** No additional installation required - uses @xenova/transformers in pure JavaScript.
 
 **Basic Usage:**
 ```javascript
@@ -210,14 +207,14 @@ Content: Researching lazy initialization patterns...
 ### How It Works
 
 **Vector Embeddings:**
-- Model: `all-MiniLM-L6-v2`
+- Model: `all-MiniLM-L6-v2` (via @xenova/transformers)
 - Dimensions: 384
-- Storage: SQLite BLOB + FAISS index
+- Storage: SQLite BLOB + vectra index
 - Similarity: Cosine similarity
 
 **First Use:**
 - Loads model (~100MB download)
-- Takes ~15 seconds first time
+- Takes ~5 seconds first time
 - Subsequent searches: <1 second
 
 **Similarity Scores:**

@@ -61,7 +61,7 @@ Edit `~/.cursor/mcp.json`:
 
 ### Database Location
 
-**PyPI (default):**
+**npm (default):**
 - Database: `~/.memory-journal/memory_journal.db`
 - Auto-creates on first run
 
@@ -85,7 +85,7 @@ Edit `~/.cursor/mcp.json`:
 
 **Simple backup:**
 ```bash
-# PyPI
+# npm installation
 cp ~/.memory-journal/memory_journal.db ~/backups/journal-$(date +%Y%m%d).db
 
 # Docker

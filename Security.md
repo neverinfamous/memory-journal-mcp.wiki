@@ -20,9 +20,9 @@ Memory Journal is **local-first**:
 
 ### Content Size Limits
 
-```python
-MAX_CONTENT_SIZE = 50 * 1024  # 50KB per entry
-MAX_TAG_LENGTH = 100          # 100 characters per tag
+```typescript
+const MAX_CONTENT_SIZE = 50 * 1024;  // 50KB per entry
+const MAX_TAG_LENGTH = 100;          // 100 characters per tag
 ```
 
 **Why limits:**
@@ -34,15 +34,15 @@ MAX_TAG_LENGTH = 100          # 100 characters per tag
 
 **All queries use parameterized statements:**
 
-```python
-# Safe - parameterized query
-conn.execute(
-    "INSERT INTO memory_journal (content) VALUES (?)",
-    (user_content,)
-)
+```typescript
+// Safe - parameterized query
+db.run(
+  'INSERT INTO memory_journal (content) VALUES (?)',
+  [userContent]
+);
 
-# NEVER do this (vulnerable to SQL injection)
-conn.execute(f"INSERT INTO memory_journal (content) VALUES ('{user_content}')")
+// NEVER do this (vulnerable to SQL injection)
+db.run(`INSERT INTO memory_journal (content) VALUES ('${userContent}')`);  // DON'T!
 ```
 
 **Benefits:**
@@ -73,10 +73,10 @@ USER appuser
 ### Minimal Base Image
 
 ```dockerfile
-FROM python:3.11-alpine
+FROM node:24-alpine
 ```
 
-**Alpine Linux benefits:**
+**Alpine Linux benefits:****
 - Small attack surface (~5MB base)
 - Security-focused distribution
 - Fewer vulnerabilities
@@ -145,9 +145,9 @@ docker pull writenotenow/memory-journal-mcp:latest
 
 ### WAL Mode Safety
 
-```python
-PRAGMA journal_mode = WAL;      # Write-Ahead Logging
-PRAGMA synchronous = NORMAL;    # Balance safety/speed
+```sql
+PRAGMA journal_mode = WAL;      -- Write-Ahead Logging
+PRAGMA synchronous = NORMAL;    -- Balance safety/speed
 ```
 
 **Benefits:**
@@ -168,13 +168,16 @@ FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 
 ### Transaction Safety
 
-```python
-with db.get_connection() as conn:
-    # All or nothing
-    conn.execute("INSERT ...")
-    conn.execute("UPDATE ...")
-    # Auto-commit on success
-    # Auto-rollback on error
+```typescript
+db.run('BEGIN TRANSACTION');
+try {
+  db.run('INSERT ...');
+  db.run('UPDATE ...');
+  db.run('COMMIT');
+} catch (error) {
+  db.run('ROLLBACK');
+  throw error;
+}
 ```
 
 **Benefits:**
@@ -195,7 +198,7 @@ with db.get_connection() as conn:
 - No analytics
 
 **Data location:**
-- PyPI: `~/.memory-journal/memory_journal.db`
+- npm: `~/.memory-journal/memory_journal.db`
 - Docker: `./data/memory_journal.db` (volume mount)
 
 ### Git/GitHub Integration
@@ -231,14 +234,14 @@ create_entry({
 
 ### Recoverable Deletes
 
-```python
-# Soft delete (default)
+```javascript
+// Soft delete (default)
 delete_entry({ entry_id: 42, permanent: false })
-# Sets deleted_at timestamp, entry remains in DB
+// Sets deleted_at timestamp, entry remains in DB
 
-# Permanent delete (explicit)
+// Permanent delete (explicit)
 delete_entry({ entry_id: 42, permanent: true })
-# Removes from database completely
+// Removes from database completely
 ```
 
 **Benefits:**
@@ -264,7 +267,7 @@ Security handled by MCP client:
 
 ### File System Permissions
 
-**PyPI installation:**
+**npm installation:**
 ```bash
 # Database created with user permissions
 chmod 600 ~/.memory-journal/memory_journal.db
@@ -345,32 +348,34 @@ docker logs <container_id>
 ### For Developers
 
 **1. Input validation:**
-```python
-if len(content) > MAX_CONTENT_SIZE:
-    raise ValueError(f"Content too large: {len(content)} > {MAX_CONTENT_SIZE}")
+```typescript
+if (content.length > MAX_CONTENT_SIZE) {
+  throw new Error(`Content too large: ${content.length} > ${MAX_CONTENT_SIZE}`);
+}
 ```
 
 **2. Parameterized queries:**
-```python
-# Always use ? placeholders
-conn.execute("SELECT * FROM memory_journal WHERE id = ?", (entry_id,))
+```typescript
+// Always use ? placeholders
+db.run('SELECT * FROM memory_journal WHERE id = ?', [entryId]);
 ```
 
 **3. Error handling:**
-```python
-try:
-    # Operation
-except Exception as e:
-    # Log, don't expose internals to user
-    logger.error(f"Internal error: {e}")
-    return "Operation failed"
+```typescript
+try {
+  // Operation
+} catch (error) {
+  // Log, don't expose internals to user
+  logger.error('Internal error', { error });
+  return { error: 'Operation failed' };
+}
 ```
 
 **4. Least privilege:**
-```python
-# Don't request unnecessary permissions
-# Don't access unnecessary files
-# Don't make unnecessary network calls
+```typescript
+// Don't request unnecessary permissions
+// Don't access unnecessary files
+// Don't make unnecessary network calls
 ```
 
 ---
@@ -461,10 +466,10 @@ except Exception as e:
 
 ### Staying Secure
 
-**PyPI:**
+**npm:**
 ```bash
 # Update to latest version
-pip install --upgrade memory-journal-mcp
+npm install -g memory-journal-mcp@latest
 ```
 
 **Docker:**

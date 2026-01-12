@@ -108,15 +108,15 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 | Group | Tool Count | Tools |
 |-------|------------|-------|
-| `core` | 5 | create_entry, search_entries, get_recent_entries, get_entry_by_id, list_tags |
-| `search` | 4 | semantic_search, search_by_date_range, get_vector_index_stats, rebuild_vector_index, add_to_vector_index |
+| `core` | 6 | create_entry, create_entry_minimal, search_entries, get_recent_entries, get_entry_by_id, list_tags |
+| `search` | 4 | semantic_search, search_by_date_range, get_vector_index_stats, rebuild_vector_index |
 | `analytics` | 2 | get_statistics, get_cross_project_insights |
 | `relationships` | 2 | link_entries, visualize_relationships |
 | `export` | 1 | export_entries |
-| `admin` | 2 | update_entry, delete_entry |
-| `backup` | 3 | **backup_journal, list_backups, restore_backup** (v3.0.0) |
+| `admin` | 3 | update_entry, delete_entry, add_to_vector_index |
+| `backup` | 3 | backup_journal, list_backups, restore_backup |
 | `github` | 7 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item |
-| `test` | 2 | test_simple, create_entry_minimal |
+| `test` | 1 | test_simple |
 
 **Total: 29 tools across 9 groups**
 
@@ -132,7 +132,7 @@ Disable test and development tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-test"
 ```
 
-This reduces from 16 to 14 tools.
+This reduces from 29 to 27 tools.
 
 ### Read-Only Mode
 
@@ -213,12 +213,12 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration | Filter | Tools | Est. Token Savings |
 |---------------|--------|-------|-------------------|
-| **Full** (default) | *(none)* | 16 | Baseline (~2,450 tokens) |
-| **Production** | `-test` | 14 | ~12% (~200 tokens/request) |
-| **Read-only** | `-admin` | 14 | ~15% (~250 tokens/request) |
-| **Focused** | `-test,-admin` | 12 | ~25% (~400 tokens/request) |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-test` | 7 | ~56% (~800 tokens/request) |
-| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-test` | 5 | **~69%** (~1,650 tokens/request) |
+| **Full** (default) | *(none)* | 29 | Baseline (~4,500 tokens) |
+| **Production** | `-test` | 27 | ~7% (~300 tokens/request) |
+| **Read-only** | `-admin` | 27 | ~7% (~300 tokens/request) |
+| **Focused** | `-test,-admin` | 25 | ~14% (~600 tokens/request) |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-test` | 18 | ~38% (~1,700 tokens/request) |
+| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-test` | 5 | **~83%** (~3,700 tokens/request) |
 
 ### Real-World Impact
 

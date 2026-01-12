@@ -106,7 +106,7 @@ This release is a **complete ground-up rewrite in TypeScript**, delivering a pur
 
 ### Added - Tool Annotations (MCP 2025-11-25)
 
-- All **27 tools** now include behavioral hints for AI safety:
+- All **29 tools** now include behavioral hints for AI safety:
   - `readOnlyHint` - Indicates read-only operations
   - `destructiveHint` - Warns of data modification
   - `idempotentHint` - Safe to retry

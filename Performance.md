@@ -47,26 +47,25 @@ Memory Journal v3.0.0 achieves:
 
 The modular architecture makes it easier to identify and optimize performance bottlenecks in the future!
 
-**Implementation:**
-```python
-# Top level - check availability only
-VECTOR_SEARCH_AVAILABLE = False
-if importlib.util.find_spec("sentence_transformers"):
-    VECTOR_SEARCH_AVAILABLE = True
-
-# In VectorSearchManager
-def _ensure_initialized(self):
-    if not self.initialized:
-        # Load on first use
-        from sentence_transformers import SentenceTransformer
-        import faiss
-        self.model = SentenceTransformer(self.model_name)
-        self.initialized = True
+**Implementation (v3.0.0 TypeScript):**
+```typescript
+// Lazy initialization - model loads on first semantic search
+private async ensureInitialized(): Promise<void> {
+  if (this.initialized) return;
+  
+  // Load embeddings model (lazy, ~5s first time)
+  this.embedder = await pipeline(
+    'feature-extraction',
+    'Xenova/all-MiniLM-L6-v2'
+  );
+  
+  this.initialized = true;
+}
 ```
 
 **Timeline:**
 - Server startup: 2-3s
-- First semantic search: +15s (one-time)
+- First semantic search: +5s (one-time model load)
 - Subsequent searches: <1s
 
 ---
@@ -247,13 +246,13 @@ search_by_date_range({
 |-----------|------|
 | First search (model load) | 15s |
 | Generate embedding | 50-100ms |
-| FAISS search | 10-50ms |
+| vectra search | 10-50ms |
 | Fetch entries | 10-50ms |
 | **Total (subsequent)** | **70-200ms** |
 
 **Optimization:**
 - Model cached after first load
-- FAISS index in memory
+- vectra index in memory
 - Batch entry fetching
 
 **Best practices:**
@@ -306,7 +305,7 @@ visualize_relationships({ depth: 5, limit: 100 })  // Slow to render
 - Server: 20-30 MB
 - SQLite cache: 64 MB
 - Model: 80-100 MB
-- FAISS index: 1-10 MB (depends on entries)
+- vectra index: 1-10 MB (depends on entries)
 - **Total: ~200 MB**
 
 ---

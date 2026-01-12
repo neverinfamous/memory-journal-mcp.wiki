@@ -133,11 +133,11 @@ semantic_search({ query: "..." })
 ```
 
 **Timeline:**
-- Load ML model: ~15 seconds
+- Load ML model: ~5 seconds
 - Generate query embedding: ~100ms
-- Search FAISS index: ~50ms
+- Search vectra index: ~50ms
 - Fetch results: ~50ms
-- **Total: ~15 seconds** (first time only)
+- **Total: ~5 seconds** (first time only)
 
 ---
 
@@ -150,7 +150,7 @@ semantic_search({ query: "..." })
 **Timeline:**
 - Model already loaded: 0ms
 - Generate query embedding: ~100ms
-- Search FAISS index: ~50ms
+- Search vectra index: ~50ms
 - Fetch results: ~50ms
 - **Total: ~200ms**
 
@@ -333,17 +333,18 @@ CREATE TABLE embeddings (
 
 ---
 
-### FAISS Index
+### vectra Index
 
-**FAISS (Facebook AI Similarity Search):**
+**vectra (Pure JavaScript Vector Search):**
 - In-memory index
 - Fast nearest neighbor search
 - Automatically updated when entries added
+- No native dependencies
 
-**Index types:**
-- Small (<1000 entries): Flat index
-- Medium (1000-10000): IVF index
-- Large (>10000): IVFPQ index (if needed)
+**Index characteristics:**
+- Uses flat index for fast exact search
+- Efficient for typical journal sizes (<50,000 entries)
+- Persistent storage in JSON format
 
 ---
 
@@ -360,14 +361,12 @@ Embeddings generated automatically when:
 
 ### "Semantic search unavailable"
 
-**Cause:** ML dependencies not installed
+**In v3.0.0+:** This error should not occur as semantic search is included by default.
 
-**Fix:**
-```bash
-pip install sentence-transformers faiss-cpu
-```
-
-**Restart server after installation.**
+**If you see this error:**
+- Restart the server
+- Check for corrupted installation
+- Try reinstalling: `npm install -g memory-journal-mcp@latest`**
 
 ---
 
@@ -452,33 +451,29 @@ semantic_search({
 
 ### Embedding Generation
 
-```python
-def generate_embedding(text: str) -> np.ndarray:
-    """Generate 384D embedding vector"""
-    self._ensure_initialized()  # Lazy load model
-    embedding = self.model.encode(text)
-    return embedding  # numpy array, shape (384,)
+```typescript
+async function generateEmbedding(text: string): Promise<number[]> {
+  await this.ensureInitialized();  // Lazy load model
+  const result = await this.embedder(text, { pooling: 'mean', normalize: true });
+  return Array.from(result.data);  // Float32Array → number[]
+}
 ```
 
 ---
 
 ### Similarity Calculation
 
-```python
-def semantic_search(query: str, limit: int, threshold: float):
-    # Generate query embedding
-    query_embedding = generate_embedding(query)
-    
-    # FAISS nearest neighbor search
-    distances, indices = faiss_index.search(query_embedding, limit)
-    
-    # Convert distance to similarity (cosine)
-    similarities = 1 - distances
-    
-    # Filter by threshold
-    results = [r for r in results if r.similarity >= threshold]
-    
-    return results
+```typescript
+async function semanticSearch(query: string, limit: number, threshold: number): Promise<SearchResult[]> {
+  // Generate query embedding
+  const queryEmbedding = await generateEmbedding(query);
+  
+  // vectra nearest neighbor search
+  const results = await this.index.queryItems(queryEmbedding, limit);
+  
+  // Filter by threshold (vectra returns score 0-1)
+  return results.filter(r => r.score >= threshold);
+}
 ```
 
 ---

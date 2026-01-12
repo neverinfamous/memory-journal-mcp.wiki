@@ -10,14 +10,14 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 **Key Components:**
 - **MCP Server** - stdio protocol for AI client integration
-- **Modular Architecture** - 30 focused modules (v2.0.0)
-- **SQLite Database** - Persistent storage with FTS5 full-text search
+- **TypeScript Modules** - Clean modular architecture with strict type safety
+- **SQLite Database** - Persistent storage with FTS5 full-text search (via sql.js)
 - **Knowledge Graph** - Entry relationships tracking decision evolution
 - **Git/GitHub Integration** - Automatic context capture from version control
-- **Optional ML Search** - Semantic similarity for concept-based queries
+- **Semantic Search** - ML-powered similarity via vectra + @xenova/transformers
 
 **Architecture Highlight:**
-- **v2.0.0 Refactoring** - The server was refactored from a 4093-line monolithic file into 30 focused modules (~150-300 lines each) for improved maintainability, testability, and modularity
+- **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with pure JavaScript stack, zero native dependencies
 
 ---
 
@@ -48,10 +48,10 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  └─────────┬─────────────────────────────────────────┘     │
 │            │                                                 │
 │  ┌─────────▼───────────┐  ┌─────────────┐  ┌───────────┐  │
-│  │  Database Layer     │  │   GitHub    │  │  Vector   │  │
+│  │ Database Layer     │  │   GitHub    │  │  Vector   │  │
 │  │  • MemoryJournalDB  │  │ Integration │  │  Search   │  │
 │  │  • Operations       │  │  • API      │  │  Manager  │  │
-│  │  • Context Manager  │  │  • Cache    │  │  • FAISS  │  │
+│  │  • Context Manager  │  │  • Cache    │  │  • vectra │  │
 │  └─────────┬───────────┘  └──────┬──────┘  └─────┬─────┘  │
 │            │                      │                │         │
 └────────────┼──────────────────────┼────────────────┼─────────┘
@@ -67,52 +67,42 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 ---
 
-## Modular Architecture (v2.0.0)
+## Modular Architecture (v3.0.0+)
 
-Memory Journal v2.0.0 features a completely refactored, modular architecture:
+Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular architecture:
 
 ### Module Organization
 
 ```
-src/ (30 Python files, ~4500 total lines)
-├── server.py (175 lines)          # Entry point & MCP dispatchers
-├── constants.py                    # Configuration & constants
-├── utils.py                        # Utility functions
-├── exceptions.py                   # Custom exception classes
-├── vector_search.py                # ML/FAISS integration
-├── database/                       # Database layer (3 files)
-│   ├── base.py                    # MemoryJournalDB class
-│   ├── operations.py              # Helper operations
-│   └── context.py                 # Git/GitHub context
-├── github/                         # GitHub integration (4 files)
-│   ├── integration.py             # Main integration class
-│   ├── cache.py                   # API caching
-│   ├── api.py                     # API operations
-│   └── graphql.py                 # GraphQL queries (Projects v2)
-└── handlers/                       # MCP handlers (20 files)
-    ├── resources.py               # Resource handlers
-    ├── tools/                     # Tool handlers (6 files)
-    │   ├── registry.py            # Tool dispatcher
-    │   ├── entries.py             # Entry CRUD
-    │   ├── search.py              # Search operations
-    │   ├── analytics.py           # Statistics
-    │   ├── relationships.py       # Relationships
-    │   └── export.py              # Export
-    └── prompts/                   # Prompt handlers (4 files)
-        ├── registry.py            # Prompt dispatcher
-        ├── analysis.py            # Analysis prompts
-        ├── discovery.py           # Discovery prompts
-        └── reporting.py           # Reporting prompts
+src/ (TypeScript modules)
+├── cli.ts                         # Entry point
+├── server.ts                      # MCP server setup
+├── constants/                     # Configuration & constants
+│   └── ServerInstructions.ts     # AI agent instructions
+├── managers/                      # Core managers
+│   ├── DatabaseManager.ts        # SQLite (sql.js) operations
+│   ├── VectorSearchManager.ts    # vectra + transformers
+│   └── GitHubManager.ts          # GitHub API integration
+├── tools/                         # MCP tool handlers
+│   ├── core.ts                   # Entry CRUD
+│   ├── search.ts                 # Search operations
+│   ├── analytics.ts              # Statistics
+│   ├── relationships.ts          # Entry linking
+│   ├── backup.ts                 # Backup/restore
+│   └── github.ts                 # GitHub tools + Kanban
+├── resources/                     # MCP resource handlers
+├── prompts/                       # MCP prompt handlers
+└── types/                         # TypeScript type definitions
 ```
 
 ### Benefits
 
-- **Maintainability**: 96% reduction in main file size (4093 → 175 lines)
+- **Maintainability**: Modular TypeScript architecture
 - **Testability**: Each module can be tested independently
 - **Reusability**: Modules can be used outside the MCP context
 - **Performance**: No degradation, all async operations maintained
-- **Compatibility**: 100% backward compatible with v1.x
-- **Type Safety**: True Pyright strict compliance with 700+ issues fixed and zero exclusions
+- **Compatibility**: 100% backward compatible with v2.x databases
+- **Type Safety**: True TypeScript strict compliance with zero errors
 
 ---
 
@@ -120,7 +110,7 @@ src/ (30 Python files, ~4500 total lines)
 
 ### 1. MCP Server Layer
 
-**File:** `src/server.py` (175 lines)
+**File:** `src/server.ts`
 
 **Responsibilities:**
 - Initialize all components
@@ -128,123 +118,138 @@ src/ (30 Python files, ~4500 total lines)
 - Register MCP protocol handlers
 - Dispatch requests to handler modules
 
-**Changed in v2.0.0**: Reduced from 4093 lines to 175 lines by extracting handlers into separate modules
+**Key Setup (v3.0.0+):**
+```typescript
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
-**Key Functions (v2.0.0):**
-```python
-# MCP Protocol Decorators
-@server.list_tools()
-async def handle_list_tools():
-    """Delegates to tools_registry.list_tools()"""
-    return tools_registry.list_tools()
+// Create MCP server with capabilities
+const server = new Server(
+  { name: 'memory-journal-mcp', version: '3.1.5' },
+  {
+    capabilities: {
+      tools: {},
+      resources: { subscribe: false },
+      prompts: {},
+    },
+  }
+);
 
-@server.call_tool()
-async def handle_call_tool(name: str, arguments: dict):
-    """Delegates to tools_registry.call_tool() which routes to handlers"""
-    return await tools_registry.call_tool(name, arguments)
+// Register tool handlers
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: getFilteredTools(), // Returns Tool[] with annotations
+}));
 
-@server.list_resources()
-async def handle_list_resources():
-    """Delegates to resources.list_resources()"""
-    return await resources.list_resources()
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+  return await handleToolCall(name, args ?? {});
+});
 
-@server.read_resource()
-async def handle_read_resource(uri):
-    """Delegates to resources.read_resource()"""
-    return await resources.read_resource(uri)
-
-@server.list_prompts()
-async def handle_list_prompts():
-    """Delegates to prompts_registry.list_prompts()"""
-    return prompts_registry.list_prompts()
-
-@server.get_prompt()
-async def handle_get_prompt(name: str, arguments: dict):
-    """Delegates to prompts_registry.get_prompt() which routes to handlers"""
-    return await prompts_registry.get_prompt(name, arguments)
+// Start server
+const transport = new StdioServerTransport();
+await server.connect(transport);
 ```
 
-**Dependency Injection Pattern:**
-```python
-def initialize_components():
-    """Initialize all components and wire up dependencies"""
-    # Create instances
-    db = MemoryJournalDB(DB_PATH)
-    github_projects = GitHubProjectsIntegration(db_connection=db)
-    project_context_manager = ProjectContextManager(github_projects)
-    vector_search = VectorSearchManager(db_path=DB_PATH)
-    thread_pool = ThreadPoolExecutor(max_workers=4)
-    
-    # Pass dependencies to handler modules
-    resources.initialize_resource_handlers(db, github_projects, project_context_manager)
-    tools_entries.initialize_entry_handlers(db, project_context_manager, vector_search, thread_pool)
-    # ... other handlers
+**Component Initialization Pattern:**
+```typescript
+// Initialize managers with lazy loading
+let dbManager: DatabaseManager | null = null;
+let vectorManager: VectorSearchManager | null = null;
+let githubManager: GitHubManager | null = null;
+
+export async function initializeManagers(): Promise<void> {
+  const dbPath = getDbPath();
+  
+  // Database manager (sql.js)
+  dbManager = new DatabaseManager(dbPath);
+  await dbManager.initialize();
+  
+  // Vector search manager (vectra + transformers)
+  vectorManager = new VectorSearchManager(dbPath);
+  // Note: ML model loaded lazily on first search
+  
+  // GitHub integration
+  githubManager = new GitHubManager();
+}
 ```
 
 ---
 
 ### 2. Database Layer
 
-**Files:** `src/database/` (3 modules)
+**File:** `src/managers/DatabaseManager.ts`
 
-#### `database/base.py`
-**Class:** `MemoryJournalDB`
+**Class:** `DatabaseManager`
 
 **Responsibilities:**
-- Database initialization & schema setup
+- Database initialization & schema setup (using sql.js)
 - Connection management & transactions
-- Schema migrations (v1.0 → v1.1 → v1.2)
-- Input validation & security
-- Tag auto-creation (thread-safe)
+- Schema migrations (v1.0 → v1.1 → v1.2 → v3.0)
+- Input validation via Zod schemas
+- Tag auto-creation
 
 **Key Methods:**
-```python
-class MemoryJournalDB:
-    def __init__(self, db_path: str):
-        """Initialize with optimal SQLite settings"""
-        self.db_path = db_path
-        self.init_database()
-    
-    def _run_migrations(self, conn):
-        """Apply schema changes for version upgrades"""
-        # v1.1: Add relationships, soft delete
-        # v1.2: Add GitHub Projects support
-    
-    def get_connection(self):
-        """Context manager for transactions"""
-        # Returns connection with WAL mode enabled
-    
-    def _validate_input(self, content, entry_type, tags, significance_type):
-        """Validate input for security (length limits, etc.)"""
-    
-    def auto_create_tags(self, tag_names: List[str]) -> List[int]:
-        """Thread-safe tag creation with INSERT OR IGNORE"""
+```typescript
+export class DatabaseManager {
+  private db: Database | null = null;
+  private dbPath: string;
+
+  constructor(dbPath: string) {
+    this.dbPath = dbPath;
+  }
+
+  async initialize(): Promise<void> {
+    const SQL = await initSqlJs();
+    // Load existing or create new database
+    if (existsSync(this.dbPath)) {
+      const buffer = readFileSync(this.dbPath);
+      this.db = new SQL.Database(buffer);
+    } else {
+      this.db = new SQL.Database();
+    }
+    this.runMigrations();
+  }
+
+  createEntry(params: CreateEntryParams): number {
+    // Validated via Zod schema
+    const stmt = this.db!.prepare(`INSERT INTO memory_journal ...`);
+    stmt.run([...]);
+    return this.db!.exec('SELECT last_insert_rowid()')[0].values[0][0] as number;
+  }
+
+  save(): void {
+    // Persist to disk
+    const data = this.db!.export();
+    writeFileSync(this.dbPath, Buffer.from(data));
+  }
+}
 ```
 
 #### `database/operations.py`
 **Helper functions** for database operations (extracted from main file)
 
-#### `database/context.py`
-**Class:** `ProjectContextManager`
+#### Context Gathering
 
 **Responsibilities:**
-- Git repository detection
+- Git repository detection 
 - GitHub context gathering
-- Async subprocess execution
 - Project context formatting
 
-**Key Methods:**
-```python
-class ProjectContextManager:
-    def __init__(self, github_projects_integration):
-        """Initialize with GitHub integration"""
-    
-    async def get_project_context(self) -> dict:
-        """Gather Git + GitHub context asynchronously"""
-        # Returns: repo_name, branch, commit, issues, projects
-    
-    def get_project_context_sync(self) -> dict:
-        """Synchronous version for non-async contexts"""
+**Key Functions:**
+```typescript
+export async function getProjectContext(): Promise<ProjectContext> {
+  const gitContext = await getGitContext();
+  const githubContext = await getGitHubContext();
+  
+  return {
+    repoName: gitContext?.repoName ?? null,
+    branch: gitContext?.branch ?? null,
+    commit: gitContext?.commit ?? null,
+    issues: githubContext?.issues ?? [],
+    pullRequests: githubContext?.pullRequests ?? [],
+    ciStatus: githubContext?.ciStatus ?? 'unknown',
+  };
+}
 ```
 
 **Connection Management:**
@@ -257,40 +262,56 @@ class ProjectContextManager:
 
 ### 3. Vector Search Layer
 
+**File:** `src/managers/VectorSearchManager.ts`
+
 **Class:** `VectorSearchManager`
 
 **Responsibilities:**
 - Lazy ML model loading
-- Generate embeddings
-- FAISS index management
+- Generate embeddings via @xenova/transformers
+- vectra index management
 - Semantic similarity search
 
 **Lazy Loading Pattern:**
-```python
-class VectorSearchManager:
-    def __init__(self, db_path: str, model_name: str):
-        self.model = None  # Not loaded yet
-        self.initialized = False
+```typescript
+import { LocalIndex } from 'vectra';
+import { pipeline, type FeatureExtractionPipeline } from '@xenova/transformers';
+
+export class VectorSearchManager {
+  private index: LocalIndex | null = null;
+  private embedder: FeatureExtractionPipeline | null = null;
+  private initialized = false;
+
+  private async ensureInitialized(): Promise<void> {
+    if (this.initialized) return;
     
-    def _ensure_initialized(self):
-        """Load model only on first use"""
-        if not self.initialized:
-            # Import heavy dependencies
-            from sentence_transformers import SentenceTransformer
-            import faiss
-            
-            # Load model (~15 seconds first time)
-            self.model = SentenceTransformer(self.model_name)
-            self.initialized = True
+    // Load embeddings model (lazy, ~5s first time)
+    this.embedder = await pipeline(
+      'feature-extraction',
+      'Xenova/all-MiniLM-L6-v2'
+    );
     
-    def semantic_search(self, query: str, limit: int):
-        self._ensure_initialized()  # Lazy load
-        # Perform search...
+    // Initialize vectra index
+    this.index = new LocalIndex(this.indexPath);
+    if (!await this.index.isIndexCreated()) {
+      await this.index.createIndex();
+    }
+    
+    this.initialized = true;
+  }
+
+  async semanticSearch(query: string, limit: number): Promise<SearchResult[]> {
+    await this.ensureInitialized();
+    const embedding = await this.generateEmbedding(query);
+    const results = await this.index!.queryItems(embedding, limit);
+    return results;
+  }
+}
 ```
 
 **Performance:**
 - Startup: 2-3 seconds (no ML loading)
-- First semantic search: 15 seconds (model load)
+- First semantic search: ~5 seconds (model load)
 - Subsequent searches: <1 second
 
 ---
@@ -309,18 +330,29 @@ class VectorSearchManager:
 - Project context orchestration
 
 **Key Methods:**
-```python
-class GitHubProjectsIntegration:
-    def __init__(self, db_connection, github_token=None, github_org_token=None):
-        """Initialize with optional tokens"""
-        self.api_manager = None  # Injected later
-    
-    def detect_owner_type(self, owner: str) -> str:
-        """Detect if owner is 'user' or 'org'"""
-        # Uses cached detection (24hr TTL)
-    
-    def extract_project_owner_from_url(self, project_url: str) -> Optional[str]:
-        """Parse GitHub Project URL to extract owner"""
+```typescript
+export class GitHubManager {
+  private octokit: Octokit | null = null;
+  private token: string | null;
+
+  constructor() {
+    this.token = process.env.GITHUB_TOKEN ?? null;
+    if (this.token) {
+      this.octokit = new Octokit({ auth: this.token });
+    }
+  }
+
+  async detectOwnerType(owner: string): Promise<'user' | 'org'> {
+    // Uses cached detection (24hr TTL)
+    const response = await this.octokit!.users.getByUsername({ username: owner });
+    return response.data.type === 'Organization' ? 'org' : 'user';
+  }
+
+  extractProjectOwnerFromUrl(projectUrl: string): string | null {
+    const match = projectUrl.match(/github\.com\/(users|orgs)\/([^/]+)/);
+    return match ? match[2] : null;
+  }
+}
 ```
 
 #### `github/cache.py`
@@ -344,66 +376,43 @@ class GitHubProjectsIntegration:
 **API operation functions** (used by `GitHubProjectsIntegration`)
 
 **Key Functions:**
-```python
-def get_projects(integration, owner, owner_type) -> List[Dict]:
-    """Fetch user/org projects via REST API or gh CLI"""
+```typescript
+// GitHub Projects v2 (GraphQL API)
+async function getProjects(owner: string, ownerType: 'user' | 'org'): Promise<Project[]>
+async function getProjectItems(projectId: string): Promise<ProjectItem[]>
+async function getKanbanBoard(projectNumber: number): Promise<KanbanBoard>
+async function moveKanbanItem(projectId: string, itemId: string, statusId: string): Promise<void>
 
-def get_project_items(integration, owner, project_number, owner_type) -> List[Dict]:
-    """Fetch project items with status/priority"""
+// GitHub Issues & PRs
+async function getIssues(owner: string, repo: string): Promise<Issue[]>
+async function getPullRequests(owner: string, repo: string): Promise<PullRequest[]>
 
-def get_repository_milestones(integration, owner, repo) -> List[Dict]:
-    """Fetch repository milestones"""
-
-def get_project_timeline(integration, owner, project_number, days=30) -> List[Dict]:
-    """Generate combined journal + GitHub activity timeline"""
-
-# GitHub Actions
-def get_repo_workflow_runs(integration, owner, repo, branch=None, status=None, limit=10) -> List[Dict]:
-    """Fetch workflow runs with caching and optional filters"""
-
-def get_workflow_run_details(integration, owner, repo, run_id) -> Dict:
-    """Get detailed workflow run information"""
-
-def get_workflow_runs_for_commit(integration, owner, repo, sha) -> List[Dict]:
-    """Find workflow runs for a specific commit"""
-
-def get_workflow_runs_for_pr(integration, owner, repo, pr_number) -> List[Dict]:
-    """Find workflow runs associated with a PR"""
-
-def compute_ci_status(runs: List[Dict]) -> str:
-    """Compute overall CI status from workflow runs ('passing', 'failing', 'pending', 'unknown')"""
-
-# GitHub Actions Resources (v2.1.0)
-def get_workflow_runs_by_name(integration, owner, repo, workflow_name, branch=None, limit=10) -> List[Dict]:
-    """Filter runs by workflow name (case-insensitive)"""
-
-def get_unique_workflow_names(integration, owner, repo, limit=50) -> List[str]:
-    """Extract unique workflow names from recent runs"""
+// GitHub Actions
+async function getWorkflowRuns(owner: string, repo: string, options?: WorkflowRunOptions): Promise<WorkflowRun[]>
+async function getWorkflowRunDetails(owner: string, repo: string, runId: number): Promise<WorkflowRunDetails>
+function computeCIStatus(runs: WorkflowRun[]): 'passing' | 'failing' | 'pending' | 'unknown'
 ```
 
 ### 5. Git Integration Layer
 
-**Location:** `src/database/context.py` (part of `ProjectContextManager`)
+**Location:** `src/utils/git.ts`
 
-**Async subprocess execution:**
+**Git context capture:**
 
-```python
-async def get_project_context(self) -> dict:
-    """Capture Git context without blocking"""
-    loop = asyncio.get_event_loop()
+```typescript
+import { execSync } from 'child_process';
+
+export function getGitContext(): GitContext | null {
+  try {
+    const repoName = execSync('git remote get-url origin', { encoding: 'utf8' }).trim();
+    const branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
+    const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
     
-    # Run Git commands in thread pool
-    context = await loop.run_in_executor(
-        thread_pool,
-        self.get_project_context_sync
-    )
-    
-    return {
-        'repo_name': repo_name,
-        'branch': branch,
-        'commit': commit,
-        'github_projects': {...}  # From GitHub integration
-    }
+    return { repoName: extractRepoName(repoName), branch, commit };
+  } catch {
+    return null; // Not a git repository
+  }
+}
 ```
 
 **Benefits:**
@@ -443,7 +452,7 @@ Link Entry-Tags
 Generate Embedding (if enabled)
     │
     ▼
-Store in FAISS + SQLite
+Store in vectra + SQLite
     │
     ▼
 Commit Transaction
@@ -470,7 +479,7 @@ Check VectorSearchManager
 Generate Query Embedding
     │
     ▼
-FAISS Similarity Search
+vectra Similarity Search
     │
     ▼
 Retrieve Top-K Entry IDs
@@ -615,13 +624,14 @@ END;
 
 ### SQLite Configuration
 
-```python
-PRAGMA journal_mode = WAL;          # Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         # Balance speed/safety
-PRAGMA cache_size = -64000;          # 64MB cache
-PRAGMA mmap_size = 268435456;        # 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          # Temp tables in memory
-PRAGMA busy_timeout = 30000;         # 30s wait for locks
+```sql
+-- Configured via sql.js initialization
+PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
+PRAGMA synchronous = NORMAL;         -- Balance speed/safety
+PRAGMA cache_size = -64000;          -- 64MB cache
+PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
+PRAGMA temp_store = MEMORY;          -- Temp tables in memory
+PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 ### Indexes
@@ -664,16 +674,22 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ### Transaction Safety
 
-```python
-with db.get_connection() as conn:
-    # All operations use same connection
-    conn.execute("INSERT INTO memory_journal ...")
-    conn.execute("INSERT INTO tags ...")
-    conn.execute("INSERT INTO entry_tags ...")
-    # Auto-commit on exit, auto-rollback on error
+```typescript
+// sql.js uses synchronous operations within the same database instance
+const db = this.db!;
+db.run('BEGIN TRANSACTION');
+try {
+  db.run('INSERT INTO memory_journal ...');
+  db.run('INSERT INTO tags ...');
+  db.run('INSERT INTO entry_tags ...');
+  db.run('COMMIT');
+} catch (error) {
+  db.run('ROLLBACK');
+  throw error;
+}
 ```
 
-**Key principle:** One connection per transaction, no nested connections.
+**Key principle:** Explicit transaction management with try/catch for rollback.
 
 ---
 
@@ -681,48 +697,53 @@ with db.get_connection() as conn:
 
 ### Graceful Degradation
 
-```python
-# Git integration optional
-try:
-    git_context = await get_git_context()
-except Exception:
-    git_context = None  # Continue without Git
+```typescript
+// Git integration optional
+let gitContext: GitContext | null = null;
+try {
+  gitContext = getGitContext();
+} catch {
+  // Continue without Git - not a fatal error
+}
 
-# Semantic search optional
-if VECTOR_SEARCH_AVAILABLE:
-    try:
-        results = vector_search.semantic_search(query)
-    except Exception:
-        return "Semantic search unavailable"
-else:
-    return "Install dependencies: pip install sentence-transformers faiss-cpu"
+// Semantic search with lazy initialization
+try {
+  const results = await vectorManager.semanticSearch(query, limit);
+  return results;
+} catch (error) {
+  logger.warn('VECTOR_SEARCH_FAILED', 'Semantic search unavailable', { error });
+  return { error: 'Semantic search temporarily unavailable' };
+}
 ```
 
-### Input Validation
+### Input Validation (Zod Schemas)
 
-```python
-# Size limits
-MAX_CONTENT_SIZE = 50 * 1024  # 50KB
-MAX_TAG_LENGTH = 100
+```typescript
+import { z } from 'zod';
 
-# SQL injection prevention
-conn.execute("INSERT INTO memory_journal (content) VALUES (?)", (content,))
+const CreateEntrySchema = z.object({
+  content: z.string().max(50 * 1024), // 50KB limit
+  entry_type: z.enum(['development_note', 'milestone', ...]).optional(),
+  tags: z.array(z.string().max(100)).optional(),
+});
+
+// Parameterized queries prevent SQL injection
+db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
 ```
 
 ---
 
 ## Deployment Architecture
 
-### PyPI Deployment
+### npm Deployment
 
 ```
-pip install memory-journal-mcp
+npm install -g memory-journal-mcp
     │
     ▼
-~/.local/lib/python3.11/site-packages/memory_journal_mcp/
+~/.npm/lib/node_modules/memory-journal-mcp/
     │
-    ├── src/server.py
-    ├── src/schema.sql
+    ├── dist/cli.js
     └── ...
 ```
 
@@ -732,7 +753,7 @@ pip install memory-journal-mcp
 writenotenow/memory-journal-mcp:latest
     │
     ├── Alpine Linux base (minimal)
-    ├── Python 3.11
+    ├── Node.js 24
     ├── All dependencies included
     └── Non-root user execution
 
@@ -741,21 +762,20 @@ Volume Mount: ./data ──► /app/data
 
 ---
 
-## v2.0.0 Refactoring Details
+## v3.0.0 TypeScript Rewrite Details
 
 ### What Changed
 
-**Before (v1.x):**
-- Single monolithic file: `server.py` (4093 lines)
-- All logic in one file (MCP handlers, database, GitHub, search)
-- Difficult to navigate and maintain
-- Hard to test individual components
+**Before (v2.x Python):**
+- Python with sqlite3 and optional FAISS/sentence-transformers
+- Native dependencies required compilation on some platforms
+- Separate PyPI distribution
 
-**After (v2.0.0):**
-- 30 focused modules (~150-300 lines each)
-- Clear separation of concerns
-- Easy to navigate and understand
-- Testable, mockable components
+**After (v3.0.0 TypeScript):**
+- Pure JavaScript stack - no native compilation
+- sql.js (SQLite in JS), vectra (vector search), @xenova/transformers (embeddings)
+- Cross-platform compatibility (Windows, macOS, Linux)
+- npm distribution with zero build-time dependencies
 
 ### Migration Path
 
@@ -768,42 +788,44 @@ The refactoring is **100% backward compatible**:
 
 **No action required** for existing users - simply upgrade and restart!
 
-### Key Refactoring Patterns
+### Key Architecture Patterns
 
-**1. Dispatcher Pattern**
-```python
-# server.py defines MCP decorators
-@server.call_tool()
-async def handle_call_tool(name, arguments):
-    return await tools_registry.call_tool(name, arguments)
-
-# tools/registry.py routes to handlers
-async def call_tool(name, arguments):
-    if name == "create_entry":
-        return await entries.handle_create_entry(arguments)
-    # ... other tools
+**1. MCP SDK Request Handlers**
+```typescript
+// server.ts registers handlers with MCP SDK
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+  return await handleToolCall(name, args ?? {});
+});
 ```
 
-**2. Dependency Injection**
-```python
-# Initialize components
-db = MemoryJournalDB(DB_PATH)
-vector_search = VectorSearchManager(db_path=DB_PATH)
+**2. Tool Handler Organization**
+```typescript
+// handlers/tools/index.ts - Tool registry
+const toolHandlers: Map<string, ToolHandler> = new Map([
+  ['create_entry', handleCreateEntry],
+  ['search_entries', handleSearchEntries],
+  ['semantic_search', handleSemanticSearch],
+  // ... 29 tools total
+]);
 
-# Inject into handlers
-tools_entries.initialize_entry_handlers(db, context_mgr, vector_search, pool)
+export async function handleToolCall(name: string, args: unknown): Promise<ToolResult> {
+  const handler = toolHandlers.get(name);
+  if (!handler) throw new Error(`Unknown tool: ${name}`);
+  return await handler(args);
+}
 ```
 
-**3. Module-Level State**
-```python
-# In handlers/tools/entries.py
-db: Optional[MemoryJournalDB] = None
-vector_search: Optional[VectorSearchManager] = None
+**3. Manager Singletons**
+```typescript
+// Lazy-initialized managers
+let dbManager: DatabaseManager | null = null;
+let vectorManager: VectorSearchManager | null = null;
 
-def initialize_entry_handlers(db_instance, vector_search_instance, ...):
-    global db, vector_search
-    db = db_instance
-    vector_search = vector_search_instance
+export function getDbManager(): DatabaseManager {
+  if (!dbManager) throw new Error('Database not initialized');
+  return dbManager;
+}
 ```
 
 ### Benefits Realized

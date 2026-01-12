@@ -1,8 +1,8 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v3.0.0 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server v3.1.5 - Project context management for AI-assisted development.
 
-**🎉 v3.0.0**: Complete TypeScript rewrite with pure JS stack, backup/restore tools, and server health resource.
+**🎉 v3.1.5**: Complete TypeScript rewrite with pure JS stack, backup/restore tools, server health resource, and GitHub Projects v2 Kanban.
 
 ## Prerequisites
 
@@ -265,9 +265,9 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Capabilities
 
 The server should provide:
-- **29 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, etc.
+- **29 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, etc.
 - **14 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, etc.
-- **14 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://graph/actions, memory://actions/recent, memory://actions/workflows/{name}/timeline, memory://actions/branches/{branch}/timeline, memory://actions/commits/{sha}/timeline
+- **16 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://graph/actions, memory://actions/recent, memory://actions/workflows/{name}/timeline, memory://actions/branches/{branch}/timeline, memory://actions/commits/{sha}/timeline
 
 **Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output.
 
