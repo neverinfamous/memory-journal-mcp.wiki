@@ -1,6 +1,6 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v3.1.1!
+Welcome to the complete documentation for Memory Journal MCP Server v3.1.2!
 
 **🎉 New in v3.0.0**: 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
@@ -149,7 +149,7 @@ Each page includes code examples, screenshots, and best practices.
 ## 🔗 External Resources
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v3.1.1
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v3.1.2
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package
