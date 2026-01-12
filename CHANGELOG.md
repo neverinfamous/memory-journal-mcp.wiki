@@ -8,7 +8,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **GitHub Projects v2 Kanban Support** — View and manage GitHub Project boards directly from AI agents
+  - **New Tool: `get_kanban_board`** — Fetch project items grouped by Status columns (Backlog, Ready, In progress, In review, Done)
+  - **New Tool: `move_kanban_item`** — Move items between status columns using GraphQL mutations
+  - **New Resource: `memory://kanban/{project_number}`** — JSON board data with items grouped by status
+  - **New Resource: `memory://kanban/{project_number}/diagram`** — Mermaid visualization of Kanban board
+  - **Multi-level project discovery** — Searches user → repository → organization level projects automatically
+  - **Dynamic status columns** — Supports any Status field configuration per project
 - **Server Instructions** — Usage instructions are now automatically provided to AI agents via the MCP protocol's `instructions` capability during server initialization. See [`src/constants/ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts).
+- **Comprehensive AI Agent Instructions** — Rewritten `ServerInstructions.ts` with:
+  - Explicit MCP access patterns (`CallMcpTool`, `ListMcpResources`, `FetchMcpResource`)
+  - Tool parameter reference tables for all 29 tools
+  - Default GitHub Projects v2 status column documentation
+  - Guidance for finding correct project by `projectTitle`
 
 ### Fixed
 - **Dependabot Configuration** — Migrated from deprecated `pip` ecosystem to `npm` ecosystem
@@ -84,10 +96,10 @@ This release is a **complete ground-up rewrite in TypeScript**, delivering a pur
 
 | Category | Count | Notes |
 |----------|-------|-------|
-| **Tools** | 27 | +3 backup tools from v2.x |
+| **Tools** | 29 | +2 Kanban tools (get_kanban_board, move_kanban_item) |
 | **Tool Groups** | 8 | core, search, analytics, relationships, export, admin, github, backup |
 | **Prompts** | 14 | Unchanged from v2.x |
-| **Resources** | 14 | +1 health resource from v2.x |
+| **Resources** | 16 | +2 Kanban resources (memory://kanban/{n}, memory://kanban/{n}/diagram) |
 
 ### Migration from v2.x
 
