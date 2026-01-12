@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.1] - 2026-01-11
+
+### Security
+- **Docker Image Security** — Added `apk upgrade --no-cache` to builder stage for latest security patches
+  - Fixes CVE-2026-22184 (zlib critical)
+  - Fixes CVE-2025-14524, CVE-2025-14819, CVE-2025-14017 (curl)
+- **NPM Dependency Override** — Added `glob@^11.1.0` override to fix CVE-2025-64756 (ReDoS)
+
+### Fixed
+- **CI Build** — Regenerated `package-lock.json` to fix lock file desync with MCP SDK peer dependencies
+
 ## [3.1.0] - 2026-01-11
 
 ### Added
@@ -534,7 +545,8 @@ npm install -g memory-journal-mcp
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.0...HEAD
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.1...HEAD
+[3.1.1]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.0...v3.1.1
 [3.1.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.0.0...v3.1.0
 [3.0.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.2.0...v3.0.0
 [2.2.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v2.1.0...v2.2.0
