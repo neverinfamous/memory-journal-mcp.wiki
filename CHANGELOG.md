@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- **Node.js 24 LTS Engines Alignment** — Updated `package.json` engines field to match Dockerfile baseline
+  - `engines.node`: >=18.0.0 → >=24.0.0 (Dockerfile already using `node:24-alpine`)
+- **Dependency Updates**
+  - `@types/node`: 25.0.3 → 25.0.8
+
 ### Fixed
+- **Trivy Security Scan Workflow** — Fixed workflow that hadn't run since September 2025
+  - Updated `aquasecurity/trivy-action` from unstable `@master` to stable `@0.29.1`
+  - Added `push` trigger on `main` branch for Dockerfile/package changes to ensure regular scans
+  - Added `pull_request` trigger for security validation before merging
 - **Dependabot Label Configuration** — Created missing `npm` label in GitHub repository. Dependabot requires labels to exist before it can apply them to pull requests.
 - **Vectra Type Definitions** — Pinned vectra to v0.11.1 due to a packaging bug in v0.12.x where TypeScript type definitions (`.d.ts` files) were not included in the published npm package. This caused ESLint strict type checking failures.
 - **Docker Latest Tag** — Fixed `latest` tag not being applied on `workflow_run` triggered builds. Two issues were fixed: (1) The `{{is_default_branch}}` template doesn't evaluate correctly for `workflow_run` events - replaced with explicit branch detection. (2) The `security-scan` and `merge-and-push` jobs were being skipped due to cascading skip behavior from the skipped `preflight-check` job - added `always()` with explicit success checks for direct dependencies.
