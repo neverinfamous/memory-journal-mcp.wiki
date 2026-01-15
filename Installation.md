@@ -324,6 +324,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 **Google AntiGravity IDE:**
 - **ServerInstructions not injected**: AntiGravity does not currently call `getServerInstructions()` or inject behavioral guidance. The AI has tool access but won't automatically know about Dynamic Context Management.
 - **Resource hints not honored**: The `memory://briefing` resource includes `autoRead`/`sessionInit` hints, but AntiGravity does not honor these. Manually read `memory://briefing` at session start.
+- **Prompts not available**: AntiGravity does not currently support MCP prompts. The 15 workflow prompts are not accessible via tool calls.
 - **Workaround**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp for project context." The briefing includes behavioral guidance and the 6 template resource URIs.
 
 ---
