@@ -98,7 +98,7 @@ Personal: False
 Tags: setup, journal, productivity
 ```
 
-### Step 5: Try Searching (30 seconds)
+### Step 6: Try Searching (30 seconds)
 
 ```javascript
 search_entries({
