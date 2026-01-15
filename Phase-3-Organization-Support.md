@@ -158,7 +158,7 @@ project-milestone-tracker({
 
 ### Access Org Project Timeline
 
-**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier. MCP clients may prefix server names (e.g., Cursor adds `user-`).
+**Discovering Resources:** Call `ListMcpResources()` to discover available resources. Cursor prefixes server names with `user-` (e.g., `user-memory-journal-mcp`).
 
 ```javascript
 // Three access formats supported (after getting exact server identifier):

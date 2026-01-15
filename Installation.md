@@ -271,7 +271,7 @@ The server should provide:
   - **Static** (11): memory://briefing, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
   - **Template** (6, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram
 
-**Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output. Note: Only 11 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
+**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 11 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
 
 ---
 
@@ -319,7 +319,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ### Client Compatibility Notes
 
 **Cursor IDE:**
-- **Listing Resources**: Call `list_mcp_resources()` without specifying a server parameter. Using `server="memory-journal-mcp"` may return nothing.
+- **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`).
 
 **Google AntiGravity IDE:**
 - **ServerInstructions not injected**: AntiGravity does not currently call `getServerInstructions()` or inject behavioral guidance. The AI has tool access but won't automatically know about Dynamic Context Management.

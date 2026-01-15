@@ -112,7 +112,7 @@ Live activity feed combining journal entries and GitHub Project events.
 
 **Resource URI:** `memory://projects/{identifier}/timeline`
 
-**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier. MCP clients may prefix server names (e.g., Cursor adds `user-`).
+**Discovering Resources:** Call `ListMcpResources()` to discover available resources. Cursor prefixes server names with `user-` (e.g., `user-memory-journal-mcp`).
 
 **Three access formats:**
 ```javascript

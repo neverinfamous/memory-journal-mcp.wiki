@@ -167,20 +167,18 @@ Access a live relationship graph as an MCP resource.
 
 ### Discovering Resources
 
-**Important:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier:
+**Discovering Resources:** Call `ListMcpResources()` to discover available resources. Cursor prefixes server names with `user-`:
 
 ```javascript
-// ✅ CORRECT - Discovers actual server name
-list_mcp_resources()
+// List all resources (discovers actual server name)
+ListMcpResources()
 
-// Then use exact identifier from output
-fetch_mcp_resource({
-  server: "user-memory-journal-mcp",  // Exact name from list output
+// Fetch using Cursor's prefixed server name
+FetchMcpResource({
+  server: "user-memory-journal-mcp",
   uri: "memory://graph/recent"
 })
 ```
-
-MCP clients like Cursor may prefix your config name (e.g., `memory-journal-mcp` becomes `user-memory-journal-mcp`).
 
 ### Usage
 
@@ -565,12 +563,12 @@ Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → S
 **Discovering the Resource:**
 
 ```javascript
-// First, list resources to get the exact server name
-list_mcp_resources()
+// List resources to discover server name
+ListMcpResources()
 
-// Then fetch the actions graph
-fetch_mcp_resource({
-  server: "user-memory-journal-mcp",  // Use exact name from list output
+// Fetch the actions graph
+FetchMcpResource({
+  server: "user-memory-journal-mcp",
   uri: "memory://graph/actions"
 })
 ```
@@ -669,7 +667,7 @@ graph LR
 **CI/CD Debugging:**
 ```javascript
 // See why CI failed on a branch
-fetch_mcp_resource({
+FetchMcpResource({
   server: "user-memory-journal-mcp",
   uri: "memory://graph/actions?branch=feature-x"
 })
@@ -678,7 +676,7 @@ fetch_mcp_resource({
 **Deployment Tracking:**
 ```javascript
 // Track deployment workflow history
-fetch_mcp_resource({
+FetchMcpResource({
   server: "user-memory-journal-mcp",
   uri: "memory://graph/actions?workflow=Deploy"
 })

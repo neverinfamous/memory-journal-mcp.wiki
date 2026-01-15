@@ -153,15 +153,15 @@ Results include both personal and team entries within the date range.
 
 Access recent team-shared entries directly.
 
-**Discovering Resources:** Always call `list_mcp_resources()` with NO parameters first to get the actual server identifier:
+**Discovering Resources:** Call `ListMcpResources()` to discover available resources. Cursor prefixes server names with `user-`:
 
 ```javascript
-// ✅ CORRECT - Discovers actual server name
-list_mcp_resources()
+// List all resources (discovers actual server name)
+ListMcpResources()
 
-// Then fetch using exact identifier
-fetch_mcp_resource({
-  server: "user-memory-journal-mcp",  // Use exact name from list output
+// Fetch using Cursor's prefixed server name
+FetchMcpResource({
+  server: "user-memory-journal-mcp",
   uri: "memory://team/recent"
 })
 ```
