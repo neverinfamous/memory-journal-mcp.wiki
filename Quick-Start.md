@@ -60,7 +60,7 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 - 29 tools
-- 14 prompts  
+- 15 prompts  
 - 17 resources (including session briefing, health, GitHub Actions, and Kanban resources)
 
 ### Step 4: Initialize Session Context (NEW in v3.1.5)
