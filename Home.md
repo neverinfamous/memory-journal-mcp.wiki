@@ -4,6 +4,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v3.1.5!
 
 **🎉 New in v3.0.0**: 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
+- **Dynamic Context Management** - AI agents automatically query history and create entries
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`
 - **GitHub Projects v2 Kanban** - `get_kanban_board`, `move_kanban_item` tools
 - **Server Health Resource** - `memory://health` for diagnostics
@@ -25,7 +26,7 @@ npm install -g memory-journal-mcp
 ### Features & Usage
 - **[Tools Reference](Tools)** - Complete guide to all 29 MCP tools
 - **[Prompts Guide](Prompts)** - 14 interactive workflow prompts (including PR workflows & CI/CD failure analysis)
-- **[Resources Guide](Git-Integration#github-actions-resources)** - 16 MCP resources (including health, Kanban & GitHub Actions)
+- **[Resources Guide](Git-Integration#github-actions-resources)** - 17 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -61,6 +62,11 @@ Memory Journal is a **project context management system** designed to solve the 
 **Think of it as:** Long-term memory for AI-assisted development, bridging the gap between disconnected threads and enabling context continuity across your entire project lifecycle.
 
 ### Key Features
+
+**🧠 Dynamic Context Management**
+- Built-in behavioral guidance teaches AI agents when to query project history
+- Automatic triggers for creating entries at the right moments
+- Proactive knowledge graph building through relationship suggestions
 
 **🛠️ 29 MCP Tools**
 - Complete CRUD operations

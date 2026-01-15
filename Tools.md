@@ -4,6 +4,8 @@ Complete guide to all 29 MCP tools available in Memory Journal v3.1.5.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
+> **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
+
 > **New in v3.0.0:** Backup & Restore tools (`backup_journal`, `list_backups`, `restore_backup`), Server Health resource, and GitHub Projects v2 Kanban tools (`get_kanban_board`, `move_kanban_item`)
 
 ---

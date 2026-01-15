@@ -2,6 +2,8 @@
 
 Get up and running with Memory Journal in 2 minutes!
 
+**✨ Dynamic Context Management**: Once connected, AI agents automatically know when to query your project history and when to create entries - no manual prompting required.
+
 ## 5-Minute Tutorial
 
 ### Step 1: Install (Choose One)
@@ -59,9 +61,25 @@ Add to `~/.cursor/mcp.json`:
 The server should show green/connected with:
 - 29 tools
 - 14 prompts  
-- 16 resources (including health, GitHub Actions, and Kanban resources)
+- 17 resources (including session briefing, health, GitHub Actions, and Kanban resources)
 
-### Step 4: Create Your First Entry (1 minute)
+### Step 4: Initialize Session Context (NEW in v3.1.6)
+
+For AI clients that don't auto-inject server instructions (Antigravity, VSCode, etc.), read the briefing resource at session start:
+
+```
+Read memory://briefing for project context.
+```
+
+This provides:
+- Behavioral guidance (when to create/search entries)
+- Latest 3 entries preview
+- GitHub status (if configured)
+- Quick access links to other resources
+
+**Token-efficient**: ~300 tokens vs ~1500 for full instructions.
+
+### Step 5: Create Your First Entry (1 minute)
 
 ```javascript
 create_entry({

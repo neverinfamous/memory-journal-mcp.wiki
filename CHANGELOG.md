@@ -7,9 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.1.6] - 2026-01-15
+
+### Added
+- **New Resource: `memory://briefing`** — Token-efficient session initialization for AI agents (~300 tokens)
+  - Compact behavioral guidance (when to create/search entries)
+  - Latest 3 entries preview with truncated content
+  - GitHub status summary (repo, branch, CI, open issues/PRs)
+  - Quick access links to related resources
+  - Priority 1.0 (highest) — designed to be read first at session start
+  - Optimized for clients that don't auto-inject server instructions (Antigravity, VSCode, etc.)
+
 ### Changed
+- **Tiered Server Instructions** — `generateInstructions()` now supports `level` parameter
+  - `essential` (~200 tokens): Core behavioral guidance only
+  - `standard` (~400 tokens): + GitHub integration patterns (default)
+  - `full` (~600 tokens): + tool/resource/prompt listings
+- **Reduced BASE_INSTRUCTIONS** — Removed redundant tool parameter tables (~60% token reduction)
+- **Resource Count** — 16 → 17 resources (added `memory://briefing`)
 - **Node.js 24 LTS Engines Alignment** — Updated `package.json` engines field to match Dockerfile baseline
   - `engines.node`: >=18.0.0 → >=24.0.0 (Dockerfile already using `node:24-alpine`)
+- **Enhanced AI Agent Behavioral Guidance** — Added new `Behavioral Guidance` section to `ServerInstructions.ts`
+  - **When to Query Project Context** — Encourages agents to fetch `memory://recent` or use `semantic_search` at conversation start; includes time awareness via `memory://health`
+  - **When to Create Entries** — Clear triggers for documenting implementations, decisions, bug fixes, and milestones
+  - **Building the Knowledge Graph** — Guidance on using `link_entries` to connect related work
+  - **GitHub Integration Workflows** — Guidance on linking entries to Issues/PRs, documenting GitHub activity, and Kanban patterns
+  - **Initial Context Strategy** — Guidance on dynamically choosing context based on user prompt
+- **Initial Briefing Optimization** — Server instructions now include latest entry snapshot for immediate context
+- **New `memory://github/status` Resource** — Compact GitHub overview with progressive disclosure (CI status, commit SHA, issue/PR numbers, Kanban summary)
+- **Optimized `get-context-bundle` Prompt** — Now uses compact entry summaries (~85% token reduction) instead of full content
+- **ServerInstructions Token Optimization** — Reduced BASE_INSTRUCTIONS by ~53% (207→97 lines) with client-agnostic server naming
+- **Dynamic Context Management Documentation** — Promoted new feature in README.md and DOCKER_README.md Key Benefits
+- **Wiki Documentation Updates** — Added Dynamic Context Management to Home.md, Quick-Start.md, Architecture.md, Tools.md, Installation.md
 - **Dependency Updates**
   - `@types/node`: 25.0.3 → 25.0.8
 
@@ -585,7 +614,8 @@ npm install -g memory-journal-mcp
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...HEAD
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.6...HEAD
+[3.1.6]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...v3.1.6
 [3.1.5]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.4...v3.1.5
 [3.1.4]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.3...v3.1.4
 [3.1.3]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.2...v3.1.3

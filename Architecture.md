@@ -104,7 +104,32 @@ src/ (TypeScript modules)
 - **Compatibility**: 100% backward compatible with v2.x databases
 - **Type Safety**: True TypeScript strict compliance with zero errors
 
----
+### Dynamic Server Instructions
+
+The server delivers **behavioral guidance** to AI agents during MCP initialization via `ServerInstructions.ts`. This enables **Dynamic Context Management** - AI agents automatically know:
+
+**When to Query Project Context:**
+- At conversation start: fetch `memory://recent` or use `semantic_search`
+- Before making decisions: query related entries for past context
+- When user references prior work: search by keywords or date range
+
+**When to Create Entries:**
+- Significant implementations (features, refactors, integrations)
+- Key decisions (architectural choices, trade-offs, rationale)
+- Bug fixes (problem, root cause, solution)
+- Progress milestones and user-requested documentation
+
+**Building the Knowledge Graph:**
+- Link implementations → specs/requirements
+- Link bug fixes → original issue entries
+- Link follow-up work → prior entries
+
+**GitHub Integration Workflows:**
+- Link entries to Issues/PRs via `issue_number` and `pr_number` parameters
+- Document activity: after closing issues → create entry; after merging PRs → create entry with outcomes
+- Kanban workflow: `get_kanban_board` → `move_kanban_item` → document completion
+
+This creates a navigable project history that semantic search can traverse.
 
 ## Core Components
 
