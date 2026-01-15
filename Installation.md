@@ -333,7 +333,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 29 tools
+- **[Tools Reference](Tools)** - Explore all 31 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

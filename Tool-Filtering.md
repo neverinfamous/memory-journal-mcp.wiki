@@ -29,7 +29,7 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-test,-admin"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin,-backup"
       }
     }
   }
@@ -44,7 +44,7 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-test"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin"
       }
     }
   }
@@ -60,7 +60,7 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
       "command": "docker",
       "args": [
         "run", "-i", "--rm",
-        "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
+        "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup",
         "-v", "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
@@ -73,7 +73,7 @@ Or via shell:
 
 ```bash
 docker run -i --rm \
-  -e MEMORY_JOURNAL_MCP_TOOL_FILTER="-test,-analytics" \
+  -e MEMORY_JOURNAL_MCP_TOOL_FILTER="-github,-analytics" \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest
 ```
@@ -108,31 +108,30 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 | Group | Tool Count | Tools |
 |-------|------------|-------|
-| `core` | 6 | create_entry, create_entry_minimal, search_entries, get_recent_entries, get_entry_by_id, list_tags |
-| `search` | 4 | semantic_search, search_by_date_range, get_vector_index_stats, rebuild_vector_index |
+| `core` | 6 | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple |
+| `search` | 4 | search_entries, search_by_date_range, semantic_search, get_vector_index_stats |
 | `analytics` | 2 | get_statistics, get_cross_project_insights |
 | `relationships` | 2 | link_entries, visualize_relationships |
 | `export` | 1 | export_entries |
-| `admin` | 3 | update_entry, delete_entry, add_to_vector_index |
-| `backup` | 3 | backup_journal, list_backups, restore_backup |
+| `admin` | 4 | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index |
 | `github` | 9 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry |
-| `test` | 1 | test_simple |
+| `backup` | 3 | backup_journal, list_backups, restore_backup |
 
-**Total: 31 tools across 9 groups**
+**Total: 31 tools across 8 groups**
 
 ---
 
 ## Common Configurations
 
-### Production Use (Disable Test Tools)
+### Production Use (Disable Admin Tools)
 
-Disable test and development tools in production:
+Disable destructive admin tools in production:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-This reduces from 31 to 29 tools.
+This reduces from 31 to 27 tools.
 
 ### Read-Only Mode
 
@@ -146,18 +145,18 @@ Users can create new entries but cannot update or delete existing ones.
 
 ### Core Only (Minimal Footprint)
 
-Only keep essential CRUD operations (~5 tools):
+Only keep essential CRUD operations (6 tools):
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
 ### Lightweight Mode
 
-Keep core and search, disable everything else (~7 tools):
+Keep core and search, disable everything else (10 tools):
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-export,-admin,-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
 ### Admin Tools with Specific Exceptions
@@ -170,10 +169,10 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
 
 ### Analytics Focus
 
-Keep analytics and relationships, disable admin:
+Keep analytics and relationships, disable admin and backup:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 ```
 
 ---
@@ -214,11 +213,11 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | Configuration | Filter | Tools | Est. Token Savings |
 |---------------|--------|-------|-------------------|
 | **Full** (default) | *(none)* | 31 | Baseline (~4,800 tokens) |
-| **Production** | `-test` | 29 | ~6% (~300 tokens/request) |
-| **Read-only** | `-admin` | 29 | ~6% (~300 tokens/request) |
-| **Focused** | `-test,-admin` | 27 | ~13% (~600 tokens/request) |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-test` | 20 | ~35% (~1,700 tokens/request) |
-| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-test` | 7 | **~77%** (~3,700 tokens/request) |
+| **Read-only** | `-admin` | 27 | ~13% (~600 tokens/request) |
+| **No GitHub** | `-github` | 22 | ~29% (~1,400 tokens/request) |
+| **Focused** | `-admin,-github` | 18 | ~42% (~2,000 tokens/request) |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup` | 10 | ~68% (~3,200 tokens/request) |
+| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6 | **~81%** (~3,900 tokens/request) |
 
 ### Real-World Impact
 
@@ -242,10 +241,10 @@ Tool filtering reduces context window consumption by removing tool schema defini
 ### 1. Production Deployment
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-Remove test tools in production environments.
+Disable destructive admin tools (update, delete) in production environments.
 
 ### 2. Team Collaboration
 
@@ -258,15 +257,15 @@ Allow team members to create entries but not modify or delete others' work.
 ### 3. CI/CD Pipeline
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-test,-export"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 ```
 
-Automated systems only need core operations and analytics.
+Automated systems only need core operations, search, and analytics.
 
 ### 4. Lightweight Desktop Client
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
 Minimal tool set for basic journaling without advanced features.
@@ -324,7 +323,7 @@ Then restart the server.
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-test",
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin",
         "GITHUB_TOKEN": "ghp_your_token_here"
       }
     }
@@ -342,7 +341,7 @@ services:
     volumes:
       - ./data:/app/data
     environment:
-      - MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin
+      - MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup
       - GITHUB_TOKEN=${GITHUB_TOKEN}
     stdin_open: true
     tty: true
@@ -352,7 +351,7 @@ services:
 
 ```bash
 #!/bin/bash
-export MEMORY_JOURNAL_MCP_TOOL_FILTER="-test,-admin"
+export MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 export GITHUB_TOKEN="your_token"
 
 docker run -i --rm \
