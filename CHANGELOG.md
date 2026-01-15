@@ -24,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `autoRead` and `sessionInit` annotations: Hints for clients that support auto-subscribe behavior
   - `templateResources`: Array of 6 template resource URIs (projects, issues, PRs, kanban) for full discoverability
   - Enhanced description: "AUTO-READ AT SESSION START" for discoverability
+  - `clientNote`: Pointer to `memory://instructions` for clients that don't auto-inject ServerInstructions
+- **New `memory://instructions` Resource** — Universal access to full server behavioral guidance
+  - Exposes the same instructions that `ServerInstructions.ts` provides to auto-inject clients
+  - Supports tiered levels via query param: `?level=essential|standard|full`
+  - Enables AntiGravity and other clients to access Dynamic Context Management patterns
+  - Resource count: 17 → 18 resources (12 static + 6 template)
+- **structuredContent Text Fallback** — Tools with `outputSchema` now return both:
+  - `structuredContent`: Validated JSON for clients that support it (Cursor, Claude Desktop)
+  - `content`: Formatted JSON text for clients that don't (AntiGravity)
+  - Fixes "tool call completed" display issue in AntiGravity for 5 tools
 - **Session Start Guidance** — Enhanced `ServerInstructions.ts` with acknowledgment step
   - Step 1: Read `memory://briefing` for project context
   - Step 2: **Show the `userMessage` to the user**
@@ -52,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `standard` (~400 tokens): + GitHub integration patterns (default)
   - `full` (~600 tokens): + tool/resource/prompt listings
 - **Reduced BASE_INSTRUCTIONS** — Removed redundant tool parameter tables (~60% token reduction)
-- **Resource Count** — 16 → 17 resources (added `memory://briefing`)
+- **Resource Count** — 16 → 17 → 18 resources (added `memory://briefing`, then `memory://instructions`)
 - **Node.js 24 LTS Engines Alignment** — Updated `package.json` engines field to match Dockerfile baseline
   - `engines.node`: >=18.0.0 → >=24.0.0 (Dockerfile already using `node:24-alpine`)
 - **Enhanced AI Agent Behavioral Guidance** — Added new `Behavioral Guidance` section to `ServerInstructions.ts`
