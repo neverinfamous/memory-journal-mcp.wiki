@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **GitHub Issue Lifecycle Tools** — Integrated issue management with automatic journal entries
+  - **`create_github_issue_with_entry`**: Creates GitHub issue AND linked journal entry
+  - **`close_github_issue_with_entry`**: Closes issue AND creates resolution entry with significance
+  - Auto-detects owner/repo from git context
+  - Custom entry content optional with sensible auto-generated defaults
+- **New `GitHubIntegration` Methods**: `createIssue()`, `closeIssue()` for Octokit operations
+- **Tool Count**: 29 → 31 tools (github group: 7 → 9)
 - **New Prompt: `confirm-briefing`** — Session context acknowledgment for users
   - Generates formatted acknowledgment message showing what context the agent received
   - Displays journal stats, latest entries preview, and behavioral guidance
