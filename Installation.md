@@ -165,7 +165,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 29 tools, 15 prompts, and 17 resources.
+The server should start in ~2-3 seconds and show 29 tools, 15 prompts, and 17 resources (11 static + 6 template).
 
 ### Docker Configuration Options
 
@@ -267,9 +267,11 @@ You should see: `✅ Minimal entry created #1`
 The server should provide:
 - **29 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
-- **17 Resources**: memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram, memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://graph/actions, memory://actions/recent, memory://actions/workflows/{name}/timeline, memory://actions/branches/{branch}/timeline, memory://actions/commits/{sha}/timeline
+- **17 Resources** (11 static + 6 template):
+  - **Static** (11): memory://briefing, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
+  - **Template** (6, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram
 
-**Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output.
+**Listing Resources:** To discover available resources, always call `list_mcp_resources()` with NO parameters first. MCP clients may prefix server names (e.g., Cursor adds `user-`), so use the exact identifier from the output. Note: Only 11 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
 
 ---
 
