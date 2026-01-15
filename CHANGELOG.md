@@ -7,20 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.1.7] - 2026-01-15
-
 ### Added
 - **New Prompt: `confirm-briefing`** — Session context acknowledgment for users
   - Generates formatted acknowledgment message showing what context the agent received
   - Displays journal stats, latest entries preview, and behavioral guidance
   - Helps users understand what context the AI agent has before continuing
-- **Briefing Acknowledgment Hint** — `memory://briefing` now includes `acknowledgment` field
-  - `hint`: Guidance for agents to inform users of context received
-  - `prompt`: Reference to `confirm-briefing` prompt
-  - `template`: Quick template for acknowledgment message
+- **Briefing Resource Enhancement** — `memory://briefing` now includes:
+  - `userMessage`: Pre-formatted context summary for agents to show users
+  - `autoRead` and `sessionInit` annotations: Hints for clients that support auto-subscribe behavior
+  - Enhanced description: "AUTO-READ AT SESSION START" for discoverability
 - **Session Start Guidance** — Enhanced `ServerInstructions.ts` with acknowledgment step
-  - Step 1: Read `memory://briefing`
-  - Step 2: **Acknowledge to user** what context you received
+  - Step 1: Read `memory://briefing` for project context
+  - Step 2: **Show the `userMessage` to the user**
   - Step 3: Proceed with user's request
 - **Prompt Count** — 14 → 15 prompts (added `confirm-briefing`)
 - **MCP 2025-11-25 Resource Annotations** — Added `lastModified` (ISO 8601 timestamp) to key dynamic resources
@@ -631,8 +629,7 @@ npm install -g memory-journal-mcp
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.7...HEAD
-[3.1.7]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...v3.1.7
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...HEAD
 [3.1.5]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.4...v3.1.5
 [3.1.4]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.3...v3.1.4
 [3.1.3]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.2...v3.1.3
