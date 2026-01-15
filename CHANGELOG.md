@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Briefing Resource Enhancement** — `memory://briefing` now includes:
   - `userMessage`: Pre-formatted context summary for agents to show users
   - `autoRead` and `sessionInit` annotations: Hints for clients that support auto-subscribe behavior
+  - `templateResources`: Array of 6 template resource URIs (projects, issues, PRs, kanban) for full discoverability
   - Enhanced description: "AUTO-READ AT SESSION START" for discoverability
 - **Session Start Guidance** — Enhanced `ServerInstructions.ts` with acknowledgment step
   - Step 1: Read `memory://briefing` for project context
