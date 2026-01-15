@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **ServerInstructions Token Optimization** — Reduced BASE_INSTRUCTIONS by ~53% (207→97 lines) with client-agnostic server naming
 - **Dynamic Context Management Documentation** — Promoted new feature in README.md and DOCKER_README.md Key Benefits
 - **Wiki Documentation Updates** — Added Dynamic Context Management to Home.md, Quick-Start.md, Architecture.md, Tools.md, Installation.md
+- **Client Compatibility Notes** — Documented AntiGravity IDE limitations in README.md, DOCKER_README.md, and Installation.md
+  - ServerInstructions not injected: AntiGravity does not call `getServerInstructions()`
+  - Resource hints not honored: `autoRead`/`sessionInit` annotations ignored
+  - Workaround: Manual briefing read or user rules
 - **Dependency Updates**
   - `@types/node`: 25.0.3 → 25.0.8
 

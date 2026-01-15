@@ -314,6 +314,16 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 - Look for error messages in client logs
 - Try the test_simple tool to verify connectivity
 
+### Client Compatibility Notes
+
+**Cursor IDE:**
+- **Listing Resources**: Call `list_mcp_resources()` without specifying a server parameter. Using `server="memory-journal-mcp"` may return nothing.
+
+**Google AntiGravity IDE:**
+- **ServerInstructions not injected**: AntiGravity does not currently call `getServerInstructions()` or inject behavioral guidance. The AI has tool access but won't automatically know about Dynamic Context Management.
+- **Resource hints not honored**: The `memory://briefing` resource includes `autoRead`/`sessionInit` hints, but AntiGravity does not honor these. Manually read `memory://briefing` at session start.
+- **Workaround**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp for project context."
+
 ---
 
 ## Next Steps
