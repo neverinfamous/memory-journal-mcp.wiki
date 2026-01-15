@@ -11,7 +11,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v3.1.5!
 - **Tool Annotations** - MCP 2025-11-25 compliant behavioral hints
 - **[Full Release Notes →](CHANGELOG#300---2025-12-28)**
 
-**Installation** (Node.js 18+):
+**Installation** (Node.js 24+):
 ```bash
 npm install -g memory-journal-mcp
 ```
@@ -24,7 +24,7 @@ npm install -g memory-journal-mcp
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 
 ### Features & Usage
-- **[Tools Reference](Tools)** - Complete guide to all 29 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 31 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
 - **[Resources Guide](Git-Integration#github-actions-resources)** - 17 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
@@ -68,13 +68,14 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 29 MCP Tools**
+**🛠️ 31 MCP Tools**
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
 - **Backup & Restore** (v3.0.0)
 - **GitHub Projects v2 Kanban** (v3.0.0+)
+- **GitHub Issue Lifecycle Tools** (Unreleased)
 - Cross-project insights
 - Data export (JSON/Markdown)
 

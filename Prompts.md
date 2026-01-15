@@ -844,6 +844,7 @@ Analyzing 3 recent failure(s) from the last 7 days.
 | `code-review-prep` | Review prep | pr_number, author | Review guide |
 | `pr-retrospective` | PR analysis | pr_number, include_metrics | Retrospective |
 | `actions-failure-digest` | CI/CD failure analysis | branch, workflow_name, pr_number, days_back, limit | Failure digest |
+| `confirm-briefing` | Session acknowledgment | *(none)* | Formatted context summary |
 
 ---
 

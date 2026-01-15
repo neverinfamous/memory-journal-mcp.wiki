@@ -139,9 +139,9 @@ Memory Journal provides a **hybrid approach** to GitHub management, combining MC
 | **Get details** | ✅ `get_github_issue`, `get_github_pr` | ✅ `gh issue view`, `gh pr view` |
 | **Repository context** | ✅ `get_github_context` | ✅ `gh repo view` |
 | **Kanban boards** | ✅ `get_kanban_board`, `move_kanban_item` | Limited |
-| **Create issue** | ❌ | ✅ `gh issue create` |
-| **Close/reopen issue** | ❌ | ✅ `gh issue close/reopen` |
-| **Update issue** | ❌ | ✅ `gh issue edit` |
+| **Create issue** | ✅ `create_github_issue_with_entry` **NEW** | ✅ `gh issue create` |
+| **Close issue** | ✅ `close_github_issue_with_entry` **NEW** | ✅ `gh issue close` |
+| **Reopen/Update issue** | ❌ | ✅ `gh issue reopen/edit` |
 | **Comment on issue** | ❌ | ✅ `gh issue comment` |
 | **Create PR** | ❌ | ✅ `gh pr create` |
 | **Merge/close PR** | ❌ | ✅ `gh pr merge/close` |

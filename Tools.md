@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 29 MCP tools available in Memory Journal v3.1.5.
+Complete guide to all 31 MCP tools available in Memory Journal v3.1.5.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -783,6 +783,90 @@ move_kanban_item({
 
 ---
 
+## GitHub Issue Lifecycle Tools (NEW - Unreleased)
+
+These tools combine GitHub API operations with automatic journal entry creation, providing a complete audit trail.
+
+### `create_github_issue_with_entry`
+
+Create a GitHub issue AND automatically create a linked journal entry documenting the issue creation.
+
+**Parameters:**
+- `title` (required, string): Issue title
+- `body` (optional, string): Issue body/description
+- `labels` (optional, array): Labels to apply
+- `assignees` (optional, array): Users to assign
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+- `entry_content` (optional, string): Custom journal content (defaults to auto-generated summary)
+- `tags` (optional, array): Journal entry tags
+
+**Example:**
+```javascript
+create_github_issue_with_entry({
+  title: "Add OAuth support",
+  body: "Implement OAuth 2.0 for third-party integrations",
+  labels: ["enhancement", "security"],
+  tags: ["oauth", "feature-request"]
+})
+```
+
+**Output:**
+```javascript
+{
+  issue: { number: 42, html_url: "https://github.com/..." },
+  entry: { id: 123, content: "Created GitHub Issue #42: Add OAuth support..." }
+}
+```
+
+**Benefits:**
+- Single command creates both issue and documentation
+- Auto-links entry to issue via `issue_number` parameter
+- Captures issue context at creation time
+
+---
+
+### `close_github_issue_with_entry`
+
+Close a GitHub issue AND create a journal entry documenting the resolution.
+
+**Parameters:**
+- `issue_number` (required, integer): Issue number to close
+- `comment` (optional, string): Comment to add to the issue before closing
+- `resolution_notes` (optional, string): Notes about how the issue was resolved
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+- `tags` (optional, array): Journal entry tags
+
+**Example:**
+```javascript
+close_github_issue_with_entry({
+  issue_number: 42,
+  comment: "Implemented in PR #45",
+  resolution_notes: "Added OAuth 2.0 with PKCE flow for enhanced security",
+  tags: ["oauth", "completed"]
+})
+```
+
+**Output:**
+```javascript
+{
+  issue: { number: 42, state: "closed", html_url: "https://github.com/..." },
+  entry: {
+    id: 156,
+    content: "Closed GitHub Issue #42: Add OAuth support...",
+    significance_type: "issue_resolution"
+  }
+}
+```
+
+**Benefits:**
+- Atomic operation: close + document in one call
+- Resolution notes preserved in journal for future reference
+- Entry marked with significance for analytics
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -844,6 +928,8 @@ create_entry_minimal({
 | `restore_backup` | Restore backup | **v3.0.0** Recovery |
 | `get_kanban_board` | View Kanban board | **v3.0.0+** GitHub Projects v2 |
 | `move_kanban_item` | Move Kanban item | **v3.0.0+** Change item status |
+| `create_github_issue_with_entry` | Issue + entry | **NEW** Create issue with journal |
+| `close_github_issue_with_entry` | Close + entry | **NEW** Close issue with journal |
 | `test_simple` | Test connection | Debugging |
 | `create_entry_minimal` | Quick entry | Testing, minimal overhead |
 

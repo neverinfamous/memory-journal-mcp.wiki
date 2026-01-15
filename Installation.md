@@ -7,7 +7,7 @@ Complete installation instructions for Memory Journal MCP Server v3.1.5 - Projec
 ## Prerequisites
 
 - **MCP Client**: Cursor IDE, Claude Desktop, or any MCP-compatible client
-- **Node.js 18+** (for npm installation)
+- **Node.js 24+** (for npm installation)
 - **Docker** (for Docker installation)
 
 ## Why Install Memory Journal?
@@ -165,7 +165,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 29 tools, 15 prompts, and 17 resources (11 static + 6 template).
+The server should start in ~2-3 seconds and show 31 tools, 15 prompts, and 17 resources (11 static + 6 template).
 
 ### Docker Configuration Options
 
@@ -265,7 +265,7 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Capabilities
 
 The server should provide:
-- **29 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, etc.
+- **31 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
 - **17 Resources** (11 static + 6 template):
   - **Static** (11): memory://briefing, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
@@ -341,13 +341,13 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ## System Requirements
 
 ### Minimum
-- **Node.js**: 18+
+- **Node.js**: 24+
 - **Memory**: 512MB RAM
 - **Disk**: 100MB (ML models loaded on demand)
 - **OS**: Windows, macOS, Linux
 
 ### Recommended
-- **Node.js**: 22+
+- **Node.js**: 24+
 - **Memory**: 2GB RAM (for semantic search)
 - **Disk**: 500MB (for models + data)
 - **Docker**: 20.10+ (for Docker installation)

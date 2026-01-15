@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **29 tools** by default (was 16 in v2.x). While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **31 tools** by default (was 29 in v3.0.x). While this is modest compared to some servers, some MCP clients:
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
 - Consume more tokens sending tool definitions
@@ -115,10 +115,10 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 | `export` | 1 | export_entries |
 | `admin` | 3 | update_entry, delete_entry, add_to_vector_index |
 | `backup` | 3 | backup_journal, list_backups, restore_backup |
-| `github` | 7 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item |
+| `github` | 9 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry |
 | `test` | 1 | test_simple |
 
-**Total: 29 tools across 9 groups**
+**Total: 31 tools across 9 groups**
 
 ---
 
@@ -132,7 +132,7 @@ Disable test and development tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-test"
 ```
 
-This reduces from 29 to 27 tools.
+This reduces from 31 to 29 tools.
 
 ### Read-Only Mode
 
@@ -180,7 +180,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-test"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 29 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 31 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -213,12 +213,12 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration | Filter | Tools | Est. Token Savings |
 |---------------|--------|-------|-------------------|
-| **Full** (default) | *(none)* | 29 | Baseline (~4,500 tokens) |
-| **Production** | `-test` | 27 | ~7% (~300 tokens/request) |
-| **Read-only** | `-admin` | 27 | ~7% (~300 tokens/request) |
-| **Focused** | `-test,-admin` | 25 | ~14% (~600 tokens/request) |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-test` | 18 | ~38% (~1,700 tokens/request) |
-| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-test` | 5 | **~83%** (~3,700 tokens/request) |
+| **Full** (default) | *(none)* | 31 | Baseline (~4,800 tokens) |
+| **Production** | `-test` | 29 | ~6% (~300 tokens/request) |
+| **Read-only** | `-admin` | 29 | ~6% (~300 tokens/request) |
+| **Focused** | `-test,-admin` | 27 | ~13% (~600 tokens/request) |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-test` | 20 | ~35% (~1,700 tokens/request) |
+| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-test` | 7 | **~77%** (~3,700 tokens/request) |
 
 ### Real-World Impact
 
@@ -273,7 +273,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 29 tools for maximum capability.
+No filtering - use all 31 tools for maximum capability.
 
 ---
 
