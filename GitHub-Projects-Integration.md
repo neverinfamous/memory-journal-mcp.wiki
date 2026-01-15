@@ -548,8 +548,8 @@ This ensures the tool finds your project regardless of how it's configured.
 
 All advanced GitHub Projects features are already available! See:
 
-- **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - Cross-project analytics, milestone tracking, status summaries
-- **[Organization Support](Phase-3-Organization-Support)** - Full org-level project integration
+- **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics, milestone tracking, status summaries
+- **[Organization Support](Organization-Support)** - Full org-level project integration
 
 ## Future Roadmap
 

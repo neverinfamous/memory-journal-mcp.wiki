@@ -41,8 +41,8 @@ npm install -g memory-journal-mcp
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69% (v2.2.0)
 - **[Git Integration](Git-Integration)** - Auto-context capture
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
-- **[Advanced GitHub Projects](Phase-2-Advanced-Projects)** - v1.2.0 analytics & tracking
-- **[Organization Support](Phase-3-Organization-Support)** - v1.2.0 team collaboration
+- **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics & tracking
+- **[Organization Support](Organization-Support)** - Team collaboration
 - **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing
 - **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
