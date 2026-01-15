@@ -1,8 +1,8 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v3.1.6 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server v3.1.5 - Project context management for AI-assisted development.
 
-**🎉 v3.1.6**: Complete TypeScript rewrite with pure JS stack, **Dynamic Context Management** (AI agents automatically query history and create entries), backup/restore tools, server health resource, session briefing resource, and GitHub Projects v2 Kanban.
+**🎉 v3.1.5**: Complete TypeScript rewrite with pure JS stack, **Dynamic Context Management** (AI agents automatically query history and create entries), backup/restore tools, server health resource, session briefing resource, and GitHub Projects v2 Kanban.
 
 ## Prerequisites
 

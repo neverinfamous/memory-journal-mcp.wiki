@@ -7,9 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [3.1.6] - 2026-01-15
-
 ### Added
+- **MCP 2025-11-25 Resource Annotations** — Added `lastModified` (ISO 8601 timestamp) to key dynamic resources
+  - `memory://briefing` — Returns most recent entry timestamp
+  - `memory://recent` — Returns most recent entry timestamp
+  - `memory://health` — Returns current server time
+  - `memory://github/status` — Returns current fetch time
+  - AI clients can use `lastModified` for cache invalidation and freshness detection
 - **New Resource: `memory://briefing`** — Token-efficient session initialization for AI agents (~300 tokens)
   - Compact behavioral guidance (when to create/search entries)
   - Latest 3 entries preview with truncated content
@@ -19,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Optimized for clients that don't auto-inject server instructions (Antigravity, VSCode, etc.)
 
 ### Changed
+- **Resource Handler Architecture** — Added `ResourceResult` interface for typed resource responses with annotations
+  - Handlers can now return `{ data, annotations: { lastModified } }` structure
+  - Backward compatible: existing handlers returning raw data still work
+- **Confirmed OpenWorldHint Compliance** — All 7 GitHub tools already have `openWorldHint: true` annotation
 - **Tiered Server Instructions** — `generateInstructions()` now supports `level` parameter
   - `essential` (~200 tokens): Core behavioral guidance only
   - `standard` (~400 tokens): + GitHub integration patterns (default)
@@ -614,8 +622,7 @@ npm install -g memory-journal-mcp
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.6...HEAD
-[3.1.6]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...v3.1.6
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...HEAD
 [3.1.5]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.4...v3.1.5
 [3.1.4]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.3...v3.1.4
 [3.1.3]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.2...v3.1.3
