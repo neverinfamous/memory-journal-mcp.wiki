@@ -129,6 +129,70 @@ git log -1 --format=%H,%s
 
 ## GitHub Integration
 
+### GitHub Management Capabilities
+
+Memory Journal provides a **hybrid approach** to GitHub management, combining MCP server tools with agent-native `gh` CLI capabilities:
+
+| Capability | MCP Server | Agent (gh CLI) |
+|------------|------------|----------------|
+| **List issues/PRs** | ✅ `get_github_issues`, `get_github_prs` | ✅ `gh issue list`, `gh pr list` |
+| **Get details** | ✅ `get_github_issue`, `get_github_pr` | ✅ `gh issue view`, `gh pr view` |
+| **Repository context** | ✅ `get_github_context` | ✅ `gh repo view` |
+| **Kanban boards** | ✅ `get_kanban_board`, `move_kanban_item` | Limited |
+| **Create issue** | ❌ | ✅ `gh issue create` |
+| **Close/reopen issue** | ❌ | ✅ `gh issue close/reopen` |
+| **Update issue** | ❌ | ✅ `gh issue edit` |
+| **Comment on issue** | ❌ | ✅ `gh issue comment` |
+| **Create PR** | ❌ | ✅ `gh pr create` |
+| **Merge/close PR** | ❌ | ✅ `gh pr merge/close` |
+| **Milestones** | ❌ | ✅ `gh api` |
+| **Releases** | ❌ | ✅ `gh release create` |
+| **Project management** | ❌ | ✅ `gh project` |
+
+#### Why This Design?
+
+The MCP server focuses on **value-added features** that integrate journal entries with GitHub:
+
+1. **Kanban Integration** - View and move items on GitHub Project boards with journal linking
+2. **Timeline Resources** - `memory://issues/{n}/entries`, `memory://prs/{n}/timeline`
+3. **Context Linking** - Journal entries automatically linked to issues, PRs, workflow runs
+4. **Visualization** - Mermaid diagrams for Kanban and CI/CD workflows
+
+Standard GitHub mutations (create/close/merge) are handled by **gh CLI**, which agents can invoke directly via `run_command`. This avoids duplicating functionality and keeps the MCP server focused on its unique value proposition.
+
+#### Example: Full Issue Lifecycle with Journal Linking
+
+```bash
+# 1. Create issue via gh CLI
+gh issue create --title "Add OAuth support" --body "Description" --label "enhancement"
+
+# 2. Agent links work to journal
+create_entry({
+  content: "Started implementing OAuth support as requested in #42",
+  entry_type: "development_note",
+  issue_number: 42,
+  tags: ["oauth", "security"]
+})
+
+# 3. Move item on Kanban board via MCP
+move_kanban_item({ project_number: 5, item_id: "PVTI_...", target_status: "In Progress" })
+
+# 4. Work continues, more journal entries...
+
+# 5. Close issue via gh CLI
+gh issue close 42 --comment "Implemented in #43"
+
+# 6. Document resolution in journal
+create_entry({
+  content: "OAuth implementation complete - shipped in PR #43",
+  entry_type: "milestone",
+  issue_number: 42,
+  pr_number: 43
+})
+```
+
+This workflow ensures complete audit trail with minimal friction - each tool does what it does best.
+
 ### GitHub CLI (`gh`)
 
 Memory Journal can capture GitHub issues if `gh` CLI is installed.

@@ -62,6 +62,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Dependency Updates**
   - `@types/node`: 25.0.3 → 25.0.8
 
+### Documentation
+- **GitHub Management Capabilities** — Added hybrid workflow documentation explaining MCP + gh CLI approach
+  - New section in `README.md` and `DOCKER_README.md` with capability matrix
+  - Enhanced `Git-Integration.md` wiki page with comprehensive capability table
+  - Includes example issue lifecycle workflow demonstrating journal linking with gh CLI operations
+
 ### Fixed
 - **Trivy Security Scan Workflow** — Fixed workflow that hadn't run since September 2025
   - Updated `aquasecurity/trivy-action` from unstable `@master` to stable `@0.29.1`
