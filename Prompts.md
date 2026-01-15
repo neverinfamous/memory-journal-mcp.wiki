@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 15 interactive workflow prompts available in Memory Journal v3.1.7.
+Complete guide to all 15 interactive workflow prompts available in Memory Journal v3.1.5.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
