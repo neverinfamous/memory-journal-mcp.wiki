@@ -36,6 +36,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Quick access links to related resources
   - Priority 1.0 (highest) — designed to be read first at session start
   - Optimized for clients that don't auto-inject server instructions (Antigravity, VSCode, etc.)
+- **MCP 2025-11-25 Tool `outputSchema`** — Structured output validation for high-value tools
+  - Tools return `structuredContent` (validated against schema) instead of raw text `content`
+  - **5 tools with `outputSchema`**: `get_recent_entries`, `search_entries`, `search_by_date_range`, `get_entry_by_id`, `get_statistics`
+  - New Zod schemas: `EntryOutputSchema`, `EntriesListOutputSchema`, `RelationshipOutputSchema`, `EntryByIdOutputSchema`, `StatisticsOutputSchema`
+  - SDK validates output at runtime — ensures response matches declared schema
 
 ### Changed
 - **Resource Handler Architecture** — Added `ResourceResult` interface for typed resource responses with annotations
