@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - **GitHub Issue Lifecycle Tools** — Integrated issue management with automatic journal entries
   - **`create_github_issue_with_entry`**: Creates GitHub issue AND linked journal entry
+    - **New**: `initial_status` parameter to set Kanban column (e.g., "Backlog", "Ready")
   - **`close_github_issue_with_entry`**: Closes issue AND creates resolution entry with significance
   - Auto-detects owner/repo from git context
   - Custom entry content optional with sensible auto-generated defaults
