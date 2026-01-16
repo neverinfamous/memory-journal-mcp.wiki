@@ -1,8 +1,11 @@
 # Resources Reference
 
-Complete guide to all 18 MCP resources available in Memory Journal v3.1.5.
+Complete guide to all 18 MCP resources available in Memory Journal v3.1.6.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
+
+> [!NOTE]
+> **Resource Annotations**: Resources support MCP 2025-11-25 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
 
 ---
 
@@ -150,12 +153,15 @@ A compact summary of the GitHub repository status.
 
 **Recent Workflow Runs**
 
-JSON data of recent GitHub Actions workflow runs.
+JSON data of recent GitHub Actions workflow runs, presented as virtual journal entries.
 
 **Contains:**
 - Run IDs, names, status, conclusions
 - Triggering commits/PRs
 - Links to logs
+
+> [!NOTE]
+> **Virtual Entry IDs**: Entries from this resource have negative IDs (e.g., `-21033653780`), which is the workflow run ID negated. This distinguishes live API data from persisted journal entries. These virtual entries are not stored in the database.
 
 ---
 
