@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **MCP Progress Notifications** — Long-running operations now emit `notifications/progress` for improved user experience
+  - **`rebuild_vector_index`**: Reports progress every 10 entries with total count
+  - **`restore_backup`**: Reports 3-phase progress (backup → restore → verify)
+  - **`export_entries`**: Reports 2-phase progress (fetch → process)
+  - Requires client support for `progressToken` in request `_meta` (MCP 2025-11-25)
+  - New utility module: `src/utils/progress-utils.ts`
+
 ### Fixed
 
 - **GHSA-73rr-hh4g-fpgx (diff DoS)** — Manually patched npm's bundled `diff@8.0.2` → `8.0.3` in Dockerfile
