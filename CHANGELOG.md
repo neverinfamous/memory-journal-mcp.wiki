@@ -61,7 +61,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `essential` (~200 tokens): Core behavioral guidance only
   - `standard` (~400 tokens): + GitHub integration patterns (default)
   - `full` (~600 tokens): + tool/resource/prompt listings
-- **Reduced BASE_INSTRUCTIONS** — Removed redundant tool parameter tables (~60% token reduction)
 - **Resource Count** — 16 → 17 → 18 resources (added `memory://briefing`, then `memory://instructions`)
 - **Node.js 24 LTS Engines Alignment** — Updated `package.json` engines field to match Dockerfile baseline
   - `engines.node`: >=18.0.0 → >=24.0.0 (Dockerfile already using `node:24-alpine`)
@@ -101,6 +100,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Semantic Search Timing** — Fixed race condition where search returned 0 results immediately after rebuild. Previous attempt using 100ms delay was insufficient; now using explicit index synchronization to ensure vectra's internal state is refreshed.
 - **Auto-Indexing** — Fixed missing auto-indexing for `create_entry`, `create_entry_minimal`, and `update_entry` tools. New and updated entries are now immediately available for semantic search without requiring a full index rebuild.
 - **CI Status Discrepancy** — Aligned `memory://github/status` logic with `memory://briefing` to use the latest *completed* run for status determination. Previous logic incorrectly reported "failing" if *any* of the last 5 runs failed, causing confusion when the latest run was passing.
+
+- **GitHub Actions Resource** — `memory://actions/recent` now fetches live workflow runs from GitHub API and presents them as virtual journal entries, aligning with the graph view.
+- **Project Board Automation** — `create_github_issue_with_entry` now accepts `project_number` to automatically add the created issue to a GitHub Project v2 Kanban board.
 
 ## [3.1.5] - 2026-01-11
 
