@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
+
 - **GHSA-73rr-hh4g-fpgx (diff DoS)** — Manually patched npm's bundled `diff@8.0.2` → `8.0.3` in Dockerfile
   - npm team hasn't released fix yet, so we patch it directly via `npm pack` + replace
 - **Docker Security Gate** — Restructured workflow to scan BEFORE push:
@@ -15,10 +16,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `build-platform` only runs after security scan passes
   - Uses `--only-fixed` to block only on fixable CVEs
   - Unfixable upstream CVEs (Alpine zlib, busybox) do not block deploys
+- **Docker Build Optimization** — Comprehensive `.dockerignore` rewrite reducing build context by ~200MB:
+  - Added `node_modules/` (~195MB) — reinstalled in builder stage
+  - Added `mcp-publisher.exe` (6.3MB) — local publishing tool
+  - Added dev tooling files (`.prettierrc`, `eslint.config.js`, etc.)
+  - Added `releases/` directory and security scanning configs
+  - Organized into logical sections with clear documentation
 
 ## [4.0.0] - 2026-01-16
 
 ### Added
+
 - **GitHub Issue Lifecycle Tools** — Integrated issue management with automatic journal entries
   - **`create_github_issue_with_entry`**: Creates GitHub issue AND linked journal entry
     - **New**: `initial_status` parameter to set Kanban column (e.g., "Backlog", "Ready")
@@ -65,6 +73,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - SDK validates output at runtime — ensures response matches declared schema
 
 ### Changed
+
 - **Resource Handler Architecture** — Added `ResourceResult` interface for typed resource responses with annotations
   - Handlers can now return `{ data, annotations: { lastModified } }` structure
   - Backward compatible: existing handlers returning raw data still work
@@ -97,12 +106,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `vectra`: 0.11.1 → 0.12.3 (unpinned, packaging bug fixed)
 
 ### Documentation
+
 - **GitHub Management Capabilities** — Added hybrid workflow documentation explaining MCP + gh CLI approach
   - New section in `README.md` and `DOCKER_README.md` with capability matrix
   - Enhanced `Git-Integration.md` wiki page with comprehensive capability table
   - Includes example issue lifecycle workflow demonstrating journal linking with gh CLI operations
 
 ### Fixed
+
 - **Trivy Security Scan Workflow** — Fixed workflow that hadn't run since September 2025
   - Updated `aquasecurity/trivy-action` from unstable `@master` to stable `@0.33.1`
   - Added `push` trigger on `main` branch for Dockerfile/package changes to ensure regular scans
@@ -112,7 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Docker Latest Tag** — Fixed `latest` tag not being applied on `workflow_run` triggered builds. Two issues were fixed: (1) The `{{is_default_branch}}` template doesn't evaluate correctly for `workflow_run` events - replaced with explicit branch detection. (2) The `security-scan` and `merge-and-push` jobs were being skipped due to cascading skip behavior from the skipped `preflight-check` job - added `always()` with explicit success checks for direct dependencies.
 - **Semantic Search Timing** — Fixed race condition where search returned 0 results immediately after rebuild. Previous attempt using 100ms delay was insufficient; now using explicit index synchronization to ensure vectra's internal state is refreshed.
 - **Auto-Indexing** — Fixed missing auto-indexing for `create_entry`, `create_entry_minimal`, and `update_entry` tools. New and updated entries are now immediately available for semantic search without requiring a full index rebuild.
-- **CI Status Discrepancy** — Aligned `memory://github/status` logic with `memory://briefing` to use the latest *completed* run for status determination. Previous logic incorrectly reported "failing" if *any* of the last 5 runs failed, causing confusion when the latest run was passing.
+- **CI Status Discrepancy** — Aligned `memory://github/status` logic with `memory://briefing` to use the latest _completed_ run for status determination. Previous logic incorrectly reported "failing" if _any_ of the last 5 runs failed, causing confusion when the latest run was passing.
 - **GitHub Actions Resource** — `memory://actions/recent` now fetches live workflow runs from GitHub API and presents them as virtual journal entries, aligning with the graph view.
 - **Project Board Automation** — `create_github_issue_with_entry` now accepts `project_number` to automatically add the created issue to a GitHub Project v2 Kanban board.
 - **Search Filter Accuracy** — Fixed `search_entries` ignoring filters when `query` is empty. Now correctly filters by `issue_number`, `pr_number`, etc.
@@ -124,6 +135,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Vector Index Stats Inconsistency** — Fixed `memory://health` reporting 0 indexed entries after `rebuild_vector_index`. Changed `getStats()` to use vectra's `getIndexStats()` API which explicitly loads from disk for authoritative stats.
 
 ### Documentation
+
 - **GitHub Management Capabilities** — Added hybrid workflow documentation explaining MCP + gh CLI approach
   - New section in `README.md` and `DOCKER_README.md` with capability matrix
   - Enhanced `Git-Integration.md` wiki page with comprehensive capability table
@@ -136,16 +148,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.1.5] - 2026-01-11
 
 ### Security
+
 - **Remove protobufjs CLI** — Eliminates CVE-2019-10790 (taffydb), CVE-2025-54798 (tmp), CVE-2025-5889 (brace-expansion). CLI folder not needed at runtime.
 
 ## [3.1.4] - 2026-01-11
 
 ### Fixed
+
 - **Docker npm Upgrade** — Added `npm install -g npm@latest` to production stage (was only in builder stage). Fixes CVE-2025-64756 (glob) and CVE-2025-64118 (tar) in final Docker image.
 
 ## [3.1.3] - 2026-01-11
 
 ### Security
+
 - **Docker CVE Fixes** — Active remediation for 7 CVEs:
   - npm global upgrade fixes CVE-2025-64756 (glob) and CVE-2025-64118 (tar)
   - Alpine edge for curl fixes CVE-2025-14524, CVE-2025-14819, CVE-2025-14017
@@ -155,23 +170,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [3.1.2] - 2026-01-11
 
 ### Fixed
+
 - **CI Build Pipeline** — Added `.npmrc` with `legacy-peer-deps=true` to resolve `npm ci` failures from optional peer dependency conflicts (vectra's zod@^3.23.8 vs zod@^4.x)
 - **Docker Workflow Gating** — Added `preflight-check` job to docker-publish.yml; tag pushes now run lint/typecheck/build before Docker deployment
 
 ## [3.1.1] - 2026-01-11
 
 ### Security
+
 - **Docker Image Security** — Added `apk upgrade --no-cache` to builder stage for latest security patches
   - Fixes CVE-2026-22184 (zlib critical)
   - Fixes CVE-2025-14524, CVE-2025-14819, CVE-2025-14017 (curl)
 - **NPM Dependency Override** — Added `glob@^11.1.0` override to fix CVE-2025-64756 (ReDoS)
 
 ### Fixed
+
 - **CI Build** — Regenerated `package-lock.json` to fix lock file desync with MCP SDK peer dependencies
 
 ## [3.1.0] - 2026-01-11
 
 ### Added
+
 - **GitHub Projects v2 Kanban Support** — View and manage GitHub Project boards directly from AI agents
   - **New Tool: `get_kanban_board`** — Fetch project items grouped by Status columns (Backlog, Ready, In progress, In review, Done)
   - **New Tool: `move_kanban_item`** — Move items between status columns using GraphQL mutations
@@ -187,12 +206,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Guidance for finding correct project by `projectTitle`
 
 ### Fixed
+
 - **Dependabot Configuration** — Migrated from deprecated `pip` ecosystem to `npm` ecosystem
   - **Root Cause**: The v3.0.0 TypeScript rewrite removed all Python dependency files, but Dependabot was still configured for `pip`
   - **Symptom**: Dependabot security scans failed with `dependency_file_not_found: / not found`
   - **Resolution**: Replaced `pip` ecosystem with `npm` ecosystem and updated dependency groups to match TypeScript/Node.js packages (MCP SDK, Zod, sql.js, vectra, build tools, linting)
 
 ### Changed
+
 - **Docker Base Image** — Upgraded from `node:22-alpine` to `node:24-alpine` (Active LTS)
   - Node.js 24 is the current Active LTS release (support through April 2028)
   - Node.js 25 was skipped as it's a non-LTS "Current" release (EOL June 2026)
@@ -258,12 +279,12 @@ This release is a **complete ground-up rewrite in TypeScript**, delivering a pur
 
 ### Capabilities Summary
 
-| Category | Count | Notes |
-|----------|-------|-------|
-| **Tools** | 29 | +2 Kanban tools (get_kanban_board, move_kanban_item) |
-| **Tool Groups** | 8 | core, search, analytics, relationships, export, admin, github, backup |
-| **Prompts** | 14 | Unchanged from v2.x |
-| **Resources** | 16 | +2 Kanban resources (memory://kanban/{n}, memory://kanban/{n}/diagram) |
+| Category        | Count | Notes                                                                  |
+| --------------- | ----- | ---------------------------------------------------------------------- |
+| **Tools**       | 29    | +2 Kanban tools (get_kanban_board, move_kanban_item)                   |
+| **Tool Groups** | 8     | core, search, analytics, relationships, export, admin, github, backup  |
+| **Prompts**     | 14    | Unchanged from v2.x                                                    |
+| **Resources**   | 16    | +2 Kanban resources (memory://kanban/{n}, memory://kanban/{n}/diagram) |
 
 ### Migration from v2.x
 
@@ -285,8 +306,6 @@ npm install -g memory-journal-mcp
 - **Path traversal protection** - Backup filename validation
 - **SQL injection prevention** - Parameterized queries throughout
 - **Content size limits** - Configurable per field
-
-
 
 ## [2.2.0] - 2025-12-08
 
@@ -339,6 +358,7 @@ npm install -g memory-journal-mcp
 ## [2.1.0] - 2025-11-26
 
 ### Added - Actions Visual Graph Resource
+
 - **New Resource: `memory://graph/actions`** - CI/CD narrative visualization
   - Generates Mermaid diagrams showing workflow runs, failures, investigation entries, and deployments
   - **Narrative flow**: `Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → Success → Deployment`
@@ -349,6 +369,7 @@ npm install -g memory-journal-mcp
   - Color-coded styling: green (success), red (failure), yellow (pending), blue (entries)
 
 ### Fixed - Pyright Strict Type Compliance
+
 - **700+ type issues fixed** - Complete Pyright strict mode compliance achieved
 - **All exclusions removed** from `pyrightconfig.json`:
   - Removed `reportMissingTypeStubs` exclusion
@@ -362,6 +383,7 @@ npm install -g memory-journal-mcp
 - Improved code maintainability and IDE support through complete type coverage
 
 ### Added - GitHub Actions Failure Summarizer Prompt
+
 - **New Prompt: `actions-failure-digest`** - Comprehensive GitHub Actions failure analysis
   - Generates digest of recent CI/CD failures with root cause analysis
   - **Failing Jobs Summary** - Lists failed workflows, jobs, and specific failed steps
@@ -376,6 +398,7 @@ npm install -g memory-journal-mcp
 - **New API Helper Function**: `get_failed_workflow_runs()` - Convenience function for fetching recent failures
 
 ### Added - GitHub Actions Resources
+
 - **4 New MCP Resources for CI/CD Visibility** - Expose GitHub Actions as first-class resources
   - `memory://actions/recent` - Recent workflow runs with filtering (JSON)
     - Query params: `?branch=X&workflow=Y&commit=SHA&pr=N&limit=10`
@@ -392,6 +415,7 @@ npm install -g memory-journal-mcp
 - **Enhanced Resource URI Parsing** - Support for query parameters and new action patterns
 
 ### Added - GitHub Actions Integration (Phase 1)
+
 - **GitHub Actions Workflow Runs Support** - Foundation layer for CI/CD integration
   - Link journal entries to workflow runs via `workflow_run_id`, `workflow_name`, `workflow_status` parameters
   - Automatic CI status detection in context bundle (`passing`, `failing`, `pending`, `unknown`)
@@ -418,6 +442,7 @@ npm install -g memory-journal-mcp
 - **New TypedDict Model**: `GitHubWorkflowRunDict` for type-safe workflow run data
 
 ### Added - GitHub Issues & Pull Requests Integration
+
 - **GitHub Issues Support** - Complete integration with GitHub Issues
   - Auto-link entries to issues via branch name detection (patterns: `issue-123`, `#123`, `feature/issue-456`)
   - Manual issue linking via `issue_number` and `issue_url` parameters
@@ -445,11 +470,13 @@ npm install -g memory-journal-mcp
   - Entry creation confirms GitHub linkage (e.g., "Linked to: Issue #123, PR #456 (open)")
 
 ### Fixed
+
 - **Missing GitHub Issues Implementation** - Fixed incomplete `github_issues` field in models
   - Was referenced in `ContextData` but never populated
   - Now fully implemented with API functions, caching, and context integration
 
 ### Technical Details
+
 - **New API Functions** (in `src/github/api.py`):
   - `get_repo_issues()` - Fetch repository issues with caching
   - `get_issue_details()` - Get detailed issue information
@@ -477,6 +504,7 @@ npm install -g memory-journal-mcp
 ## [2.0.1] - 2025-10-28
 
 ### Fixed - Windows Platform Support
+
 - **Git subprocess hang fix** - All Git operations now work reliably on Windows
   - Migrated all `subprocess.run()` calls to `Popen()` with `stdin=subprocess.DEVNULL`
   - Prevents stdin inheritance from MCP server's stdio channel
@@ -489,6 +517,7 @@ npm install -g memory-journal-mcp
   - Recommendation: Add `"cwd"` parameter to MCP configuration
 
 ### Changed - GitHub Projects v2 Migration
+
 - **GraphQL API migration** - Migrated from deprecated REST API to GraphQL
   - Old REST API endpoints return HTTP 410 Gone (deprecated)
   - New GraphQL API (`projectsV2` query) for Projects v2
@@ -502,6 +531,7 @@ npm install -g memory-journal-mcp
   - Helps diagnose configuration issues
 
 ### Documentation
+
 - Updated Configuration.md with Windows-specific troubleshooting
 - Updated GitHub-Projects-Integration.md with GraphQL migration notes
 - Updated Architecture.md with v2.0.1 technical improvements
@@ -510,6 +540,7 @@ npm install -g memory-journal-mcp
 ## [2.0.0] - 2025-10-28
 
 ### Added - Git-Based Team Collaboration
+
 - **Team Collaboration Feature** - Share journal entries with your team via Git while maintaining privacy
   - **Two-database architecture**: Personal DB (local) + Team DB (Git-tracked)
   - **Explicit opt-in sharing**: `share_with_team` parameter on entry creation
@@ -535,6 +566,7 @@ npm install -g memory-journal-mcp
   - Preserves all entry data (tags, significance, relationships, GitHub Projects)
 
 ### Changed - Major Refactoring
+
 - **Complete Internal Architecture Refactoring** - Transformed from monolithic codebase to modular architecture
   - **96% reduction** in main file size (4,093 lines → 175 lines)
   - **30 focused modules** organized into logical layers (~150-300 lines each)
@@ -557,6 +589,7 @@ npm install -g memory-journal-mcp
     - Foundation for rapid feature development
 
 ### Added
+
 - **Custom exception classes** - Centralized error handling with specific exception types
 - **Constants module** - All configuration and magic values extracted (including team DB path)
 - **Utilities module** - Common functions deduplicated (FTS5 escaping, Mermaid sanitization, etc.)
@@ -564,11 +597,13 @@ npm install -g memory-journal-mcp
 - **Team Collaboration Wiki Page** - Comprehensive guide to Git-based entry sharing
 
 ### Performance
+
 - ✅ **No degradation** - All async operations preserved
-- ✅ **Same startup time** - 2-3 seconds maintained  
+- ✅ **Same startup time** - 2-3 seconds maintained
 - ✅ **Same operation speed** - No overhead from modularization
 
 ### Compatibility
+
 - ✅ **100% backward compatible** - Zero breaking changes
 - ✅ **API unchanged** - All 16 tools, 10 prompts, 4 resources work identically
 - ✅ **Database schema** - No changes required
@@ -576,6 +611,7 @@ npm install -g memory-journal-mcp
 - ✅ **Seamless upgrade** - Simply update and restart
 
 ### Documentation
+
 - Updated Architecture Wiki with complete v2.0.0 module documentation
 - Updated Performance Wiki with refactoring analysis
 - Added REFACTORING_SUMMARY.md with detailed technical breakdown
@@ -584,6 +620,7 @@ npm install -g memory-journal-mcp
 ## [1.2.2] - 2025-10-26
 
 ### Security
+
 - **URL Parsing Vulnerability Fix (CodeQL #110, #111)** - Fixed incomplete URL substring sanitization in GitHub remote URL parsing
   - **Impact**: Prevented potential URL spoofing attacks where malicious URLs could bypass GitHub hostname checks
   - **Root Cause**: Used substring checks (`'github.com' in url`) instead of proper URL parsing
@@ -598,6 +635,7 @@ npm install -g memory-journal-mcp
 ## [1.2.1] - 2025-10-26
 
 ### Fixed
+
 - **Semantic search initialization** - Resolved async/lazy loading race condition that could cause semantic_search to hang on first use
   - Moved ML dependency imports to module-level initialization
   - Eliminated async lock deadlock during model loading
@@ -605,12 +643,14 @@ npm install -g memory-journal-mcp
 - **Thread pool optimization** - Increased worker count from 2 to 4 to prevent contention during ML model loading
 
 ### Changed
+
 - Improved initialization progress messages with step-by-step feedback (Step X/3)
 - Added explicit stderr flushing for real-time progress updates
 
 ## [1.2.0] - 2025-10-26
 
 ### Added - Phase 3: Organization Support
+
 - **Organization-Level GitHub Projects** - Full support for org-level projects alongside user projects
   - Automatic owner detection (user vs organization)
   - Dual project lookup showing both user and org projects
@@ -623,6 +663,7 @@ npm install -g memory-journal-mcp
   - Smart caching (80%+ API reduction, 24hr owner type cache)
 
 ### Added - Phase 2: Advanced Project Analytics
+
 - **New Tool:** `get_cross_project_insights` - Multi-project analysis and pattern detection
 - **New Prompts:**
   - `project-status-summary` - Comprehensive GitHub Project status reports
@@ -632,6 +673,7 @@ npm install -g memory-journal-mcp
 - **Smart Caching System** - GitHub API response caching with configurable TTLs (1hr projects, 15min items)
 
 ### Added - Phase 1: GitHub Projects Integration
+
 - **GitHub Projects Support** - Connect journal entries with GitHub Projects (user & org)
   - Entry creation with `project_number`, `project_item_id`, `github_project_url` parameters
   - Automatic project detection from repository context
@@ -641,6 +683,7 @@ npm install -g memory-journal-mcp
 - **Graceful Degradation:** Works without GitHub token (project features disabled)
 
 ### Fixed
+
 - **FTS5 Search Query Escaping** - Special characters (hyphens, dots, colons) in search queries now handled correctly
   - Organization names like "my-company" now searchable
   - Version numbers like "v1.2.0" work properly
@@ -649,21 +692,25 @@ npm install -g memory-journal-mcp
 ## [1.1.3] - 2025-10-04
 
 ### Fixed
+
 - **Migration Logic** - Fixed schema migration check to properly handle fresh database installations
 
 ## [1.1.2] - 2025-10-04
 
 ### Security
+
 - **CVE-2025-8869** - Mitigated pip symbolic link vulnerability by upgrading to pip >=25.0
 
 ## [1.1.1] - 2025-10-04
 
 ### Fixed
+
 - **F-String Syntax** - Fixed Python syntax error preventing builds on clean environments
 
 ## [1.1.0] - 2025-10-04
 
 ### Added
+
 - **Entry Relationships** - Link entries with typed relationships (references, implements, clarifies, evolves_from, response_to)
 - **New Tool:** `link_entries` - Create relationships between entries
 - **New Tool:** `visualize_relationships` - Generate Mermaid diagrams of entry connections
@@ -673,14 +720,17 @@ npm install -g memory-journal-mcp
 - **Database Schema Enhancements** - `relationships` table, `deleted_at` column
 
 ### Fixed
+
 - **Database Locking** - Eliminated race conditions in concurrent tag updates
 - **Thread Safety** - Single-connection transactions prevent conflicts
 
 ### Changed
+
 - **Performance:** 10x faster startup (14s → 2-3s) through lazy loading of ML dependencies
 - **Optimized Database:** Removed expensive PRAGMA operations from startup
 
 ### Documentation
+
 - Created comprehensive GitHub Wiki (17 pages)
 - Enhanced README with feature overview
 - Added Docker Hub README
@@ -688,6 +738,7 @@ npm install -g memory-journal-mcp
 ## [1.0.2] - 2025-09-15
 
 ### Initial Beta Release
+
 - 13 MCP tools for journal management
 - Triple search system (FTS5, date range, semantic)
 - 6 workflow prompts
@@ -717,4 +768,3 @@ npm install -g memory-journal-mcp
 [1.1.1]: https://github.com/neverinfamous/memory-journal-mcp/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v1.0.2
-
