@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- **GHSA-73rr-hh4g-fpgx (diff DoS)** — Fixed npm bundled `diff` package vulnerability by forcing npm upgrade with `--force` flag
+- **Docker Security Gate** — Improved deploy blocking to use `--only-fixed` flag, ensuring:
+  - Fixable CRITICAL/HIGH CVEs **block** deploys
+  - Unfixable upstream CVEs (Alpine zlib, busybox) **do not** block deploys
+
 ## [4.0.0] - 2026-01-16
 
 ### Added
