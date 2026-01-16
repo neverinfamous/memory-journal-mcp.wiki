@@ -26,7 +26,7 @@ npm install -g memory-journal-mcp
 ### Features & Usage
 - **[Tools Reference](Tools)** - Complete guide to all 31 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Git-Integration#github-actions-resources)** - 17 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
+- **[Resources Guide](Resources)** - 18 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns

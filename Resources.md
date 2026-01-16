@@ -1,0 +1,224 @@
+# Resources Reference
+
+Complete guide to all 18 MCP resources available in Memory Journal v3.1.5.
+
+Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
+
+---
+
+## Core Resources
+
+### `memory://briefing`
+
+**Session Initialization Context**
+
+A compact, high-value summary of the project state designed to be read by AI agents at the start of every session.
+
+**Contains:**
+- Project name and recent activity summary
+- Latest journal entry snapshots
+- Active issues and PRs summary
+- **Behavioral Guidance** (condensed)
+- Links to other key resources
+
+**New in v3.1.5:**
+- Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
+- Includes `templateResources` listing for discoverability.
+
+**Usage:**
+- **AI Agents:** Read this first to ground yourself in the project context.
+- **Users:** Auto-read via "At session start..." rules.
+
+---
+
+### `memory://instructions`
+
+**Server Behavioral Instructions**
+
+Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Useful for clients that do not automatically inject server instructions (like Google AntiGravity) or when the agent needs to re-read its operating procedures.
+
+**Query Parameters:**
+- `level` (optional): Detail level of instructions.
+  - `essential` (~200 tokens): Core behavioral guidance only.
+  - `standard` (default, ~400 tokens): Includes GitHub integration patterns.
+  - `full` (~600 tokens): Complete reference including tool/resource lists.
+
+**Example:**
+`memory://instructions?level=full`
+
+---
+
+### `memory://recent`
+
+**Recent Entries**
+
+Returns the 10 most recent journal entries in reverse chronological order.
+
+**Contains:**
+- Full text content
+- Tags and types
+- Timestamps
+- Relationship links
+
+---
+
+### `memory://significant`
+
+**Significant Milestones**
+
+Returns entries marked with significance types (e.g., `technical_breakthrough`, `milestone`, `project_completion`).
+
+**Usage:**
+- Quickly understand major project events and history.
+
+---
+
+### `memory://tags`
+
+**Tag Usage Statistics**
+
+Returns a list of all tags used in the journal, sorted by usage count.
+
+**Usage:**
+- Discover available topics and themes.
+- Ensure consistent tagging by seeing what exists.
+
+---
+
+### `memory://statistics`
+
+**Journal Statistics**
+
+Comprehensive metrics about the journal.
+
+**Contains:**
+- Total entry counts
+- Breakdown by entry type
+- Breakdown by tag
+- Activity by week/month
+
+---
+
+## Visualization Resources
+
+### `memory://graph/recent`
+
+**Relationship Graph**
+
+Returns a Mermaid diagram definition visualizing the relationships between recent entries.
+
+**Usage:**
+- Visualize how recent work connects.
+- See dependencies (implements, clarifies, evolves_from).
+
+### `memory://graph/actions`
+
+**CI/CD Narrative Graph**
+
+Returns a Mermaid diagram visualizing the "narrative" of recent CI/CD activity.
+
+**Nodes:**
+- Commits
+- Workflow Runs (Success/Fail)
+- Journal Entries
+- Deployments
+
+**Usage:**
+- Understand the story behind recent build failures or deployments.
+- Visualise the loop: Code -> Build -> Fail -> Fix -> Success.
+
+---
+
+## GitHub Resources
+
+### `memory://github/status`
+
+**GitHub Status Overview**
+
+A compact summary of the GitHub repository status.
+
+**Contains:**
+- Current branch and commit
+- CI Status (passing/failing)
+- Open Issues count
+- Open PRs count
+- Link to repo
+
+---
+
+### `memory://actions/recent`
+
+**Recent Workflow Runs**
+
+JSON data of recent GitHub Actions workflow runs.
+
+**Contains:**
+- Run IDs, names, status, conclusions
+- Triggering commits/PRs
+- Links to logs
+
+---
+
+## Health & System
+
+### `memory://health`
+
+**Server Health Checks**
+
+Diagnostic information about the server instance.
+
+**Contains:**
+- Database size and location
+- Vector search index status
+- Backup count and location
+- Uptime and version info
+
+---
+
+## Team Collaboration
+
+### `memory://team/recent`
+
+**Team Entries**
+
+Returns recent entries shared by teammates via the Git-synced team database.
+
+**Usage:**
+- Stay updated on team progress.
+- See shared decisions and announcements.
+
+---
+
+## Template Resources
+
+These resources require parameters in the URI.
+
+### `memory://projects/{number}/timeline`
+**Project Timeline**
+- Activity feed for a specific GitHub Project.
+- Example: `memory://projects/1/timeline`
+
+### `memory://issues/{issue_number}/entries`
+**Issue Entries**
+- Journal entries linked to a specific GitHub Issue.
+- Example: `memory://issues/42/entries`
+
+### `memory://prs/{pr_number}/entries`
+**PR Entries**
+- Journal entries linked to a specific Pull Request.
+- Example: `memory://prs/123/entries`
+
+### `memory://prs/{pr_number}/timeline`
+**PR Timeline**
+- Combined timeline of PR events (commits, comments) and linked journal entries.
+- Example: `memory://prs/123/timeline`
+
+### `memory://kanban/{project_number}`
+**Kanban Board Data**
+- JSON representation of a GitHub Project board with columns and items.
+- Example: `memory://kanban/5`
+
+### `memory://kanban/{project_number}/diagram`
+**Kanban Board Visualization**
+- Mermaid diagram of the Kanban board state.
+- Example: `memory://kanban/5/diagram`
