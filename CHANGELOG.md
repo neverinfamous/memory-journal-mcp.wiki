@@ -15,6 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **`export_entries`**: Reports 2-phase progress (fetch → process)
   - Requires client support for `progressToken` in request `_meta` (MCP 2025-11-25)
   - New utility module: `src/utils/progress-utils.ts`
+- **MCP Icons Array Support** — Tools, resources, and prompts now include optional `icons` for visual representation in MCP clients
+  - Follows MCP 2025-11-25 specification with `src`, `mimeType`, `sizes` properties
+  - **31 tools** with group-based icons (core, search, analytics, github, backup, etc.)
+  - **15 resources** with context-appropriate icons (briefing, recent, graph, health, github, etc.)
+  - **15 prompts** with message bubble icon
+  - Uses SVG data URIs for self-contained distribution (no external dependencies)
+  - New type: `McpIcon` in `src/types/index.ts`
+  - New module: `src/constants/icons.ts` with centralized icon definitions
+
+### Known Limitations
+
+- **Icons not visible in protocol output** — MCP SDK v1.25.2 has `icons` in type definitions but `registerTool()`, `registerResource()`, and `registerPrompt()` don't pass icons through to protocol responses. Server-side implementation is correct and future-ready; will work when SDK adds proper passthrough.
 
 ### Fixed
 
