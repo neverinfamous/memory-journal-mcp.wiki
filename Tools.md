@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 31 MCP tools available in Memory Journal v3.1.5.
+Complete guide to all 31 MCP tools available in Memory Journal v4.0.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 

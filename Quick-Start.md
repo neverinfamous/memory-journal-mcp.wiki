@@ -63,7 +63,7 @@ The server should show green/connected with:
 - 15 prompts  
 - 17 resources (11 static + 6 template including session briefing, health, GitHub Actions, and Kanban)
 
-### Step 4: Initialize Session Context (NEW in v3.1.5)
+### Step 4: Initialize Session Context (NEW in v4.0.0)
 
 For AI clients that don't auto-inject server instructions (Antigravity, VSCode, etc.), read the briefing resource at session start:
 

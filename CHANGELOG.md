@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-01-16
+
 ### Added
 - **GitHub Issue Lifecycle Tools** — Integrated issue management with automatic journal entries
   - **`create_github_issue_with_entry`**: Creates GitHub issue AND linked journal entry
@@ -685,7 +687,8 @@ npm install -g memory-journal-mcp
 - SQLite FTS5 full-text search
 - Optional FAISS semantic search
 
-[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...HEAD
+[Unreleased]: https://github.com/neverinfamous/memory-journal-mcp/compare/v4.0.0...HEAD
+[4.0.0]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.5...v4.0.0
 [3.1.5]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.4...v3.1.5
 [3.1.4]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.3...v3.1.4
 [3.1.3]: https://github.com/neverinfamous/memory-journal-mcp/compare/v3.1.2...v3.1.3

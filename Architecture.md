@@ -150,7 +150,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 
 // Create MCP server with capabilities
 const server = new Server(
-  { name: 'memory-journal-mcp', version: '3.1.5' },
+  { name: 'memory-journal-mcp', version: '4.0.0' },
   {
     capabilities: {
       tools: {},

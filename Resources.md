@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 18 MCP resources available in Memory Journal v3.1.6.
+Complete guide to all 18 MCP resources available in Memory Journal v4.0.0.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -24,7 +24,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 - **Behavioral Guidance** (condensed)
 - Links to other key resources
 
-**New in v3.1.5:**
+**New in v4.0.0:**
 - Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
 - Includes `templateResources` listing for discoverability.
 
