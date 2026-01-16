@@ -798,6 +798,7 @@ Create a GitHub issue AND automatically create a linked journal entry documentin
 - `assignees` (optional, array): Users to assign
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
+- `project_number` (optional, integer): Project to add issue to (defaults to configured `DEFAULT_PROJECT_NUMBER`)
 - `entry_content` (optional, string): Custom journal content (defaults to auto-generated summary)
 - `tags` (optional, array): Journal entry tags
 

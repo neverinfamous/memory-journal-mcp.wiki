@@ -163,12 +163,17 @@ Standard GitHub mutations (create/close/merge) are handled by **gh CLI**, which 
 #### Example: Full Issue Lifecycle with Journal Linking
 
 ```bash
-# 1. Create issue via gh CLI
-gh issue create --title "Add OAuth support" --body "Description" --label "enhancement"
+# 1. Create issue AND link to journal + project (all in one)
+create_github_issue_with_entry({
+  title: "Add OAuth support",
+  body: "Description...",
+  tags: ["oauth", "security"],
+  project_number: 5  // Optional if DEFAULT_PROJECT_NUMBER is set
+})
 
 # 2. Agent links work to journal
 create_entry({
-  content: "Started implementing OAuth support as requested in #42",
+  content: "Started implementing OAuth support...",
   entry_type: "development_note",
   issue_number: 42,
   tags: ["oauth", "security"]

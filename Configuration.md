@@ -246,6 +246,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_ORG_TOKEN` - Separate token for organization projects (optional)
 - `DEFAULT_ORG` - Default organization name for org project lookups
+- `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
 
 ---
 
@@ -474,7 +475,8 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
       "env": {
         "DEBUG": "true",
         "DB_PATH": "/path/to/test.db",
-        "GITHUB_TOKEN": "your_token_here"
+        "GITHUB_TOKEN": "your_token_here",
+        "DEFAULT_PROJECT_NUMBER": "1"
       }
     }
   }

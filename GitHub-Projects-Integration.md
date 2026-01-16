@@ -65,6 +65,7 @@ Set the `GITHUB_TOKEN` environment variable:
 **Linux/macOS:**
 ```bash
 export GITHUB_TOKEN="ghp_your_token_here"
+export DEFAULT_PROJECT_NUMBER="1"  # Optional: Auto-add created issues to this project
 ```
 
 **Windows PowerShell:**

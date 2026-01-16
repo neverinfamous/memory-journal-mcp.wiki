@@ -177,6 +177,7 @@ The server should start in ~2-3 seconds and show 31 tools, 15 prompts, and 17 re
     "run", "--rm", "-i",
     "-v", "/path/to/your/data:/app/data",
     "-e", "DB_PATH=/app/data/custom.db",
+    "-e", "DEFAULT_PROJECT_NUMBER=1",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
@@ -189,6 +190,7 @@ The server should start in ~2-3 seconds and show 31 tools, 15 prompts, and 17 re
     "run", "--rm", "-i",
     "-v", "./data:/app/data",
     "-e", "DEBUG=true",
+    "-e", "DEFAULT_PROJECT_NUMBER=1",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
