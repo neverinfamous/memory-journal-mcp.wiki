@@ -95,7 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - **Trivy Security Scan Workflow** — Fixed workflow that hadn't run since September 2025
-  - Updated `aquasecurity/trivy-action` from unstable `@master` to stable `@0.29.1`
+  - Updated `aquasecurity/trivy-action` from unstable `@master` to stable `@0.33.1`
   - Added `push` trigger on `main` branch for Dockerfile/package changes to ensure regular scans
   - Added `pull_request` trigger for security validation before merging
 - **Dependabot Label Configuration** — Created missing `npm` label in GitHub repository. Dependabot requires labels to exist before it can apply them to pull requests.
