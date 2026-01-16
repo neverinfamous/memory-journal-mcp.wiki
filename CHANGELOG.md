@@ -81,7 +81,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Resource hints not honored: `autoRead`/`sessionInit` annotations ignored
   - Workaround: Manual briefing read or user rules
 - **Dependency Updates**
-  - `@types/node`: 25.0.3 → 25.0.8
+  - `@types/node`: 25.0.8 → 25.0.9
+  - `vectra`: 0.11.1 → 0.12.3 (unpinned, packaging bug fixed)
 
 ### Documentation
 - **GitHub Management Capabilities** — Added hybrid workflow documentation explaining MCP + gh CLI approach
@@ -95,7 +96,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Added `push` trigger on `main` branch for Dockerfile/package changes to ensure regular scans
   - Added `pull_request` trigger for security validation before merging
 - **Dependabot Label Configuration** — Created missing `npm` label in GitHub repository. Dependabot requires labels to exist before it can apply them to pull requests.
-- **Vectra Type Definitions** — Pinned vectra to v0.11.1 due to a packaging bug in v0.12.x where TypeScript type definitions (`.d.ts` files) were not included in the published npm package. This caused ESLint strict type checking failures.
+- **Vectra Type Definitions** — Now unpinned in v3.1.6. Previously pinned to v0.11.1 due to a packaging bug in v0.12.x where TypeScript type definitions (`.d.ts` files) were not included in the published npm package.
 - **Docker Latest Tag** — Fixed `latest` tag not being applied on `workflow_run` triggered builds. Two issues were fixed: (1) The `{{is_default_branch}}` template doesn't evaluate correctly for `workflow_run` events - replaced with explicit branch detection. (2) The `security-scan` and `merge-and-push` jobs were being skipped due to cascading skip behavior from the skipped `preflight-check` job - added `always()` with explicit success checks for direct dependencies.
 - **Semantic Search Timing** — Fixed race condition where search returned 0 results immediately after rebuild. Previous attempt using 100ms delay was insufficient; now using explicit index synchronization to ensure vectra's internal state is refreshed.
 - **Auto-Indexing** — Fixed missing auto-indexing for `create_entry`, `create_entry_minimal`, and `update_entry` tools. New and updated entries are now immediately available for semantic search without requiring a full index rebuild.
