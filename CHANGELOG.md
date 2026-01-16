@@ -8,10 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Fixed
-- **GHSA-73rr-hh4g-fpgx (diff DoS)** — Fixed npm bundled `diff` package vulnerability by forcing npm upgrade with `--force` flag
-- **Docker Security Gate** — Improved deploy blocking to use `--only-fixed` flag, ensuring:
-  - Fixable CRITICAL/HIGH CVEs **block** deploys
-  - Unfixable upstream CVEs (Alpine zlib, busybox) **do not** block deploys
+- **GHSA-73rr-hh4g-fpgx (diff DoS)** — Manually patched npm's bundled `diff@8.0.2` → `8.0.3` in Dockerfile
+  - npm team hasn't released fix yet, so we patch it directly via `npm pack` + replace
+- **Docker Security Gate** — Restructured workflow to scan BEFORE push:
+  - `security-scan` now runs FIRST (before any images are pushed)
+  - `build-platform` only runs after security scan passes
+  - Uses `--only-fixed` to block only on fixable CVEs
+  - Unfixable upstream CVEs (Alpine zlib, busybox) do not block deploys
 
 ## [4.0.0] - 2026-01-16
 
