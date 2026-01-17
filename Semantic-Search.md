@@ -366,6 +366,44 @@ CREATE TABLE embeddings (
 - Efficient for typical journal sizes (<50,000 entries)
 - Persistent storage in JSON format
 
+### Auto-Rebuild on Startup
+
+The vector index can get out of sync with the database if entries are added while the server is offline or if there are issues during indexing. To ensure the index is always accurate, you can enable auto-rebuild on server startup:
+
+**Environment variable:**
+
+```bash
+AUTO_REBUILD_INDEX=true
+```
+
+**CLI flag:**
+
+```bash
+memory-journal-mcp --auto-rebuild-index
+```
+
+**MCP config:**
+
+```json
+{
+  "mcpServers": {
+    "memory-journal-mcp": {
+      "command": "memory-journal-mcp",
+      "env": {
+        "AUTO_REBUILD_INDEX": "true"
+      }
+    }
+  }
+}
+```
+
+**When to use:**
+
+- When `memory://health` shows `itemCount: 0` but `entryCount` has entries
+- After restoring from backup
+- When semantic search unexpectedly returns no results
+- For deployments where the in-memory index needs synchronization after restarts
+
 ---
 
 ### Automatic Embedding Generation

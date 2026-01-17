@@ -11,6 +11,7 @@ Configure Memory Journal MCP Server for project context management in AI-assiste
 Edit `~/.cursor/mcp.json`:
 
 **npm Installation:**
+
 ```json
 {
   "mcpServers": {
@@ -22,14 +23,18 @@ Edit `~/.cursor/mcp.json`:
 ```
 
 **Docker Installation:**
+
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
-        "-v", "./data:/app/data",
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -38,6 +43,7 @@ Edit `~/.cursor/mcp.json`:
 ```
 
 **From Source:**
+
 ```json
 {
   "mcpServers": {
@@ -62,20 +68,27 @@ Edit `~/.cursor/mcp.json`:
 ### Database Location
 
 **npm (default):**
+
 - Database: `~/.memory-journal/memory_journal.db`
 - Auto-creates on first run
 
 **Docker:**
+
 - Container path: `/app/data/memory_journal.db`
 - Host path: `./data/memory_journal.db` (mounted volume)
 
 **Custom Path (Docker):**
+
 ```json
 {
   "args": [
-    "run", "--rm", "-i",
-    "-v", "/my/custom/path:/app/data",
-    "-e", "DB_PATH=/app/data/my_journal.db",
+    "run",
+    "--rm",
+    "-i",
+    "-v",
+    "/my/custom/path:/app/data",
+    "-e",
+    "DB_PATH=/app/data/my_journal.db",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
@@ -84,6 +97,7 @@ Edit `~/.cursor/mcp.json`:
 ### Database Backup
 
 **Simple backup:**
+
 ```bash
 # npm installation
 cp ~/.memory-journal/memory_journal.db ~/backups/journal-$(date +%Y%m%d).db
@@ -93,6 +107,7 @@ cp ./data/memory_journal.db ./backups/journal-$(date +%Y%m%d).db
 ```
 
 **Automated backup:**
+
 ```bash
 #!/bin/bash
 # daily-backup.sh
@@ -120,6 +135,7 @@ PRAGMA busy_timeout = 30000;         # 30s timeout
 ```
 
 These settings provide:
+
 - **Better concurrency** - Multiple readers, one writer
 - **Crash recovery** - WAL mode is crash-safe
 - **Performance** - Large caches and memory-mapped I/O
@@ -127,6 +143,7 @@ These settings provide:
 ### Startup Performance
 
 **v3.0.0 optimization:**
+
 - Lazy loading of ML dependencies
 - Startup time: 2-3 seconds
 - First semantic search: ~5s (loads model)
@@ -142,14 +159,16 @@ These settings provide:
 By default, `create_entry` captures Git context automatically.
 
 **Disable for a single entry:**
+
 ```javascript
 create_entry({
   content: "Entry without Git context",
-  auto_context: false
-})
+  auto_context: false,
+});
 ```
 
 **What's captured:**
+
 - Repository name and path
 - Current branch
 - Latest commit (hash + message)
@@ -161,6 +180,7 @@ create_entry({
 **Enable GitHub issue capture:**
 
 1. Install GitHub CLI:
+
 ```bash
 # macOS
 brew install gh
@@ -173,6 +193,7 @@ sudo apt install gh
 ```
 
 2. Authenticate:
+
 ```bash
 gh auth login
 ```
@@ -180,6 +201,7 @@ gh auth login
 3. Issues now appear in context bundles!
 
 **Disable issue capture:**
+
 - Uninstall `gh` or ensure it's not in PATH
 - Context capture continues without issues
 
@@ -194,11 +216,13 @@ gh auth login
 Uses @xenova/transformers (pure JS) instead of Python ML stack.
 
 **Features:**
+
 - Vector similarity search
 - Concept-based finding
 - ML-powered relevance
 
 **Requirements:**
+
 - First search: ~5s (loads model)
 - Subsequent: <1s
 - Models cached locally
@@ -210,6 +234,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ### Docker Environment Variables
 
 **DEBUG mode:**
+
 ```json
 {
   "args": [
@@ -220,6 +245,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ```
 
 **Custom database path:**
+
 ```json
 {
   "args": [
@@ -230,6 +256,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ```
 
 **Tool filtering (reduce token usage by up to 69%):**
+
 ```json
 {
   "args": [
@@ -240,6 +267,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ```
 
 **All environment variables:**
+
 - `DEBUG` - Enable debug logging (default: false)
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
@@ -247,6 +275,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 - `GITHUB_ORG_TOKEN` - Separate token for organization projects (optional)
 - `DEFAULT_ORG` - Default organization name for org project lookups
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
+- `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 
 ---
 
@@ -255,12 +284,14 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ### Data Privacy
 
 **Local-first:**
+
 - All data stored locally in SQLite
 - No external API calls
 - No telemetry or analytics
 - You own your data
 
 **Docker security:**
+
 - Non-root user execution
 - Minimal Alpine base
 - No privileged access
@@ -269,6 +300,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 ### Input Validation
 
 Built-in security:
+
 - Max entry size: 50KB
 - Max tag length: 100 chars
 - Parameterized SQL queries
@@ -283,13 +315,17 @@ Built-in security:
 Run multiple instances with different databases:
 
 **Instance 1 (work):**
+
 ```json
 {
   "memory-journal-work": {
     "command": "docker",
     "args": [
-      "run", "--rm", "-i",
-      "-v", "./work-data:/app/data",
+      "run",
+      "--rm",
+      "-i",
+      "-v",
+      "./work-data:/app/data",
       "writenotenow/memory-journal-mcp:latest"
     ]
   }
@@ -297,13 +333,17 @@ Run multiple instances with different databases:
 ```
 
 **Instance 2 (personal):**
+
 ```json
 {
   "memory-journal-personal": {
     "command": "docker",
     "args": [
-      "run", "--rm", "-i",
-      "-v", "./personal-data:/app/data",
+      "run",
+      "--rm",
+      "-i",
+      "-v",
+      "./personal-data:/app/data",
       "writenotenow/memory-journal-mcp:latest"
     ]
   }
@@ -343,6 +383,7 @@ docker build -t my-memory-journal .
 ### Server Won't Start
 
 **Check MCP config syntax:**
+
 ```bash
 # Validate JSON (Windows PowerShell)
 Get-Content ~/.cursor/mcp.json | ConvertFrom-Json | ConvertTo-Json
@@ -352,6 +393,7 @@ node -e "console.log(JSON.parse(require('fs').readFileSync(process.env.HOME + '/
 ```
 
 **Check paths:**
+
 ```bash
 # npm - verify package
 npm list -g memory-journal-mcp
@@ -366,6 +408,7 @@ ls /full/path/to/memory-journal-mcp/dist/cli.js
 ### Database Issues
 
 **Permissions:**
+
 ```bash
 # Ensure writable
 chmod 755 ./data
@@ -373,6 +416,7 @@ touch ./data/test.db && rm ./data/test.db
 ```
 
 **Corruption:**
+
 ```bash
 # Check integrity
 sqlite3 ./data/memory_journal.db "PRAGMA integrity_check;"
@@ -384,11 +428,13 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ### Performance Issues
 
 **Slow startup:**
+
 - Check you're on v3.0.0+ (TypeScript version with all optimizations)
 - Verify ML dependencies aren't blocking
 - Check system resources
 
 **Slow queries:**
+
 - Run ANALYZE: included in maintenance
 - Check database size: `ls -lh ./data/memory_journal.db`
 - Consider archiving old entries
@@ -396,20 +442,23 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 ### Windows-Specific Issues
 
 **Git operations hang or timeout:**
+
 - **Cause:** Git subprocess calls inherit stdin from MCP server's stdio channel
 - **Fixed in:** v2.0.1+ (all subprocess calls use `stdin=DEVNULL`)
 - **Symptom:** Context gathering times out, Git commands never complete
 - **Solution:** Upgrade to latest version
 
 **GitHub Projects return empty arrays:**
+
 - **Check token scope:** Token must have `read:project` or `project` scope
 - **Verify in Cursor MCP config:** `env.GITHUB_TOKEN` is set correctly
 - **Test token:** Run `gh api graphql -f query='{ viewer { login } }'` to verify
 - **Note:** Old REST API endpoints return HTTP 410 (deprecated)
 
 **Working directory issues:**
+
 - **Symptom:** Git context shows "Not a Git repository"
-- **Cause:** MCP server not starting in project directory  
+- **Cause:** MCP server not starting in project directory
 - **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration
 - **Note:** Server automatically changes to project root on startup (v2.0.1+)
 
@@ -437,8 +486,11 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
-        "-v", "./memory-journal-data:/app/data",
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "./memory-journal-data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -476,7 +528,8 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
         "DEBUG": "true",
         "DB_PATH": "/path/to/test.db",
         "GITHUB_TOKEN": "your_token_here",
-        "DEFAULT_PROJECT_NUMBER": "1"
+        "DEFAULT_PROJECT_NUMBER": "1",
+        "AUTO_REBUILD_INDEX": "true"
       }
     }
   }
@@ -486,4 +539,3 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
 ---
 
 **Next:** Learn about [Tools](Tools) or check [Installation](Installation).
-
