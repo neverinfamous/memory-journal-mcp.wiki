@@ -69,6 +69,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Prevents non-reproducible results when entries share timestamps
 - **GHSA-73rr-hh4g-fpgx (diff DoS)** — Manually patched npm's bundled `diff@8.0.2` → `8.0.3` in Dockerfile
   - npm team hasn't released fix yet, so we patch it directly via `npm pack` + replace
+- **CVE-2026-23745 (tar)** — Manually patched npm's bundled `tar@7.5.2` → `7.5.3` in Dockerfile
+  - Addresses high-severity vulnerability (CVSS 8.2) in npm's bundled tar package
 - **`memory://health` Vector Index Field Name** — Aligned `indexedEntries` → `itemCount` for consistency with `get_vector_index_stats` tool
 - **`memory://tags` Field Naming** — Mapped `usageCount` → `count` for consistency with `list_tags` tool output
 - **`create_github_issue_with_entry` Default Status** — Issues added to projects now default to "Backlog" column when `initial_status` is not specified
