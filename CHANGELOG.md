@@ -9,10 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **HTTP/SSE Transport** — Run the server in HTTP mode for remote access and web-based clients
+  - New `--transport http --port 3000` CLI options
+  - `POST /mcp` — JSON-RPC requests (initialize, tools/call, resources/read, etc.)
+  - `GET /mcp` — SSE stream for server-to-client notifications (supports resumability via `Last-Event-ID`)
+  - `DELETE /mcp` — Session termination
+  - Stateful session management via `mcp-session-id` header
+  - Uses MCP SDK's `StreamableHTTPServerTransport` with Express
+  - New dependencies: `express@^5.1.0`, `@types/express` (devDependency)
 - **Auto-rebuild Vector Index on Startup** — New `--auto-rebuild-index` CLI flag and `AUTO_REBUILD_INDEX` env var
   - When enabled, server rebuilds the vector index from all database entries during startup
   - Ensures `memory://health` reports accurate `itemCount` matching `entryCount`
   - Useful for deployments where the in-memory index needs to be synchronized after server restarts
+
 - **`move_to_done` Option for `close_github_issue_with_entry`** — Automatically move Kanban item to "Done" when closing an issue
   - New `move_to_done` boolean parameter (default: `false`)
   - New `project_number` parameter (uses `DEFAULT_PROJECT_NUMBER` if not specified)

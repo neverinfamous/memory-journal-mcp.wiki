@@ -2,7 +2,7 @@
 
 Complete installation instructions for Memory Journal MCP Server v4.1.0 - Project context management for AI-assisted development.
 
-**🎉 v4.1.0**: Auto-rebuild vector index, MCP icons, progress notifications, expanded structured output.
+**🎉 v4.1.0**: HTTP/SSE transport, auto-rebuild vector index, MCP icons, progress notifications, expanded structured output.
 
 ## Prerequisites
 
@@ -260,6 +260,65 @@ Add to your `~/.cursor/mcp.json`:
 ```
 
 **5. Restart Your Client**
+
+---
+
+## Option 4: HTTP/SSE Transport (Remote Access)
+
+For remote access, web-based clients, or HTTP-compatible MCP hosts:
+
+### Running in HTTP Mode
+
+**npm:**
+
+```bash
+memory-journal-mcp --transport http --port 3000
+```
+
+**From source:**
+
+```bash
+node dist/cli.js --transport http --port 3000
+```
+
+**Docker:**
+
+```bash
+docker run --rm -p 3000:3000 \
+  -v ./data:/app/data \
+  writenotenow/memory-journal-mcp:latest \
+  --transport http --port 3000
+```
+
+### Endpoints
+
+| Method   | Path   | Description                                      |
+| -------- | ------ | ------------------------------------------------ |
+| `POST`   | `/mcp` | JSON-RPC requests (initialize, tools/call, etc.) |
+| `GET`    | `/mcp` | SSE stream for server-to-client notifications    |
+| `DELETE` | `/mcp` | Session termination                              |
+
+### Session Management
+
+The server uses stateful sessions. Include the `mcp-session-id` header (returned from initialization) in subsequent requests.
+
+### Example with curl
+
+```bash
+# Initialize session
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}'
+# Returns mcp-session-id header
+
+# List tools (with session)
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: YOUR_SESSION_ID" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+```
 
 ---
 
