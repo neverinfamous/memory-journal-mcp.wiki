@@ -37,6 +37,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`list_tags` Output Schema Validation** — Fixed tool returning `usageCount` instead of `count` required by `TagsListOutputSchema`
+  - Handler now maps database `usageCount` field to schema-expected `count` field
+  - Fixes "expected number for tags[*].count, received undefined" validation error
+- **`semantic_search` Misleading Hint** — Fixed hint always showing "No entries in vector index" even when index had items
+  - Now checks actual index stats to determine if index is truly empty
+  - Shows appropriate hint: "No entries matched your query above the similarity threshold" when items exist but don't match
+- **`getRecentEntries` Deterministic Ordering** — Added secondary sort by ID for consistent results
+  - Entries with identical timestamps now sorted by `id DESC` for deterministic ordering
+  - Prevents non-reproducible results when entries share timestamps
 - **GHSA-73rr-hh4g-fpgx (diff DoS)** — Manually patched npm's bundled `diff@8.0.2` → `8.0.3` in Dockerfile
   - npm team hasn't released fix yet, so we patch it directly via `npm pack` + replace
 - **Docker Security Gate** — Restructured workflow to scan BEFORE push:
