@@ -19,6 +19,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
     - Trade-off: Progress notifications and SSE streaming unavailable in stateless mode
   - Uses MCP SDK's `StreamableHTTPServerTransport` with Express
   - New dependencies: `express@^5.1.0`, `@types/express` (devDependency)
+- **New Tool: `cleanup_backups`** — Automatic backup rotation to prune old backups
+  - `keep_count` parameter specifies how many recent backups to retain (default: 5)
+  - Returns list of deleted filenames and count of kept backups
+  - Added to `backup` tool group in ToolFilter
+- **New Tool: `merge_tags`** — Tag normalization for consolidating similar tags
+  - Merge duplicate/similar tags (e.g., `phase-2` → `phase2`)
+  - Source tag is deleted after merge; target tag created if not exists
+  - Updates all entry-tag links and usage counts
+  - Added to `admin` tool group in ToolFilter
+- **Tool Count**: 31 → 33 tools (backup: 3 → 4, admin: 4 → 5)
+
+### Improved
+
+- **`semantic_search` Hint Enhancement** — Improved feedback when no results found
+  - Hint now includes the current `similarity_threshold` value (e.g., "0.3")
+  - Suggests lowering threshold (e.g., "Try 0.2 for broader matches.")
+  - Helps users understand why queries return empty and how to adjust
 
 ### Documentation
 
