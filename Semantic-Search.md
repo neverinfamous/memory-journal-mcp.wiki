@@ -17,6 +17,7 @@ Semantic search finds entries based on **meaning**, not just keywords. This is *
 The system uses machine learning embeddings to understand concepts in your entries and find semantically similar ones, even if they use completely different words.
 
 **Example:**
+
 - Query: "improving application startup time"
 - Finds: Entries about "lazy loading", "initialization optimization", "boot performance"
 
@@ -49,11 +50,12 @@ docker pull writenotenow/memory-journal-mcp:latest
 ```javascript
 semantic_search({
   query: "strategies for improving application performance",
-  limit: 5
-})
+  limit: 5,
+});
 ```
 
 **Output:**
+
 ```
 🔍 Semantic Search Results for: 'strategies for improving application performance'
 Found 3 semantically similar entries:
@@ -76,15 +78,17 @@ semantic_search({
   query: "database optimization techniques",
   limit: 10,
   similarity_threshold: 0.4,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Parameters:**
+
 - `query` (required): Natural language query
 - `limit` (optional): Max results, default 10
 - `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.3
 - `is_personal` (optional): Filter by personal vs project
+- `hint_on_empty` (optional): Include hint when no results found, default `true`
 
 ---
 
@@ -93,12 +97,14 @@ semantic_search({
 ### Vector Embeddings
 
 **Model:** `all-MiniLM-L6-v2` (@xenova/transformers)
+
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
 - **Size:** ~23MB (pure JS, no native deps)
 - **Quality:** Excellent for semantic similarity
 
 **Process:**
+
 1. Entry content → Embedding (384D vector)
 2. Store in SQLite (BLOB) + vectra index
 3. Query → Query embedding
@@ -111,14 +117,14 @@ semantic_search({
 
 Semantic search uses **cosine similarity**:
 
-| Score | Meaning |
-|-------|---------|
-| 1.0 | Identical |
-| 0.8-1.0 | Extremely similar |
-| 0.6-0.8 | Very similar |
-| 0.4-0.6 | Moderately similar |
-| 0.3-0.4 | Somewhat similar |
-| <0.3 | Not similar (filtered out) |
+| Score   | Meaning                    |
+| ------- | -------------------------- |
+| 1.0     | Identical                  |
+| 0.8-1.0 | Extremely similar          |
+| 0.6-0.8 | Very similar               |
+| 0.4-0.6 | Moderately similar         |
+| 0.3-0.4 | Somewhat similar           |
+| <0.3    | Not similar (filtered out) |
 
 **Default threshold:** 0.3
 
@@ -133,6 +139,7 @@ semantic_search({ query: "..." })
 ```
 
 **Timeline:**
+
 - Load ML model: ~5 seconds
 - Generate query embedding: ~100ms
 - Search vectra index: ~50ms
@@ -148,6 +155,7 @@ semantic_search({ query: "..." })
 ```
 
 **Timeline:**
+
 - Model already loaded: 0ms
 - Generate query embedding: ~100ms
 - Search vectra index: ~50ms
@@ -159,6 +167,7 @@ semantic_search({ query: "..." })
 ### Lazy Loading (v3.0.0)
 
 **Optimization:**
+
 - ML model NOT loaded at startup
 - Loads only on first semantic search
 - Server startup: 2-3 seconds
@@ -172,13 +181,15 @@ semantic_search({ query: "..." })
 ### Concept-Based Discovery
 
 **Find entries about a concept:**
+
 ```javascript
 semantic_search({
-  query: "techniques for reducing memory usage"
-})
+  query: "techniques for reducing memory usage",
+});
 ```
 
 **Finds entries mentioning:**
+
 - Memory optimization
 - Heap management
 - Garbage collection
@@ -190,13 +201,15 @@ semantic_search({
 ### Natural Language Queries
 
 **Ask questions:**
+
 ```javascript
 semantic_search({
-  query: "How did I handle database connection pooling?"
-})
+  query: "How did I handle database connection pooling?",
+});
 ```
 
 **Finds:**
+
 - Entries about connection pools
 - Database performance
 - Connection management
@@ -207,13 +220,15 @@ semantic_search({
 ### Find Related Work
 
 **Based on description:**
+
 ```javascript
 semantic_search({
-  query: "implementing lazy loading for heavy dependencies"
-})
+  query: "implementing lazy loading for heavy dependencies",
+});
 ```
 
 **Finds:**
+
 - Deferred initialization
 - Lazy imports
 - On-demand loading
@@ -224,10 +239,11 @@ semantic_search({
 ### Rediscover Forgotten Entries
 
 **Vague recollection:**
+
 ```javascript
 semantic_search({
-  query: "that time I fixed the slow startup problem"
-})
+  query: "that time I fixed the slow startup problem",
+});
 ```
 
 **Finds relevant entries even if you don't remember exact words used.**
@@ -236,13 +252,13 @@ semantic_search({
 
 ## Comparison with Full-Text Search
 
-| Feature | Semantic Search | Full-Text Search |
-|---------|----------------|------------------|
-| **Matches** | Concepts | Keywords |
-| **Query** | Natural language | Keywords |
-| **Speed** | Slower (~200ms) | Faster (<50ms) |
-| **Setup** | Requires ML deps | Built-in |
-| **Best for** | Discovery | Specific terms |
+| Feature      | Semantic Search  | Full-Text Search |
+| ------------ | ---------------- | ---------------- |
+| **Matches**  | Concepts         | Keywords         |
+| **Query**    | Natural language | Keywords         |
+| **Speed**    | Slower (~200ms)  | Faster (<50ms)   |
+| **Setup**    | Requires ML deps | Built-in         |
+| **Best for** | Discovery        | Specific terms   |
 
 ---
 
@@ -265,6 +281,7 @@ semantic_search({
 ### Adjusting Threshold
 
 **High threshold (0.5-0.7):**
+
 - Fewer results
 - Higher quality
 - More specific
@@ -272,11 +289,12 @@ semantic_search({
 ```javascript
 semantic_search({
   query: "...",
-  similarity_threshold: 0.6  // Strict
-})
+  similarity_threshold: 0.6, // Strict
+});
 ```
 
 **Low threshold (0.2-0.4):**
+
 - More results
 - Lower quality
 - Broader discovery
@@ -284,8 +302,8 @@ semantic_search({
 ```javascript
 semantic_search({
   query: "...",
-  similarity_threshold: 0.2  // Loose
-})
+  similarity_threshold: 0.2, // Loose
+});
 ```
 
 ---
@@ -297,19 +315,19 @@ semantic_search({
 ```javascript
 // 1. Semantic search for concepts
 const semantic_results = semantic_search({
-  query: "performance optimization strategies"
-})
+  query: "performance optimization strategies",
+});
 
 // 2. Full-text for specific entries
 const specific_results = search_entries({
-  query: "lazy loading"
-})
+  query: "lazy loading",
+});
 
 // 3. Date range for time-based
 const recent_results = search_by_date_range({
   start_date: "2025-10-01",
-  end_date: "2025-10-31"
-})
+  end_date: "2025-10-31",
+});
 ```
 
 ---
@@ -336,12 +354,14 @@ CREATE TABLE embeddings (
 ### vectra Index
 
 **vectra (Pure JavaScript Vector Search):**
+
 - In-memory index
 - Fast nearest neighbor search
 - Automatically updated when entries added
 - No native dependencies
 
 **Index characteristics:**
+
 - Uses flat index for fast exact search
 - Efficient for typical journal sizes (<50,000 entries)
 - Persistent storage in JSON format
@@ -351,6 +371,7 @@ CREATE TABLE embeddings (
 ### Automatic Embedding Generation
 
 Embeddings generated automatically when:
+
 1. Creating entries (if semantic search enabled)
 2. Updating entry content
 3. First semantic search (backfills missing embeddings)
@@ -364,19 +385,22 @@ Embeddings generated automatically when:
 **In v3.0.0+:** This error should not occur as semantic search is included by default.
 
 **If you see this error:**
+
 - Restart the server
 - Check for corrupted installation
-- Try reinstalling: `npm install -g memory-journal-mcp@latest`**
+- Try reinstalling: `npm install -g memory-journal-mcp@latest`\*\*
 
 ---
 
 ### Slow First Search
 
 **Expected behavior:**
+
 - First search: ~5 seconds (loads model)
 - Subsequent: <1 second
 
 **If slower:**
+
 - Check system resources (CPU, RAM)
 - Try Docker image (optimized)
 - Ensure fast storage
@@ -388,20 +412,22 @@ Embeddings generated automatically when:
 **Solutions:**
 
 **1. Adjust threshold:**
+
 ```javascript
 semantic_search({
   query: "...",
-  similarity_threshold: 0.5  // Increase for better quality
-})
+  similarity_threshold: 0.5, // Increase for better quality
+});
 ```
 
 **2. More specific queries:**
+
 ```javascript
 // Good
-"implementing lazy loading with error handling for ML dependencies"
+"implementing lazy loading with error handling for ML dependencies";
 
 // Poor
-"loading"
+"loading";
 ```
 
 **3. Use full-text search:**
@@ -412,22 +438,53 @@ For specific keywords, full-text is better.
 ### No Results
 
 **Check:**
+
 - Do entries exist?
 - Is threshold too high?
 - Is query too specific?
 
 **Fix:**
+
 ```javascript
 // Lower threshold
 semantic_search({
   query: "...",
-  similarity_threshold: 0.2
-})
+  similarity_threshold: 0.2,
+});
 
 // Broader query
 semantic_search({
-  query: "database performance"  // Instead of "PostgreSQL query optimization"
-})
+  query: "database performance", // Instead of "PostgreSQL query optimization"
+});
+```
+
+---
+
+### Understanding Hints
+
+When semantic search returns no results, a `hint` field is included by default:
+
+```json
+{
+  "query": "...",
+  "entries": [],
+  "count": 0,
+  "hint": "No entries matched your query above the similarity threshold."
+}
+```
+
+**Hint messages:**
+
+- **Empty index:** "No entries in vector index. Use rebuild_vector_index to index existing entries."
+- **No matches:** "No entries matched your query above the similarity threshold."
+
+**Suppress hints (programmatic use):**
+
+```javascript
+semantic_search({
+  query: "...",
+  hint_on_empty: false, // Returns only query, entries, count
+});
 ```
 
 ---
@@ -437,12 +494,14 @@ semantic_search({
 ### Model Information
 
 **all-MiniLM-L6-v2:**
+
 - Source: SentenceTransformers library
 - Training: Microsoft MS MARCO dataset
 - Context window: 256 tokens (~200 words)
 - Output: 384-dimensional dense vector
 
 **Performance:**
+
 - Inference speed: 50-100ms per entry
 - Memory: ~100MB loaded
 - Disk: ~80MB model file
@@ -453,9 +512,12 @@ semantic_search({
 
 ```typescript
 async function generateEmbedding(text: string): Promise<number[]> {
-  await this.ensureInitialized();  // Lazy load model
-  const result = await this.embedder(text, { pooling: 'mean', normalize: true });
-  return Array.from(result.data);  // Float32Array → number[]
+  await this.ensureInitialized(); // Lazy load model
+  const result = await this.embedder(text, {
+    pooling: "mean",
+    normalize: true,
+  });
+  return Array.from(result.data); // Float32Array → number[]
 }
 ```
 
@@ -464,15 +526,19 @@ async function generateEmbedding(text: string): Promise<number[]> {
 ### Similarity Calculation
 
 ```typescript
-async function semanticSearch(query: string, limit: number, threshold: number): Promise<SearchResult[]> {
+async function semanticSearch(
+  query: string,
+  limit: number,
+  threshold: number,
+): Promise<SearchResult[]> {
   // Generate query embedding
   const queryEmbedding = await generateEmbedding(query);
-  
+
   // vectra nearest neighbor search
   const results = await this.index.queryItems(queryEmbedding, limit);
-  
+
   // Filter by threshold (vectra returns score 0-1)
-  return results.filter(r => r.score >= threshold);
+  return results.filter((r) => r.score >= threshold);
 }
 ```
 
@@ -483,12 +549,14 @@ async function semanticSearch(query: string, limit: number, threshold: number): 
 ### Current: all-MiniLM-L6-v2
 
 **Pros:**
+
 - Fast inference
 - Good quality
 - Small size (80MB)
 - Low RAM usage
 
 **Cons:**
+
 - 256 token limit
 - English-focused
 
@@ -497,13 +565,16 @@ async function semanticSearch(query: string, limit: number, threshold: number): 
 ### Future Options
 
 **Larger models (better quality, slower):**
+
 - `all-mpnet-base-v2` (420MB, 512 tokens)
 - `all-roberta-large-v1` (1.3GB, 512 tokens)
 
 **Multilingual:**
+
 - `paraphrase-multilingual-MiniLM-L12-v2`
 
 **Specialized:**
+
 - Code-specific models
 - Domain-specific models
 
@@ -512,21 +583,25 @@ async function semanticSearch(query: string, limit: number, threshold: number): 
 ## Best Practices
 
 **1. Use for discovery:**
+
 - Finding related work
 - Rediscovering forgotten entries
 - Concept-based exploration
 
 **2. Use full-text for specifics:**
+
 - Exact terms
 - Known keywords
 - Fast lookups
 
 **3. Combine with other searches:**
+
 - Semantic → discover concepts
 - Date range → narrow time period
 - Full-text → specific entries
 
 **4. Adjust threshold as needed:**
+
 - Start with default (0.3)
 - Increase for quality
 - Decrease for breadth
@@ -534,5 +609,3 @@ async function semanticSearch(query: string, limit: number, threshold: number): 
 ---
 
 **Next:** Explore [Export](Export) or [Search Guide](Search).
-
-
