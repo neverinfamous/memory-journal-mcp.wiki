@@ -51,6 +51,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`memory://health` Vector Index Field Name** — Aligned `indexedEntries` → `itemCount` for consistency with `get_vector_index_stats` tool
 - **`memory://tags` Field Naming** — Mapped `usageCount` → `count` for consistency with `list_tags` tool output
 - **`create_github_issue_with_entry` Default Status** — Issues added to projects now default to "Backlog" column when `initial_status` is not specified
+- **`delete_entry` Vector Index Cleanup** — Deleting entries now removes them from the vector index, preventing orphaned index entries and `itemCount` discrepancy between vector index and database
+- **`memory://instructions` Query Parameter Documentation** — Removed misleading description about query parameter support (`?level=essential|standard|full`) since MCP SDK performs exact URI matching at the SDK level before invoking handlers
 - **Docker Security Gate** — Restructured workflow to scan BEFORE push:
   - `security-scan` now runs FIRST (before any images are pushed)
   - `build-platform` only runs after security scan passes
@@ -87,7 +89,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `clientNote`: Pointer to `memory://instructions` for clients that don't auto-inject ServerInstructions
 - **New `memory://instructions` Resource** — Universal access to full server behavioral guidance
   - Exposes the same instructions that `ServerInstructions.ts` provides to auto-inject clients
-  - Supports tiered levels via query param: `?level=essential|standard|full`
   - Enables AntiGravity and other clients to access Dynamic Context Management patterns
   - Resource count: 17 → 18 resources (12 static + 6 template)
 - **structuredContent Text Fallback** — Tools with `outputSchema` now return both:
