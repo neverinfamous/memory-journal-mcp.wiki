@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Auto-rebuild Vector Index on Startup** — New `--auto-rebuild-index` CLI flag and `AUTO_REBUILD_INDEX` env var
+  - When enabled, server rebuilds the vector index from all database entries during startup
+  - Ensures `memory://health` reports accurate `itemCount` matching `entryCount`
+  - Useful for deployments where the in-memory index needs to be synchronized after server restarts
+- **`move_to_done` Option for `close_github_issue_with_entry`** — Automatically move Kanban item to "Done" when closing an issue
+  - New `move_to_done` boolean parameter (default: `false`)
+  - New `project_number` parameter (uses `DEFAULT_PROJECT_NUMBER` if not specified)
+  - Finds the issue on the Kanban board and moves it to the "Done" column
+  - Output includes `kanban` field with move result
+- **`autoContext` Field Documentation** — Added "Field Notes" section to server instructions explaining the reserved field
 - **MCP Progress Notifications** — Long-running operations now emit `notifications/progress` for improved user experience
   - **`rebuild_vector_index`**: Reports progress every 10 entries with total count
   - **`restore_backup`**: Reports 3-phase progress (backup → restore → verify)
