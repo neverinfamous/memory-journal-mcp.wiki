@@ -88,6 +88,15 @@ Returns entries marked with significance types (e.g., `technical_breakthrough`, 
 
 Returns a list of all tags used in the journal, sorted by usage count.
 
+**Contains:**
+
+- `id`: Tag database ID
+- `name`: Tag name
+- `count`: Number of entries using this tag
+
+> [!NOTE]
+> **Schema Difference**: The `list_tags` tool returns only `name` and `count` fields (optimized for filtering/display), while this resource includes `id` for reference/management use cases.
+
 **Usage:**
 
 - Discover available topics and themes.

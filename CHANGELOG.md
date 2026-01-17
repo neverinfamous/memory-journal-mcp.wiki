@@ -5,7 +5,7 @@ All notable changes to Memory Journal MCP will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.1.0] - 2026-01-17
+## [Unreleased]
 
 ### Added
 
@@ -17,11 +17,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Stateful session management via `mcp-session-id` header
   - Uses MCP SDK's `StreamableHTTPServerTransport` with Express
   - New dependencies: `express@^5.1.0`, `@types/express` (devDependency)
+
+### Documentation
+
+- **`memory://tags` vs `list_tags` Schema** — Documented intentional difference between resource and tool output
+  - Resource includes `id`, `name`, `count` (for reference/management use cases)
+  - Tool returns only `name`, `count` (optimized for filtering/display)
+  - Added to `ServerInstructions.ts` Field Notes section
+
+## [4.1.0] - 2026-01-17
+
+### Added
+
 - **Auto-rebuild Vector Index on Startup** — New `--auto-rebuild-index` CLI flag and `AUTO_REBUILD_INDEX` env var
   - When enabled, server rebuilds the vector index from all database entries during startup
   - Ensures `memory://health` reports accurate `itemCount` matching `entryCount`
   - Useful for deployments where the in-memory index needs to be synchronized after server restarts
-
 - **`move_to_done` Option for `close_github_issue_with_entry`** — Automatically move Kanban item to "Done" when closing an issue
   - New `move_to_done` boolean parameter (default: `false`)
   - New `project_number` parameter (uses `DEFAULT_PROJECT_NUMBER` if not specified)
