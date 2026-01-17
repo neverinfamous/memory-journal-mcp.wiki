@@ -1,8 +1,8 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v4.0.0 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server v4.1.0 - Project context management for AI-assisted development.
 
-**🎉 v4.0.0**: GitHub Issue Lifecycle tools, MCP 2025-11-25 structured output compliance, Dynamic Context Management, Node.js 24+ requirement.
+**🎉 v4.1.0**: Auto-rebuild vector index, MCP icons, progress notifications, expanded structured output.
 
 ## Prerequisites
 
@@ -13,6 +13,7 @@ Complete installation instructions for Memory Journal MCP Server v4.0.0 - Projec
 ## Why Install Memory Journal?
 
 If you're working on large projects with AI assistance, you're likely experiencing:
+
 - **Thread amnesia** - Each AI conversation starts from scratch
 - **Lost decisions** - Architecture choices scattered across disconnected threads
 - **Repeated work** - AI suggests solutions you've already tried
@@ -49,8 +50,11 @@ Or with Docker:
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
-        "-v", "./data:/app/data",
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -93,8 +97,9 @@ Restart Cursor or your MCP client. The server should appear in your MCP servers 
 **4. Verify Installation**
 
 Try the test tool:
+
 ```javascript
-test_simple({ message: "Hello Memory Journal!" })
+test_simple({ message: "Hello Memory Journal!" });
 ```
 
 ### Alternative: npx (No Installation)
@@ -127,6 +132,7 @@ docker pull writenotenow/memory-journal-mcp:latest
 ```
 
 For supply chain security (SHA-pinned):
+
 ```bash
 # Find SHA tags at: https://hub.docker.com/r/writenotenow/memory-journal-mcp/tags
 docker pull writenotenow/memory-journal-mcp:sha256-<manifest-digest>
@@ -150,8 +156,11 @@ Add to your `~/.cursor/mcp.json`:
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
-        "-v", "./data:/app/data",
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -170,27 +179,39 @@ The server should start in ~2-3 seconds and show 31 tools, 15 prompts, and 17 re
 ### Docker Configuration Options
 
 **Custom database path:**
+
 ```json
 {
   "command": "docker",
   "args": [
-    "run", "--rm", "-i",
-    "-v", "/path/to/your/data:/app/data",
-    "-e", "DB_PATH=/app/data/custom.db",
-    "-e", "DEFAULT_PROJECT_NUMBER=1",
+    "run",
+    "--rm",
+    "-i",
+    "-v",
+    "/path/to/your/data:/app/data",
+    "-e",
+    "DB_PATH=/app/data/custom.db",
+    "-e",
+    "DEFAULT_PROJECT_NUMBER=1",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
 ```
 
 **Enable debug logging:**
+
 ```json
 {
   "args": [
-    "run", "--rm", "-i",
-    "-v", "./data:/app/data",
-    "-e", "DEBUG=true",
-    "-e", "DEFAULT_PROJECT_NUMBER=1",
+    "run",
+    "--rm",
+    "-i",
+    "-v",
+    "./data:/app/data",
+    "-e",
+    "DEBUG=true",
+    "-e",
+    "DEFAULT_PROJECT_NUMBER=1",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
@@ -258,8 +279,8 @@ Try creating a simple entry:
 
 ```javascript
 create_entry_minimal({
-  content: "Testing Memory Journal installation"
-})
+  content: "Testing Memory Journal installation",
+});
 ```
 
 You should see: `✅ Minimal entry created #1`
@@ -267,6 +288,7 @@ You should see: `✅ Minimal entry created #1`
 ### Check Available Capabilities
 
 The server should provide:
+
 - **31 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
 - **17 Resources** (11 static + 6 template):
@@ -282,11 +304,13 @@ The server should provide:
 ### Server Won't Start
 
 **npm Installation:**
+
 - Check Node.js version: `node --version` (need 18+)
 - Reinstall: `npm uninstall -g memory-journal-mcp && npm install -g memory-journal-mcp`
 - Check logs in your MCP client
 
 **Docker Installation:**
+
 - Verify Docker is running: `docker ps`
 - Check image exists: `docker images | grep memory-journal`
 - Test manually: `docker run --rm writenotenow/memory-journal-mcp:latest`
@@ -295,12 +319,14 @@ The server should provide:
 ### Slow Startup (>10 seconds)
 
 This shouldn't happen in v3.0.0! ML models are lazy-loaded. If it does:
+
 - Check you're on latest version (v3.0.0+)
 - Check system resources (CPU/memory)
 
 ### Semantic Search Not Working
 
 In v3.0.0, semantic search is included by default using @xenova/transformers. If issues occur:
+
 - Check server logs for "Vector search capabilities available"
 - First search may be slower (model loading)
 
@@ -321,9 +347,11 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ### Client Compatibility Notes
 
 **Cursor IDE:**
+
 - **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`).
 
 **Google AntiGravity IDE:**
+
 - **Session start**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp."
 - **Full guidance**: If behaviors missing, read `memory://instructions` for complete Dynamic Context Management patterns.
 - **Prompts not available**: AntiGravity does not currently support MCP prompts. The 15 workflow prompts are not accessible.
@@ -343,12 +371,14 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ## System Requirements
 
 ### Minimum
+
 - **Node.js**: 24+
 - **Memory**: 512MB RAM
 - **Disk**: 100MB (ML models loaded on demand)
 - **OS**: Windows, macOS, Linux
 
 ### Recommended
+
 - **Node.js**: 24+
 - **Memory**: 2GB RAM (for semantic search)
 - **Disk**: 500MB (for models + data)
@@ -359,11 +389,13 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ## Security Considerations
 
 ### npm Installation
+
 - Installs to global npm directory
 - Database stored in `~/.memory-journal/` or custom path
 - No network access required after installation
 
 ### Docker Installation
+
 - Non-root container execution
 - Minimal Node.js Alpine base
 - Volume-mounted data directory

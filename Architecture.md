@@ -9,6 +9,7 @@ System design and implementation details for Memory Journal MCP Server - A proje
 Memory Journal is an MCP (Model Context Protocol) server designed to solve the **fragmented AI context problem**. It provides persistent project memory through structured entries, knowledge graph relationships, and intelligent search - enabling AI to access complete development history across disconnected threads.
 
 **Key Components:**
+
 - **MCP Server** - stdio protocol for AI client integration
 - **TypeScript Modules** - Clean modular architecture with strict type safety
 - **SQLite Database** - Persistent storage with FTS5 full-text search (via sql.js)
@@ -17,6 +18,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 - **Semantic Search** - ML-powered similarity via vectra + @xenova/transformers
 
 **Architecture Highlight:**
+
 - **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with pure JavaScript stack, zero native dependencies
 
 ---
@@ -109,22 +111,26 @@ src/ (TypeScript modules)
 The server delivers **behavioral guidance** to AI agents during MCP initialization via `ServerInstructions.ts`. This enables **Dynamic Context Management** - AI agents automatically know:
 
 **When to Query Project Context:**
+
 - At conversation start: fetch `memory://recent` or use `semantic_search`
 - Before making decisions: query related entries for past context
 - When user references prior work: search by keywords or date range
 
 **When to Create Entries:**
+
 - Significant implementations (features, refactors, integrations)
 - Key decisions (architectural choices, trade-offs, rationale)
 - Bug fixes (problem, root cause, solution)
 - Progress milestones and user-requested documentation
 
 **Building the Knowledge Graph:**
+
 - Link implementations → specs/requirements
 - Link bug fixes → original issue entries
 - Link follow-up work → prior entries
 
 **GitHub Integration Workflows:**
+
 - Link entries to Issues/PRs via `issue_number` and `pr_number` parameters
 - Document activity: after closing issues → create entry; after merging PRs → create entry with outcomes
 - Kanban workflow: `get_kanban_board` → `move_kanban_item` → document completion
@@ -138,26 +144,28 @@ This creates a navigable project history that semantic search can traverse.
 **File:** `src/server.ts`
 
 **Responsibilities:**
+
 - Initialize all components
 - Wire up dependencies
 - Register MCP protocol handlers
 - Dispatch requests to handler modules
 
 **Key Setup (v3.0.0+):**
+
 ```typescript
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 
 // Create MCP server with capabilities
 const server = new Server(
-  { name: 'memory-journal-mcp', version: '4.0.0' },
+  { name: "memory-journal-mcp", version: "4.1.0" },
   {
     capabilities: {
       tools: {},
       resources: { subscribe: false },
       prompts: {},
     },
-  }
+  },
 );
 
 // Register tool handlers
@@ -176,6 +184,7 @@ await server.connect(transport);
 ```
 
 **Component Initialization Pattern:**
+
 ```typescript
 // Initialize managers with lazy loading
 let dbManager: DatabaseManager | null = null;
@@ -184,15 +193,15 @@ let githubManager: GitHubManager | null = null;
 
 export async function initializeManagers(): Promise<void> {
   const dbPath = getDbPath();
-  
+
   // Database manager (sql.js)
   dbManager = new DatabaseManager(dbPath);
   await dbManager.initialize();
-  
+
   // Vector search manager (vectra + transformers)
   vectorManager = new VectorSearchManager(dbPath);
   // Note: ML model loaded lazily on first search
-  
+
   // GitHub integration
   githubManager = new GitHubManager();
 }
@@ -207,6 +216,7 @@ export async function initializeManagers(): Promise<void> {
 **Class:** `DatabaseManager`
 
 **Responsibilities:**
+
 - Database initialization & schema setup (using sql.js)
 - Connection management & transactions
 - Schema migrations (v1.0 → v1.1 → v1.2 → v3.0)
@@ -214,6 +224,7 @@ export async function initializeManagers(): Promise<void> {
 - Tag auto-creation
 
 **Key Methods:**
+
 ```typescript
 export class DatabaseManager {
   private db: Database | null = null;
@@ -251,33 +262,37 @@ export class DatabaseManager {
 ```
 
 #### `database/operations.py`
+
 **Helper functions** for database operations (extracted from main file)
 
 #### Context Gathering
 
 **Responsibilities:**
-- Git repository detection 
+
+- Git repository detection
 - GitHub context gathering
 - Project context formatting
 
 **Key Functions:**
+
 ```typescript
 export async function getProjectContext(): Promise<ProjectContext> {
   const gitContext = await getGitContext();
   const githubContext = await getGitHubContext();
-  
+
   return {
     repoName: gitContext?.repoName ?? null,
     branch: gitContext?.branch ?? null,
     commit: gitContext?.commit ?? null,
     issues: githubContext?.issues ?? [],
     pullRequests: githubContext?.pullRequests ?? [],
-    ciStatus: githubContext?.ciStatus ?? 'unknown',
+    ciStatus: githubContext?.ciStatus ?? "unknown",
   };
 }
 ```
 
 **Connection Management:**
+
 - Context manager for transactions
 - WAL mode for concurrency
 - Single connection per transaction
@@ -292,15 +307,17 @@ export async function getProjectContext(): Promise<ProjectContext> {
 **Class:** `VectorSearchManager`
 
 **Responsibilities:**
+
 - Lazy ML model loading
 - Generate embeddings via @xenova/transformers
 - vectra index management
 - Semantic similarity search
 
 **Lazy Loading Pattern:**
+
 ```typescript
-import { LocalIndex } from 'vectra';
-import { pipeline, type FeatureExtractionPipeline } from '@xenova/transformers';
+import { LocalIndex } from "vectra";
+import { pipeline, type FeatureExtractionPipeline } from "@xenova/transformers";
 
 export class VectorSearchManager {
   private index: LocalIndex | null = null;
@@ -309,19 +326,19 @@ export class VectorSearchManager {
 
   private async ensureInitialized(): Promise<void> {
     if (this.initialized) return;
-    
+
     // Load embeddings model (lazy, ~5s first time)
     this.embedder = await pipeline(
-      'feature-extraction',
-      'Xenova/all-MiniLM-L6-v2'
+      "feature-extraction",
+      "Xenova/all-MiniLM-L6-v2",
     );
-    
+
     // Initialize vectra index
     this.index = new LocalIndex(this.indexPath);
-    if (!await this.index.isIndexCreated()) {
+    if (!(await this.index.isIndexCreated())) {
       await this.index.createIndex();
     }
-    
+
     this.initialized = true;
   }
 
@@ -335,6 +352,7 @@ export class VectorSearchManager {
 ```
 
 **Performance:**
+
 - Startup: 2-3 seconds (no ML loading)
 - First semantic search: ~5 seconds (model load)
 - Subsequent searches: <1 second
@@ -346,15 +364,18 @@ export class VectorSearchManager {
 **Files:** `src/github/` (3 modules)
 
 #### `github/integration.py`
+
 **Class:** `GitHubProjectsIntegration`
 
 **Responsibilities:**
+
 - Token management (user & org tokens)
 - Owner type detection (user vs org)
 - URL parsing & validation
 - Project context orchestration
 
 **Key Methods:**
+
 ```typescript
 export class GitHubManager {
   private octokit: Octokit | null = null;
@@ -367,10 +388,12 @@ export class GitHubManager {
     }
   }
 
-  async detectOwnerType(owner: string): Promise<'user' | 'org'> {
+  async detectOwnerType(owner: string): Promise<"user" | "org"> {
     // Uses cached detection (24hr TTL)
-    const response = await this.octokit!.users.getByUsername({ username: owner });
-    return response.data.type === 'Organization' ? 'org' : 'user';
+    const response = await this.octokit!.users.getByUsername({
+      username: owner,
+    });
+    return response.data.type === "Organization" ? "org" : "user";
   }
 
   extractProjectOwnerFromUrl(projectUrl: string): string | null {
@@ -381,14 +404,17 @@ export class GitHubManager {
 ```
 
 #### `github/cache.py`
+
 **Functions:** `get_cache()`, `set_cache()`
 
 **Responsibilities:**
+
 - TTL-based caching for GitHub API responses
 - SQLite-backed cache storage
 - Reduces API calls by 80%+
 
 **Cache TTLs:**
+
 - Owner type: 24 hours
 - Projects list: 1 hour
 - Project items: 15 minutes
@@ -398,24 +424,46 @@ export class GitHubManager {
 - Workflow runs: 5 minutes
 
 #### `github/api.py`
+
 **API operation functions** (used by `GitHubProjectsIntegration`)
 
 **Key Functions:**
+
 ```typescript
 // GitHub Projects v2 (GraphQL API)
-async function getProjects(owner: string, ownerType: 'user' | 'org'): Promise<Project[]>
-async function getProjectItems(projectId: string): Promise<ProjectItem[]>
-async function getKanbanBoard(projectNumber: number): Promise<KanbanBoard>
-async function moveKanbanItem(projectId: string, itemId: string, statusId: string): Promise<void>
+async function getProjects(
+  owner: string,
+  ownerType: "user" | "org",
+): Promise<Project[]>;
+async function getProjectItems(projectId: string): Promise<ProjectItem[]>;
+async function getKanbanBoard(projectNumber: number): Promise<KanbanBoard>;
+async function moveKanbanItem(
+  projectId: string,
+  itemId: string,
+  statusId: string,
+): Promise<void>;
 
 // GitHub Issues & PRs
-async function getIssues(owner: string, repo: string): Promise<Issue[]>
-async function getPullRequests(owner: string, repo: string): Promise<PullRequest[]>
+async function getIssues(owner: string, repo: string): Promise<Issue[]>;
+async function getPullRequests(
+  owner: string,
+  repo: string,
+): Promise<PullRequest[]>;
 
 // GitHub Actions
-async function getWorkflowRuns(owner: string, repo: string, options?: WorkflowRunOptions): Promise<WorkflowRun[]>
-async function getWorkflowRunDetails(owner: string, repo: string, runId: number): Promise<WorkflowRunDetails>
-function computeCIStatus(runs: WorkflowRun[]): 'passing' | 'failing' | 'pending' | 'unknown'
+async function getWorkflowRuns(
+  owner: string,
+  repo: string,
+  options?: WorkflowRunOptions,
+): Promise<WorkflowRun[]>;
+async function getWorkflowRunDetails(
+  owner: string,
+  repo: string,
+  runId: number,
+): Promise<WorkflowRunDetails>;
+function computeCIStatus(
+  runs: WorkflowRun[],
+): "passing" | "failing" | "pending" | "unknown";
 ```
 
 ### 5. Git Integration Layer
@@ -425,14 +473,20 @@ function computeCIStatus(runs: WorkflowRun[]): 'passing' | 'failing' | 'pending'
 **Git context capture:**
 
 ```typescript
-import { execSync } from 'child_process';
+import { execSync } from "child_process";
 
 export function getGitContext(): GitContext | null {
   try {
-    const repoName = execSync('git remote get-url origin', { encoding: 'utf8' }).trim();
-    const branch = execSync('git rev-parse --abbrev-ref HEAD', { encoding: 'utf8' }).trim();
-    const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf8' }).trim();
-    
+    const repoName = execSync("git remote get-url origin", {
+      encoding: "utf8",
+    }).trim();
+    const branch = execSync("git rev-parse --abbrev-ref HEAD", {
+      encoding: "utf8",
+    }).trim();
+    const commit = execSync("git rev-parse --short HEAD", {
+      encoding: "utf8",
+    }).trim();
+
     return { repoName: extractRepoName(repoName), branch, commit };
   } catch {
     return null; // Not a git repository
@@ -441,6 +495,7 @@ export function getGitContext(): GitContext | null {
 ```
 
 **Benefits:**
+
 - Non-blocking I/O
 - Graceful failure
 - Optional (works without Git)
@@ -554,6 +609,7 @@ Return Formatted Diagram
 ### Core Tables
 
 **memory_journal:**
+
 ```sql
 CREATE TABLE memory_journal (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -568,6 +624,7 @@ CREATE TABLE memory_journal (
 ```
 
 **tags:**
+
 ```sql
 CREATE TABLE tags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -577,6 +634,7 @@ CREATE TABLE tags (
 ```
 
 **entry_tags (junction table):**
+
 ```sql
 CREATE TABLE entry_tags (
     entry_id INTEGER,
@@ -588,6 +646,7 @@ CREATE TABLE entry_tags (
 ```
 
 **relationships:**
+
 ```sql
 CREATE TABLE relationships (
     id INTEGER PRIMARY KEY,
@@ -602,6 +661,7 @@ CREATE TABLE relationships (
 ```
 
 **embeddings (vector storage):**
+
 ```sql
 CREATE TABLE embeddings (
     entry_id INTEGER PRIMARY KEY,
@@ -614,6 +674,7 @@ CREATE TABLE embeddings (
 ### Full-Text Search
 
 **FTS5 virtual table:**
+
 ```sql
 CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
     content,
@@ -624,6 +685,7 @@ CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
 ```
 
 **Auto-sync triggers:**
+
 ```sql
 -- Insert trigger
 CREATE TRIGGER memory_journal_ai AFTER INSERT ON memory_journal BEGIN
@@ -681,6 +743,7 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 ### Lazy Loading
 
 **ML dependencies:**
+
 - Not imported at startup
 - Loaded on first semantic search
 - Cached for subsequent uses
@@ -702,14 +765,14 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 ```typescript
 // sql.js uses synchronous operations within the same database instance
 const db = this.db!;
-db.run('BEGIN TRANSACTION');
+db.run("BEGIN TRANSACTION");
 try {
-  db.run('INSERT INTO memory_journal ...');
-  db.run('INSERT INTO tags ...');
-  db.run('INSERT INTO entry_tags ...');
-  db.run('COMMIT');
+  db.run("INSERT INTO memory_journal ...");
+  db.run("INSERT INTO tags ...");
+  db.run("INSERT INTO entry_tags ...");
+  db.run("COMMIT");
 } catch (error) {
-  db.run('ROLLBACK');
+  db.run("ROLLBACK");
   throw error;
 }
 ```
@@ -736,8 +799,8 @@ try {
   const results = await vectorManager.semanticSearch(query, limit);
   return results;
 } catch (error) {
-  logger.warn('VECTOR_SEARCH_FAILED', 'Semantic search unavailable', { error });
-  return { error: 'Semantic search temporarily unavailable' };
+  logger.warn("VECTOR_SEARCH_FAILED", "Semantic search unavailable", { error });
+  return { error: "Semantic search temporarily unavailable" };
 }
 ```
 
@@ -792,11 +855,13 @@ Volume Mount: ./data ──► /app/data
 ### What Changed
 
 **Before (v2.x Python):**
+
 - Python with sqlite3 and optional FAISS/sentence-transformers
 - Native dependencies required compilation on some platforms
 - Separate PyPI distribution
 
 **After (v3.0.0 TypeScript):**
+
 - Pure JavaScript stack - no native compilation
 - sql.js (SQLite in JS), vectra (vector search), @xenova/transformers (embeddings)
 - Cross-platform compatibility (Windows, macOS, Linux)
@@ -805,6 +870,7 @@ Volume Mount: ./data ──► /app/data
 ### Migration Path
 
 The refactoring is **100% backward compatible**:
+
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
@@ -816,6 +882,7 @@ The refactoring is **100% backward compatible**:
 ### Key Architecture Patterns
 
 **1. MCP SDK Request Handlers**
+
 ```typescript
 // server.ts registers handlers with MCP SDK
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
@@ -825,16 +892,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
 ```
 
 **2. Tool Handler Organization**
+
 ```typescript
 // handlers/tools/index.ts - Tool registry
 const toolHandlers: Map<string, ToolHandler> = new Map([
-  ['create_entry', handleCreateEntry],
-  ['search_entries', handleSearchEntries],
-  ['semantic_search', handleSemanticSearch],
+  ["create_entry", handleCreateEntry],
+  ["search_entries", handleSearchEntries],
+  ["semantic_search", handleSemanticSearch],
   // ... 31 tools total
 ]);
 
-export async function handleToolCall(name: string, args: unknown): Promise<ToolResult> {
+export async function handleToolCall(
+  name: string,
+  args: unknown,
+): Promise<ToolResult> {
   const handler = toolHandlers.get(name);
   if (!handler) throw new Error(`Unknown tool: ${name}`);
   return await handler(args);
@@ -842,13 +913,14 @@ export async function handleToolCall(name: string, args: unknown): Promise<ToolR
 ```
 
 **3. Manager Singletons**
+
 ```typescript
 // Lazy-initialized managers
 let dbManager: DatabaseManager | null = null;
 let vectorManager: VectorSearchManager | null = null;
 
 export function getDbManager(): DatabaseManager {
-  if (!dbManager) throw new Error('Database not initialized');
+  if (!dbManager) throw new Error("Database not initialized");
   return dbManager;
 }
 ```
@@ -869,6 +941,7 @@ export function getDbManager(): DatabaseManager {
 ### Windows Platform Fixes
 
 **Subprocess Handling:**
+
 - **Issue**: Git commands hung indefinitely on Windows when MCP server used stdio communication
 - **Root Cause**: `subprocess.run()` inherited stdin from MCP server's stdio channel, causing deadlocks
 - **Solution**: Migrated all subprocess calls to `Popen()` with `stdin=subprocess.DEVNULL`
@@ -876,6 +949,7 @@ export function getDbManager(): DatabaseManager {
 - **Impact**: All Git operations now work reliably on Windows
 
 **Working Directory Management:**
+
 - **Issue**: Server starting in wrong directory, causing "Not a Git repository" errors
 - **Solution**: Added `os.chdir(project_root)` on server startup
 - **Configuration**: `cwd` parameter in MCP config recommended
@@ -884,6 +958,7 @@ export function getDbManager(): DatabaseManager {
 ### GitHub Projects v2 Migration
 
 **API Modernization:**
+
 - **Old**: REST API endpoints (`/users/{owner}/projects`)
 - **New**: GraphQL API (`projectsV2` query)
 - **Reason**: REST API deprecated (returns HTTP 410 Gone)
@@ -891,8 +966,9 @@ export function getDbManager(): DatabaseManager {
 - **Token Requirement**: `read:project` or `project` scope
 
 **Query Example:**
+
 ```graphql
-query($login: String!, $first: Int!) {
+query ($login: String!, $first: Int!) {
   user(login: $login) {
     projectsV2(first: $first) {
       nodes {
@@ -931,4 +1007,3 @@ Planned enhancements:
 **Next:** Check out [Schema](Schema) or [Performance](Performance) pages.
 
 **Learn More:** See the complete [REFACTORING_SUMMARY.md](https://github.com/neverinfamous/memory-journal-mcp/blob/main/REFACTORING_SUMMARY.md) in the repository.
-

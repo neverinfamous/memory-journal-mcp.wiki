@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 31 MCP tools available in Memory Journal v4.0.0.
+Complete guide to all 31 MCP tools available in Memory Journal v4.1.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -19,6 +19,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 **Primary Use:** Document technical decisions, implementations, and project progress so future AI threads have complete context.
 
 **Parameters:**
+
 - `content` (required, string): Entry content (max 50KB)
 - `entry_type` (optional, string): Type of entry (default: `personal_reflection`)
 - `is_personal` (optional, boolean): Personal vs project entry (default: `true`)
@@ -36,20 +37,23 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `workflow_status` (optional, string): Workflow status (queued/in_progress/completed/success/failure/cancelled) - **v2.1.0**
 
 **Example (Documenting a Technical Decision):**
+
 ```javascript
 create_entry({
-  content: "Architecture Decision: Switched to event-driven architecture for order processing. Rationale: Need to decouple services for independent scaling. Considered microservices but overhead too high for current team size. Using RabbitMQ for message queue with 3-retry policy.",
+  content:
+    "Architecture Decision: Switched to event-driven architecture for order processing. Rationale: Need to decouple services for independent scaling. Considered microservices but overhead too high for current team size. Using RabbitMQ for message queue with 3-retry policy.",
   entry_type: "development_note",
   is_personal: false,
   tags: ["architecture", "event-driven", "decision", "rabbitmq"],
   significance_type: "technical_decision",
-  auto_context: true  // Captures current Git branch, commit, repo state
-})
+  auto_context: true, // Captures current Git branch, commit, repo state
+});
 ```
 
 **Why this example:** Future AI threads can query this decision, understand why you chose event-driven architecture, what you considered, and the implementation details.
 
 **Output:**
+
 ```
 ✅ Created journal entry #42
 Type: technical_achievement
@@ -63,14 +67,16 @@ Share entries with your team by setting `share_with_team: true`:
 
 ```javascript
 create_entry({
-  content: "Implemented Git-based team collaboration - entries can be shared via .memory-journal-team.db",
+  content:
+    "Implemented Git-based team collaboration - entries can be shared via .memory-journal-team.db",
   entry_type: "technical_achievement",
   tags: ["team", "collaboration", "git"],
-  share_with_team: true  // ← Copies entry to team database
-})
+  share_with_team: true, // ← Copies entry to team database
+});
 ```
 
 **Output with sharing:**
+
 ```
 ✅ Created journal entry #43
 Type: technical_achievement
@@ -90,12 +96,13 @@ create_entry({
   content: "Fixed authentication bug - users can now reset passwords via email",
   entry_type: "bug_fix",
   tags: ["auth", "bug-fix", "security"],
-  issue_number: 123,  // Auto-detected from branch name if not specified
-  pr_number: 456      // Auto-detected from current PR if not specified
-})
+  issue_number: 123, // Auto-detected from branch name if not specified
+  pr_number: 456, // Auto-detected from current PR if not specified
+});
 ```
 
 **Output with issue/PR linking:**
+
 ```
 ✅ Created journal entry #44
 Type: bug_fix
@@ -118,11 +125,12 @@ create_entry({
   tags: ["ci", "dependencies", "testing"],
   workflow_run_id: 12345678,
   workflow_name: "CI Tests",
-  workflow_status: "completed"
-})
+  workflow_status: "completed",
+});
 ```
 
 **Output with workflow linking:**
+
 ```
 ✅ Created journal entry #46
 Type: bug_fix
@@ -134,6 +142,7 @@ Tags: ci, dependencies, testing
 **CI Status in Context:** When you create an entry, the context bundle automatically includes the current CI status (`passing`, `failing`, `pending`, `unknown`) computed from recent workflow runs.
 
 **Entry Types:**
+
 - `personal_reflection` - Personal thoughts and reflections
 - `technical_achievement` - Technical wins and breakthroughs
 - `development_note` - Work in progress, decisions
@@ -143,6 +152,7 @@ Tags: ci, dependencies, testing
 - `technical_note` - Technical documentation
 
 **Significance Types:**
+
 - `technical_breakthrough` - Major technical achievement
 - `milestone` - Important project milestone
 - `major_breakthrough` - Significant breakthrough
@@ -156,6 +166,7 @@ Tags: ci, dependencies, testing
 Update an existing journal entry.
 
 **Parameters:**
+
 - `entry_id` (required, integer): ID of entry to update
 - `content` (optional, string): New content
 - `entry_type` (optional, string): New entry type
@@ -163,15 +174,18 @@ Update an existing journal entry.
 - `is_personal` (optional, boolean): Update personal flag
 
 **Example:**
+
 ```javascript
 update_entry({
   entry_id: 42,
-  content: "Updated: Lazy loading improved startup from 14s to 2-3s consistently",
-  tags: ["performance", "optimization", "ml", "verified"]
-})
+  content:
+    "Updated: Lazy loading improved startup from 14s to 2-3s consistently",
+  tags: ["performance", "optimization", "ml", "verified"],
+});
 ```
 
 **Output:**
+
 ```
 ✅ Updated entry #42
 Updated fields: content, tags
@@ -184,25 +198,28 @@ Updated fields: content, tags
 Delete a journal entry (soft or permanent).
 
 **Parameters:**
+
 - `entry_id` (required, integer): ID of entry to delete
 - `permanent` (optional, boolean): Permanent deletion (default: `false`)
 
 **Example:**
+
 ```javascript
 // Soft delete (recoverable)
 delete_entry({
   entry_id: 42,
-  permanent: false
-})
+  permanent: false,
+});
 
 // Permanent delete
 delete_entry({
   entry_id: 42,
-  permanent: true
-})
+  permanent: true,
+});
 ```
 
 **Output:**
+
 ```
 ✅ Entry #42 soft deleted
 ```
@@ -216,18 +233,21 @@ delete_entry({
 Retrieve a specific journal entry with full details.
 
 **Parameters:**
+
 - `entry_id` (required, integer): ID of entry to retrieve
 - `include_relationships` (optional, boolean): Include related entries (default: `true`)
 
 **Example:**
+
 ```javascript
 get_entry_by_id({
   entry_id: 42,
-  include_relationships: true
-})
+  include_relationships: true,
+});
 ```
 
 **Output:**
+
 ```
 **Entry #42** (technical_achievement)
 Timestamp: 2025-10-04 16:45:30
@@ -252,6 +272,7 @@ Implemented lazy loading for ML dependencies...
 Full-text search with FTS5 and result highlighting.
 
 **Parameters:**
+
 - `query` (required, string): Search terms
 - `limit` (optional, integer): Max results (default: 10)
 - `is_personal` (optional, boolean): Filter by personal vs project
@@ -261,36 +282,39 @@ Full-text search with FTS5 and result highlighting.
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
 
 **Example:**
+
 ```javascript
 search_entries({
   query: "performance optimization lazy loading",
   limit: 5,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Example (Filter by Issue/PR - v2.0.0):**
+
 ```javascript
 // Find all entries for Issue #123
 search_entries({
   issue_number: 123,
-  limit: 10
-})
+  limit: 10,
+});
 
 // Find all entries for PR #456
 search_entries({
   pr_number: 456,
-  limit: 10
-})
+  limit: 10,
+});
 
 // Find entries for merged PRs
 search_entries({
   pr_status: "merged",
-  limit: 20
-})
+  limit: 20,
+});
 ```
 
 **Output:**
+
 ```
 Found 3 entries:
 
@@ -304,6 +328,7 @@ Snippet: Researching **lazy** initialization patterns for **performance** **opti
 ```
 
 **Features:**
+
 - SQLite FTS5 full-text search
 - Automatic query term highlighting
 - Rank-ordered results
@@ -316,6 +341,7 @@ Snippet: Researching **lazy** initialization patterns for **performance** **opti
 Search entries within a specific date range.
 
 **Parameters:**
+
 - `start_date` (required, string): Start date (YYYY-MM-DD)
 - `end_date` (required, string): End date (YYYY-MM-DD)
 - `is_personal` (optional, boolean): Filter by personal vs project
@@ -326,16 +352,18 @@ Search entries within a specific date range.
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
 
 **Example:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
   tags: ["performance", "optimization"],
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Output:**
+
 ```
 📅 Found 5 entries between 2025-10-01 and 2025-10-31:
 
@@ -350,21 +378,24 @@ Implemented lazy loading for ML dependencies...
 Vector similarity search using ML embeddings (requires optional dependencies).
 
 **Parameters:**
+
 - `query` (required, string): Search query
 - `limit` (optional, integer): Max results (default: 10)
 - `similarity_threshold` (optional, float): Min score 0.0-1.0 (default: 0.3)
 - `is_personal` (optional, boolean): Filter by personal vs project
 
 **Example:**
+
 ```javascript
 semantic_search({
   query: "improving application startup time and reducing initial load delays",
   limit: 3,
-  similarity_threshold: 0.4
-})
+  similarity_threshold: 0.4,
+});
 ```
 
 **Output:**
+
 ```
 🔍 Semantic Search Results for: 'improving application startup time...'
 Found 3 semantically similar entries:
@@ -389,15 +420,17 @@ Content: Researching lazy initialization patterns...
 Retrieve most recent journal entries.
 
 **Parameters:**
+
 - `limit` (optional, integer): Number of entries (default: 5)
 - `is_personal` (optional, boolean): Filter by personal vs project
 
 **Example:**
+
 ```javascript
 get_recent_entries({
   limit: 3,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 ---
@@ -409,12 +442,14 @@ get_recent_entries({
 Create a typed relationship between two entries.
 
 **Parameters:**
+
 - `from_entry_id` (required, integer): Source entry ID
 - `to_entry_id` (required, integer): Target entry ID
 - `relationship_type` (optional, string): Type of relationship (default: `references`)
 - `description` (optional, string): Description of the relationship
 
 **Relationship Types:**
+
 - `references` - General connection
 - `implements` - Implementation of a spec/plan
 - `clarifies` - Explanation or elaboration
@@ -422,16 +457,18 @@ Create a typed relationship between two entries.
 - `response_to` - Reply or follow-up
 
 **Example:**
+
 ```javascript
 link_entries({
   from_entry_id: 42,
   to_entry_id: 40,
   relationship_type: "implements",
-  description: "Implements the lazy loading optimization described in entry 40"
-})
+  description: "Implements the lazy loading optimization described in entry 40",
+});
 ```
 
 **Output:**
+
 ```
 ✅ Created relationship: Entry #42 -implements-> Entry #40
 ```
@@ -443,11 +480,13 @@ link_entries({
 Show all tags with usage statistics.
 
 **Example:**
+
 ```javascript
-list_tags()
+list_tags();
 ```
 
 **Output:**
+
 ```
 Available tags (89):
 
@@ -467,18 +506,21 @@ Available tags (89):
 Get comprehensive journal analytics.
 
 **Parameters:**
+
 - `start_date` (optional, string): Start date (YYYY-MM-DD)
 - `end_date` (optional, string): End date (YYYY-MM-DD)
 - `group_by` (optional, string): Group by period (`day`, `week`, `month`, default: `week`)
 
 **Example:**
+
 ```javascript
 get_statistics({
-  group_by: "week"
-})
+  group_by: "week",
+});
 ```
 
 **Output:**
+
 ```
 📊 Journal Statistics
 
@@ -515,6 +557,7 @@ get_statistics({
 Export journal entries to JSON or Markdown.
 
 **Parameters:**
+
 - `format` (optional, string): Export format (`json` or `markdown`, default: `json`)
 - `start_date` (optional, string): Start date (YYYY-MM-DD)
 - `end_date` (optional, string): End date (YYYY-MM-DD)
@@ -522,16 +565,18 @@ Export journal entries to JSON or Markdown.
 - `entry_types` (optional, array): Filter by entry types
 
 **Example:**
+
 ```javascript
 export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  tags: ["milestone", "technical-achievement"]
-})
+  tags: ["milestone", "technical-achievement"],
+});
 ```
 
 **Output (Markdown):**
+
 ```markdown
 # Memory Journal Export
 
@@ -542,7 +587,7 @@ Entries: 8
 
 **Type:** technical_achievement  
 **Personal:** False  
-**Tags:** performance, optimization, ml  
+**Tags:** performance, optimization, ml
 
 Implemented lazy loading for ML dependencies...
 
@@ -550,6 +595,7 @@ Implemented lazy loading for ML dependencies...
 ```
 
 **Output (JSON):**
+
 ```json
 [
   {
@@ -569,21 +615,24 @@ Implemented lazy loading for ML dependencies...
 Generate a Mermaid diagram visualization of entry relationships.
 
 **Parameters:**
+
 - `entry_id` (optional, integer): Root entry for visualization
 - `tags` (optional, array): Filter entries by tags
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
 - `limit` (optional, integer): Max entries to include (default: 20)
 
 **Example:**
+
 ```javascript
 visualize_relationships({
   entry_id: 42,
-  depth: 2
-})
+  depth: 2,
+});
 ```
 
 **Output:**
-```
+
+````
 🔗 Relationship Graph
 
 **Entries:** 5
@@ -596,20 +645,22 @@ graph TD
     E40["#40: Performance optimization spec<br/>development_note"]
     E42["#42: Lazy loading implementation<br/>technical_achievement"]
     E43["#43: Documentation update<br/>enhancement"]
-    
+
     E42 -->>|implements| E40
     E43 -.->|clarifies| E42
-    
+
     style E40 fill:#FFF3E0
     style E42 fill:#FFF3E0
     style E43 fill:#FFF3E0
-```
+````
 
 **Legend:**
+
 - Blue nodes: Personal entries
 - Orange nodes: Project entries
 - `-->` references | `==>` implements | `-.->` clarifies | `-->>` evolves_from
-```
+
+````
 
 See **[Visualization](Visualization)** page for more details.
 
@@ -627,9 +678,10 @@ Create a timestamped backup of your journal database.
 **Example:**
 ```javascript
 backup_journal({ name: "before_migration" })
-```
+````
 
 **Output:**
+
 ```javascript
 {
   success: true,
@@ -646,11 +698,13 @@ backup_journal({ name: "before_migration" })
 List all available backup files with metadata.
 
 **Example:**
+
 ```javascript
-list_backups()
+list_backups();
 ```
 
 **Output:**
+
 ```javascript
 {
   backups: [
@@ -669,23 +723,27 @@ list_backups()
 Restore your journal from a backup file.
 
 **Parameters:**
+
 - `filename` (required, string): Backup file to restore from
 - `confirm` (required, boolean): Must be `true` to confirm (safety check)
 
 **Safety Features:**
+
 - Auto-creates a safety backup before restore
 - Validates backup file integrity
 - Returns entry count comparison
 
 **Example:**
+
 ```javascript
-restore_backup({ 
-  filename: "before_migration.db", 
-  confirm: true 
-})
+restore_backup({
+  filename: "before_migration.db",
+  confirm: true,
+});
 ```
 
 **Output:**
+
 ```javascript
 {
   success: true,
@@ -706,15 +764,18 @@ These tools enable viewing and managing GitHub Projects v2 as Kanban boards dire
 View a GitHub Project v2 as a Kanban board with items grouped by Status columns.
 
 **Parameters:**
+
 - `project_number` (required, integer): GitHub Project number (from the project URL)
 - `owner` (optional, string): Repository owner - leave empty to auto-detect from git
 
 **Example:**
+
 ```javascript
-get_kanban_board({ project_number: 5 })
+get_kanban_board({ project_number: 5 });
 ```
 
 **Output:**
+
 ```javascript
 {
   projectId: "PVT_...",
@@ -741,6 +802,7 @@ get_kanban_board({ project_number: 5 })
 ```
 
 **Key Features:**
+
 - **Multi-level discovery**: Searches user → repository → organization projects automatically
 - **Auto-detect owner**: Extracts owner from git remote URL
 - **Status grouping**: Items automatically grouped by Status field
@@ -752,21 +814,24 @@ get_kanban_board({ project_number: 5 })
 Move a project item to a different Status column.
 
 **Parameters:**
+
 - `project_number` (required, integer): GitHub Project number
 - `item_id` (required, string): Project item node ID (from `get_kanban_board`)
 - `target_status` (required, string): Target status name (e.g., "Done", "In Progress")
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 
 **Example:**
+
 ```javascript
 move_kanban_item({
   project_number: 5,
   item_id: "PVTI_lADOA...",
-  target_status: "Done"
-})
+  target_status: "Done",
+});
 ```
 
 **Output:**
+
 ```javascript
 {
   success: true,
@@ -778,6 +843,7 @@ move_kanban_item({
 ```
 
 **Error Handling:**
+
 - Returns available statuses if target status not found
 - Returns clear error if project not found
 
@@ -792,6 +858,7 @@ These tools combine GitHub API operations with automatic journal entry creation,
 Create a GitHub issue AND automatically create a linked journal entry documenting the issue creation.
 
 **Parameters:**
+
 - `title` (required, string): Issue title
 - `body` (optional, string): Issue body/description
 - `labels` (optional, array): Labels to apply
@@ -803,16 +870,18 @@ Create a GitHub issue AND automatically create a linked journal entry documentin
 - `tags` (optional, array): Journal entry tags
 
 **Example:**
+
 ```javascript
 create_github_issue_with_entry({
   title: "Add OAuth support",
   body: "Implement OAuth 2.0 for third-party integrations",
   labels: ["enhancement", "security"],
-  tags: ["oauth", "feature-request"]
-})
+  tags: ["oauth", "feature-request"],
+});
 ```
 
 **Output:**
+
 ```javascript
 {
   issue: { number: 42, html_url: "https://github.com/..." },
@@ -821,6 +890,7 @@ create_github_issue_with_entry({
 ```
 
 **Benefits:**
+
 - Single command creates both issue and documentation
 - Auto-links entry to issue via `issue_number` parameter
 - Captures issue context at creation time
@@ -832,6 +902,7 @@ create_github_issue_with_entry({
 Close a GitHub issue AND create a journal entry documenting the resolution.
 
 **Parameters:**
+
 - `issue_number` (required, integer): Issue number to close
 - `comment` (optional, string): Comment to add to the issue before closing
 - `resolution_notes` (optional, string): Notes about how the issue was resolved
@@ -840,16 +911,18 @@ Close a GitHub issue AND create a journal entry documenting the resolution.
 - `tags` (optional, array): Journal entry tags
 
 **Example:**
+
 ```javascript
 close_github_issue_with_entry({
   issue_number: 42,
   comment: "Implemented in PR #45",
   resolution_notes: "Added OAuth 2.0 with PKCE flow for enhanced security",
-  tags: ["oauth", "completed"]
-})
+  tags: ["oauth", "completed"],
+});
 ```
 
 **Output:**
+
 ```javascript
 {
   issue: { number: 42, state: "closed", html_url: "https://github.com/..." },
@@ -862,6 +935,7 @@ close_github_issue_with_entry({
 ```
 
 **Benefits:**
+
 - Atomic operation: close + document in one call
 - Resolution notes preserved in journal for future reference
 - Entry marked with significance for analytics
@@ -875,11 +949,13 @@ close_github_issue_with_entry({
 Basic connectivity test.
 
 **Example:**
+
 ```javascript
-test_simple({ message: "Hello!" })
+test_simple({ message: "Hello!" });
 ```
 
 **Output:**
+
 ```
 ✅ Simple test successful! Message: Hello!
 ```
@@ -891,16 +967,19 @@ test_simple({ message: "Hello!" })
 Minimal entry creation for debugging (no Git operations).
 
 **Parameters:**
+
 - `content` (required, string): Entry content
 
 **Example:**
+
 ```javascript
 create_entry_minimal({
-  content: "Quick test entry"
-})
+  content: "Quick test entry",
+});
 ```
 
 **Output:**
+
 ```
 ✅ Minimal entry created #55
 ```
@@ -909,32 +988,31 @@ create_entry_minimal({
 
 ## Quick Reference
 
-| Tool | Purpose | Common Use |
-|------|---------|------------|
-| `create_entry` | Create entries | Log work, achievements, notes |
-| `update_entry` | Edit entries | Fix mistakes, add details |
-| `delete_entry` | Remove entries | Clean up, soft delete |
-| `get_entry_by_id` | Get specific entry | Review entry + relationships |
-| `search_entries` | Full-text search | Find by keywords |
-| `search_by_date_range` | Date filtering | Sprint reviews, monthly summaries |
-| `semantic_search` | Concept search | Find similar ideas |
-| `get_recent_entries` | Recent activity | Quick review |
-| `link_entries` | Create relationships | Build knowledge graph |
-| `list_tags` | Show all tags | Tag management |
-| `get_statistics` | Analytics | Track progress |
-| `export_entries` | Data export | Backups, reports |
-| `visualize_relationships` | Visual graphs | See connections |
-| `backup_journal` | Create backup | **v3.0.0** Data protection |
-| `list_backups` | List backups | **v3.0.0** See available backups |
-| `restore_backup` | Restore backup | **v3.0.0** Recovery |
-| `get_kanban_board` | View Kanban board | **v3.0.0+** GitHub Projects v2 |
-| `move_kanban_item` | Move Kanban item | **v3.0.0+** Change item status |
-| `create_github_issue_with_entry` | Issue + entry | **NEW** Create issue with journal |
-| `close_github_issue_with_entry` | Close + entry | **NEW** Close issue with journal |
-| `test_simple` | Test connection | Debugging |
-| `create_entry_minimal` | Quick entry | Testing, minimal overhead |
+| Tool                             | Purpose              | Common Use                        |
+| -------------------------------- | -------------------- | --------------------------------- |
+| `create_entry`                   | Create entries       | Log work, achievements, notes     |
+| `update_entry`                   | Edit entries         | Fix mistakes, add details         |
+| `delete_entry`                   | Remove entries       | Clean up, soft delete             |
+| `get_entry_by_id`                | Get specific entry   | Review entry + relationships      |
+| `search_entries`                 | Full-text search     | Find by keywords                  |
+| `search_by_date_range`           | Date filtering       | Sprint reviews, monthly summaries |
+| `semantic_search`                | Concept search       | Find similar ideas                |
+| `get_recent_entries`             | Recent activity      | Quick review                      |
+| `link_entries`                   | Create relationships | Build knowledge graph             |
+| `list_tags`                      | Show all tags        | Tag management                    |
+| `get_statistics`                 | Analytics            | Track progress                    |
+| `export_entries`                 | Data export          | Backups, reports                  |
+| `visualize_relationships`        | Visual graphs        | See connections                   |
+| `backup_journal`                 | Create backup        | **v3.0.0** Data protection        |
+| `list_backups`                   | List backups         | **v3.0.0** See available backups  |
+| `restore_backup`                 | Restore backup       | **v3.0.0** Recovery               |
+| `get_kanban_board`               | View Kanban board    | **v3.0.0+** GitHub Projects v2    |
+| `move_kanban_item`               | Move Kanban item     | **v3.0.0+** Change item status    |
+| `create_github_issue_with_entry` | Issue + entry        | **NEW** Create issue with journal |
+| `close_github_issue_with_entry`  | Close + entry        | **NEW** Close issue with journal  |
+| `test_simple`                    | Test connection      | Debugging                         |
+| `create_entry_minimal`           | Quick entry          | Testing, minimal overhead         |
 
 ---
 
 **Next:** Learn about [Workflow Prompts](Prompts) or explore [Visualization](Visualization).
-

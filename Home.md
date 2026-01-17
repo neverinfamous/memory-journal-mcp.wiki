@@ -1,8 +1,9 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v4.0.0!
+Welcome to the complete documentation for Memory Journal MCP Server v4.1.0!
 
-**🎉 New in v3.0.0**: 
+**🎉 New in v3.0.0**:
+
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`
@@ -12,6 +13,7 @@ Welcome to the complete documentation for Memory Journal MCP Server v4.0.0!
 - **[Full Release Notes →](CHANGELOG#300---2025-12-28)**
 
 **Installation** (Node.js 24+):
+
 ```bash
 npm install -g memory-journal-mcp
 ```
@@ -19,11 +21,13 @@ npm install -g memory-journal-mcp
 ## 🚀 Quick Navigation
 
 ### Getting Started
+
 - **[Installation](Installation)** - npm, Docker, and source installation
 - **[Quick Start Guide](Quick-Start)** - Get up and running in 2 minutes
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 
 ### Features & Usage
+
 - **[Tools Reference](Tools)** - Complete guide to all 31 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
 - **[Resources Guide](Resources)** - 18 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
@@ -32,12 +36,14 @@ npm install -g memory-journal-mcp
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 
 ### Technical Documentation
+
 - **[Architecture](Architecture)** - System design and implementation
 - **[Database Schema](Schema)** - Tables, relationships, and indexes
 - **[Performance](Performance)** - Optimization and best practices
 - **[Security](Security)** - Input validation, WAL mode, Docker hardening
 
 ### Advanced Topics
+
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69% (v2.2.0)
 - **[Git Integration](Git-Integration)** - Auto-context capture
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
@@ -50,8 +56,8 @@ npm install -g memory-journal-mcp
 - **[Data Export](Export)** - JSON and Markdown formats
 
 ### Release Notes & Changelog
-- **[Changelog](CHANGELOG)** - Complete version history and release notes
 
+- **[Changelog](CHANGELOG)** - Complete version history and release notes
 
 ---
 
@@ -64,11 +70,13 @@ Memory Journal is a **project context management system** designed to solve the 
 ### Key Features
 
 **🧠 Dynamic Context Management**
+
 - Built-in behavioral guidance teaches AI agents when to query project history
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
 **🛠️ 31 MCP Tools**
+
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
 - Entry relationships and visualization
@@ -80,6 +88,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Data export (JSON/Markdown)
 
 **🎯 15 Workflow Prompts**
+
 - Daily standups
 - Sprint retrospectives
 - Weekly digests
@@ -93,18 +102,21 @@ Memory Journal is a **project context management system** designed to solve the 
 - PR retrospective analysis
 
 **🔗 Entry Relationships**
+
 - Link entries with typed relationships
 - Generate visual Mermaid graphs
 - Track how ideas evolve
 - Build knowledge graphs
 
 **📊 Comprehensive Analytics**
+
 - Entry statistics by type
 - Tag usage tracking
 - Activity patterns (day/week/month)
 - Significant milestone tracking
 
 **🔍 Triple Search System**
+
 1. **Full-text** - SQLite FTS5 with highlighting
 2. **Date range** - Time-based filtering with tags
 3. **Semantic** - vectra vector similarity (included by default)
@@ -114,24 +126,28 @@ Memory Journal is a **project context management system** designed to solve the 
 ## 🎯 Common Use Cases
 
 ### AI-Assisted Development (Primary Use Case)
+
 - **Context Continuity** - Provide AI with complete project history across threads
 - **Decision Recall** - Query past architectural decisions and their rationale
 - **Pattern Recognition** - Find similar problems and solutions from earlier work
 - **Progress Tracking** - Show AI your project timeline and current status
 
 ### Development Teams & Project Management
+
 - **Thread Handoffs** - Transfer context between team members working with AI
 - **Sprint Planning** - Generate comprehensive project status from accumulated history
 - **Milestone Tracking** - Monitor progress across fragmented work sessions
 - **Knowledge Retention** - Build institutional memory as team composition changes
 
 ### Solo Developers
+
 - **Context Recovery** - Resume work after breaks with full project context
 - **Architecture Documentation** - Maintain living record of technical decisions
 - **Progress Visualization** - See how implementations evolve from initial designs
 - **Debugging History** - Track what you've tried when troubleshooting
 
 ### Cross-Project Work
+
 - **Multi-Project Context** - Maintain separate knowledge graphs per project
 - **Pattern Transfer** - Find solutions from one project applicable to another
 - **Time Allocation** - Analyze where development effort is concentrated
@@ -156,7 +172,7 @@ Each page includes code examples, screenshots, and best practices.
 ## 🔗 External Resources
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v4.0.0
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v4.1.0
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package
@@ -171,4 +187,3 @@ Each page includes code examples, screenshots, and best practices.
 Ready to begin? Start with the **[Installation Guide](Installation)** or jump straight to the **[Quick Start Guide](Quick-Start)**!
 
 **Questions?** Check out the **[Examples](Examples)** page for common patterns and use cases.
-
