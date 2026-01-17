@@ -9,17 +9,20 @@ Get up and running with Memory Journal in 2 minutes!
 ### Step 1: Install (Choose One)
 
 **npm (30 seconds):**
+
 ```bash
 npm install -g memory-journal-mcp
 ```
 
 **npx (zero install):**
+
 ```bash
 # Add to MCP config and run directly
 npx -y memory-journal-mcp
 ```
 
 **Docker (1 minute):**
+
 ```bash
 docker pull writenotenow/memory-journal-mcp:latest
 mkdir data
@@ -30,6 +33,7 @@ mkdir data
 Add to `~/.cursor/mcp.json`:
 
 **npm:**
+
 ```json
 {
   "mcpServers": {
@@ -41,14 +45,18 @@ Add to `~/.cursor/mcp.json`:
 ```
 
 **Docker:**
+
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "--rm", "-i",
-        "-v", "./data:/app/data",
+        "run",
+        "--rm",
+        "-i",
+        "-v",
+        "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -59,8 +67,9 @@ Add to `~/.cursor/mcp.json`:
 ### Step 3: Restart Cursor (10 seconds)
 
 The server should show green/connected with:
-- 31 tools
-- 15 prompts  
+
+- 33 tools
+- 15 prompts
 - 17 resources (11 static + 6 template including session briefing, health, GitHub Actions, and Kanban)
 
 ### Step 4: Initialize Session Context (NEW in v4.0.0)
@@ -72,6 +81,7 @@ Read memory://briefing for project context.
 ```
 
 This provides:
+
 - Behavioral guidance (when to create/search entries)
 - Latest 3 entries preview
 - GitHub status (if configured)
@@ -83,14 +93,16 @@ This provides:
 
 ```javascript
 create_entry({
-  content: "Set up Memory Journal for project context management. Now AI can access complete project history across all threads.",
+  content:
+    "Set up Memory Journal for project context management. Now AI can access complete project history across all threads.",
   entry_type: "milestone",
   tags: ["setup", "context-management", "ai-assistant"],
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Output:**
+
 ```
 ✅ Created journal entry #1
 Type: milestone
@@ -103,11 +115,12 @@ Tags: setup, journal, productivity
 ```javascript
 search_entries({
   query: "journal setup",
-  limit: 5
-})
+  limit: 5,
+});
 ```
 
 **Output:**
+
 ```
 Found 1 entries:
 
@@ -124,11 +137,12 @@ Snippet: Just set up Memory **Journal**! Excited to track my development work...
 
 ```javascript
 create_entry({
-  content: "Decided to use Redis for session caching instead of in-memory store. Rationale: Better scalability for multi-instance deployment. Considered memcached but Redis provides persistence we need for disaster recovery.",
+  content:
+    "Decided to use Redis for session caching instead of in-memory store. Rationale: Better scalability for multi-instance deployment. Considered memcached but Redis provides persistence we need for disaster recovery.",
   entry_type: "development_note",
   tags: ["architecture", "caching", "decision"],
-  significance_type: "technical_decision"
-})
+  significance_type: "technical_decision",
+});
 ```
 
 ### Build Knowledge Graphs (Connect Related Work)
@@ -136,18 +150,19 @@ create_entry({
 ```javascript
 // Document the implementation
 create_entry({
-  content: "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
+  content:
+    "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
   entry_type: "technical_achievement",
-  tags: ["caching", "redis", "implementation"]
-})
+  tags: ["caching", "redis", "implementation"],
+});
 // Returns: Entry #3
 
 // Link implementation to original decision (builds context chain)
 link_entries({
-  from_entry_id: 3,  // Implementation
-  to_entry_id: 2,    // Original decision
-  relationship_type: "implements"
-})
+  from_entry_id: 3, // Implementation
+  to_entry_id: 2, // Original decision
+  relationship_type: "implements",
+});
 // Now AI can trace: Decision → Implementation → Results
 ```
 
@@ -157,8 +172,8 @@ link_entries({
 // Generate a relationship graph
 visualize_relationships({
   entry_id: 2,
-  depth: 2
-})
+  depth: 2,
+});
 ```
 
 **Output:** Mermaid diagram showing connected entries!
@@ -167,11 +182,11 @@ visualize_relationships({
 
 ```javascript
 // Create a named backup
-backup_journal({ name: "before_migration" })
+backup_journal({ name: "before_migration" });
 // → { success: true, filename: "before_migration.db", sizeBytes: 524288 }
 
 // List available backups
-list_backups()
+list_backups();
 // → { backups: [...], total: 3 }
 ```
 
@@ -184,6 +199,7 @@ Use the prompt palette (type `/` in Cursor):
 ```
 
 **Output:**
+
 ```
 📋 Daily Standup - October 4, 2025
 
@@ -201,6 +217,7 @@ What's Next:
 ### Check Server Health (NEW in v3.0.0)
 
 Read the health resource:
+
 ```
 memory://health
 ```
@@ -212,8 +229,8 @@ Returns database stats, backup info, vector index status, and tool filter config
 ```javascript
 get_recent_entries({
   limit: 5,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 ---
@@ -225,8 +242,8 @@ get_recent_entries({
 ```javascript
 // Minimal entry
 create_entry_minimal({
-  content: "Quick note about the API refactor"
-})
+  content: "Quick note about the API refactor",
+});
 
 // Full entry with all options
 create_entry({
@@ -235,25 +252,25 @@ create_entry({
   is_personal: false,
   tags: ["api", "refactor", "breaking-change"],
   significance_type: "major_milestone",
-  auto_context: true  // Captures Git info
-})
+  auto_context: true, // Captures Git info
+});
 ```
 
 ### Searching
 
 ```javascript
 // Full-text search
-search_entries({ query: "API refactor", limit: 10 })
+search_entries({ query: "API refactor", limit: 10 });
 
 // Semantic search (included by default in v3.0.0)
-semantic_search({ query: "performance optimization challenges" })
+semantic_search({ query: "performance optimization challenges" });
 
 // Date range
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  tags: ["bug-fix"]
-})
+  tags: ["bug-fix"],
+});
 ```
 
 ### Managing Entries
@@ -263,20 +280,20 @@ search_by_date_range({
 update_entry({
   entry_id: 1,
   content: "Updated content...",
-  tags: ["new-tag"]
-})
+  tags: ["new-tag"],
+});
 
 // Soft delete (recoverable)
 delete_entry({
   entry_id: 1,
-  permanent: false
-})
+  permanent: false,
+});
 
 // Get specific entry with relationships
 get_entry_by_id({
   entry_id: 1,
-  include_relationships: true
-})
+  include_relationships: true,
+});
 ```
 
 ### Analytics
@@ -284,18 +301,18 @@ get_entry_by_id({
 ```javascript
 // Get statistics
 get_statistics({
-  group_by: "week"
-})
+  group_by: "week",
+});
 
 // List all tags
-list_tags()
+list_tags();
 
 // Export to Markdown
 export_entries({
   format: "markdown",
   start_date: "2025-10-01",
-  tags: ["milestone"]
-})
+  tags: ["milestone"],
+});
 ```
 
 ---
@@ -305,31 +322,37 @@ export_entries({
 Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ### Daily Standup
+
 ```
 /prepare-standup days_back:1
 ```
 
 ### Sprint Retrospective
+
 ```
 /prepare-retro sprint_start:2025-10-01 sprint_end:2025-10-14
 ```
 
 ### Weekly Digest
+
 ```
 /weekly-digest week_offset:0
 ```
 
 ### Period Analysis
+
 ```
 /analyze-period start_date:2025-10-01 end_date:2025-10-31 focus_area:performance
 ```
 
 ### Goal Tracking
+
 ```
 /goal-tracker project_name:memory-journal
 ```
 
 ### Find Related Entries
+
 ```
 /find-related entry_id:1
 ```
@@ -351,11 +374,13 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 ### Tagging Strategy
 
 **Be consistent:**
+
 - Use lowercase
 - Use hyphens for multi-word tags
 - Create a core set of tags you use regularly
 
 **Good tags:**
+
 - `performance`, `bug-fix`, `api-design`
 - `learning`, `documentation`, `testing`
 - Project-specific: `memory-journal`, `postgres-mcp`
@@ -371,6 +396,7 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 ### Auto-Context Capture (Critical for AI Context)
 
 Set `auto_context: true` (default) to automatically capture Git/GitHub state with every entry:
+
 - **Repository context** - Repo name, path, working directory
 - **Branch information** - Current branch (e.g., `feature/redis-caching`)
 - **Commit details** - Latest commit hash and message
@@ -383,13 +409,15 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 ## Next Steps
 
 **Learn More:**
-- **[Tools Reference](Tools)** - Complete guide to all 31 tools
+
+- **[Tools Reference](Tools)** - Complete guide to all 33 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Prompts Guide](Prompts)** - All 15 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 
 **Advanced Features:**
+
 - **[Relationships](Relationships)** - Building knowledge graphs
 - **[Semantic Search](Semantic-Search)** - ML-powered search
 - **[Analytics](Performance)** - Statistics and insights

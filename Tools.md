@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 31 MCP tools available in Memory Journal v4.1.0.
+Complete guide to all 33 MCP tools available in Memory Journal v4.1.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -750,6 +750,69 @@ restore_backup({
   safetyBackup: "pre_restore_2025-12-28_11-00.db",
   previousEntryCount: 50,
   newEntryCount: 42
+}
+```
+
+---
+
+### `cleanup_backups`
+
+Delete old backup files, keeping only the most recent N.
+
+**Parameters:**
+
+- `keep_count` (optional, number): Number of most recent backups to keep (default: 5, min: 1)
+
+**Example:**
+
+```javascript
+cleanup_backups({ keep_count: 5 });
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  deleted: ["backup_2026-01-15.db", "backup_2026-01-14.db"],
+  deletedCount: 2,
+  keptCount: 5,
+  message: "Deleted 2 old backup(s), kept 5"
+}
+```
+
+---
+
+## Admin Tools
+
+### `merge_tags`
+
+Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2").
+
+**Parameters:**
+
+- `source_tag` (required, string): Tag to merge from (will be deleted)
+- `target_tag` (required, string): Tag to merge into (created if not exists)
+
+**Example:**
+
+```javascript
+merge_tags({
+  source_tag: "phase-2",
+  target_tag: "phase2",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  sourceTag: "phase-2",
+  targetTag: "phase2",
+  entriesUpdated: 4,
+  sourceDeleted: true,
+  message: "Merged \"phase-2\" into \"phase2\". Updated 4 entries."
 }
 ```
 

@@ -1,6 +1,6 @@
 # Tool Filtering
 
-*New in v2.2.0*
+_New in v2.2.0_
 
 Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
 
@@ -8,7 +8,8 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **31 tools** by default (was 29 in v3.0.x). While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **33 tools** by default (was 31 in v4.0.x). While this is modest compared to some servers, some MCP clients:
+
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
 - Consume more tokens sending tool definitions
@@ -59,9 +60,13 @@ Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client
     "memory-journal-mcp": {
       "command": "docker",
       "args": [
-        "run", "-i", "--rm",
-        "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup",
-        "-v", "./data:/app/data",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup",
+        "-v",
+        "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
       ]
     }
@@ -82,11 +87,11 @@ docker run -i --rm \
 
 ## Filter Syntax
 
-| Syntax | Description | Example |
-|--------|-------------|---------|
-| `-group` | Disable all tools in a group | `-analytics` disables 2 analytics tools |
-| `-tool` | Disable a specific tool | `-delete_entry` disables only delete_entry |
-| `+tool` | Re-enable a tool after group disable | `+update_entry` re-enables update |
+| Syntax   | Description                          | Example                                    |
+| -------- | ------------------------------------ | ------------------------------------------ |
+| `-group` | Disable all tools in a group         | `-analytics` disables 2 analytics tools    |
+| `-tool`  | Disable a specific tool              | `-delete_entry` disables only delete_entry |
+| `+tool`  | Re-enable a tool after group disable | `+update_entry` re-enables update          |
 
 **Rules are processed left-to-right**, so order matters.
 
@@ -97,7 +102,7 @@ docker run -i --rm \
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
 # Result: update_entry is enabled, delete_entry is disabled
 
-# Enable then disable = tool is DISABLED  
+# Enable then disable = tool is DISABLED
 MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
@@ -106,18 +111,18 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 ## Available Groups
 
-| Group | Tool Count | Tools |
-|-------|------------|-------|
-| `core` | 6 | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple |
-| `search` | 4 | search_entries, search_by_date_range, semantic_search, get_vector_index_stats |
-| `analytics` | 2 | get_statistics, get_cross_project_insights |
-| `relationships` | 2 | link_entries, visualize_relationships |
-| `export` | 1 | export_entries |
-| `admin` | 4 | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index |
-| `github` | 9 | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry |
-| `backup` | 3 | backup_journal, list_backups, restore_backup |
+| Group           | Tool Count | Tools                                                                                                                                                                                     |
+| --------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core`          | 6          | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple                                                                                           |
+| `search`        | 4          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats                                                                                                             |
+| `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                |
+| `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                     |
+| `export`        | 1          | export_entries                                                                                                                                                                            |
+| `admin`         | 5          | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags                                                                                                         |
+| `github`        | 9          | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry |
+| `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                             |
 
-**Total: 31 tools across 8 groups**
+**Total: 33 tools across 8 groups**
 
 ---
 
@@ -131,7 +136,7 @@ Disable destructive admin tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-This reduces from 31 to 27 tools.
+This reduces from 33 to 28 tools.
 
 ### Read-Only Mode
 
@@ -179,7 +184,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 31 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 33 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -193,12 +198,12 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 Tool filtering works with **all MCP-compliant clients**:
 
-| Client | Status | Notes |
-|--------|--------|-------|
-| Cursor | ✅ Works | Recommended for clarity |
-| Claude Desktop | ✅ Works | Full compatibility |
-| Windsurf | ✅ Works | Useful for 100-tool limit |
-| Other MCP Clients | ✅ Works | Standard MCP protocol |
+| Client            | Status   | Notes                     |
+| ----------------- | -------- | ------------------------- |
+| Cursor            | ✅ Works | Recommended for clarity   |
+| Claude Desktop    | ✅ Works | Full compatibility        |
+| Windsurf          | ✅ Works | Useful for 100-tool limit |
+| Other MCP Clients | ✅ Works | Standard MCP protocol     |
 
 The filtering happens server-side, so no client-specific code is needed.
 
@@ -210,18 +215,19 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 ### Token Savings by Configuration
 
-| Configuration | Filter | Tools | Est. Token Savings |
-|---------------|--------|-------|-------------------|
-| **Full** (default) | *(none)* | 31 | Baseline (~4,800 tokens) |
-| **Read-only** | `-admin` | 27 | ~13% (~600 tokens/request) |
-| **No GitHub** | `-github` | 22 | ~29% (~1,400 tokens/request) |
-| **Focused** | `-admin,-github` | 18 | ~42% (~2,000 tokens/request) |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup` | 10 | ~68% (~3,200 tokens/request) |
-| **Core Only** | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6 | **~81%** (~3,900 tokens/request) |
+| Configuration      | Filter                                                             | Tools | Est. Token Savings               |
+| ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
+| **Full** (default) | _(none)_                                                           | 33    | Baseline (~5,100 tokens)         |
+| **Read-only**      | `-admin`                                                           | 28    | ~15% (~750 tokens/request)       |
+| **No GitHub**      | `-github`                                                          | 24    | ~27% (~1,400 tokens/request)     |
+| **Focused**        | `-admin,-github`                                                   | 19    | ~42% (~2,100 tokens/request)     |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup`         | 10    | ~70% (~3,600 tokens/request)     |
+| **Core Only**      | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6     | **~82%** (~4,200 tokens/request) |
 
 ### Real-World Impact
 
 **Per-conversation savings** depend on how many tool calls are made:
+
 - Each AI request includes tool schemas in the context
 - Fewer tools = smaller context = more room for actual content
 - At typical API pricing (~$0.002/1K tokens), lightweight mode saves ~$0.003/request
@@ -272,7 +278,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 31 tools for maximum capability.
+No filtering - use all 33 tools for maximum capability.
 
 ---
 
@@ -334,7 +340,7 @@ Then restart the server.
 ### Example 2: Docker Compose
 
 ```yaml
-version: '3.8'
+version: "3.8"
 services:
   memory-journal:
     image: writenotenow/memory-journal-mcp:latest
