@@ -23,6 +23,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Uses SVG data URIs for self-contained distribution (no external dependencies)
   - New type: `McpIcon` in `src/types/index.ts`
   - New module: `src/constants/icons.ts` with centralized icon definitions
+- **Expanded StructuredContent Coverage** — Extended Zod output schemas from 5 to 24 tools
+  - **17 new output schemas** defined in `src/handlers/tools/index.ts`
+  - **Phase 1 (Core Read)**: `SemanticSearchOutputSchema`, `TagsListOutputSchema`, `VectorStatsOutputSchema`, `VisualizationOutputSchema`, `CrossProjectInsightsOutputSchema`
+  - **Phase 2 (Mutations)**: `CreateEntryOutputSchema`, `UpdateEntryOutputSchema`, `DeleteEntryOutputSchema`, `LinkEntriesOutputSchema`
+  - **Phase 3 (GitHub)**: `GitHubIssuesListOutputSchema`, `GitHubIssueResultOutputSchema`, `GitHubPRsListOutputSchema`, `GitHubPRResultOutputSchema`, `GitHubContextOutputSchema`, `KanbanBoardOutputSchema`
+  - **Phase 4 (Backup)**: `BackupResultOutputSchema`, `BackupsListOutputSchema`, `RestoreResultOutputSchema`
+  - Clients supporting `structuredContent` receive validated JSON for programmatic consumption
 
 ### Known Limitations
 
