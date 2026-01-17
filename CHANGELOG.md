@@ -30,6 +30,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **Phase 3 (GitHub)**: `GitHubIssuesListOutputSchema`, `GitHubIssueResultOutputSchema`, `GitHubPRsListOutputSchema`, `GitHubPRResultOutputSchema`, `GitHubContextOutputSchema`, `KanbanBoardOutputSchema`
   - **Phase 4 (Backup)**: `BackupResultOutputSchema`, `BackupsListOutputSchema`, `RestoreResultOutputSchema`
   - Clients supporting `structuredContent` receive validated JSON for programmatic consumption
+- **`semantic_search` Hint Control** — New `hint_on_empty` parameter (default: `true`) to control hint display
+  - When `false`, suppresses hints about empty results or index status
+  - Useful for programmatic consumers that handle empty results differently
+- **PR Resource Empty Hints** — `memory://prs/{pr_number}/entries` and `memory://prs/{pr_number}/timeline` now include a `hint` field when no entries are linked
+  - Hint: "No journal entries linked to this PR. Use create_entry with pr_number to link entries."
+
+### Documentation
+
+- **GitHub Fallback Behavior** — Documented in both `README.md` and `DOCKER_README.md`
+  - Explains what happens when GitHub tools cannot auto-detect repository information
+  - Shows example `requiresUserInput: true` response when `owner` and `repo` parameters are needed
 
 ### Known Limitations
 
