@@ -14,7 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `POST /mcp` — JSON-RPC requests (initialize, tools/call, resources/read, etc.)
   - `GET /mcp` — SSE stream for server-to-client notifications (supports resumability via `Last-Event-ID`)
   - `DELETE /mcp` — Session termination
-  - Stateful session management via `mcp-session-id` header
+  - **Stateful mode** (default): Session management via `mcp-session-id` header
+  - **Stateless mode** (`--stateless`): No session management, ideal for serverless deployments
+    - Trade-off: Progress notifications and SSE streaming unavailable in stateless mode
   - Uses MCP SDK's `StreamableHTTPServerTransport` with Express
   - New dependencies: `express@^5.1.0`, `@types/express` (devDependency)
 
