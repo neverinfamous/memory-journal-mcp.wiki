@@ -63,6 +63,47 @@ Edit `~/.cursor/mcp.json`:
 
 ---
 
+## CLI Options
+
+When running from source or npm, the following command-line options are available:
+
+```bash
+memory-journal-mcp [options]
+```
+
+| Option                       | Default               | Description                                         |
+| ---------------------------- | --------------------- | --------------------------------------------------- |
+| `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
+| `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
+| `--stateless`                | `false`               | Use stateless HTTP mode (no session management)     |
+| `--db <path>`                | `./memory_journal.db` | Database path                                       |
+| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
+| `--default-project <number>` | (none)                | Default GitHub Project number                       |
+| `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
+| `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
+
+### Transport Examples
+
+**stdio (default - for MCP clients):**
+
+```bash
+memory-journal-mcp
+```
+
+**HTTP stateful (for web clients):**
+
+```bash
+memory-journal-mcp --transport http --port 3000
+```
+
+**HTTP stateless (for serverless):**
+
+```bash
+memory-journal-mcp --transport http --port 3000 --stateless
+```
+
+---
+
 ## Database Configuration
 
 ### Database Location

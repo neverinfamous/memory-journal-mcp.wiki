@@ -10,7 +10,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 **Key Components:**
 
-- **MCP Server** - stdio protocol for AI client integration
+- **MCP Server** - stdio and HTTP/SSE transport for AI client integration
 - **TypeScript Modules** - Clean modular architecture with strict type safety
 - **SQLite Database** - Persistent storage with FTS5 full-text search (via sql.js)
 - **Knowledge Graph** - Entry relationships tracking decision evolution
@@ -30,14 +30,16 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │                    MCP Client                            │
 │              (Cursor, Claude Desktop, etc.)             │
 └─────────────────┬───────────────────────────────────────┘
-                  │ stdio (JSON-RPC)
+                  │ stdio (default) or HTTP/SSE
                   ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              Memory Journal Server (v2.0)                    │
+│              Memory Journal Server (v4.x)                    │
 │  ┌────────────────────────────────────────────────────┐     │
-│  │         MCP Protocol Layer (server.py)              │     │
-│  │  • Decorators: @server.list_tools(), etc.          │     │
-│  │  • Dispatchers route to handler registries         │     │
+│  │      Transport Layer (cli.ts / McpServer.ts)        │     │
+│  │  • stdio: StdioServerTransport                     │     │
+│  │  • HTTP: StreamableHTTPServerTransport             │     │
+│  │    - Stateful (default): session management        │     │
+│  │    - Stateless (--stateless): serverless-ready     │     │
 │  └──────────┬─────────────────────────────────────────┘     │
 │             │                                                 │
 │  ┌──────────▼──────────────────────────────────────────┐    │
@@ -51,9 +53,9 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │            │                                                 │
 │  ┌─────────▼───────────┐  ┌─────────────┐  ┌───────────┐  │
 │  │ Database Layer     │  │   GitHub    │  │  Vector   │  │
-│  │  • MemoryJournalDB  │  │ Integration │  │  Search   │  │
-│  │  • Operations       │  │  • API      │  │  Manager  │  │
-│  │  • Context Manager  │  │  • Cache    │  │  • vectra │  │
+│  │  • SqliteAdapter    │  │ Integration │  │  Search   │  │
+│  │  • sql.js          │  │  • API      │  │  Manager  │  │
+│  │  • FTS5            │  │  • Cache    │  │  • vectra │  │
 │  └─────────┬───────────┘  └──────┬──────┘  └─────┬─────┘  │
 │            │                      │                │         │
 └────────────┼──────────────────────┼────────────────┼─────────┘

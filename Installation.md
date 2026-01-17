@@ -265,23 +265,30 @@ Add to your `~/.cursor/mcp.json`:
 
 ## Option 4: HTTP/SSE Transport (Remote Access)
 
-For remote access, web-based clients, or HTTP-compatible MCP hosts:
+For remote access, web-based clients, or HTTP-compatible MCP hosts.
 
 ### Running in HTTP Mode
 
-**npm:**
+**npm (stateful - default):**
 
 ```bash
 memory-journal-mcp --transport http --port 3000
+```
+
+**npm (stateless - serverless):**
+
+```bash
+memory-journal-mcp --transport http --port 3000 --stateless
 ```
 
 **From source:**
 
 ```bash
 node dist/cli.js --transport http --port 3000
+node dist/cli.js --transport http --port 3000 --stateless
 ```
 
-**Docker:**
+**Docker (stateful):**
 
 ```bash
 docker run --rm -p 3000:3000 \
@@ -290,19 +297,51 @@ docker run --rm -p 3000:3000 \
   --transport http --port 3000
 ```
 
+**Docker (stateless):**
+
+```bash
+docker run --rm -p 3000:3000 \
+  -v ./data:/app/data \
+  writenotenow/memory-journal-mcp:latest \
+  --transport http --port 3000 --stateless
+```
+
+### Stateful vs Stateless Modes
+
+| Mode                      | Progress Notifications | SSE Streaming | Serverless |
+| ------------------------- | ---------------------- | ------------- | ---------- |
+| Stateful (default)        | ✅ Yes                 | ✅ Yes        | ⚠️ Complex |
+| Stateless (`--stateless`) | ❌ No                  | ❌ No         | ✅ Native  |
+
+**Choose Stateful when:**
+
+- Running on persistent infrastructure (VMs, containers)
+- Need progress notifications for long-running tools
+- Need SSE streaming for real-time notifications
+
+**Choose Stateless when:**
+
+- Deploying to serverless (Lambda, Workers, Vercel)
+- Horizontal scaling without sticky sessions
+- Simple request-response patterns
+
 ### Endpoints
 
 | Method   | Path   | Description                                      |
 | -------- | ------ | ------------------------------------------------ |
 | `POST`   | `/mcp` | JSON-RPC requests (initialize, tools/call, etc.) |
-| `GET`    | `/mcp` | SSE stream for server-to-client notifications    |
-| `DELETE` | `/mcp` | Session termination                              |
+| `GET`    | `/mcp` | SSE stream (stateful only, 405 in stateless)     |
+| `DELETE` | `/mcp` | Session termination (stateful only)              |
 
 ### Session Management
 
-The server uses stateful sessions. Include the `mcp-session-id` header (returned from initialization) in subsequent requests.
+In **stateful mode**, include the `mcp-session-id` header (returned from initialization) in subsequent requests.
+
+In **stateless mode**, no session ID is required — each request is independent.
 
 ### Example with curl
+
+**Stateful mode:**
 
 ```bash
 # Initialize session
@@ -318,6 +357,16 @@ curl -X POST http://localhost:3000/mcp \
   -H "Accept: application/json, text/event-stream" \
   -H "mcp-session-id: YOUR_SESSION_ID" \
   -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+```
+
+**Stateless mode:**
+
+```bash
+# All requests are independent - no session ID needed
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"test_simple","arguments":{"message":"Hello"}}}'
 ```
 
 ---
