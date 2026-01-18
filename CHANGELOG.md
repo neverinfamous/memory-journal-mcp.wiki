@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Causal Relationship Types** — 3 new relationship types for decision tracing and failure analysis
+  - `blocked_by`: Entry was blocked by another (e.g., blocker → resolution)
+  - `resolved`: Entry resolved/fixed an issue from another
+  - `caused`: Entry caused or led to another outcome
+  - Distinct Mermaid arrow styles: `--x` for blocked_by, `==>` for resolved, `-.->` for caused
+  - Updated Field Notes with guidance on when to use causal types
+
 ### Fixed
 
 - **Docker Workflow Duplicate Builds** — Removed `push: tags: ['v*']` trigger that caused duplicate image sets when releasing versions
