@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`restore_backup` Enhanced Warning** — Improved feedback about reverted changes
   - Warning message now explicitly mentions tag merges, new entries, and relationships are reverted
   - New `revertedChanges` field in output with specific details about reverted data
+  - `tagMerges` message now clarifies: "Previously merged tags will reappear as separate tags."
   - Added Field Note in `memory://instructions` documenting restore behavior
 - **`memory://prs/{pr_number}/timeline` Enhancement** — Live PR metadata from GitHub API
   - New `prMetadata` field with title, state, draft, mergedAt, closedAt, author, headBranch, baseBranch
@@ -54,11 +55,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Tag Naming Conventions** — Added guidance for consistent tag naming patterns
   - Recommends lowercase with dashes (e.g., `bug-fix`, `phase-2`)
   - Documents `merge_tags` tool for consolidating duplicates
+- **`semantic_search` Threshold Guidance** — New Field Note documenting threshold recommendations
+  - Default 0.3, broader matches at 0.2-0.25, strict matches at 0.4+
+  - Added `similarity_threshold` to tool parameter reference table
 
 ### Changed
 
 - **`memory://instructions` Default Level** — Changed from `standard` to `full` so agents always receive complete tool parameter reference and field notes (~600 tokens)
 - **Briefing `clientNote`** — Simplified from "If prompts unavailable or Dynamic Context Management behaviors missing..." to clearer "For complete tool reference and field notes, read memory://instructions."
+- **Expanded StructuredContent Coverage** — 7 additional tools now return `structuredContent` with Zod validation
+  - `test_simple`, `export_entries`, `rebuild_vector_index`, `add_to_vector_index`
+  - `move_kanban_item`, `create_github_issue_with_entry`, `close_github_issue_with_entry`
+  - All 33 tools with response data now have formal output schemas
+
+### Fixed
+
+- **CI Status "unknown" for Cancelled Workflows** — Fixed `memory://briefing` and `memory://github/status` reporting "unknown" when latest workflow was cancelled
+  - Added proper handling for `cancelled` conclusion alongside `success` and `failure`
+  - CI status type now includes `passing | failing | pending | cancelled | unknown`
 
 ## [4.1.0] - 2026-01-17
 
