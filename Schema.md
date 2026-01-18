@@ -9,6 +9,7 @@ Complete reference for Memory Journal's SQLite database schema - the persistent 
 ## Overview
 
 Memory Journal uses SQLite with:
+
 - WAL (Write-Ahead Logging) mode
 - FTS5 full-text search
 - Foreign key constraints
@@ -54,30 +55,31 @@ CREATE TABLE memory_journal (
 
 **Columns:**
 
-| Column | Type | Nullable | Description |
-|--------|------|----------|-------------|
-| `id` | INTEGER | No | Primary key (auto-increment) |
-| `entry_type` | TEXT | No | Type of entry (personal_reflection, technical_achievement, etc.) |
-| `content` | TEXT | No | Entry content (max 50KB) |
-| `timestamp` | TEXT | No | ISO 8601 timestamp (auto-set) |
-| `is_personal` | INTEGER | No | 1 = personal, 0 = project (default: 1) |
-| `significance_type` | TEXT | Yes | Significance marker (technical_breakthrough, milestone, etc.) |
-| `auto_context` | TEXT | Yes | JSON string of Git/GitHub context |
-| `deleted_at` | TEXT | Yes | Soft delete timestamp (NULL = not deleted) |
-| `project_number` | INTEGER | Yes | GitHub Project number (v1.2.0) |
-| `project_item_id` | INTEGER | Yes | GitHub Project item ID (v1.2.0) |
-| `github_project_url` | TEXT | Yes | Full URL to GitHub Project (v1.2.0) |
-| `issue_number` | INTEGER | Yes | GitHub Issue number (v2.0.0) |
-| `issue_url` | TEXT | Yes | Full URL to GitHub Issue (v2.0.0) |
-| `pr_number` | INTEGER | Yes | Pull Request number (v2.0.0) |
-| `pr_url` | TEXT | Yes | Full URL to Pull Request (v2.0.0) |
-| `pr_status` | TEXT | Yes | PR status: draft/open/merged/closed (v2.0.0) |
-| `share_with_team` | INTEGER | No | 1 = shared with team, 0 = not shared (v2.0.0) |
-| `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
-| `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
-| `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed (v2.1.0) |
+| Column               | Type    | Nullable | Description                                                      |
+| -------------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `id`                 | INTEGER | No       | Primary key (auto-increment)                                     |
+| `entry_type`         | TEXT    | No       | Type of entry (personal_reflection, technical_achievement, etc.) |
+| `content`            | TEXT    | No       | Entry content (max 50KB)                                         |
+| `timestamp`          | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
+| `is_personal`        | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
+| `significance_type`  | TEXT    | Yes      | Significance marker (technical_breakthrough, milestone, etc.)    |
+| `auto_context`       | TEXT    | Yes      | JSON string of Git/GitHub context                                |
+| `deleted_at`         | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
+| `project_number`     | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
+| `project_item_id`    | INTEGER | Yes      | GitHub Project item ID (v1.2.0)                                  |
+| `github_project_url` | TEXT    | Yes      | Full URL to GitHub Project (v1.2.0)                              |
+| `issue_number`       | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
+| `issue_url`          | TEXT    | Yes      | Full URL to GitHub Issue (v2.0.0)                                |
+| `pr_number`          | INTEGER | Yes      | Pull Request number (v2.0.0)                                     |
+| `pr_url`             | TEXT    | Yes      | Full URL to Pull Request (v2.0.0)                                |
+| `pr_status`          | TEXT    | Yes      | PR status: draft/open/merged/closed (v2.0.0)                     |
+| `share_with_team`    | INTEGER | No       | 1 = shared with team, 0 = not shared (v2.0.0)                    |
+| `workflow_run_id`    | INTEGER | Yes      | GitHub Actions workflow run ID (v2.1.0)                          |
+| `workflow_name`      | TEXT    | Yes      | Workflow name for quick reference (v2.1.0)                       |
+| `workflow_status`    | TEXT    | Yes      | Workflow status: queued/in_progress/completed (v2.1.0)           |
 
 **Indexes:**
+
 ```sql
 CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
@@ -94,6 +96,7 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 ```
 
 **Entry Types:**
+
 - `personal_reflection`
 - `technical_achievement`
 - `development_note`
@@ -103,6 +106,7 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 - `technical_note`
 
 **Significance Types:**
+
 - `technical_breakthrough`
 - `milestone`
 - `major_breakthrough`
@@ -125,18 +129,20 @@ CREATE TABLE tags (
 
 **Columns:**
 
-| Column | Type | Nullable | Description |
-|--------|------|----------|-------------|
-| `id` | INTEGER | No | Primary key (auto-increment) |
-| `name` | TEXT | No | Tag name (unique, max 100 chars) |
-| `usage_count` | INTEGER | No | Number of entries using this tag |
+| Column        | Type    | Nullable | Description                      |
+| ------------- | ------- | -------- | -------------------------------- |
+| `id`          | INTEGER | No       | Primary key (auto-increment)     |
+| `name`        | TEXT    | No       | Tag name (unique, max 100 chars) |
+| `usage_count` | INTEGER | No       | Number of entries using this tag |
 
 **Indexes:**
+
 ```sql
 CREATE INDEX idx_tags_name ON tags(name);
 ```
 
 **Tag Management:**
+
 - Auto-created on first use (`INSERT OR IGNORE`)
 - `usage_count` updated automatically
 - Lowercase recommended (not enforced)
@@ -159,20 +165,22 @@ CREATE TABLE entry_tags (
 
 **Columns:**
 
-| Column | Type | Nullable | Description |
-|--------|------|----------|-------------|
-| `entry_id` | INTEGER | No | Reference to memory_journal.id |
-| `tag_id` | INTEGER | No | Reference to tags.id |
+| Column     | Type    | Nullable | Description                    |
+| ---------- | ------- | -------- | ------------------------------ |
+| `entry_id` | INTEGER | No       | Reference to memory_journal.id |
+| `tag_id`   | INTEGER | No       | Reference to tags.id           |
 
 **Composite Primary Key:** `(entry_id, tag_id)`
 
 **Indexes:**
+
 ```sql
 CREATE INDEX idx_entry_tags_entry ON entry_tags(entry_id);
 CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 ```
 
 **Cascading Deletes:**
+
 - Deleting an entry removes all its tag associations
 - Deleting a tag removes all entry associations
 
@@ -197,29 +205,35 @@ CREATE TABLE relationships (
 
 **Columns:**
 
-| Column | Type | Nullable | Description |
-|--------|------|----------|-------------|
-| `id` | INTEGER | No | Primary key (auto-increment) |
-| `from_entry_id` | INTEGER | No | Source entry ID |
-| `to_entry_id` | INTEGER | No | Target entry ID |
-| `relationship_type` | TEXT | No | Type of relationship |
-| `description` | TEXT | Yes | Optional description |
-| `created_at` | TEXT | No | ISO 8601 timestamp (auto-set) |
+| Column              | Type    | Nullable | Description                   |
+| ------------------- | ------- | -------- | ----------------------------- |
+| `id`                | INTEGER | No       | Primary key (auto-increment)  |
+| `from_entry_id`     | INTEGER | No       | Source entry ID               |
+| `to_entry_id`       | INTEGER | No       | Target entry ID               |
+| `relationship_type` | TEXT    | No       | Type of relationship          |
+| `description`       | TEXT    | Yes      | Optional description          |
+| `created_at`        | TEXT    | No       | ISO 8601 timestamp (auto-set) |
 
 **Indexes:**
+
 ```sql
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 ```
 
 **Relationship Types:**
+
 - `references` - General connection
 - `implements` - Implementation
 - `clarifies` - Explanation
 - `evolves_from` - Iteration
 - `response_to` - Reply
+- `blocked_by` - Blocked by (causal)
+- `resolved` - Resolved (causal)
+- `caused` - Caused (causal)
 
 **Cascading Deletes:**
+
 - Deleting an entry removes all its relationships (both directions)
 
 ---
@@ -239,18 +253,20 @@ CREATE TABLE embeddings (
 
 **Columns:**
 
-| Column | Type | Nullable | Description |
-|--------|------|----------|-------------|
-| `entry_id` | INTEGER | No | Primary key, reference to memory_journal.id |
-| `embedding` | BLOB | No | Binary vector data (384 dimensions) |
-| `model_name` | TEXT | No | Model name (e.g., 'all-MiniLM-L6-v2') |
+| Column       | Type    | Nullable | Description                                 |
+| ------------ | ------- | -------- | ------------------------------------------- |
+| `entry_id`   | INTEGER | No       | Primary key, reference to memory_journal.id |
+| `embedding`  | BLOB    | No       | Binary vector data (384 dimensions)         |
+| `model_name` | TEXT    | No       | Model name (e.g., 'all-MiniLM-L6-v2')       |
 
 **Storage:**
+
 - Each embedding: ~1.5KB (384 floats × 4 bytes)
 - 1000 entries: ~1.5MB
 - 10000 entries: ~15MB
 
 **Cascading Deletes:**
+
 - Deleting an entry removes its embedding
 
 ---
@@ -272,11 +288,13 @@ CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
 ```
 
 **Configuration:**
+
 - `content='memory_journal'` - External content table
 - `content_rowid='id'` - Links to memory_journal.id
 - `tokenize='porter unicode61'` - Porter stemming + Unicode support
 
 **Features:**
+
 - Automatic tokenization
 - Stop word filtering
 - Porter stemming (e.g., "optimize" matches "optimization")
@@ -292,6 +310,7 @@ CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
 Keep FTS5 index in sync with main table.
 
 **Insert trigger:**
+
 ```sql
 CREATE TRIGGER memory_journal_ai AFTER INSERT ON memory_journal BEGIN
     INSERT INTO memory_journal_fts(rowid, content, entry_type)
@@ -300,15 +319,17 @@ END;
 ```
 
 **Update trigger:**
+
 ```sql
 CREATE TRIGGER memory_journal_au AFTER UPDATE ON memory_journal BEGIN
-    UPDATE memory_journal_fts 
+    UPDATE memory_journal_fts
     SET content = new.content, entry_type = new.entry_type
     WHERE rowid = new.id;
 END;
 ```
 
 **Delete trigger:**
+
 ```sql
 CREATE TRIGGER memory_journal_ad AFTER DELETE ON memory_journal BEGIN
     DELETE FROM memory_journal_fts WHERE rowid = old.id;
@@ -328,15 +349,15 @@ Added soft delete and relationships.
 ```python
 def _run_migrations(self, conn):
     """Apply schema migrations for upgrades"""
-    
+
     # Add deleted_at column if missing
     cursor = conn.execute("PRAGMA table_info(memory_journal)")
     columns = [row[1] for row in cursor.fetchall()]
-    
+
     if 'deleted_at' not in columns:
         print("Running migration: Adding deleted_at column", file=sys.stderr)
         conn.execute("ALTER TABLE memory_journal ADD COLUMN deleted_at TEXT")
-    
+
     # Create relationships table if missing
     cursor = conn.execute(
         "SELECT name FROM sqlite_master WHERE type='table' AND name='relationships'"
@@ -360,6 +381,7 @@ def _run_migrations(self, conn):
 ```
 
 **Migration Strategy:**
+
 - Check if columns/tables exist
 - Add if missing
 - Non-destructive (data preserved)
@@ -380,13 +402,14 @@ def _run_migrations(self, conn):
 ### Size Projections
 
 | Entries | With Embeddings | Without Embeddings |
-|---------|----------------|-------------------|
-| 100 | 220 KB | 75 KB |
-| 1,000 | 2.2 MB | 750 KB |
-| 10,000 | 22 MB | 7.5 MB |
-| 100,000 | 220 MB | 75 MB |
+| ------- | --------------- | ------------------ |
+| 100     | 220 KB          | 75 KB              |
+| 1,000   | 2.2 MB          | 750 KB             |
+| 10,000  | 22 MB           | 7.5 MB             |
+| 100,000 | 220 MB          | 75 MB              |
 
 **Plus:**
+
 - FTS5 index: ~50% of content size
 - Tags table: negligible
 - Relationships: ~100 bytes each
@@ -398,7 +421,7 @@ def _run_migrations(self, conn):
 ### Get Entry with Tags
 
 ```sql
-SELECT 
+SELECT
     e.*,
     GROUP_CONCAT(t.name, ', ') as tags
 FROM memory_journal e
@@ -412,7 +435,7 @@ GROUP BY e.id;
 ### Full-Text Search
 
 ```sql
-SELECT 
+SELECT
     e.id,
     e.content,
     e.entry_type,
@@ -433,13 +456,13 @@ WITH RECURSIVE related_entries(entry_id, depth) AS (
     VALUES(?, 0)
     UNION
     SELECT DISTINCT
-        CASE 
+        CASE
             WHEN r.from_entry_id = re.entry_id THEN r.to_entry_id
             ELSE r.from_entry_id
         END,
         re.depth + 1
     FROM relationships r
-    JOIN related_entries re ON 
+    JOIN related_entries re ON
         r.from_entry_id = re.entry_id OR r.to_entry_id = re.entry_id
     WHERE re.depth < ?
 )
@@ -457,11 +480,13 @@ ORDER BY re.depth, e.timestamp DESC;
 ### VACUUM
 
 Reclaim space after deletes:
+
 ```sql
 VACUUM;
 ```
 
 **When to run:**
+
 - After many permanent deletes
 - Database size is much larger than data
 - Typically monthly or quarterly
@@ -469,11 +494,13 @@ VACUUM;
 ### ANALYZE
 
 Update query planner statistics:
+
 ```sql
 ANALYZE;
 ```
 
 **When to run:**
+
 - After bulk inserts
 - After schema changes
 - Typically monthly
@@ -483,6 +510,7 @@ ANALYZE;
 ### Integrity Check
 
 Verify database integrity:
+
 ```sql
 PRAGMA integrity_check;
 ```
@@ -490,6 +518,7 @@ PRAGMA integrity_check;
 ### Index Usage
 
 Check if indexes are being used:
+
 ```sql
 EXPLAIN QUERY PLAN
 SELECT * FROM memory_journal WHERE timestamp > '2025-10-01';
@@ -540,4 +569,3 @@ Planned schema changes:
 ---
 
 **Next:** Check [Architecture](Architecture) or [Performance](Performance).
-

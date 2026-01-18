@@ -28,25 +28,29 @@ Entry relationships are **critical for AI context management**. By linking relat
 Link two entries with a typed relationship.
 
 **Basic Usage:**
+
 ```javascript
 link_entries({
   from_entry_id: 42,
   to_entry_id: 40,
-  relationship_type: "implements"
-})
+  relationship_type: "implements",
+});
 ```
 
 **With description:**
+
 ```javascript
 link_entries({
   from_entry_id: 43,
   to_entry_id: 42,
   relationship_type: "clarifies",
-  description: "Adds detailed documentation for the lazy loading implementation"
-})
+  description:
+    "Adds detailed documentation for the lazy loading implementation",
+});
 ```
 
 **Output:**
+
 ```
 ✅ Created relationship: Entry #42 -implements-> Entry #40
 ```
@@ -60,18 +64,20 @@ link_entries({
 **General connection between entries.**
 
 **Use when:**
+
 - Entries are related but no specific relationship
 - Mentioning related work
 - Cross-referencing topics
 
 **Example:**
+
 ```javascript
 // Blog post references research notes
 link_entries({
-  from_entry_id: 101,  // Blog post
-  to_entry_id: 98,     // Research notes
-  relationship_type: "references"
-})
+  from_entry_id: 101, // Blog post
+  to_entry_id: 98, // Research notes
+  relationship_type: "references",
+});
 ```
 
 **Arrow in visualization:** `-->`
@@ -85,18 +91,20 @@ link_entries({
 **CRITICAL for AI context:** This relationship type connects architectural decisions to their implementations, enabling AI to understand both the "why" and the "how".
 
 **Use when:**
+
 - Code implements a design decision
 - Feature implements a specification
 - Solution implements an architectural plan
 
 **Example:**
+
 ```javascript
 // Implementation links to specification
 link_entries({
-  from_entry_id: 42,   // Implementation
-  to_entry_id: 40,     // Specification
-  relationship_type: "implements"
-})
+  from_entry_id: 42, // Implementation
+  to_entry_id: 40, // Specification
+  relationship_type: "implements",
+});
 ```
 
 **Arrow in visualization:** `==>`
@@ -108,18 +116,20 @@ link_entries({
 **Explanation or elaboration of another entry.**
 
 **Use when:**
+
 - Documentation explains code
 - Follow-up adds details
 - Explanation of complex topic
 
 **Example:**
+
 ```javascript
 // Documentation clarifies implementation
 link_entries({
-  from_entry_id: 43,   // Documentation
-  to_entry_id: 42,     // Implementation
-  relationship_type: "clarifies"
-})
+  from_entry_id: 43, // Documentation
+  to_entry_id: 42, // Implementation
+  relationship_type: "clarifies",
+});
 ```
 
 **Arrow in visualization:** `-.->` (dotted)
@@ -131,18 +141,20 @@ link_entries({
 **Iteration or improvement of previous work.**
 
 **Use when:**
+
 - V2 evolved from V1
 - Improved implementation
 - Refined approach
 
 **Example:**
+
 ```javascript
 // New version evolved from previous
 link_entries({
-  from_entry_id: 55,   // Version 2
-  to_entry_id: 42,     // Version 1
-  relationship_type: "evolves_from"
-})
+  from_entry_id: 55, // Version 2
+  to_entry_id: 42, // Version 1
+  relationship_type: "evolves_from",
+});
 ```
 
 **Arrow in visualization:** `-->>`
@@ -154,21 +166,101 @@ link_entries({
 **Reply or follow-up to another entry.**
 
 **Use when:**
+
 - Answer to a question
 - Follow-up to discussion
 - Response to feedback
 
 **Example:**
+
 ```javascript
 // Answer to question
 link_entries({
-  from_entry_id: 67,   // Answer
-  to_entry_id: 66,     // Question
-  relationship_type: "response_to"
-})
+  from_entry_id: 67, // Answer
+  to_entry_id: 66, // Question
+  relationship_type: "response_to",
+});
 ```
 
 **Arrow in visualization:** `<-->`
+
+---
+
+### `blocked_by`
+
+**Entry was blocked by another (causal).**
+
+**Use when:**
+
+- Development was blocked by a dependency
+- Issue prevented progress
+- Documenting blockers and their resolutions
+
+**Example:**
+
+```javascript
+// Fix was blocked by infrastructure issue
+link_entries({
+  from_entry_id: 75, // Fix entry
+  to_entry_id: 70, // Blocker entry
+  relationship_type: "blocked_by",
+  description: "Database migration blocked deployment",
+});
+```
+
+**Arrow in visualization:** `--x`
+
+---
+
+### `resolved`
+
+**Entry resolved or fixed an issue (causal).**
+
+**Use when:**
+
+- Fix resolved a bug
+- Solution resolved a blocker
+- Implementation resolved an issue
+
+**Example:**
+
+```javascript
+// Fix resolved the blocker
+link_entries({
+  from_entry_id: 80, // Resolution entry
+  to_entry_id: 75, // Bug/issue entry
+  relationship_type: "resolved",
+  description: "Connection pool fix resolved the timeout bug",
+});
+```
+
+**Arrow in visualization:** `==>`
+
+---
+
+### `caused`
+
+**Entry caused or led to another outcome (causal).**
+
+**Use when:**
+
+- Root cause led to an issue
+- Change caused a side effect
+- Documenting cause-and-effect chains
+
+**Example:**
+
+```javascript
+// Memory leak caused the crash
+link_entries({
+  from_entry_id: 85, // Root cause
+  to_entry_id: 90, // Consequence
+  relationship_type: "caused",
+  description: "Memory leak in cache layer caused OOM crash",
+});
+```
+
+**Arrow in visualization:** `-.->`
 
 ---
 
@@ -181,11 +273,12 @@ Use `get_entry_by_id` with `include_relationships: true`:
 ```javascript
 get_entry_by_id({
   entry_id: 42,
-  include_relationships: true
-})
+  include_relationships: true,
+});
 ```
 
 **Output:**
+
 ```
 **Entry #42** (technical_achievement)
 ...
@@ -197,6 +290,7 @@ get_entry_by_id({
 ```
 
 **Symbols:**
+
 - `→` - Outgoing (from this entry to another)
 - `←` - Incoming (from another to this entry)
 
@@ -209,8 +303,8 @@ Generate Mermaid diagrams showing relationships:
 ```javascript
 visualize_relationships({
   entry_id: 42,
-  depth: 2
-})
+  depth: 2,
+});
 ```
 
 See **[Visualization](Visualization)** page for complete guide.
@@ -228,45 +322,46 @@ See **[Visualization](Visualization)** page for complete guide.
 create_entry({
   content: "Spec: Lazy loading system...",
   entry_type: "development_note",
-  tags: ["spec", "planning"]
-})
+  tags: ["spec", "planning"],
+});
 // Entry #100
 
 // 2. Implement the spec
 create_entry({
   content: "Implemented lazy loading...",
   entry_type: "technical_achievement",
-  tags: ["implementation"]
-})
+  tags: ["implementation"],
+});
 // Entry #101
 
 link_entries({
   from_entry_id: 101,
   to_entry_id: 100,
-  relationship_type: "implements"
-})
+  relationship_type: "implements",
+});
 
 // 3. Document the implementation
 create_entry({
   content: "Documented lazy loading pattern...",
   entry_type: "enhancement",
-  tags: ["documentation"]
-})
+  tags: ["documentation"],
+});
 // Entry #102
 
 link_entries({
   from_entry_id: 102,
   to_entry_id: 101,
-  relationship_type: "clarifies"
-})
+  relationship_type: "clarifies",
+});
 ```
 
 **Visualization:**
+
 ```mermaid
 graph TD
     E100["#100: Spec"] --> E101["#101: Implementation"]
     E101 --> E102["#102: Documentation"]
-    
+
     E101 ==>|implements| E100
     E102 -.->|clarifies| E101
 ```
@@ -279,28 +374,28 @@ graph TD
 
 ```javascript
 // 1. Research
-create_entry({ content: "Researched lazy loading..." })
+create_entry({ content: "Researched lazy loading..." });
 // Entry #110
 
 // 2. Prototype
-create_entry({ content: "Prototyped lazy import system..." })
+create_entry({ content: "Prototyped lazy import system..." });
 // Entry #111
 
 link_entries({
   from_entry_id: 111,
   to_entry_id: 110,
-  relationship_type: "evolves_from"
-})
+  relationship_type: "evolves_from",
+});
 
 // 3. Production
-create_entry({ content: "Production-ready lazy loading..." })
+create_entry({ content: "Production-ready lazy loading..." });
 // Entry #112
 
 link_entries({
   from_entry_id: 112,
   to_entry_id: 111,
-  relationship_type: "evolves_from"
-})
+  relationship_type: "evolves_from",
+});
 ```
 
 **Shows evolution:** Research → Prototype → Production
@@ -313,28 +408,28 @@ link_entries({
 
 ```javascript
 // 1. Bug report
-create_entry({ content: "Bug: Database locking..." })
+create_entry({ content: "Bug: Database locking..." });
 // Entry #120
 
 // 2. Investigation
-create_entry({ content: "Investigation: Found nested connections..." })
+create_entry({ content: "Investigation: Found nested connections..." });
 // Entry #121
 
 link_entries({
   from_entry_id: 121,
   to_entry_id: 120,
-  relationship_type: "clarifies"
-})
+  relationship_type: "clarifies",
+});
 
 // 3. Fix
-create_entry({ content: "Fix: Single connection transactions..." })
+create_entry({ content: "Fix: Single connection transactions..." });
 // Entry #122
 
 link_entries({
   from_entry_id: 122,
   to_entry_id: 120,
-  relationship_type: "implements"
-})
+  relationship_type: "implements",
+});
 ```
 
 **Tracks bug resolution:** Report → Investigation → Fix
@@ -347,28 +442,28 @@ link_entries({
 
 ```javascript
 // 1. Question
-create_entry({ content: "How do Python imports affect startup time?" })
+create_entry({ content: "How do Python imports affect startup time?" });
 // Entry #130
 
 // 2. Research
-create_entry({ content: "Research findings: Imports execute code..." })
+create_entry({ content: "Research findings: Imports execute code..." });
 // Entry #131
 
 link_entries({
   from_entry_id: 131,
   to_entry_id: 130,
-  relationship_type: "response_to"
-})
+  relationship_type: "response_to",
+});
 
 // 3. Solution
-create_entry({ content: "Solution: Use lazy imports..." })
+create_entry({ content: "Solution: Use lazy imports..." });
 // Entry #132
 
 link_entries({
   from_entry_id: 132,
   to_entry_id: 130,
-  relationship_type: "response_to"
-})
+  relationship_type: "response_to",
+});
 ```
 
 ---
@@ -385,11 +480,12 @@ Build complex knowledge graphs with multiple levels:
 ```
 
 **Visualize with depth:**
+
 ```javascript
 visualize_relationships({
-  entry_id: 150,  // Sprint goal
-  depth: 3        // See full chain
-})
+  entry_id: 150, // Sprint goal
+  depth: 3, // See full chain
+});
 ```
 
 ---
@@ -401,8 +497,8 @@ Find all relationships for a specific project:
 ```javascript
 visualize_relationships({
   tags: ["project-x"],
-  limit: 50
-})
+  limit: 50,
+});
 ```
 
 ---
@@ -417,17 +513,18 @@ Track how work evolved over time:
 ```
 
 **Query pattern:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  tags: ["feature-x"]
-})
+  tags: ["feature-x"],
+});
 
 // Then visualize to see evolution
 visualize_relationships({
-  tags: ["feature-x"]
-})
+  tags: ["feature-x"],
+});
 ```
 
 ---
@@ -443,6 +540,7 @@ Discover entries related to a specific entry:
 ```
 
 **Output:**
+
 - Directly linked entries (via relationships)
 - Semantically similar entries (via content)
 - Entries with shared tags
@@ -458,17 +556,18 @@ Use `semantic_search` to find conceptually related entries:
 ```javascript
 semantic_search({
   query: "performance optimization techniques",
-  limit: 5
-})
+  limit: 5,
+});
 ```
 
 Then link related entries manually:
+
 ```javascript
 link_entries({
   from_entry_id: found_entry_id,
   to_entry_id: original_entry_id,
-  relationship_type: "references"
-})
+  relationship_type: "references",
+});
 ```
 
 ---
@@ -478,6 +577,7 @@ link_entries({
 ### When to Create Relationships
 
 **DO link entries when:**
+
 - ✅ One implements another
 - ✅ One clarifies/explains another
 - ✅ One evolved from another
@@ -485,6 +585,7 @@ link_entries({
 - ✅ Clear dependency exists
 
 **DON'T over-link:**
+
 - ❌ Every entry to every other entry
 - ❌ Unrelated entries just because they share tags
 - ❌ Relationships that don't add meaning
@@ -492,17 +593,20 @@ link_entries({
 ### Choosing Relationship Types
 
 **Use specific types:**
+
 - ✅ `implements` for spec → code
 - ✅ `clarifies` for docs → feature
 - ✅ `evolves_from` for iterations
 
 **Not generic types:**
+
 - ❌ Everything as `references`
 - ❌ Wrong relationship type
 
 ### Link as You Go
 
 Create relationships immediately:
+
 ```javascript
 // Right after creating an entry
 create_entry({ ... })  // Returns #155
@@ -516,13 +620,15 @@ link_entries({
 ### Document Complex Relationships
 
 Use the description parameter:
+
 ```javascript
 link_entries({
   from_entry_id: 42,
   to_entry_id: 40,
   relationship_type: "implements",
-  description: "Implements the lazy loading specification with additional error handling and graceful degradation"
-})
+  description:
+    "Implements the lazy loading specification with additional error handling and graceful degradation",
+});
 ```
 
 ---
@@ -545,10 +651,12 @@ CREATE TABLE relationships (
 ```
 
 **Indexes:**
+
 - `idx_relationships_from` on `from_entry_id`
 - `idx_relationships_to` on `to_entry_id`
 
 **Cascading deletes:**
+
 - Deleting an entry automatically deletes its relationships
 
 ---
@@ -556,11 +664,13 @@ CREATE TABLE relationships (
 ## Relationship Limits
 
 **No hard limits:**
+
 - Create as many relationships as needed
 - Entry can have unlimited incoming/outgoing relationships
 - Visualization tools handle large graphs (though rendering may be slow)
 
 **Practical limits:**
+
 - Visualization optimal: 20-30 entries
 - Can visualize up to 50+ entries
 - Beyond 50: Split into focused graphs
@@ -572,6 +682,7 @@ CREATE TABLE relationships (
 ### Can't Create Relationship
 
 **Check:**
+
 - Both entries exist: `get_entry_by_id`
 - Entry IDs are correct
 - Entries aren't deleted
@@ -580,6 +691,7 @@ CREATE TABLE relationships (
 ### Relationship Not Showing
 
 **Check:**
+
 - Use `include_relationships: true` in `get_entry_by_id`
 - Entries aren't soft-deleted
 - Relationship was created successfully
@@ -587,6 +699,7 @@ CREATE TABLE relationships (
 ### Too Many Relationships in Graph
 
 **Solution:**
+
 - Reduce depth parameter
 - Use tag filtering
 - Focus on specific entry
@@ -599,6 +712,7 @@ CREATE TABLE relationships (
 See **[Examples](Examples)** page for complete workflows using relationships.
 
 **Key examples:**
+
 - Feature Development Lifecycle
 - Bug Investigation
 - Knowledge Base Building
@@ -607,4 +721,3 @@ See **[Examples](Examples)** page for complete workflows using relationships.
 ---
 
 **Next:** Learn about [Visualization](Visualization) or explore [Examples](Examples).
-

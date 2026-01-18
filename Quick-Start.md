@@ -392,6 +392,9 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 - **`clarifies`** - Explanation or elaboration
 - **`evolves_from`** - Iteration or improvement
 - **`response_to`** - Reply or follow-up
+- **`blocked_by`** - Entry was blocked by another (causal)
+- **`resolved`** - Entry resolved/fixed another (causal)
+- **`caused`** - Entry caused/led to another (causal)
 
 ### Auto-Context Capture (Critical for AI Context)
 

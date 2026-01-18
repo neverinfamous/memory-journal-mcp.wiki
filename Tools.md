@@ -455,6 +455,9 @@ Create a typed relationship between two entries.
 - `clarifies` - Explanation or elaboration
 - `evolves_from` - Iteration or improvement
 - `response_to` - Reply or follow-up
+- `blocked_by` - Entry was blocked by another (causal)
+- `resolved` - Entry resolved/fixed another (causal)
+- `caused` - Entry caused/led to another (causal)
 
 **Example:**
 
@@ -658,7 +661,7 @@ graph TD
 
 - Blue nodes: Personal entries
 - Orange nodes: Project entries
-- `-->` references | `==>` implements | `-.->` clarifies | `-->>` evolves_from
+- `-->` references | `==>` implements/resolved | `-.->` clarifies/caused | `-->>` evolves_from | `--x` blocked_by
 
 ````
 
