@@ -506,7 +506,7 @@ Available tags (89):
 
 ### `get_statistics`
 
-Get comprehensive journal analytics.
+Get comprehensive journal analytics with enhanced metrics.
 
 **Parameters:**
 
@@ -551,6 +551,32 @@ get_statistics({
   • 2025-W39: 12 entries
   • 2025-W40: 18 entries
   ...
+```
+
+**Enhanced Analytics (NEW):**
+
+The output also includes these structured metrics:
+
+| Metric                   | Description                                                 |
+| ------------------------ | ----------------------------------------------------------- |
+| `decisionDensity`        | Significant entries (with `significanceType`) per period    |
+| `relationshipComplexity` | Total relationships and avg per entry                       |
+| `activityTrend`          | Period-over-period growth percentage                        |
+| `causalMetrics`          | Counts for `blocked_by`, `resolved`, `caused` relationships |
+
+**Example JSON Output:**
+
+```json
+{
+  "decisionDensity": [{ "period": "2025-W40", "significantCount": 8 }],
+  "relationshipComplexity": { "totalRelationships": 25, "avgPerEntry": 0.46 },
+  "activityTrend": {
+    "currentPeriod": "2025-W40",
+    "previousPeriod": "2025-W39",
+    "growthPercent": 50
+  },
+  "causalMetrics": { "blocked_by": 3, "resolved": 5, "caused": 2 }
+}
 ```
 
 ---
