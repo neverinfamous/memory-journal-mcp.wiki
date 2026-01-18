@@ -36,6 +36,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Hint now includes the current `similarity_threshold` value (e.g., "0.3")
   - Suggests lowering threshold (e.g., "Try 0.2 for broader matches.")
   - Helps users understand why queries return empty and how to adjust
+- **`restore_backup` Enhanced Warning** — Improved feedback about reverted changes
+  - Warning message now explicitly mentions tag merges, new entries, and relationships are reverted
+  - New `revertedChanges` field in output with specific details about reverted data
+  - Added Field Note in `memory://instructions` documenting restore behavior
+- **`memory://prs/{pr_number}/timeline` Enhancement** — Live PR metadata from GitHub API
+  - New `prMetadata` field with title, state, draft, mergedAt, closedAt, author, headBranch, baseBranch
+  - New `timelineNote` field with human-readable PR status (e.g., "PR #67 is merged (merged)")
+  - Differentiates timeline from simpler `memory://prs/{pr_number}/entries` resource
 
 ### Documentation
 
