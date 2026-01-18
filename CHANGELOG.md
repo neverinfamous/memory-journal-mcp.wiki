@@ -43,6 +43,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Resource includes `id`, `name`, `count` (for reference/management use cases)
   - Tool returns only `name`, `count` (optimized for filtering/display)
   - Added to `ServerInstructions.ts` Field Notes section
+- **Tag Naming Conventions** — Added guidance for consistent tag naming patterns
+  - Recommends lowercase with dashes (e.g., `bug-fix`, `phase-2`)
+  - Documents `merge_tags` tool for consolidating duplicates
+
+### Changed
+
+- **`memory://instructions` Default Level** — Changed from `standard` to `full` so agents always receive complete tool parameter reference and field notes (~600 tokens)
+- **Briefing `clientNote`** — Simplified from "If prompts unavailable or Dynamic Context Management behaviors missing..." to clearer "For complete tool reference and field notes, read memory://instructions."
 
 ## [4.1.0] - 2026-01-17
 
