@@ -34,6 +34,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Version tags still applied based on `package.json` version
   - Removed obsolete `preflight-check` job
 
+### Improved
+
+- **`memory://significant` Secondary Sort** — Entries with equal importance scores are now sorted by timestamp (newest first)
+  - Previously, entries with identical importance could appear in non-deterministic order
+  - Secondary sort ensures consistent, chronological ordering for ties
+- **`create_entry` Auto-populates `issueUrl`** — When creating an entry with `issue_number` but no `issueUrl`, the URL is now auto-constructed from cached repository info
+  - Requires GitHub integration and prior `getRepoInfo()` call (happens naturally during briefing)
+  - Eliminates need to manually provide `issueUrl` when linking to issues
+- **Harmonized Graph Arrow Styles** — `memory://graph/recent` now uses the same arrow mappings as `visualize_relationships` tool
+  - Added causal relationship types: `blocked_by` (--x), `resolved` (==>), `caused` (-.->)
+  - Added missing types: `clarifies` (-.->) and `response_to` (<-->)
+  - Standardized `implements` to use `==>` (was `-.->`) for consistency
+
 ## [4.2.0] - 2026-01-17
 
 ### Added
