@@ -984,6 +984,8 @@ Close a GitHub issue AND create a journal entry documenting the resolution.
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 - `tags` (optional, array): Journal entry tags
+- `move_to_done` (optional, boolean): Move Kanban item to "Done" column when closing (default: `false`) - **NEW in v4.1.0**
+- `project_number` (optional, integer): GitHub Project number (required if `move_to_done` is true, or uses `DEFAULT_PROJECT_NUMBER`) - **NEW in v4.1.0**
 
 **Example:**
 
@@ -993,6 +995,8 @@ close_github_issue_with_entry({
   comment: "Implemented in PR #45",
   resolution_notes: "Added OAuth 2.0 with PKCE flow for enhanced security",
   tags: ["oauth", "completed"],
+  move_to_done: true,
+  project_number: 5,
 });
 ```
 
@@ -1005,6 +1009,12 @@ close_github_issue_with_entry({
     id: 156,
     content: "Closed GitHub Issue #42: Add OAuth support...",
     significance_type: "issue_resolution"
+  },
+  kanban: {
+    success: true,
+    itemId: "PVTI_...",
+    newStatus: "Done",
+    message: "Item moved to \"Done\""
   }
 }
 ```
@@ -1014,6 +1024,7 @@ close_github_issue_with_entry({
 - Atomic operation: close + document in one call
 - Resolution notes preserved in journal for future reference
 - Entry marked with significance for analytics
+- Optionally moves Kanban item to Done column automatically
 
 ---
 
