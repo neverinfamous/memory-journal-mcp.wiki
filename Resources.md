@@ -74,11 +74,21 @@ Returns the 10 most recent journal entries in reverse chronological order.
 
 **Significant Milestones**
 
-Returns entries marked with significance types (e.g., `technical_breakthrough`, `milestone`, `project_completion`).
+Returns entries marked with significance types (e.g., `technical_breakthrough`, `milestone`, `project_completion`), sorted by computed importance score.
+
+**Contains:**
+
+- Full entry data with `importance` field (0.0-1.0)
+- Sorted by importance (highest first), not by timestamp
+
+**Importance Formula:**
+
+- Significance Type (30%) + Relationship Count (35%) + Causal Relationships (20%) + Recency (15%)
 
 **Usage:**
 
 - Quickly understand major project events and history.
+- Prioritize entries by their computed importance.
 
 ---
 

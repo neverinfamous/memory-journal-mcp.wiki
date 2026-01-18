@@ -263,6 +263,25 @@ Implemented lazy loading for ML dependencies...
   ← clarifies: Entry #43 (Documentation...)
 ```
 
+**Importance Score (NEW):**
+
+The response includes a computed `importance` score (0.0-1.0):
+
+```json
+{
+  "entry": { ... },
+  "importance": 0.65,
+  "relationships": [ ... ]
+}
+```
+
+| Factor               | Weight | Calculation                   |
+| -------------------- | ------ | ----------------------------- |
+| Significance Type    | 30%    | 1.0 if `significanceType` set |
+| Relationship Count   | 35%    | min(relCount / 5, 1.0)        |
+| Causal Relationships | 20%    | min(causalCount / 3, 1.0)     |
+| Recency              | 15%    | max(0, 1 - days/90)           |
+
 ---
 
 ## Search & Discovery Tools
