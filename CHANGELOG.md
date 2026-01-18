@@ -16,6 +16,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Distinct Mermaid arrow styles: `--x` for blocked_by, `==>` for resolved, `-.->` for caused
   - Updated Field Notes with guidance on when to use causal types
 
+- **Enhanced Analytics** — `get_statistics` now returns 4 additional metrics for deeper insights
+  - `decisionDensity`: Significant entries per period (entries with `significanceType`)
+  - `relationshipComplexity`: Total relationships / total entries average
+  - `activityTrend`: Period-over-period growth percentage
+  - `causalMetrics`: Counts for `blocked_by`, `resolved`, `caused` relationships
+
 ### Fixed
 
 - **Docker Workflow Duplicate Builds** — Removed `push: tags: ['v*']` trigger that caused duplicate image sets when releasing versions
