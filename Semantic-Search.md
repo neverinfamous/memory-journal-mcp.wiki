@@ -280,7 +280,15 @@ semantic_search({
 
 ### Adjusting Threshold
 
-**High threshold (0.5-0.7):**
+**Recommended thresholds:**
+
+| Threshold     | Use Case                        |
+| ------------- | ------------------------------- |
+| 0.3 (default) | Balanced precision and recall   |
+| 0.2-0.25      | Broader matches, discovery mode |
+| 0.4+          | Strict matches, high precision  |
+
+**High threshold (0.4-0.6):**
 
 - Fewer results
 - Higher quality
@@ -289,15 +297,15 @@ semantic_search({
 ```javascript
 semantic_search({
   query: "...",
-  similarity_threshold: 0.6, // Strict
+  similarity_threshold: 0.5, // Strict
 });
 ```
 
-**Low threshold (0.2-0.4):**
+**Low threshold (0.2-0.3):**
 
 - More results
-- Lower quality
 - Broader discovery
+- May include tangentially related entries
 
 ```javascript
 semantic_search({
@@ -500,21 +508,21 @@ semantic_search({
 
 ### Understanding Hints
 
-When semantic search returns no results, a `hint` field is included by default:
+When semantic search returns no results, a `hint` field is included by default that shows the current threshold:
 
 ```json
 {
   "query": "...",
   "entries": [],
   "count": 0,
-  "hint": "No entries matched your query above the similarity threshold."
+  "hint": "No entries matched your query above the similarity threshold (0.3). Try lowering to 0.2 for broader matches."
 }
 ```
 
 **Hint messages:**
 
 - **Empty index:** "No entries in vector index. Use rebuild_vector_index to index existing entries."
-- **No matches:** "No entries matched your query above the similarity threshold."
+- **No matches:** Includes current threshold and suggests lowering it
 
 **Suppress hints (programmatic use):**
 

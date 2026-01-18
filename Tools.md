@@ -733,6 +733,13 @@ Restore your journal from a backup file.
 - Validates backup file integrity
 - Returns entry count comparison
 
+> [!WARNING]
+> Restoring a backup reverts all changes made after the backup was created:
+>
+> - **Tag merges** - Previously merged tags will reappear as separate tags
+> - **New entries** - Entries created after backup will be lost
+> - **Relationships** - Links created after backup will be removed
+
 **Example:**
 
 ```javascript
@@ -749,7 +756,12 @@ restore_backup({
   success: true,
   safetyBackup: "pre_restore_2025-12-28_11-00.db",
   previousEntryCount: 50,
-  newEntryCount: 42
+  newEntryCount: 42,
+  revertedChanges: {
+    tagMerges: "Previously merged tags will reappear as separate tags.",
+    newEntries: "8 entries created after backup will be lost.",
+    relationships: "Links created after backup will be removed."
+  }
 }
 ```
 

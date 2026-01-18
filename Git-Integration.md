@@ -7,6 +7,7 @@ Auto-capture Git and GitHub context with every entry, enabling AI to understand 
 ## Overview
 
 Memory Journal automatically captures Git/GitHub state when creating entries, providing **critical context** for AI to understand:
+
 - **Which repository** and **branch** work was done in
 - **What commit** was current at the time
 - **What issues** were being addressed
@@ -32,12 +33,13 @@ This transforms disconnected notes into a **spatiotemporal knowledge graph** of 
 create_entry({
   content: "Fixed memory leak in connection pool",
   entry_type: "bug_fix",
-  tags: ["database", "memory-leak"]
+  tags: ["database", "memory-leak"],
   // auto_context: true (default)
-})
+});
 ```
 
 **Captured automatically:**
+
 ```json
 {
   "repo_name": "memory-journal-mcp",
@@ -61,8 +63,8 @@ create_entry({
 ```javascript
 create_entry({
   content: "Personal reflection...",
-  auto_context: false  // Skip Git operations
-})
+  auto_context: false, // Skip Git operations
+});
 ```
 
 ### When to Disable
@@ -79,6 +81,7 @@ create_entry({
 ### Repository Details
 
 **Repository name:**
+
 ```bash
 git rev-parse --show-toplevel
 ```
@@ -86,6 +89,7 @@ git rev-parse --show-toplevel
 **Output example:** `memory-journal-mcp`
 
 **Use cases:**
+
 - Identify which project entry belongs to
 - Group entries by project
 - Track multi-repo work
@@ -95,6 +99,7 @@ git rev-parse --show-toplevel
 ### Branch Information
 
 **Current branch:**
+
 ```bash
 git rev-parse --abbrev-ref HEAD
 ```
@@ -102,6 +107,7 @@ git rev-parse --abbrev-ref HEAD
 **Output example:** `main`, `feature/visualization`, `bugfix/locking`
 
 **Use cases:**
+
 - Track work by feature branch
 - Correlate entries with PRs
 - Sprint planning
@@ -111,16 +117,19 @@ git rev-parse --abbrev-ref HEAD
 ### Commit Information
 
 **Latest commit:**
+
 ```bash
 git log -1 --format=%H,%s
 ```
 
 **Output example:**
+
 ```
 5ee4651ab3d, Add relationship visualization feature
 ```
 
 **Use cases:**
+
 - Link entries to specific commits
 - Track code changes over time
 - Find entry context in git history
@@ -133,21 +142,21 @@ git log -1 --format=%H,%s
 
 Memory Journal provides a **hybrid approach** to GitHub management, combining MCP server tools with agent-native `gh` CLI capabilities:
 
-| Capability | MCP Server | Agent (gh CLI) |
-|------------|------------|----------------|
-| **List issues/PRs** | ✅ `get_github_issues`, `get_github_prs` | ✅ `gh issue list`, `gh pr list` |
-| **Get details** | ✅ `get_github_issue`, `get_github_pr` | ✅ `gh issue view`, `gh pr view` |
-| **Repository context** | ✅ `get_github_context` | ✅ `gh repo view` |
-| **Kanban boards** | ✅ `get_kanban_board`, `move_kanban_item` | Limited |
-| **Create issue** | ✅ `create_github_issue_with_entry` **NEW** | ✅ `gh issue create` |
-| **Close issue** | ✅ `close_github_issue_with_entry` **NEW** | ✅ `gh issue close` |
-| **Reopen/Update issue** | ❌ | ✅ `gh issue reopen/edit` |
-| **Comment on issue** | ❌ | ✅ `gh issue comment` |
-| **Create PR** | ❌ | ✅ `gh pr create` |
-| **Merge/close PR** | ❌ | ✅ `gh pr merge/close` |
-| **Milestones** | ❌ | ✅ `gh api` |
-| **Releases** | ❌ | ✅ `gh release create` |
-| **Project management** | ❌ | ✅ `gh project` |
+| Capability              | MCP Server                                  | Agent (gh CLI)                   |
+| ----------------------- | ------------------------------------------- | -------------------------------- |
+| **List issues/PRs**     | ✅ `get_github_issues`, `get_github_prs`    | ✅ `gh issue list`, `gh pr list` |
+| **Get details**         | ✅ `get_github_issue`, `get_github_pr`      | ✅ `gh issue view`, `gh pr view` |
+| **Repository context**  | ✅ `get_github_context`                     | ✅ `gh repo view`                |
+| **Kanban boards**       | ✅ `get_kanban_board`, `move_kanban_item`   | Limited                          |
+| **Create issue**        | ✅ `create_github_issue_with_entry` **NEW** | ✅ `gh issue create`             |
+| **Close issue**         | ✅ `close_github_issue_with_entry` **NEW**  | ✅ `gh issue close`              |
+| **Reopen/Update issue** | ❌                                          | ✅ `gh issue reopen/edit`        |
+| **Comment on issue**    | ❌                                          | ✅ `gh issue comment`            |
+| **Create PR**           | ❌                                          | ✅ `gh pr create`                |
+| **Merge/close PR**      | ❌                                          | ✅ `gh pr merge/close`           |
+| **Milestones**          | ❌                                          | ✅ `gh api`                      |
+| **Releases**            | ❌                                          | ✅ `gh release create`           |
+| **Project management**  | ❌                                          | ✅ `gh project`                  |
 
 #### Why This Design?
 
@@ -216,11 +225,13 @@ sudo apt install gh
 ```
 
 **Authentication:**
+
 ```bash
 gh auth login
 ```
 
 **Captured data:**
+
 - Issue numbers
 - Issue titles
 - Issue states (OPEN/CLOSED)
@@ -259,22 +270,25 @@ gh auth login
 Memory Journal automatically captures Pull Request context and allows linking entries to PRs.
 
 **Auto-detection:**
+
 - Detects current PR from your branch
 - Captures PR title, status, and metadata
 - Shows recent open PRs in context
 
 **Manual linking:**
+
 ```javascript
 create_entry({
   content: "Implemented code review feedback - refactored auth service",
   entry_type: "development_note",
   tags: ["code-review", "refactoring", "auth"],
-  pr_number: 456,  // Link to PR #456
-  pr_status: "open"
-})
+  pr_number: 456, // Link to PR #456
+  pr_status: "open",
+});
 ```
 
 **Captured PR data:**
+
 - PR number
 - PR title
 - PR state (draft/open/merged/closed)
@@ -316,10 +330,12 @@ create_entry({
 **Branch Name Auto-Detection:**
 
 If your branch is associated with a PR, it's automatically detected:
+
 - `feature/pr-123` → Links to PR #123
 - Any branch with open PR → Auto-detects and links
 
 **Smart Caching:**
+
 - Issues: 15 minute TTL
 - PRs: 5 minute TTL
 - Workflow runs: 5 minute TTL
@@ -334,11 +350,13 @@ If your branch is associated with a PR, it's automatically detected:
 Memory Journal automatically captures GitHub Actions workflow run status and includes it in the context bundle.
 
 **Auto-detection:**
+
 - Fetches recent workflow runs for current branch
 - Computes overall CI status (`passing`, `failing`, `pending`, `unknown`)
 - Includes last 5 workflow runs in context
 
 **Manual linking:**
+
 ```javascript
 create_entry({
   content: "Fixed flaky test - mocked external API calls",
@@ -346,11 +364,12 @@ create_entry({
   tags: ["testing", "ci", "flaky-tests"],
   workflow_run_id: 12345678,
   workflow_name: "CI Tests",
-  workflow_status: "completed"
-})
+  workflow_status: "completed",
+});
 ```
 
 **Captured workflow data:**
+
 - Run ID
 - Workflow name
 - Status (queued, in_progress, completed)
@@ -381,9 +400,11 @@ create_entry({
 ```
 
 **CI Status Values:**
+
 - `passing` - All recent workflow runs succeeded
 - `failing` - At least one recent workflow run failed
 - `pending` - Workflow runs are in progress or queued
+- `cancelled` - Latest workflow was cancelled
 - `unknown` - No recent workflow runs found
 
 ---
@@ -405,16 +426,19 @@ Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → S
 ```
 
 **Query Parameters:**
+
 - `branch` - Filter by branch name
 - `workflow` - Filter by workflow name
 - `limit` - Max workflow runs to consider (default: 15)
 
 **Example Request:**
+
 ```
 memory://graph/actions?branch=main&limit=10
 ```
 
 **Node Types:**
+
 - **Commits** (hexagon) - Git commits that triggered workflows
 - **Pull Requests** (stadium) - PRs associated with runs
 - **Workflow Runs** (rectangle) - With status icons (✅/❌/🔄)
@@ -423,12 +447,14 @@ memory://graph/actions?branch=main&limit=10
 - **Deployments** (stadium) - Successful deployment runs
 
 **Edge Types:**
+
 - `-->` triggers (commit → run, run → deployment)
 - `-->|failure|` run has failed job
 - `-.->|investigates|` entry investigates failure
 - `==>|fixes|` entry leads to fix commit
 
 **Color Coding:**
+
 - Commits: Light green (#E8F5E9)
 - Successful runs: Green (#C8E6C9)
 - Failed runs: Red (#FFCDD2)
@@ -445,6 +471,7 @@ See [Visualization Wiki](Visualization#the-memorygraphactions-resource) for comp
 **Returns:** JSON with recent workflow runs and CI status.
 
 **Query Parameters:**
+
 - `branch` - Filter by branch name
 - `workflow` - Filter by workflow name (case-insensitive)
 - `commit` - Filter by commit SHA
@@ -452,11 +479,13 @@ See [Visualization Wiki](Visualization#the-memorygraphactions-resource) for comp
 - `limit` - Max results (default: 10)
 
 **Example Request:**
+
 ```
 memory://actions/recent?branch=main&workflow=CI&limit=5
 ```
 
 **Example Response:**
+
 ```json
 {
   "repository": "owner/repo",
@@ -486,24 +515,27 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 **Example:** `memory://actions/workflows/CI/timeline`
 
 **Output:**
+
 ```markdown
 # Workflow Timeline: CI
 
 **Repository:** owner/repo  
 **CI Status:** passing  
-*15 events*
+_15 events_
 
 ---
 
 ## 2025-11-26
 
 ### ✅ Workflow Run - 10:00
+
 **Status:** completed (success)  
 **Branch:** main  
 **Commit:** abc1234  
-**Trigger:** push  
+**Trigger:** push
 
 ### 📝 Journal Entry #42 - 09:45
+
 **Type:** development_note  
 Fixed flaky test in CI pipeline...
 ```
@@ -515,6 +547,7 @@ Fixed flaky test in CI pipeline...
 **Example:** `memory://actions/branches/main/timeline`
 
 **Includes:**
+
 - Workflow runs filtered by branch
 - Journal entries with matching branch in project_context
 - PR events (created, merged, closed) if branch has associated PR
@@ -526,6 +559,7 @@ Fixed flaky test in CI pipeline...
 **Example:** `memory://actions/commits/abc1234def5678/timeline`
 
 **Includes:**
+
 - Workflow runs for the specific commit
 - Journal entries referencing the commit
 
@@ -540,11 +574,13 @@ Fixed flaky test in CI pipeline...
 Get comprehensive project context as JSON.
 
 **Usage:**
+
 ```
 /get-context-bundle include_git:true
 ```
 
 **Output:**
+
 ```json
 {
   "repo_name": "memory-journal-mcp",
@@ -574,6 +610,7 @@ Get comprehensive project context as JSON.
 ```
 
 **Use cases:**
+
 - Provide context to AI assistant
 - Start new chat with project state
 - Debugging with environment details
@@ -590,17 +627,18 @@ Git operations run asynchronously to prevent blocking:
 async def get_git_context() -> dict:
     """Capture Git context without blocking"""
     loop = asyncio.get_event_loop()
-    
+
     # Run in thread pool
     repo_name = await loop.run_in_executor(
         thread_pool,
         lambda: subprocess.run(['git', 'rev-parse', ...], ...)
     )
-    
+
     return context
 ```
 
 **Benefits:**
+
 - No UI freezing
 - Fast response times
 - Graceful failure
@@ -612,6 +650,7 @@ async def get_git_context() -> dict:
 ### Graceful Degradation
 
 **Not in Git repository:**
+
 ```python
 try:
     git_context = await get_git_context()
@@ -620,6 +659,7 @@ except Exception:
 ```
 
 **`gh` CLI not installed:**
+
 ```python
 try:
     issues = subprocess.run(['gh', 'issue', 'list'], ...)
@@ -635,15 +675,16 @@ except FileNotFoundError:
 
 ### Git Command Timing
 
-| Command | Typical Time |
-|---------|--------------|
-| `git rev-parse` (repo) | 5-10ms |
-| `git rev-parse` (branch) | 5-10ms |
-| `git log -1` (commit) | 10-20ms |
-| `gh issue list` | 100-500ms |
-| **Total** | **50-100ms** |
+| Command                  | Typical Time |
+| ------------------------ | ------------ |
+| `git rev-parse` (repo)   | 5-10ms       |
+| `git rev-parse` (branch) | 5-10ms       |
+| `git log -1` (commit)    | 10-20ms      |
+| `gh issue list`          | 100-500ms    |
+| **Total**                | **50-100ms** |
 
 **Impact on entry creation:**
+
 - Without auto_context: 5-10ms
 - With auto_context: 50-100ms
 
@@ -652,24 +693,27 @@ except FileNotFoundError:
 ### Optimization Tips
 
 **1. Disable for personal entries:**
+
 ```javascript
 create_entry({
   content: "Personal thought...",
   is_personal: true,
-  auto_context: false  // Skip Git
-})
+  auto_context: false, // Skip Git
+});
 ```
 
 **2. Batch entry creation:**
+
 - Git context is per-entry
 - Consider creating fewer, more detailed entries
 
 **3. Use `create_entry_minimal` for testing:**
+
 ```javascript
 create_entry_minimal({
-  content: "Test entry"
+  content: "Test entry",
   // No Git operations
-})
+});
 ```
 
 ---
@@ -685,14 +729,15 @@ create_entry({
   content: "Implemented relationship visualization with Mermaid diagrams",
   entry_type: "technical_achievement",
   tags: ["visualization", "mermaid", "feature"],
-  auto_context: true
-})
+  auto_context: true,
+});
 // Captures: branch = "feature/visualization"
 ```
 
 **Later, find all entries from that branch:**
+
 ```javascript
-search_entries({ query: "feature/visualization" })
+search_entries({ query: "feature/visualization" });
 ```
 
 ---
@@ -706,12 +751,13 @@ create_entry({
   content: "Fixed database locking by using single connection transactions",
   entry_type: "bug_fix",
   tags: ["database", "concurrency", "fix"],
-  auto_context: true
-})
+  auto_context: true,
+});
 // Captures: commit = "a3b5c7d, Fix database locking issues"
 ```
 
 **Later, find the code change:**
+
 ```bash
 git show a3b5c7d
 ```
@@ -721,11 +767,13 @@ git show a3b5c7d
 ### Sprint Retrospectives
 
 **Generate context bundle:**
+
 ```
 /get-context-bundle
 ```
 
 **Shows:**
+
 - What branch you were on during sprint
 - What commits were made
 - What issues were addressed
@@ -738,16 +786,19 @@ git show a3b5c7d
 ### Git Context Not Captured
 
 **Check:**
+
 - Are you in a Git repository?
 - Is Git installed and in PATH?
 - Do you have read access to `.git` directory?
 
 **Test:**
+
 ```bash
 git rev-parse --show-toplevel
 ```
 
 **Fix:**
+
 - Initialize Git: `git init`
 - Install Git if missing
 - Check file permissions
@@ -757,16 +808,19 @@ git rev-parse --show-toplevel
 ### GitHub Issues Not Showing
 
 **Check:**
+
 - Is `gh` CLI installed?
 - Are you authenticated?
 - Does repo have issues enabled?
 
 **Test:**
+
 ```bash
 gh issue list
 ```
 
 **Fix:**
+
 ```bash
 # Install gh CLI
 brew install gh  # macOS
@@ -781,11 +835,13 @@ gh auth login
 ### GitHub Pull Requests Not Showing (v2.0.0)
 
 **Check:**
+
 - Is `GITHUB_TOKEN` environment variable set?
 - Does repo have PRs enabled?
 - Are you on a branch with an open PR?
 
 **Test:**
+
 ```bash
 # Check token
 echo $GITHUB_TOKEN  # Linux/macOS
@@ -796,6 +852,7 @@ gh pr list
 ```
 
 **Fix:**
+
 ```bash
 # Set GITHUB_TOKEN
 export GITHUB_TOKEN="your_token_here"  # Linux/macOS
@@ -806,6 +863,7 @@ gh auth login
 ```
 
 **Token Scopes Required:**
+
 - `repo` - Access repositories
 - `read:org` - Read organization data (optional, for org repos)
 
@@ -814,10 +872,12 @@ gh auth login
 ### Slow Git Operations
 
 **Symptoms:**
+
 - Entry creation takes >1 second
 - UI feels sluggish
 
 **Solutions:**
+
 - Disable auto_context: `auto_context: false`
 - Use `create_entry_minimal` for testing
 - Check Git repository size (large repos are slower)
@@ -847,6 +907,7 @@ gh auth login
 ### Data Storage
 
 All Git context stored locally in SQLite:
+
 ```sql
 auto_context TEXT  -- JSON string in memory_journal table
 ```
@@ -875,6 +936,7 @@ get_entry_by_id({ entry_id: 42 })
 ```
 
 **Parse for analysis:**
+
 - Group entries by repository
 - Filter by branch
 - Track commits over time
@@ -886,13 +948,13 @@ get_entry_by_id({ entry_id: 42 })
 Search for entries from specific branches:
 
 ```javascript
-search_entries({ query: "feature/visualization" })
+search_entries({ query: "feature/visualization" });
 ```
 
 Search for entries from specific repos:
 
 ```javascript
-search_entries({ query: "memory-journal-mcp" })
+search_entries({ query: "memory-journal-mcp" });
 ```
 
 ---
@@ -900,27 +962,31 @@ search_entries({ query: "memory-journal-mcp" })
 ## Best Practices
 
 **1. Enable for project work:**
+
 ```javascript
 create_entry({
   content: "...",
   is_personal: false,
-  auto_context: true  // Project work
-})
+  auto_context: true, // Project work
+});
 ```
 
 **2. Disable for personal thoughts:**
+
 ```javascript
 create_entry({
   content: "...",
   is_personal: true,
-  auto_context: false  // Personal reflection
-})
+  auto_context: false, // Personal reflection
+});
 ```
 
 **3. Use context bundles for AI:**
+
 ```
 /get-context-bundle
 ```
+
 Then share with AI for better context.
 
 **4. Link entries to commits:**
@@ -929,5 +995,3 @@ Include commit hashes in entry content when relevant.
 ---
 
 **Next:** Explore [Semantic Search](Semantic-Search) or [Examples](Examples).
-
-

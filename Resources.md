@@ -47,8 +47,8 @@ Full behavioral guidance for the AI agent, identical to the initial system promp
 
 - `level` (optional): Detail level of instructions.
   - `essential` (~200 tokens): Core behavioral guidance only.
-  - `standard` (default, ~400 tokens): Includes GitHub integration patterns.
-  - `full` (~600 tokens): Complete reference including tool/resource lists.
+  - `standard` (~400 tokens): Includes GitHub integration patterns.
+  - `full` (default, ~600 tokens): Complete reference including tool/resource lists.
 
 **Example:**
 `memory://instructions?level=full`
@@ -250,6 +250,12 @@ These resources require parameters in the URI.
 
 - Combined timeline of PR events (commits, comments) and linked journal entries.
 - Example: `memory://prs/123/timeline`
+
+**Response Fields:**
+
+- `prMetadata`: Live PR metadata from GitHub API including title, state, draft status, mergedAt, closedAt, author, headBranch, and baseBranch.
+- `timelineNote`: Human-readable PR status (e.g., "PR #67 is merged (merged)").
+- `entries`: Journal entries linked to this PR.
 
 ### `memory://kanban/{project_number}`
 

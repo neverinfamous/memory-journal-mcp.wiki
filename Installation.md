@@ -174,7 +174,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 33 tools, 15 prompts, and 17 resources (11 static + 6 template).
+The server should start in ~2-3 seconds and show 33 tools, 15 prompts, and 18 resources (12 static + 6 template).
 
 ### Docker Configuration Options
 
@@ -399,11 +399,11 @@ The server should provide:
 
 - **33 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
-- **17 Resources** (11 static + 6 template):
-  - **Static** (11): memory://briefing, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
+- **18 Resources** (12 static + 6 template):
+  - **Static** (12): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
   - **Template** (6, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram
 
-**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 11 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
+**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 12 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
 
 ---
 
