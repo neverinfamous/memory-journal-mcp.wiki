@@ -5,6 +5,15 @@ All notable changes to Memory Journal MCP will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Docker Workflow Duplicate Builds** — Removed `push: tags: ['v*']` trigger that caused duplicate image sets when releasing versions
+  - Docker builds now only trigger via `workflow_run` after "Lint and Test" passes
+  - Version tags still applied based on `package.json` version
+  - Removed obsolete `preflight-check` job
+
 ## [4.2.0] - 2026-01-17
 
 ### Added
