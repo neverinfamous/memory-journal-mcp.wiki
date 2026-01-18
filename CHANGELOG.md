@@ -22,6 +22,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `activityTrend`: Period-over-period growth percentage
   - `causalMetrics`: Counts for `blocked_by`, `resolved`, `caused` relationships
 
+- **Significance Gradients** — Computed `importance` scores (0.0-1.0) for entries
+  - Formula weights: significance type (30%), relationship count (35%), causal relationships (20%), recency (15%)
+  - `get_entry_by_id` now returns `importance` field
+  - `memory://significant` resource sorts entries by importance (highest first)
+
 ### Fixed
 
 - **Docker Workflow Duplicate Builds** — Removed `push: tags: ['v*']` trigger that caused duplicate image sets when releasing versions
