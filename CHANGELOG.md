@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `typescript-eslint`: 8.53.0 → 8.54.0 (minor)
   - `zod`: 4.3.5 → 4.3.6 (patch)
 
+### Security
+
+- **CVE-2026-23950 (tar)** — Added npm override for `tar@^7.5.4` to fix HIGH severity vulnerability (Improper Handling of Unicode Encoding, CVSS 8.8)
+
 ## [4.3.0] - 2026-01-18
 
 ### Added
