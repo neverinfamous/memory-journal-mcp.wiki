@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Security
 
-- **CVE-2026-23950 (tar)** — Added npm override for `tar@^7.5.4` to fix HIGH severity vulnerability (Improper Handling of Unicode Encoding, CVSS 8.8)
+- **CVE-2026-23950 (tar)** — Manually patched npm's bundled `tar@7.5.3` → `7.5.4` in Dockerfile to fix HIGH severity vulnerability (Improper Handling of Unicode Encoding, CVSS 8.8). Also added npm override for project dependencies.
 
 ## [4.3.0] - 2026-01-18
 
