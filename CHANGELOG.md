@@ -10,12 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Dependency Updates**
-  - `@modelcontextprotocol/sdk`: 1.25.2 → 1.25.3 (patch)
-  - `@types/node`: 25.0.9 → 25.0.10 (patch)
-  - `cors`: 2.8.5 → 2.8.6 (patch)
-  - `globals`: 17.0.0 → 17.1.0 (minor)
-  - `typescript-eslint`: 8.53.0 → 8.54.0 (minor)
-  - `zod`: 4.3.5 → 4.3.6 (patch)
+  - `@modelcontextprotocol/sdk`: 1.25.3 → 1.26.0 (minor)
+  - `@types/node`: 25.0.10 → 25.2.0 (minor)
+  - `commander`: 14.0.2 → 14.0.3 (patch)
+  - `globals`: 17.1.0 → 17.3.0 (minor)
 
 ### Security
 
