@@ -5,7 +5,7 @@ All notable changes to Memory Journal MCP will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [4.3.1] - 2026-02-05
 
 ### Changed
 
@@ -15,9 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `commander`: 14.0.2 → 14.0.3 (patch)
   - `globals`: 17.1.0 → 17.3.0 (minor)
 
+### Fixed
+
+- **`get_cross_project_insights` Output Schema Validation** — Fixed empty result case returning incomplete object
+  - When no projects met minimum entry threshold, handler returned only `message` and `projects`
+  - Now returns all required fields: `project_count`, `total_entries`, `inactive_projects`, `time_distribution`
+  - Fixes MCP outputSchema validation error when tool returns empty results
+
 ### Security
 
-- **CVE-2026-23950 (tar)** — Manually patched npm's bundled `tar@7.5.3` → `7.5.4` in Dockerfile to fix HIGH severity vulnerability (Improper Handling of Unicode Encoding, CVSS 8.8). Also added npm override for project dependencies.
+- **CVE-2026-24515 (libexpat)** — Explicit libexpat install from Alpine edge fixes CRITICAL severity null pointer dereference vulnerability.
+- **CVE-2026-25210 (libexpat)** — Same patch fixes MEDIUM severity integer overflow information disclosure/data integrity issue.
+- **CVE-2026-23950 + CVE-2026-24842 (tar)** — Manually patched npm's bundled `tar` → `7.5.7` in Dockerfile to fix HIGH severity vulnerabilities (path traversal, CVSS 8.2). Also added npm override for project dependencies.
 
 ## [4.3.0] - 2026-01-18
 
