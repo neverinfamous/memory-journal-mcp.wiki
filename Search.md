@@ -25,23 +25,26 @@ Fast keyword-based search with result highlighting - **use this when you know th
 **Primary AI Use Case:** Find specific technical decisions, architecture choices, or implementation details by exact keywords.
 
 **Basic Usage (Finding Past Decisions):**
+
 ```javascript
 search_entries({
-  query: "PostgreSQL decision",  // Find that database architecture decision
-  limit: 10
-})
+  query: "PostgreSQL decision", // Find that database architecture decision
+  limit: 10,
+});
 ```
 
 **With filtering:**
+
 ```javascript
 search_entries({
   query: "lazy loading startup",
   limit: 5,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Output:**
+
 ```
 Found 3 entries:
 
@@ -57,6 +60,7 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 ### How It Works
 
 **SQLite FTS5:**
+
 - Full-text index on entry content
 - Automatic tokenization
 - Stop word filtering
@@ -64,33 +68,37 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 - Query term highlighting
 
 **Search Features:**
+
 - Boolean operators: `AND`, `OR`, `NOT`
 - Phrase search: `"exact phrase"`
 - Wildcards: `optim*` matches optimization, optimized, etc.
 
 **Examples:**
+
 ```javascript
 // Multiple terms (AND)
-search_entries({ query: "database performance" })
+search_entries({ query: "database performance" });
 
 // Exact phrase
-search_entries({ query: '"lazy loading"' })
+search_entries({ query: '"lazy loading"' });
 
 // Wildcard
-search_entries({ query: "optim*" })
+search_entries({ query: "optim*" });
 
 // Boolean
-search_entries({ query: "performance AND (optimization OR tuning)" })
+search_entries({ query: "performance AND (optimization OR tuning)" });
 ```
 
 ### Best Practices
 
 **Good queries:**
+
 - ✅ `"performance optimization"` - Specific
 - ✅ `lazy loading startup` - Multiple keywords
 - ✅ `bug fix database` - Related terms
 
 **Poor queries:**
+
 - ❌ `the` - Stop word
 - ❌ `a` - Too common
 - ❌ Single letter searches
@@ -104,25 +112,28 @@ search_entries({ query: "performance AND (optimization OR tuning)" })
 Filter entries by date with additional criteria.
 
 **Basic Usage:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
-  end_date: "2025-10-31"
-})
+  end_date: "2025-10-31",
+});
 ```
 
 **With filters:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
   tags: ["performance", "optimization"],
   entry_type: "technical_achievement",
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Output:**
+
 ```
 📅 Found 5 entries between 2025-10-01 and 2025-10-31:
 
@@ -136,30 +147,33 @@ Researching lazy initialization patterns...
 ### Use Cases
 
 **Sprint reviews:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-14",
-  tags: ["sprint-15"]
-})
+  tags: ["sprint-15"],
+});
 ```
 
 **Monthly summaries:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Milestone tracking:**
+
 ```javascript
 search_by_date_range({
   start_date: "2025-01-01",
   end_date: "2025-12-31",
-  entry_type: "milestone"
-})
+  entry_type: "milestone",
+});
 ```
 
 ---
@@ -173,24 +187,27 @@ Find conceptually similar entries using ML embeddings.
 **Included by default in v3.0.0!** No additional installation required - uses @xenova/transformers in pure JavaScript.
 
 **Basic Usage:**
+
 ```javascript
 semantic_search({
   query: "improving application startup time",
-  limit: 5
-})
+  limit: 5,
+});
 ```
 
 **With threshold:**
+
 ```javascript
 semantic_search({
   query: "performance optimization strategies",
   limit: 3,
   similarity_threshold: 0.5,
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Output:**
+
 ```
 🔍 Semantic Search Results for: 'improving application startup time'
 Found 3 semantically similar entries:
@@ -207,17 +224,20 @@ Content: Researching lazy initialization patterns...
 ### How It Works
 
 **Vector Embeddings:**
+
 - Model: `all-MiniLM-L6-v2` (via @xenova/transformers)
 - Dimensions: 384
 - Storage: SQLite BLOB + vectra index
 - Similarity: Cosine similarity
 
 **First Use:**
+
 - Loads model (~100MB download)
 - Takes ~5 seconds first time
 - Subsequent searches: <1 second
 
 **Similarity Scores:**
+
 - 1.0 = Identical
 - 0.7+ = Very similar
 - 0.5-0.7 = Moderately similar
@@ -227,41 +247,44 @@ Content: Researching lazy initialization patterns...
 ### Use Cases
 
 **Concept-based search:**
+
 ```javascript
 // Find entries about performance even if they don't use that word
 semantic_search({
-  query: "making things faster and more efficient"
-})
+  query: "making things faster and more efficient",
+});
 ```
 
 **Find related work:**
+
 ```javascript
 // Find similar implementations
 semantic_search({
-  query: "lazy loading pattern for improving startup performance"
-})
+  query: "lazy loading pattern for improving startup performance",
+});
 ```
 
 **Discover connections:**
+
 ```javascript
 // Find entries you might have forgotten about
 semantic_search({
-  query: "debugging concurrent database access issues"
-})
+  query: "debugging concurrent database access issues",
+});
 ```
 
 ---
 
 ## Search Comparison
 
-| Feature | Full-Text | Date Range | Semantic |
-|---------|-----------|------------|----------|
-| **Speed** | Fast | Fast | Medium |
-| **Precision** | High | High | Variable |
-| **Use Case** | Keywords | Time-based | Concepts |
-| **Highlighting** | Yes | No | No |
-| **Dependencies** | None | None | Optional ML |
-| **Filters** | Personal | All filters | Personal |
+| Feature          | Full-Text | Date Range  | Semantic    |
+| ---------------- | --------- | ----------- | ----------- |
+| **Speed**        | Fast      | Fast        | Medium      |
+| **Precision**    | High      | High        | Variable    |
+| **Use Case**     | Keywords  | Time-based  | Concepts    |
+| **Highlighting** | Yes       | No          | No          |
+| **Dependencies** | None      | None        | Optional ML |
+| **Filters**      | Personal  | All filters | Personal    |
 
 ---
 
@@ -271,20 +294,20 @@ semantic_search({
 
 ```javascript
 // 1. Try keywords first
-search_entries({ query: "performance optimization" })
+search_entries({ query: "performance optimization" });
 
 // 2. If too many results, add filters
 search_entries({
   query: "performance optimization",
-  is_personal: false
-})
+  is_personal: false,
+});
 
 // 3. If still too many, use date range
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  tags: ["performance"]
-})
+  tags: ["performance"],
+});
 ```
 
 ### Strategy 2: Use Semantic for Discovery
@@ -293,8 +316,8 @@ search_by_date_range({
 // When you're not sure of exact keywords
 semantic_search({
   query: "strategies for reducing initialization overhead",
-  limit: 10
-})
+  limit: 10,
+});
 
 // Then use full-text on specific entries found
 ```
@@ -305,14 +328,14 @@ semantic_search({
 // 1. Date range to narrow down
 const oct_entries = search_by_date_range({
   start_date: "2025-10-01",
-  end_date: "2025-10-31"
-})
+  end_date: "2025-10-31",
+});
 
 // 2. Full-text within that period
-search_entries({ query: "performance" })
+search_entries({ query: "performance" });
 
 // 3. Semantic to find related concepts
-semantic_search({ query: "optimization techniques" })
+semantic_search({ query: "optimization techniques" });
 ```
 
 ---
@@ -323,39 +346,39 @@ semantic_search({ query: "optimization techniques" })
 
 ```javascript
 // AND (both terms required)
-search_entries({ query: "performance AND optimization" })
+search_entries({ query: "performance AND optimization" });
 
 // OR (either term)
-search_entries({ query: "bug OR issue" })
+search_entries({ query: "bug OR issue" });
 
 // NOT (exclude term)
-search_entries({ query: "performance NOT testing" })
+search_entries({ query: "performance NOT testing" });
 
 // Combination
 search_entries({
-  query: "(lazy OR eager) AND loading NOT testing"
-})
+  query: "(lazy OR eager) AND loading NOT testing",
+});
 ```
 
 ### Phrase Search
 
 ```javascript
 // Exact phrase
-search_entries({ query: '"lazy loading"' })
+search_entries({ query: '"lazy loading"' });
 
 // Multiple phrases
-search_entries({ query: '"lazy loading" OR "eager initialization"' })
+search_entries({ query: '"lazy loading" OR "eager initialization"' });
 ```
 
 ### Wildcard Search
 
 ```javascript
 // Prefix wildcard
-search_entries({ query: "optim*" })
+search_entries({ query: "optim*" });
 // Matches: optimize, optimization, optimized, optimal
 
 // Multiple wildcards
-search_entries({ query: "perform* optim*" })
+search_entries({ query: "perform* optim*" });
 ```
 
 ---
@@ -365,36 +388,42 @@ search_entries({ query: "perform* optim*" })
 ### Improve Full-Text Results
 
 **Use specific terms:**
+
 - ✅ "lazy loading pattern"
 - ❌ "loading"
 
 **Multiple keywords:**
+
 - ✅ "database connection pool leak"
 - ❌ "problem"
 
 **Use tags:**
+
 ```javascript
 // More effective than text search for categorization
-search_entries({ query: "optimization", is_personal: false })
+search_entries({ query: "optimization", is_personal: false });
 ```
 
 ### Improve Semantic Results
 
 **Be descriptive:**
+
 - ✅ "techniques for reducing application startup latency"
 - ❌ "faster startup"
 
 **Use context:**
+
 - ✅ "debugging concurrent database locking in multi-threaded Python applications"
 - ❌ "database locks"
 
 **Adjust threshold:**
+
 ```javascript
 // Strict (high quality, fewer results)
-semantic_search({ query: "...", similarity_threshold: 0.6 })
+semantic_search({ query: "...", similarity_threshold: 0.6 });
 
 // Loose (more results, lower quality)
-semantic_search({ query: "...", similarity_threshold: 0.2 })
+semantic_search({ query: "...", similarity_threshold: 0.2 });
 ```
 
 ---
@@ -404,6 +433,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 })
 ### No Results
 
 **Check:**
+
 - Spelling of search terms
 - Try broader terms
 - Remove filters
@@ -411,6 +441,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 })
 - Verify entries exist
 
 **Solutions:**
+
 - Use wildcards: `optim*`
 - Try semantic search
 - Browse with `get_recent_entries`
@@ -418,6 +449,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 })
 ### Too Many Results
 
 **Solutions:**
+
 - Add more specific keywords
 - Use filters (`is_personal`, `entry_type`)
 - Use date range
@@ -426,6 +458,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 })
 ### Semantic Search Not Working
 
 **Check:**
+
 - Dependencies installed
 - Server restarted after install
 - Check logs for errors
@@ -438,15 +471,18 @@ semantic_search({ query: "...", similarity_threshold: 0.2 })
 ### Search Speed
 
 **Full-Text (FTS5):**
+
 - Small DB (<1000 entries): <10ms
 - Medium DB (1000-10000): <50ms
 - Large DB (>10000): <200ms
 
 **Date Range:**
+
 - Fast (indexed by timestamp)
 - <10ms for most queries
 
 **Semantic:**
+
 - First search: 15s (model load)
 - Subsequent: 50-200ms
 - Depends on index size
@@ -470,6 +506,7 @@ In addition to the built-in search tools, you can use the **[Adamic AI Search](h
 - **Real-World Examples:** Find usage patterns and best practices
 
 **Use AI Search for:**
+
 - Finding tools across multiple MCP servers
 - Discovering related functionality in other servers
 - Cross-referencing documentation
@@ -478,4 +515,3 @@ In addition to the built-in search tools, you can use the **[Adamic AI Search](h
 ---
 
 **Next:** Explore [Examples](Examples) or learn about [Tools](Tools).
-

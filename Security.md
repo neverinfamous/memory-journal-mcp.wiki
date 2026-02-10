@@ -9,6 +9,7 @@ Security features and best practices for Memory Journal MCP Server.
 ## Security Model
 
 Memory Journal is **local-first**:
+
 - All data stored locally in SQLite
 - No external API calls
 - No telemetry or analytics
@@ -21,11 +22,12 @@ Memory Journal is **local-first**:
 ### Content Size Limits
 
 ```typescript
-const MAX_CONTENT_SIZE = 50 * 1024;  // 50KB per entry
-const MAX_TAG_LENGTH = 100;          // 100 characters per tag
+const MAX_CONTENT_SIZE = 50 * 1024; // 50KB per entry
+const MAX_TAG_LENGTH = 100; // 100 characters per tag
 ```
 
 **Why limits:**
+
 - Prevent resource exhaustion
 - Ensure reasonable performance
 - Protect database integrity
@@ -36,16 +38,14 @@ const MAX_TAG_LENGTH = 100;          // 100 characters per tag
 
 ```typescript
 // Safe - parameterized query
-db.run(
-  'INSERT INTO memory_journal (content) VALUES (?)',
-  [userContent]
-);
+db.run("INSERT INTO memory_journal (content) VALUES (?)", [userContent]);
 
 // NEVER do this (vulnerable to SQL injection)
-db.run(`INSERT INTO memory_journal (content) VALUES ('${userContent}')`);  // DON'T!
+db.run(`INSERT INTO memory_journal (content) VALUES ('${userContent}')`); // DON'T!
 ```
 
 **Benefits:**
+
 - SQL injection impossible
 - Safe handling of quotes and special characters
 - Database-level validation
@@ -66,6 +66,7 @@ USER appuser
 ```
 
 **Benefits:**
+
 - Container cannot modify host system
 - Reduced attack surface
 - Follows least privilege principle
@@ -76,7 +77,8 @@ USER appuser
 FROM node:24-alpine
 ```
 
-**Alpine Linux benefits:****
+**Alpine Linux benefits:\*\***
+
 - Small attack surface (~5MB base)
 - Security-focused distribution
 - Fewer vulnerabilities
@@ -88,10 +90,13 @@ FROM node:24-alpine
 {
   "command": "docker",
   "args": [
-    "run", "--rm", "-i",
+    "run",
+    "--rm",
+    "-i",
     // NO --privileged flag
     // NO --cap-add flags
-    "-v", "./data:/app/data",
+    "-v",
+    "./data:/app/data",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
@@ -102,13 +107,15 @@ FROM node:24-alpine
 ```json
 {
   "args": [
-    "-v", "./data:/app/data:rw",  // Only data directory
+    "-v",
+    "./data:/app/data:rw" // Only data directory
     // NOT: "-v", "/:/host" - would expose entire host
   ]
 }
 ```
 
 **Best practices:**
+
 - Mount only necessary directories
 - Use read-only mounts where possible
 - Avoid mounting sensitive host directories
@@ -120,6 +127,7 @@ FROM node:24-alpine
 ### SHA-Pinned Images
 
 **Recommended (highest security):**
+
 ```bash
 # Use SHA-256 digest for immutable reference
 docker pull writenotenow/memory-journal-mcp@sha256:abc123...
@@ -129,12 +137,14 @@ docker pull writenotenow/memory-journal-mcp@sha256:abc123...
 ```
 
 **Benefits:**
+
 - Immutable image reference
 - Protection against tag hijacking
 - Reproducible deployments
 - Supply chain verification
 
 **Tag-based (convenience):**
+
 ```bash
 docker pull writenotenow/memory-journal-mcp:latest
 ```
@@ -151,6 +161,7 @@ PRAGMA synchronous = NORMAL;    -- Balance safety/speed
 ```
 
 **Benefits:**
+
 - Crash recovery
 - Data integrity
 - Concurrent access safety
@@ -162,6 +173,7 @@ FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 ```
 
 **Benefits:**
+
 - Referential integrity
 - Automatic cleanup
 - Prevents orphaned records
@@ -169,18 +181,19 @@ FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 ### Transaction Safety
 
 ```typescript
-db.run('BEGIN TRANSACTION');
+db.run("BEGIN TRANSACTION");
 try {
-  db.run('INSERT ...');
-  db.run('UPDATE ...');
-  db.run('COMMIT');
+  db.run("INSERT ...");
+  db.run("UPDATE ...");
+  db.run("COMMIT");
 } catch (error) {
-  db.run('ROLLBACK');
+  db.run("ROLLBACK");
   throw error;
 }
 ```
 
 **Benefits:**
+
 - ACID compliance
 - Data consistency
 - Error recovery
@@ -192,37 +205,43 @@ try {
 ### Local-Only Storage
 
 **No network access:**
+
 - No cloud storage
 - No API calls (except Git/GitHub CLI)
 - No user tracking
 - No analytics
 
 **Data location:**
+
 - npm: `~/.memory-journal/memory_journal.db`
 - Docker: `./data/memory_journal.db` (volume mount)
 
 ### Git/GitHub Integration
 
 **Optional and transparent:**
+
 ```javascript
 create_entry({
   content: "...",
-  auto_context: false  // Disable Git integration
-})
+  auto_context: false, // Disable Git integration
+});
 ```
 
 **Git operations:**
+
 - Read-only (no commits)
 - Local repository info only
 - Optional GitHub CLI (user-controlled)
 
 **Data captured:**
+
 - Repository name and path
 - Current branch
 - Latest commit
 - GitHub issues (if `gh` CLI installed)
 
 **Not captured:**
+
 - File contents
 - Uncommitted changes
 - Remote repository data
@@ -236,20 +255,22 @@ create_entry({
 
 ```javascript
 // Soft delete (default)
-delete_entry({ entry_id: 42, permanent: false })
+delete_entry({ entry_id: 42, permanent: false });
 // Sets deleted_at timestamp, entry remains in DB
 
 // Permanent delete (explicit)
-delete_entry({ entry_id: 42, permanent: true })
+delete_entry({ entry_id: 42, permanent: true });
 // Removes from database completely
 ```
 
 **Benefits:**
+
 - Accidental deletion recovery
 - Audit trail
 - No data loss
 
 **Soft-deleted entries:**
+
 - Excluded from searches
 - Not visible in lists
 - Still in database (for recovery)
@@ -261,6 +282,7 @@ delete_entry({ entry_id: 42, permanent: true })
 ### MCP Client Authentication
 
 Security handled by MCP client:
+
 - Cursor IDE: Desktop app security
 - Claude Desktop: Desktop app security
 - User controls which servers run
@@ -268,12 +290,14 @@ Security handled by MCP client:
 ### File System Permissions
 
 **npm installation:**
+
 ```bash
 # Database created with user permissions
 chmod 600 ~/.memory-journal/memory_journal.db
 ```
 
 **Docker installation:**
+
 ```bash
 # Volume mount with appropriate permissions
 mkdir -m 755 data
@@ -286,10 +310,12 @@ mkdir -m 755 data
 ### Environment Variables
 
 **Docker environment variables:**
+
 ```json
 {
   "args": [
-    "-e", "DB_PATH=/app/data/custom.db",
+    "-e",
+    "DB_PATH=/app/data/custom.db"
     // NO sensitive data in env vars
     // NO API keys
     // NO credentials
@@ -300,6 +326,7 @@ mkdir -m 755 data
 ### Secrets Management
 
 **No secrets required:**
+
 - No API keys
 - No passwords
 - No tokens
@@ -312,12 +339,14 @@ mkdir -m 755 data
 ### For Users
 
 **1. Regular backups:**
+
 ```bash
 # Backup database
 cp ./data/memory_journal.db ./backups/journal-$(date +%Y%m%d).db
 ```
 
 **2. Docker image verification:**
+
 ```bash
 # Verify SHA digest
 docker images --digests | grep memory-journal
@@ -327,17 +356,21 @@ docker pull writenotenow/memory-journal-mcp@sha256:...
 ```
 
 **3. Limit Docker access:**
+
 ```json
 {
   "args": [
-    "-v", "./data:/app/data",  // Only mount data dir
-    "--read-only",              // Read-only root filesystem
-    "--tmpfs", "/tmp"           // Writable tmp
+    "-v",
+    "./data:/app/data", // Only mount data dir
+    "--read-only", // Read-only root filesystem
+    "--tmpfs",
+    "/tmp" // Writable tmp
   ]
 }
 ```
 
 **4. Review logs:**
+
 ```bash
 # Check for errors
 docker logs <container_id>
@@ -348,6 +381,7 @@ docker logs <container_id>
 ### For Developers
 
 **1. Input validation:**
+
 ```typescript
 if (content.length > MAX_CONTENT_SIZE) {
   throw new Error(`Content too large: ${content.length} > ${MAX_CONTENT_SIZE}`);
@@ -355,23 +389,26 @@ if (content.length > MAX_CONTENT_SIZE) {
 ```
 
 **2. Parameterized queries:**
+
 ```typescript
 // Always use ? placeholders
-db.run('SELECT * FROM memory_journal WHERE id = ?', [entryId]);
+db.run("SELECT * FROM memory_journal WHERE id = ?", [entryId]);
 ```
 
 **3. Error handling:**
+
 ```typescript
 try {
   // Operation
 } catch (error) {
   // Log, don't expose internals to user
-  logger.error('Internal error', { error });
-  return { error: 'Operation failed' };
+  logger.error("Internal error", { error });
+  return { error: "Operation failed" };
 }
 ```
 
 **4. Least privilege:**
+
 ```typescript
 // Don't request unnecessary permissions
 // Don't access unnecessary files
@@ -393,6 +430,7 @@ try {
    - Suggested fix (if any)
 
 **We will:**
+
 - Acknowledge within 48 hours
 - Provide fix timeline
 - Credit you (if desired)
@@ -422,6 +460,7 @@ try {
 ### In Scope
 
 **Protected against:**
+
 - SQL injection
 - Resource exhaustion (size limits)
 - Accidental data loss (soft delete)
@@ -431,12 +470,14 @@ try {
 ### Out of Scope
 
 **Not protected against:**
+
 - Malicious MCP client
 - Compromised host system
 - Physical access to database file
 - User deleting database file
 
 **Why:**
+
 - Local-first design trusts the host
 - User has full control
 - Desktop application security model
@@ -448,6 +489,7 @@ try {
 ### Data Protection
 
 **GDPR-friendly:**
+
 - No data collection
 - No data transmission
 - Local storage only
@@ -455,6 +497,7 @@ try {
 - Easy data export/deletion
 
 **No PII collection:**
+
 - No names
 - No email addresses
 - No tracking
@@ -467,12 +510,14 @@ try {
 ### Staying Secure
 
 **npm:**
+
 ```bash
 # Update to latest version
 npm install -g memory-journal-mcp@latest
 ```
 
 **Docker:**
+
 ```bash
 # Pull latest image
 docker pull writenotenow/memory-journal-mcp:latest
@@ -482,6 +527,7 @@ docker pull writenotenow/memory-journal-mcp@sha256:...
 ```
 
 **Monitor:**
+
 - GitHub releases
 - Docker Hub updates
 - Security advisories
@@ -489,5 +535,3 @@ docker pull writenotenow/memory-journal-mcp@sha256:...
 ---
 
 **Next:** Check [Architecture](Architecture) or [Performance](Performance).
-
-

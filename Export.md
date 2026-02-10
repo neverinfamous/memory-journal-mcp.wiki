@@ -7,6 +7,7 @@ Export project context and development history in JSON or Markdown formats for a
 ## Overview
 
 The `export_entries` tool lets you export project context for:
+
 - Backups
 - Reports
 - Sharing
@@ -14,6 +15,7 @@ The `export_entries` tool lets you export project context for:
 - Migration
 
 **Formats:**
+
 - JSON (structured data)
 - Markdown (human-readable)
 
@@ -25,11 +27,12 @@ The `export_entries` tool lets you export project context for:
 
 ```javascript
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 **Output:**
+
 ```json
 [
   {
@@ -56,11 +59,12 @@ export_entries({
 
 ```javascript
 export_entries({
-  format: "markdown"
-})
+  format: "markdown",
+});
 ```
 
 **Output:**
+
 ```markdown
 # Memory Journal Export
 
@@ -74,11 +78,12 @@ Total Entries: 54
 **Type:** technical_achievement  
 **Personal:** False  
 **Tags:** performance, optimization, ml  
-**Significance:** technical_breakthrough  
+**Significance:** technical_breakthrough
 
 Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!
 
 **Context:**
+
 - Repository: memory-journal-mcp
 - Branch: main
 - Commit: 5ee4651 - Add relationship visualization
@@ -100,11 +105,12 @@ Implemented lazy loading for ML dependencies - startup time improved from 14s to
 export_entries({
   format: "markdown",
   start_date: "2025-10-01",
-  end_date: "2025-10-31"
-})
+  end_date: "2025-10-31",
+});
 ```
 
 **Use cases:**
+
 - Monthly reports
 - Sprint summaries
 - Quarterly reviews
@@ -116,11 +122,12 @@ export_entries({
 ```javascript
 export_entries({
   format: "json",
-  tags: ["performance", "optimization"]
-})
+  tags: ["performance", "optimization"],
+});
 ```
 
 **Use cases:**
+
 - Topic-specific exports
 - Project documentation
 - Feature tracking
@@ -132,11 +139,12 @@ export_entries({
 ```javascript
 export_entries({
   format: "markdown",
-  entry_types: ["technical_achievement", "milestone"]
-})
+  entry_types: ["technical_achievement", "milestone"],
+});
 ```
 
 **Use cases:**
+
 - Achievement reports
 - Performance reviews
 - Portfolio building
@@ -151,11 +159,12 @@ export_entries({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
   tags: ["sprint-15"],
-  entry_types: ["technical_achievement", "milestone"]
-})
+  entry_types: ["technical_achievement", "milestone"],
+});
 ```
 
 **Use cases:**
+
 - Sprint retrospectives
 - Filtered reports
 - Specific project documentation
@@ -167,6 +176,7 @@ export_entries({
 ### JSON Format
 
 **Structure:**
+
 ```json
 [
   {
@@ -183,12 +193,14 @@ export_entries({
 ```
 
 **Benefits:**
+
 - Machine-readable
 - Structured data
 - Easy to parse
 - Import to other tools
 
 **Use cases:**
+
 - Data migration
 - Programmatic analysis
 - Integration with other tools
@@ -199,6 +211,7 @@ export_entries({
 ### Markdown Format
 
 **Structure:**
+
 ```markdown
 # Memory Journal Export
 
@@ -217,6 +230,7 @@ Total Entries: N
 CONTENT
 
 **Context:**
+
 - Repository: repo_name
 - Branch: branch_name
 - Commit: hash - message
@@ -225,12 +239,14 @@ CONTENT
 ```
 
 **Benefits:**
+
 - Human-readable
 - Beautiful formatting
 - Easy to share
 - Works in documentation
 
 **Use cases:**
+
 - Reports
 - Documentation
 - Sharing with team
@@ -248,8 +264,8 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 **Save to file and share with team.**
@@ -263,8 +279,8 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-14",
-  tags: ["sprint-15"]
-})
+  tags: ["sprint-15"],
+});
 ```
 
 **Include in retrospective document.**
@@ -277,8 +293,8 @@ export_entries({
 export_entries({
   format: "markdown",
   entry_types: ["technical_achievement", "milestone"],
-  tags: ["significant"]
-})
+  tags: ["significant"],
+});
 ```
 
 **Use for performance reviews or portfolio.**
@@ -289,8 +305,8 @@ export_entries({
 
 ```javascript
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 **Save as `journal-backup-2025-10-04.json`**
@@ -301,8 +317,8 @@ export_entries({
 
 ```javascript
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 **Parse JSON and import to target system.**
@@ -321,18 +337,20 @@ export_entries({
 ### Save to File
 
 **Manually:**
+
 1. Run export tool
 2. Copy output
 3. Create file (e.g., `export.md`)
 4. Paste and save
 
 **Script (future enhancement):**
+
 ```javascript
 // Planned feature
 export_entries({
   format: "markdown",
-  output_file: "./exports/journal-2025-10.md"
-})
+  output_file: "./exports/journal-2025-10.md",
+});
 ```
 
 ---
@@ -346,7 +364,7 @@ interface JournalEntry {
   id: number;
   entry_type: string;
   content: string;
-  timestamp: string;  // ISO 8601
+  timestamp: string; // ISO 8601
   is_personal: boolean;
   tags: string[];
   significance_type: string | null;
@@ -384,11 +402,12 @@ Planned import functionality:
 // Future feature
 import_entries({
   source: "./exports/backup.json",
-  merge_strategy: "skip_duplicates"
-})
+  merge_strategy: "skip_duplicates",
+});
 ```
 
 **Merge strategies:**
+
 - `skip_duplicates` - Skip existing IDs
 - `update_existing` - Update if ID exists
 - `create_new` - Always create new entries
@@ -403,8 +422,8 @@ import_entries({
 export_entries({
   format: "markdown",
   tags: ["memory-journal-mcp"],
-  entry_types: ["development_note", "technical_achievement", "milestone"]
-})
+  entry_types: ["development_note", "technical_achievement", "milestone"],
+});
 ```
 
 **Use in `CHANGELOG.md` or project wiki.**
@@ -418,8 +437,8 @@ export_entries({
   format: "markdown",
   is_personal: true,
   start_date: "2025-01-01",
-  end_date: "2025-12-31"
-})
+  end_date: "2025-12-31",
+});
 ```
 
 **Annual reflection and growth tracking.**
@@ -432,8 +451,8 @@ export_entries({
 export_entries({
   format: "markdown",
   tags: ["visualization", "mermaid"],
-  start_date: "2025-09-01"
-})
+  start_date: "2025-09-01",
+});
 ```
 
 **Document entire feature development timeline.**
@@ -445,10 +464,11 @@ export_entries({
 ### Regular Backups
 
 **Weekly backup:**
+
 ```javascript
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 Save as: `journal-backup-YYYY-MM-DD.json`
@@ -458,13 +478,14 @@ Save as: `journal-backup-YYYY-MM-DD.json`
 ### Monthly Reports
 
 **End of month:**
+
 ```javascript
 export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  is_personal: false
-})
+  is_personal: false,
+});
 ```
 
 Share with team or save for records.
@@ -474,13 +495,14 @@ Share with team or save for records.
 ### Quarterly Reviews
 
 **Every 3 months:**
+
 ```javascript
 export_entries({
   format: "markdown",
   start_date: "2025-07-01",
   end_date: "2025-09-30",
-  entry_types: ["milestone", "technical_achievement"]
-})
+  entry_types: ["milestone", "technical_achievement"],
+});
 ```
 
 Use for performance reviews.
@@ -491,20 +513,21 @@ Use for performance reviews.
 
 ### Export Speed
 
-| Entries | Format | Time |
-|---------|--------|------|
-| 100 | JSON | <100ms |
-| 100 | Markdown | <200ms |
-| 1,000 | JSON | <500ms |
-| 1,000 | Markdown | <1s |
-| 10,000 | JSON | <2s |
-| 10,000 | Markdown | <5s |
+| Entries | Format   | Time   |
+| ------- | -------- | ------ |
+| 100     | JSON     | <100ms |
+| 100     | Markdown | <200ms |
+| 1,000   | JSON     | <500ms |
+| 1,000   | Markdown | <1s    |
+| 10,000  | JSON     | <2s    |
+| 10,000  | Markdown | <5s    |
 
 ---
 
 ### Large Exports
 
 **For >1000 entries:**
+
 - Use filters (date range, tags)
 - Export in batches
 - Use JSON (faster than Markdown)
@@ -518,13 +541,14 @@ Use for performance reviews.
 **Problem:** Output is overwhelming.
 
 **Solution:**
+
 ```javascript
 // Add filters
 export_entries({
   format: "markdown",
-  start_date: "2025-10-01",  // Limit time range
-  tags: ["specific-project"]   // Limit scope
-})
+  start_date: "2025-10-01", // Limit time range
+  tags: ["specific-project"], // Limit scope
+});
 ```
 
 ---
@@ -532,16 +556,18 @@ export_entries({
 ### Missing Entries
 
 **Check:**
+
 - Date range is correct
 - Tags are spelled correctly
 - Entries aren't soft-deleted
 
 **Solution:**
+
 ```javascript
 // Remove filters to see all
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 ---
@@ -549,10 +575,12 @@ export_entries({
 ### Formatting Issues
 
 **JSON:**
+
 - Valid JSON output
 - Can validate with `jq` or JSON validator
 
 **Markdown:**
+
 - Standard Markdown syntax
 - Renders in GitHub, Obsidian, etc.
 
@@ -566,8 +594,8 @@ export_entries({
 export_entries({
   format: "markdown",
   tags: ["memory-journal-mcp"],
-  start_date: "2025-10-01"
-})
+  start_date: "2025-10-01",
+});
 ```
 
 Copy to wiki page for project documentation.
@@ -580,8 +608,8 @@ Copy to wiki page for project documentation.
 export_entries({
   format: "markdown",
   entry_types: ["technical_achievement"],
-  tags: ["optimization", "performance"]
-})
+  tags: ["optimization", "performance"],
+});
 ```
 
 Edit and publish as blog post.
@@ -592,8 +620,8 @@ Edit and publish as blog post.
 
 ```javascript
 export_entries({
-  format: "markdown"
-})
+  format: "markdown",
+});
 ```
 
 Import into note-taking tool.
@@ -604,8 +632,8 @@ Import into note-taking tool.
 
 ```javascript
 export_entries({
-  format: "json"
-})
+  format: "json",
+});
 ```
 
 Parse with Python/JavaScript for analysis:
@@ -628,18 +656,21 @@ print(df['entry_type'].value_counts())
 Planned features:
 
 1. **Direct file output**
+
    ```javascript
-   export_entries({ output_file: "./export.md" })
+   export_entries({ output_file: "./export.md" });
    ```
 
 2. **Import functionality**
+
    ```javascript
-   import_entries({ source: "./backup.json" })
+   import_entries({ source: "./backup.json" });
    ```
 
 3. **Custom templates**
+
    ```javascript
-   export_entries({ template: "sprint-retro" })
+   export_entries({ template: "sprint-retro" });
    ```
 
 4. **Multiple formats**
@@ -654,5 +685,3 @@ Planned features:
 ---
 
 **Next:** Check [Examples](Examples) or [Tools Reference](Tools).
-
-

@@ -1,6 +1,6 @@
 # Team Collaboration via Git
 
-*Added in v2.0.0*
+_Added in v2.0.0_
 
 ## Overview
 
@@ -66,15 +66,17 @@ Use the `create_entry` tool with `share_with_team: true`:
 
 ```javascript
 create_entry({
-  content: "Implemented new authentication flow using JWT tokens with refresh rotation. Decision: 15-minute access tokens, 7-day refresh tokens.",
+  content:
+    "Implemented new authentication flow using JWT tokens with refresh rotation. Decision: 15-minute access tokens, 7-day refresh tokens.",
   entry_type: "technical_decision",
   tags: ["authentication", "security", "architecture"],
-  share_with_team: true,  // ← Share with team
-  project_number: 1
-})
+  share_with_team: true, // ← Share with team
+  project_number: 1,
+});
 ```
 
 **Result:**
+
 ```
 ✅ Created journal entry #42
 Type: technical_decision
@@ -89,14 +91,16 @@ Simply omit `share_with_team` or set it to `false` (default):
 
 ```javascript
 create_entry({
-  content: "Feeling uncertain about the approach, need to discuss with senior dev tomorrow.",
+  content:
+    "Feeling uncertain about the approach, need to discuss with senior dev tomorrow.",
   entry_type: "personal_reflection",
   tags: ["reflection"],
-  share_with_team: false  // ← Private (default)
-})
+  share_with_team: false, // ← Private (default)
+});
 ```
 
 **Result:**
+
 ```
 ✅ Created journal entry #43
 Type: personal_reflection
@@ -115,11 +119,12 @@ Search operations automatically query both personal and team databases:
 ```javascript
 search_entries({
   query: "authentication",
-  limit: 10
-})
+  limit: 10,
+});
 ```
 
 **Result:**
+
 ```
 Found 8 entries (5 personal, 3 team):
 
@@ -141,8 +146,8 @@ Team entries are marked with 👥 indicator.
 search_by_date_range({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  tags: ["architecture"]
-})
+  tags: ["architecture"],
+});
 ```
 
 Results include both personal and team entries within the date range.
@@ -157,21 +162,23 @@ Access recent team-shared entries directly.
 
 ```javascript
 // List all resources (discovers actual server name)
-ListMcpResources()
+ListMcpResources();
 
 // Fetch using Cursor's prefixed server name
 FetchMcpResource({
   server: "user-memory-journal-mcp",
-  uri: "memory://team/recent"
-})
+  uri: "memory://team/recent",
+});
 ```
 
 **Natural language (in Cursor):**
+
 ```javascript
-"Read the memory://team/recent resource"
+"Read the memory://team/recent resource";
 ```
 
 Returns:
+
 ```json
 {
   "count": 5,
@@ -208,11 +215,13 @@ Returns:
 ### Syncing (All Team Members)
 
 **Pull updates:**
+
 ```bash
 git pull  # Automatically updates .memory-journal-team.db
 ```
 
 **Share new entries:**
+
 1. Create entries with `share_with_team: true`
 2. Commit and push:
    ```bash
@@ -242,12 +251,13 @@ Share important technical decisions with the team:
 
 ```javascript
 create_entry({
-  content: "Decision: Using microservices architecture for the new payment system. Rationale: Better scalability, independent deployment, technology flexibility per service.",
+  content:
+    "Decision: Using microservices architecture for the new payment system. Rationale: Better scalability, independent deployment, technology flexibility per service.",
   entry_type: "technical_decision",
   tags: ["architecture", "microservices", "payments"],
   significance_type: "technical_breakthrough",
-  share_with_team: true
-})
+  share_with_team: true,
+});
 ```
 
 ### 2. Implementation Notes
@@ -256,12 +266,13 @@ Document implementations for team reference:
 
 ```javascript
 create_entry({
-  content: "Completed payment gateway integration. Key points: Webhook endpoints at /api/webhooks/stripe, retry logic with exponential backoff, idempotency keys for duplicate prevention.",
+  content:
+    "Completed payment gateway integration. Key points: Webhook endpoints at /api/webhooks/stripe, retry logic with exponential backoff, idempotency keys for duplicate prevention.",
   entry_type: "technical_achievement",
   tags: ["implementation", "payments", "stripe"],
   share_with_team: true,
-  project_number: 2
-})
+  project_number: 2,
+});
 ```
 
 ### 3. Code Review Insights
@@ -270,11 +281,12 @@ Share learnings from code reviews:
 
 ```javascript
 create_entry({
-  content: "Code review feedback: Always validate input at API boundaries, not just in business logic. Added input validation middleware to all endpoints.",
+  content:
+    "Code review feedback: Always validate input at API boundaries, not just in business logic. Added input validation middleware to all endpoints.",
   entry_type: "learning",
   tags: ["code-review", "security", "best-practices"],
-  share_with_team: true
-})
+  share_with_team: true,
+});
 ```
 
 ### 4. Bug Investigation Results
@@ -283,11 +295,12 @@ Document bug findings for team awareness:
 
 ```javascript
 create_entry({
-  content: "Root cause of payment processing bug: Race condition in concurrent transaction handling. Fixed by adding database-level locking. See commit #abc123.",
+  content:
+    "Root cause of payment processing bug: Race condition in concurrent transaction handling. Fixed by adding database-level locking. See commit #abc123.",
   entry_type: "bug_resolution",
   tags: ["debugging", "payments", "concurrency"],
-  share_with_team: true
-})
+  share_with_team: true,
+});
 ```
 
 ## 🔒 Security & Privacy
@@ -387,6 +400,7 @@ Git handles conflicts in `.memory-journal-team.db`:
 **Error:** `[WARNING] Team database initialization failed`
 
 **Solution:**
+
 ```bash
 # Create team database
 python -c "from src.database.team_db import TeamDatabaseManager; TeamDatabaseManager()"
@@ -395,6 +409,7 @@ python -c "from src.database.team_db import TeamDatabaseManager; TeamDatabaseMan
 ### Entries Not Appearing for Team
 
 **Checklist:**
+
 1. ✅ Entry created with `share_with_team: true`
 2. ✅ Team database file exists (`.memory-journal-team.db`)
 3. ✅ File is committed to Git
@@ -406,6 +421,7 @@ python -c "from src.database.team_db import TeamDatabaseManager; TeamDatabaseMan
 **Problem:** `.memory-journal-team.db` not tracked by Git
 
 **Solution:**
+
 ```bash
 # Force add despite .db ignore rule
 git add -f .memory-journal-team.db
@@ -413,6 +429,7 @@ git commit -m "Add team collaboration database"
 ```
 
 **Verify:**
+
 ```bash
 git ls-files | grep memory-journal-team
 # Should output: .memory-journal-team.db
@@ -441,11 +458,12 @@ git ls-files | grep memory-journal-team
 **Quick Start:**
 
 1. Create an entry with team sharing:
+
    ```javascript
    create_entry({
      content: "Team: Starting work on feature X",
-     share_with_team: true
-   })
+     share_with_team: true,
+   });
    ```
 
 2. Verify sharing worked:
@@ -453,6 +471,7 @@ git ls-files | grep memory-journal-team
    - Query `memory://team/recent` resource
 
 3. Commit to Git:
+
    ```bash
    git add .memory-journal-team.db
    git commit -m "Share initial team context"
@@ -476,5 +495,3 @@ git ls-files | grep memory-journal-team
 ---
 
 **Questions?** See [Troubleshooting](#troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
-
-
