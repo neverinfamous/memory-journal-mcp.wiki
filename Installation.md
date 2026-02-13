@@ -294,7 +294,7 @@ node dist/cli.js --transport http --port 3000 --stateless
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000
+  --transport http --port 3000 --server-host 0.0.0.0
 ```
 
 **Docker (stateless):**
@@ -303,8 +303,11 @@ docker run --rm -p 3000:3000 \
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000 --stateless
+  --transport http --port 3000 --server-host 0.0.0.0 --stateless
 ```
+
+> [!IMPORTANT]
+> Docker containers **must** use `--server-host 0.0.0.0` to accept connections from outside the container. Alternatively, set the `MCP_HOST=0.0.0.0` environment variable.
 
 ### Stateful vs Stateless Modes
 

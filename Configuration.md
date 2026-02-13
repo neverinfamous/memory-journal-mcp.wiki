@@ -75,6 +75,7 @@ memory-journal-mcp [options]
 | ---------------------------- | --------------------- | --------------------------------------------------- |
 | `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
 | `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
+| `--server-host <host>`       | `localhost`           | HTTP bind address (e.g., `0.0.0.0` for containers)  |
 | `--stateless`                | `false`               | Use stateless HTTP mode (no session management)     |
 | `--db <path>`                | `./memory_journal.db` | Database path                                       |
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
@@ -94,6 +95,12 @@ memory-journal-mcp
 
 ```bash
 memory-journal-mcp --transport http --port 3000
+```
+
+**HTTP stateful (bind to all interfaces — required for Docker):**
+
+```bash
+memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
 ```
 
 **HTTP stateless (for serverless):**
@@ -311,6 +318,7 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 
 - `DEBUG` - Enable debug logging (default: false)
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
+- `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_ORG_TOKEN` - Separate token for organization projects (optional)
