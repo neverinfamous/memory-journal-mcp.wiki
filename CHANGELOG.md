@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Server Host Bind Parameter** — New `--server-host` CLI option and `MCP_HOST` environment variable for configuring HTTP transport bind address
+  - Defaults to `localhost`; set to `0.0.0.0` for container deployments
+  - Also reads `HOST` environment variable as fallback
+  - CLI flag takes precedence over environment variables
+
 ### Changed
 
 - **Dependency Updates**
