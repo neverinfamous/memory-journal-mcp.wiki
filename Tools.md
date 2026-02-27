@@ -1,12 +1,10 @@
 # Tools Reference
 
-Complete guide to all 38 MCP tools available in Memory Journal v4.1.0.
+Complete guide to all 38 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
-
-> **New in v3.0.0:** Backup & Restore tools (`backup_journal`, `list_backups`, `restore_backup`), Server Health resource, and GitHub Projects v2 Kanban tools (`get_kanban_board`, `move_kanban_item`)
 
 ---
 
@@ -34,7 +32,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `pr_status` (optional, string): PR status (draft/open/merged/closed) - **v2.0.0**
 - `workflow_run_id` (optional, integer): GitHub Actions workflow run ID - **v2.1.0**
 - `workflow_name` (optional, string): Workflow name - **v2.1.0**
-- `workflow_status` (optional, string): Workflow status (queued/in_progress/completed/success/failure/cancelled) - **v2.1.0**
+- `workflow_status` (optional, string): Workflow status (`queued`, `in_progress`, `completed`) - **v2.1.0**
 
 **Example (Documenting a Technical Decision):**
 
@@ -394,13 +392,13 @@ Implemented lazy loading for ML dependencies...
 
 ### `semantic_search`
 
-Vector similarity search using ML embeddings (requires optional dependencies).
+Vector similarity search using ML embeddings.
 
 **Parameters:**
 
 - `query` (required, string): Search query
 - `limit` (optional, integer): Max results (default: 10)
-- `similarity_threshold` (optional, float): Min score 0.0-1.0 (default: 0.3)
+- `similarity_threshold` (optional, float): Min score 0.0-1.0 (default: 0.25)
 - `is_personal` (optional, boolean): Filter by personal vs project
 
 **Example:**
@@ -972,7 +970,7 @@ move_kanban_item({
 
 ---
 
-## GitHub Issue Lifecycle Tools (NEW - Unreleased)
+## GitHub Issue Lifecycle Tools (v4.1.0+)
 
 These tools combine GitHub API operations with automatic journal entry creation, providing a complete audit trail.
 
@@ -1312,35 +1310,46 @@ create_entry_minimal({
 
 ## Quick Reference
 
-| Tool                             | Purpose              | Common Use                        |
-| -------------------------------- | -------------------- | --------------------------------- |
-| `create_entry`                   | Create entries       | Log work, achievements, notes     |
-| `update_entry`                   | Edit entries         | Fix mistakes, add details         |
-| `delete_entry`                   | Remove entries       | Clean up, soft delete             |
-| `get_entry_by_id`                | Get specific entry   | Review entry + relationships      |
-| `search_entries`                 | Full-text search     | Find by keywords                  |
-| `search_by_date_range`           | Date filtering       | Sprint reviews, monthly summaries |
-| `semantic_search`                | Concept search       | Find similar ideas                |
-| `get_recent_entries`             | Recent activity      | Quick review                      |
-| `link_entries`                   | Create relationships | Build knowledge graph             |
-| `list_tags`                      | Show all tags        | Tag management                    |
-| `get_statistics`                 | Analytics            | Track progress                    |
-| `export_entries`                 | Data export          | Backups, reports                  |
-| `visualize_relationships`        | Visual graphs        | See connections                   |
-| `backup_journal`                 | Create backup        | **v3.0.0** Data protection        |
-| `list_backups`                   | List backups         | **v3.0.0** See available backups  |
-| `restore_backup`                 | Restore backup       | **v3.0.0** Recovery               |
-| `get_kanban_board`               | View Kanban board    | **v3.0.0+** GitHub Projects v2    |
-| `move_kanban_item`               | Move Kanban item     | **v3.0.0+** Change item status    |
-| `create_github_issue_with_entry` | Issue + entry        | **NEW** Create issue with journal |
-| `close_github_issue_with_entry`  | Close + entry        | **NEW** Close issue with journal  |
-| `get_github_milestones`          | List milestones      | **NEW** Milestone tracking        |
-| `get_github_milestone`           | Milestone details    | **NEW** Single milestone          |
-| `create_github_milestone`        | Create milestone     | **NEW** Milestone CRUD            |
-| `update_github_milestone`        | Update milestone     | **NEW** Edit/close milestone      |
-| `delete_github_milestone`        | Delete milestone     | **NEW** Remove milestone          |
-| `test_simple`                    | Test connection      | Debugging                         |
-| `create_entry_minimal`           | Quick entry          | Testing, minimal overhead         |
+| Tool                             | Purpose                  | Common Use                        |
+| -------------------------------- | ------------------------ | --------------------------------- |
+| `create_entry`                   | Create entries           | Log work, achievements, notes     |
+| `update_entry`                   | Edit entries             | Fix mistakes, add details         |
+| `delete_entry`                   | Remove entries           | Clean up, soft delete             |
+| `get_entry_by_id`                | Get specific entry       | Review entry + relationships      |
+| `search_entries`                 | Full-text search         | Find by keywords                  |
+| `search_by_date_range`           | Date filtering           | Sprint reviews, monthly summaries |
+| `semantic_search`                | Concept search           | Find similar ideas                |
+| `get_recent_entries`             | Recent activity          | Quick review                      |
+| `link_entries`                   | Create relationships     | Build knowledge graph             |
+| `list_tags`                      | Show all tags            | Tag management                    |
+| `get_statistics`                 | Analytics                | Track progress                    |
+| `get_cross_project_insights`     | Cross-project analytics  | Multi-project patterns            |
+| `export_entries`                 | Data export              | Backups, reports                  |
+| `visualize_relationships`        | Visual graphs            | See connections                   |
+| `merge_tags`                     | Consolidate tags         | Tag cleanup                       |
+| `rebuild_vector_index`           | Rebuild embeddings       | Index maintenance                 |
+| `add_to_vector_index`           | Add to embeddings        | Index new entries                 |
+| `get_vector_index_stats`         | Index statistics         | Monitor vector index              |
+| `backup_journal`                 | Create backup            | Data protection                   |
+| `list_backups`                   | List backups             | See available backups             |
+| `restore_backup`                 | Restore backup           | Recovery                          |
+| `cleanup_backups`                | Delete old backups       | Storage management                |
+| `get_kanban_board`               | View Kanban board        | GitHub Projects v2                |
+| `move_kanban_item`               | Move Kanban item         | Change item status                |
+| `get_github_context`             | GitHub context           | Repo/branch/CI status             |
+| `get_github_issues`              | List issues              | Issue tracking                    |
+| `get_github_issue`               | Issue details            | Single issue lookup               |
+| `get_github_prs`                 | List pull requests       | PR tracking                       |
+| `get_github_pr`                  | PR details               | Single PR lookup                  |
+| `create_github_issue_with_entry` | Issue + entry            | Create issue with journal         |
+| `close_github_issue_with_entry`  | Close + entry            | Close issue with journal          |
+| `get_github_milestones`          | List milestones          | Milestone tracking                |
+| `get_github_milestone`           | Milestone details        | Single milestone                  |
+| `create_github_milestone`        | Create milestone         | Milestone CRUD                    |
+| `update_github_milestone`        | Update milestone         | Edit/close milestone              |
+| `delete_github_milestone`        | Delete milestone         | Remove milestone                  |
+| `test_simple`                    | Test connection          | Debugging                         |
+| `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 
 ---
 

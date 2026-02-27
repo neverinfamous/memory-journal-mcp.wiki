@@ -232,16 +232,13 @@ git pull  # Automatically updates .memory-journal-team.db
 
 ### Viewing Team Database Status
 
-Use the team database manager to check status:
+Check team entry status using the MCP resource:
 
-```python
-from database.team_db import TeamDatabaseManager
-team_db = TeamDatabaseManager()
-status = team_db.sync_status()
-print(f"Git tracked: {status['git_tracked']}")
-print(f"Has changes: {status['has_changes']}")
-print(f"Entry count: {team_db.get_entry_count()}")
 ```
+memory://team/recent
+```
+
+This returns recent team-shared entries with count, timestamps, and content.
 
 ## 🎨 Use Cases
 
@@ -336,34 +333,27 @@ When you set `share_with_team: true`, the following data is copied to the team d
 Check team collaboration status:
 
 ```javascript
-// Via Python
-from database.team_db import TeamDatabaseManager
-team_db = TeamDatabaseManager()
+// Read the team resource to see recent shared entries
+// memory://team/recent
 
-# Get statistics
-count = team_db.get_entry_count()
-print(f"Team has shared {count} entries")
-
-# Get recent entries
-recent = team_db.get_team_entries(limit=10)
-for entry in recent:
-    print(f"- {entry['timestamp']}: {entry['content'][:50]}")
+// Or search across both personal + team databases
+search_entries({
+  query: "team decision",
+  limit: 10,
+});
 ```
-
-## 🛠️ Advanced Topics
 
 ### Filtering Team Entries
 
-Query team database with filters:
+Search team entries with filters using MCP tools:
 
-```python
-team_entries = team_db.get_team_entries(
-    limit=50,
-    tags=["architecture", "security"],
-    entry_type="technical_decision",
-    start_date="2025-10-01",
-    end_date="2025-10-31"
-)
+```javascript
+search_by_date_range({
+  start_date: "2025-10-01",
+  end_date: "2025-10-31",
+  tags: ["architecture", "security"],
+});
+// Results include both personal and team entries
 ```
 
 ### Database Structure
@@ -401,10 +391,7 @@ Git handles conflicts in `.memory-journal-team.db`:
 
 **Solution:**
 
-```bash
-# Create team database
-python -c "from src.database.team_db import TeamDatabaseManager; TeamDatabaseManager()"
-```
+The team database is created automatically when you first share an entry with `share_with_team: true`. If it doesn't exist yet, create a shared entry:
 
 ### Entries Not Appearing for Team
 

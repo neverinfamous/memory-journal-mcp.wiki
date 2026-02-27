@@ -592,14 +592,16 @@ All advanced GitHub Projects features are already available! See:
 
 ## Future Roadmap
 
-- **GitHub Actions Integration** - Workflow run tracking and CI status in context (in development)
 - **Advanced Filtering** - Filter by project status, priority, assignee
 - **Bidirectional Sync** - Update project items from journal entries
 - **Project Webhooks** - Real-time updates from GitHub
 - **Custom Fields** - Support for project custom fields
-- **GraphQL API** - More efficient project queries
 - **Smart Recommendations** - Suggest project links based on content
 - **Multi-Repository** - Track work across multiple repos in same project
+
+**Already Shipped:**
+- ✅ **GitHub Actions Integration** - Workflow run tracking and CI status (shipped in v2.1.0)
+- ✅ **GraphQL API** - Used for all Projects v2 operations
 
 ## Related Documentation
 

@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 20 MCP resources available in Memory Journal v4.1.0.
+Complete guide to all 20 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -42,16 +42,6 @@ A compact, high-value summary of the project state designed to be read by AI age
 **Server Behavioral Instructions**
 
 Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Useful for clients that do not automatically inject server instructions (like Google AntiGravity) or when the agent needs to re-read its operating procedures.
-
-**Query Parameters:**
-
-- `level` (optional): Detail level of instructions.
-  - `essential` (~200 tokens): Core behavioral guidance only.
-  - `standard` (~400 tokens): Includes GitHub integration patterns.
-  - `full` (default, ~600 tokens): Complete reference including tool/resource lists.
-
-**Example:**
-`memory://instructions?level=full`
 
 ---
 

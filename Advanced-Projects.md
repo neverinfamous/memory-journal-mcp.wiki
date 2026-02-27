@@ -1,7 +1,5 @@
 # Advanced GitHub Projects Integration
 
-**Last Updated:** October 26, 2025  
-**Version:** v1.2.0
 
 ## Overview
 

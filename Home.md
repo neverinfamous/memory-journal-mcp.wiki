@@ -1,16 +1,16 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
-Welcome to the complete documentation for Memory Journal MCP Server v4.1.0!
+Welcome to the complete documentation for Memory Journal MCP Server!
 
-**🎉 New in v3.0.0**:
+### Key Highlights
 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
+- **38 MCP Tools** in 8 groups with configurable filtering
 - **Dynamic Context Management** - AI agents automatically query history and create entries
-- **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`
-- **GitHub Projects v2 Kanban** - `get_kanban_board`, `move_kanban_item` tools
-- **Server Health Resource** - `memory://health` for diagnostics
-- **Tool Annotations** - MCP 2025-11-25 compliant behavioral hints
-- **[Full Release Notes →](CHANGELOG#300---2025-12-28)**
+- **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
+- **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
+- **Semantic Search** - ML-powered similarity included by default
+- **[Full Changelog →](CHANGELOG)**
 
 **Installation** (Node.js 24+):
 
@@ -83,8 +83,8 @@ Memory Journal is a **project context management system** designed to solve the 
 - Analytics and goal tracking
 - **Backup & Restore** (v3.0.0)
 - **GitHub Projects v2 Kanban** (v3.0.0+)
-- **GitHub Issue Lifecycle Tools** (Unreleased)
-- **GitHub Milestones CRUD** (Unreleased)
+- **GitHub Issue Lifecycle Tools**
+- **GitHub Milestones CRUD**
 - Cross-project insights
 - Data export (JSON/Markdown)
 
@@ -120,7 +120,7 @@ Memory Journal is a **project context management system** designed to solve the 
 
 1. **Full-text** - SQLite FTS5 with highlighting
 2. **Date range** - Time-based filtering with tags
-3. **Semantic** - vectra vector similarity (included by default)
+3. **Semantic** - @xenova/transformers vector similarity (included by default)
 
 ---
 
@@ -173,7 +173,7 @@ Each page includes code examples, screenshots, and best practices.
 ## 🔗 External Resources
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history from v1.0.2 to v4.1.0
+- **[📋 Complete Changelog](CHANGELOG)** - Full version history
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package

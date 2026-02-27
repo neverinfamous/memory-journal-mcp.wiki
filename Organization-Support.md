@@ -1,7 +1,5 @@
 # Organization Support
 
-**Last Updated:** October 26, 2025  
-**Version:** v1.2.0  
 **Status:** ✅ Production/Stable
 
 ## Overview
@@ -97,8 +95,7 @@ docker run --rm -i \
   -e GITHUB_TOKEN=ghp_personal_token \
   -e GITHUB_ORG_TOKEN=ghp_org_token \
   -e DEFAULT_ORG=my-company \
-  writenotenow/memory-journal-mcp:latest \
-  python src/server.py
+  writenotenow/memory-journal-mcp:latest
 ```
 
 ## 📖 Usage Examples
@@ -113,7 +110,6 @@ create_entry({
   tags: ["sprint-planning", "Q4", "team-meeting"],
   project_number: 5,
   project_owner: "my-company",
-  project_owner_type: "org",
 });
 ```
 
@@ -455,52 +451,26 @@ Organization support is 100% backward compatible. If you don't use organization 
 ## 📚 Related Documentation
 
 - [GitHub Projects Integration](GitHub-Projects-Integration.md)
-- [Advanced GitHub Projects](Phase-2-Advanced-Projects.md)
+- [Advanced GitHub Projects](Advanced-Projects.md)
 - [Configuration Guide](Configuration.md)
 - [Tools Reference](Tools.md)
 - [Security Best Practices](Security.md)
 
 ## 🔗 API Reference
 
-### New Methods (Organization Support)
-
-**`detect_owner_type(owner: str) -> str`**
-
-- Determines if owner is 'user' or 'org'
-- Caches result for 24 hours
-- Returns: 'user', 'org', or 'unknown'
-
-**`get_projects(owner: str, owner_type: str = 'user') -> List[Dict]`**
-
-- Unified method for user and org project lookup
-- Replaces and wraps `get_user_projects()`
-- Supports smart caching
-
-### Enhanced Methods (Organization Support)
-
-**`get_project_details(owner, number, owner_type='user')`**
-
-- Now supports org projects via owner_type parameter
-
-**`get_project_items_with_fields(owner, number, limit=100, owner_type='user')`**
-
-- Works identically for user and org projects
-
-**`get_project_timeline(owner, number, days=30, owner_type='user')`**
-
-- Generates timeline for user or org projects
-
-### Updated Tool Parameters
+### MCP Tool Parameters (Organization Support)
 
 **`create_entry`**
 
 - `project_owner` (optional) - Explicit owner name
-- `project_owner_type` (optional) - 'user' or 'org'
 
 **Advanced Prompts:**
 
-- `project-status-summary` - Add `owner` and `owner_type` parameters
-- `project-milestone-tracker` - Add `owner` and `owner_type` parameters
+- `project-status-summary` - Supports `owner` and `owner_type` parameters
+- `project-milestone-tracker` - Supports `owner` and `owner_type` parameters
+
+> [!NOTE]
+> Organization support is handled internally by the server. Owner type detection, project lookup, and caching are automatic — you only need to specify `project_owner` when auto-detection is insufficient.
 
 ## 🎯 Success Criteria
 

@@ -1,8 +1,7 @@
 # Installation Guide
 
-Complete installation instructions for Memory Journal MCP Server v4.1.0 - Project context management for AI-assisted development.
+Complete installation instructions for Memory Journal MCP Server - Project context management for AI-assisted development.
 
-**🎉 v4.1.0**: HTTP/SSE transport, auto-rebuild vector index, MCP icons, progress notifications, expanded structured output.
 
 ## Prerequisites
 
