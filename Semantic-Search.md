@@ -268,7 +268,7 @@ semantic_search({
 
 **Descriptive queries:**
 ✅ "strategies for improving application startup latency"
-✅ "debugging concurrent database access issues in Python"
+✅ "debugging concurrent database access issues in multi-threaded applications"
 ✅ "patterns for implementing retry logic with exponential backoff"
 
 **Poor queries:**

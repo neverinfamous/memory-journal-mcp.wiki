@@ -287,37 +287,26 @@ CREATE INDEX idx_memory_journal_project_item_id ON memory_journal(project_item_i
 
 ## API Integration
 
-### GitHub REST API
+### GitHub GraphQL API (Projects v2)
 
-Memory Journal uses the GitHub REST API v3 with these endpoints:
+Memory Journal uses the **GitHub GraphQL API** for all Projects v2 operations. The legacy REST API v3 endpoints for GitHub Projects have been deprecated by GitHub (return HTTP 410).
 
-**User Projects:**
-
-```
-GET /users/{username}/projects
-```
-
-**Project Details:**
-
-```
-GET /users/{username}/projects/{project_number}
-```
-
-**Project Items:**
-
-```
-GET /users/{username}/projects/{project_number}/items
-```
-
-**Headers:**
+**Authentication:**
 
 ```json
 {
   "Accept": "application/vnd.github+json",
-  "X-GitHub-Api-Version": "2022-11-28",
-  "Authorization": "token YOUR_TOKEN"
+  "Authorization": "Bearer YOUR_TOKEN"
 }
 ```
+
+**Required Token Scopes:**
+
+- `repo` - Repository access
+- `read:project` or `project` - GitHub Projects v2 access
+
+> [!NOTE]
+> All GitHub Projects v2 queries use GraphQL. See [GitHub's Projects v2 API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) for details.
 
 ### GitHub CLI Fallback
 

@@ -20,37 +20,36 @@ Memory Journal v3.0.0 achieves:
 
 ## Startup Performance
 
-### v1.1.3 Optimization: Lazy Loading
+### Lazy Loading Optimization
 
-**Problem (v1.0):**
+**Problem (early versions):**
 
 - Startup time: 14 seconds
 - ML dependencies loaded eagerly
-- `import sentence_transformers` took ~14s
 
-**Solution (v1.1.3):**
+**Solution:**
 
-- Lazy import of ML libraries
+- Lazy initialization of ML model (`@xenova/transformers`)
 - Model loads only on first semantic search
 - Startup: 2-3 seconds
 
-### v2.0.0 Optimization: Modular Architecture
+### Modular Architecture
 
-**Changes:**
+**v3.0.0 TypeScript architecture:**
 
-- Refactored from single 4093-line file to 30 modules
-- Each module ~150-300 lines (highly maintainable)
-- Clear separation of concerns
+- Modular TypeScript codebase with clear separation of concerns
+- Handler layer, manager layer, and database layer
+- Each module focused on a single responsibility
 
 **Performance Impact:**
 
 - ✅ **No degradation** - All async operations preserved
-- ✅ **Same startup time** - 2-3 seconds maintained
-- ✅ **Same operation speed** - No overhead from modularization
-- ✅ **Better maintainability** - 10x easier to optimize specific components
-- ✅ **True Pyright strict** - 700+ type issues fixed, zero exclusions (better IDE support)
+- ✅ **Fast startup** - 2-3 seconds
+- ✅ **No overhead** from modularization
+- ✅ **Better maintainability** - Easy to optimize specific components
+- ✅ **Full TypeScript strict mode** - Zero type errors
 
-The modular architecture makes it easier to identify and optimize performance bottlenecks in the future!
+The modular architecture makes it easier to identify and optimize performance bottlenecks!
 
 **Implementation (v3.0.0 TypeScript):**
 
@@ -83,13 +82,13 @@ private async ensureInitialized(): Promise<void> {
 
 Memory Journal uses optimal SQLite settings:
 
-```python
-PRAGMA journal_mode = WAL;          # Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         # Balance speed/safety
-PRAGMA cache_size = -64000;          # 64MB cache
-PRAGMA mmap_size = 268435456;        # 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          # Temp tables in memory
-PRAGMA busy_timeout = 30000;         # 30s lock timeout
+```sql
+PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
+PRAGMA synchronous = NORMAL;         -- Balance speed/safety
+PRAGMA cache_size = -64000;          -- 64MB cache
+PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
+PRAGMA temp_store = MEMORY;          -- Temp tables in memory
+PRAGMA busy_timeout = 30000;         -- 30s lock timeout
 ```
 
 **Benefits:**
@@ -153,25 +152,27 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ### Single Connection Pattern
 
-**Anti-pattern (v1.0 - caused locking):**
+**Anti-pattern (causes locking):**
 
-```python
-def update_entry(...):
-    with db.get_connection() as conn1:
-        conn1.execute("UPDATE memory_journal ...")
-        # Nested connection - causes lock!
-        db.auto_create_tags(tags)  # Opens conn2
+```typescript
+async function updateEntry(...) {
+  const db1 = getDb();
+  db1.run("UPDATE memory_journal ...");
+  // Nested connection - causes lock!
+  await autoCreateTags(tags); // Opens separate db handle
+}
 ```
 
-**Correct pattern (v1.2.1):**
+**Correct pattern:**
 
-```python
-def update_entry(...):
-    with db.get_connection() as conn:
-        conn.execute("UPDATE memory_journal ...")
-        # Use same connection
-        conn.execute("INSERT OR IGNORE INTO tags ...")
-        # No nested connections = no locks
+```typescript
+async function updateEntry(...) {
+  const db = getDb();
+  db.run("UPDATE memory_journal ...");
+  // Use same connection
+  db.run("INSERT OR IGNORE INTO tags ...");
+  // No nested connections = no locks
+}
 ```
 
 **Benefits:**
@@ -186,16 +187,15 @@ def update_entry(...):
 
 **Race-safe pattern:**
 
-```python
-# INSERT OR IGNORE prevents race conditions
-conn.execute(
-    "INSERT OR IGNORE INTO tags (name, usage_count) VALUES (?, 1)",
-    (tag_name,)
-)
+```typescript
+// INSERT OR IGNORE prevents race conditions
+db.run("INSERT OR IGNORE INTO tags (name, usage_count) VALUES (?, 1)", [
+  tagName,
+]);
 
-# Then lookup
-cursor = conn.execute("SELECT id FROM tags WHERE name = ?", (tag_name,))
-tag_id = cursor.fetchone()[0]
+// Then lookup
+const result = db.exec("SELECT id FROM tags WHERE name = ?", [tagName]);
+const tagId = result[0].values[0][0];
 ```
 
 **Handles concurrent tag creation:**
@@ -264,7 +264,7 @@ search_by_date_range({
 
 | Operation                 | Time         |
 | ------------------------- | ------------ |
-| First search (model load) | 15s          |
+| First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
 | vectra search             | 10-50ms      |
 | Fetch entries             | 10-50ms      |
@@ -381,25 +381,26 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 
 ---
 
-## Token Efficiency (v2.2.0)
+## Token Efficiency
 
 ### Tool Filtering
 
 Reduce context window consumption by disabling unused tools:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-test"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
 **Token savings by configuration:**
 
-| Configuration  | Filter         | Tools | Token Reduction          |
-| -------------- | -------------- | ----- | ------------------------ |
-| Full (default) | _(none)_       | 16    | Baseline (~2,450 tokens) |
-| Production     | `-test`        | 14    | ~12%                     |
-| Read-only      | `-admin`       | 14    | ~15%                     |
-| Focused        | `-test,-admin` | 12    | ~25%                     |
-| Lightweight    | (core only)    | 5     | **~69%**                 |
+| Configuration      | Filter                                                             | Tools | Est. Token Savings               |
+| ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
+| **Full** (default) | _(none)_                                                           | 39    | Baseline (~6,050 tokens)         |
+| **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
+| **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
+| **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup`         | 10    | ~73% (~4,300 tokens/request)     |
+| **Core Only**      | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6     | **~84%** (~5,000 tokens/request) |
 
 **Benefits:**
 

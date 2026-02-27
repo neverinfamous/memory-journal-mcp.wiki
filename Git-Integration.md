@@ -619,31 +619,39 @@ Get comprehensive project context as JSON.
 
 ---
 
-## Async Execution
+## Execution
 
-### Non-Blocking Git Commands
+### Git Command Execution
 
-Git operations run asynchronously to prevent blocking:
+Git operations run synchronously via `child_process` to capture context:
 
-```python
-async def get_git_context() -> dict:
-    """Capture Git context without blocking"""
-    loop = asyncio.get_event_loop()
+```typescript
+import { execSync } from "child_process";
 
-    # Run in thread pool
-    repo_name = await loop.run_in_executor(
-        thread_pool,
-        lambda: subprocess.run(['git', 'rev-parse', ...], ...)
-    )
+function getGitContext(): GitContext | null {
+  try {
+    const repoName = execSync("git rev-parse --show-toplevel", {
+      encoding: "utf-8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
 
-    return context
+    const branch = execSync("git rev-parse --abbrev-ref HEAD", {
+      encoding: "utf-8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
+
+    return { repoName, branch };
+  } catch {
+    return null; // Not in a Git repository
+  }
+}
 ```
 
 **Benefits:**
 
-- No UI freezing
-- Fast response times
-- Graceful failure
+- Simple and reliable
+- Graceful failure when not in a Git repo
+- Fast execution (Git commands complete in milliseconds)
 
 ---
 
@@ -653,20 +661,26 @@ async def get_git_context() -> dict:
 
 **Not in Git repository:**
 
-```python
-try:
-    git_context = await get_git_context()
-except Exception:
-    git_context = None  # Continue without Git context
+```typescript
+try {
+  const gitContext = getGitContext();
+} catch {
+  // Continue without Git context
+  const gitContext = null;
+}
 ```
 
 **`gh` CLI not installed:**
 
-```python
-try:
-    issues = subprocess.run(['gh', 'issue', 'list'], ...)
-except FileNotFoundError:
-    issues = None  # Continue without GitHub issues
+```typescript
+try {
+  const issues = execSync("gh issue list --json number,title,state", {
+    encoding: "utf-8",
+  });
+} catch {
+  // Continue without GitHub issues
+  const issues = null;
+}
 ```
 
 **Result:** Entry still created, just without Git context.

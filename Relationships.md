@@ -442,7 +442,7 @@ link_entries({
 
 ```javascript
 // 1. Question
-create_entry({ content: "How do Python imports affect startup time?" });
+create_entry({ content: "How do module imports affect startup time?" });
 // Entry #130
 
 // 2. Research

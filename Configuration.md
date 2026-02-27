@@ -173,13 +173,13 @@ find ./backups -name "journal-*.db" -mtime +30 -delete
 
 The server automatically configures SQLite for optimal performance:
 
-```python
-PRAGMA journal_mode = WAL;          # Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         # Balance speed/safety
-PRAGMA cache_size = -64000;          # 64MB cache
-PRAGMA mmap_size = 268435456;        # 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          # Temp tables in memory
-PRAGMA busy_timeout = 30000;         # 30s timeout
+```sql
+PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
+PRAGMA synchronous = NORMAL;         -- Balance speed/safety
+PRAGMA cache_size = -64000;          -- 64MB cache
+PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
+PRAGMA temp_store = MEMORY;          -- Temp tables in memory
+PRAGMA busy_timeout = 30000;         -- 30s timeout
 ```
 
 These settings provide:
@@ -321,8 +321,6 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
-- `GITHUB_ORG_TOKEN` - Separate token for organization projects (optional)
-- `DEFAULT_ORG` - Default organization name for org project lookups
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 
@@ -515,7 +513,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 
 ## Configuration Templates
 
-### Minimal (No semantic search)
+### Minimal (Default)
 
 ```json
 {

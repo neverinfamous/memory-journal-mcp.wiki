@@ -318,9 +318,9 @@ visualize_relationships({
 ```javascript
 create_entry({
   content:
-    "Learned that Python imports execute code at import time. This explains why heavy ML imports slow startup. Solution: lazy imports with importlib.",
+    "Learned that module imports execute code at import time. This explains why heavy ML imports slow startup. Solution: lazy imports with dynamic import().",
   entry_type: "personal_reflection",
-  tags: ["learning", "python", "imports", "performance"],
+  tags: ["learning", "typescript", "imports", "performance"],
   is_personal: true,
 });
 ```
@@ -330,9 +330,9 @@ create_entry({
 ```javascript
 create_entry({
   content:
-    "Pattern: Lazy Loading with Importlib\n\n1. Check module availability without importing\n2. Import only on first use\n3. Cache imported module globally\n4. Handle import errors gracefully",
+    "Pattern: Lazy Loading with Dynamic Import\n\n1. Check module availability without importing\n2. Import only on first use\n3. Cache imported module globally\n4. Handle import errors gracefully",
   entry_type: "development_note",
-  tags: ["pattern", "python", "performance", "best-practice"],
+  tags: ["pattern", "typescript", "performance", "best-practice"],
   is_personal: false,
 });
 ```

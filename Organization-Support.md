@@ -39,12 +39,11 @@ All advanced GitHub Projects features work seamlessly with both user and organiz
   - **Project Timelines** - Combined journal + GitHub activity feeds
 - Smart caching reduces API calls by 80%+ (same as user projects)
 
-### Separate Token Support
+### Single Token, Automatic Detection
 
-- Optional `GITHUB_ORG_TOKEN` environment variable for org-specific permissions
-- Falls back to `GITHUB_TOKEN` if org token not provided
-- Allows different permission levels for personal vs organization access
-- Uses org token automatically when querying org projects
+- Uses your standard `GITHUB_TOKEN` for both user and org project access
+- Automatically detects owner type (user vs organization) via the GitHub API
+- No separate token needed — just ensure your token has org-level scopes if accessing org projects
 
 ## 🔧 Configuration
 
@@ -52,23 +51,20 @@ All advanced GitHub Projects features work seamlessly with both user and organiz
 
 ```bash
 # Linux/macOS
-export GITHUB_TOKEN="your_personal_token"           # Required for user projects
-export GITHUB_ORG_TOKEN="your_org_token"            # Optional for org projects
-export DEFAULT_ORG="your-org-name"                  # Optional default org
+export GITHUB_TOKEN="your_personal_token"           # Required for all GitHub features
 
 # Windows PowerShell
 $env:GITHUB_TOKEN="your_personal_token"
-$env:GITHUB_ORG_TOKEN="your_org_token"
-$env:DEFAULT_ORG="your-org-name"
 ```
 
 ### Required GitHub Token Scopes
 
-| Token Type                          | Scopes                        | Purpose                                |
-| ----------------------------------- | ----------------------------- | -------------------------------------- |
-| **Personal (GITHUB_TOKEN)**         | `repo`, `project`             | User projects and repositories         |
-| **Organization (GITHUB_ORG_TOKEN)** | `repo`, `project`, `read:org` | Org projects (minimum)                 |
-| **Full Org Features**               | Add `admin:org`               | Team information and advanced features |
+| Scope       | Purpose                                        |
+| ----------- | ---------------------------------------------- |
+| `repo`      | Repository access                              |
+| `project`   | User and organization project access           |
+| `read:org`  | Organization membership and org project access |
+| `admin:org` | Team information and advanced org features     |
 
 ### MCP Configuration Example
 
@@ -78,9 +74,7 @@ $env:DEFAULT_ORG="your-org-name"
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "GITHUB_TOKEN": "ghp_personal_token_here",
-        "GITHUB_ORG_TOKEN": "ghp_org_token_here",
-        "DEFAULT_ORG": "my-company"
+        "GITHUB_TOKEN": "ghp_your_token_here"
       }
     }
   }
@@ -92,9 +86,7 @@ $env:DEFAULT_ORG="your-org-name"
 ```bash
 docker run --rm -i \
   -v ./data:/app/data \
-  -e GITHUB_TOKEN=ghp_personal_token \
-  -e GITHUB_ORG_TOKEN=ghp_org_token \
-  -e DEFAULT_ORG=my-company \
+  -e GITHUB_TOKEN=ghp_your_token \
   writenotenow/memory-journal-mcp:latest
 ```
 
@@ -424,7 +416,7 @@ Organization support is 100% backward compatible. If you don't use organization 
 1. Add `read:org` scope to token
 2. Verify you're a member of the organization
 3. Check org project visibility settings
-4. Use `GITHUB_ORG_TOKEN` with appropriate org permissions
+4. Ensure your `GITHUB_TOKEN` has `read:org` scope for organization access
 5. Contact org admin to verify project access
 
 ### Cache Not Working

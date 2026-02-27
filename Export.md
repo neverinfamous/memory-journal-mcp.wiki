@@ -636,17 +636,17 @@ export_entries({
 });
 ```
 
-Parse with Python/JavaScript for analysis:
+Parse with JavaScript for analysis:
 
-```python
-import json
-import pandas as pd
+```javascript
+import { readFileSync } from "fs";
 
-with open('export.json') as f:
-    data = json.load(f)
-
-df = pd.DataFrame(data)
-print(df['entry_type'].value_counts())
+const data = JSON.parse(readFileSync("export.json", "utf-8"));
+const typeCounts = data.reduce((acc, entry) => {
+  acc[entry.entry_type] = (acc[entry.entry_type] || 0) + 1;
+  return acc;
+}, {});
+console.log(typeCounts);
 ```
 
 ---

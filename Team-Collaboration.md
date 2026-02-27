@@ -360,11 +360,10 @@ search_by_date_range({
 
 Both databases use the same schema (`src/schema.sql`):
 
-- `memory_journal` table - Core entries
+- `memory_journal` table - Core entries (includes `significance_type` column)
 - `tags` table - Tag definitions
 - `entry_tags` table - Entry-tag associations
 - `relationships` table - Entry relationships
-- `significant_entries` table - Significance markers
 
 ### Updating Shared Entries
 

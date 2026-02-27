@@ -422,7 +422,7 @@ try {
 **Found a security issue?**
 
 1. **Do NOT** open a public GitHub issue
-2. Email: security@example.com (use your actual security contact)
+2. Use [GitHub Security Advisories](https://github.com/neverinfamous/memory-journal-mcp/security/advisories) to report privately
 3. Include:
    - Description of vulnerability
    - Steps to reproduce

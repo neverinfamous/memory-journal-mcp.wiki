@@ -218,7 +218,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | Configuration      | Filter                                                             | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
 | **Full** (default) | _(none)_                                                           | 39    | Baseline (~6,050 tokens)         |
-| **Read-only**      | `-admin`                                                           | 33    | ~15% (~900 tokens/request)       |
+| **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
 | **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
 | **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup`         | 10    | ~73% (~4,300 tokens/request)     |

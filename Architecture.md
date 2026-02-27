@@ -46,7 +46,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │Resources│  │  Tools  │  │     Prompts      │   │    │
-│  │  │ (list,  │  │ (31     │  │    (15 workflow  │   │    │
+│  │  │ (list,  │  │ (39     │  │    (15 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -263,7 +263,7 @@ export class DatabaseManager {
 }
 ```
 
-#### `database/operations.py`
+#### `database/operations.ts`
 
 **Helper functions** for database operations (extracted from main file)
 
@@ -365,13 +365,13 @@ export class VectorSearchManager {
 
 **Files:** `src/github/` (3 modules)
 
-#### `github/integration.py`
+#### `github/GitHubIntegration.ts`
 
 **Class:** `GitHubProjectsIntegration`
 
 **Responsibilities:**
 
-- Token management (user & org tokens)
+- Token management (GitHub PAT)
 - Owner type detection (user vs org)
 - URL parsing & validation
 - Project context orchestration
@@ -405,7 +405,7 @@ export class GitHubManager {
 }
 ```
 
-#### `github/cache.py`
+#### `github/cache.ts`
 
 **Functions:** `get_cache()`, `set_cache()`
 
@@ -425,7 +425,7 @@ export class GitHubManager {
 - Pull requests: 5 minutes
 - Workflow runs: 5 minutes
 
-#### `github/api.py`
+#### `github/api.ts`
 
 **API operation functions** (used by `GitHubProjectsIntegration`)
 

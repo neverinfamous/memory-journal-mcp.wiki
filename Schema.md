@@ -346,38 +346,41 @@ END;
 
 Added soft delete and relationships.
 
-```python
-def _run_migrations(self, conn):
-    """Apply schema migrations for upgrades"""
+```typescript
+function runMigrations(db: Database): void {
+  // Add deleted_at column if missing
+  const columns = db.exec("PRAGMA table_info(memory_journal)");
+  const columnNames = columns[0]?.values.map((row) => row[1]) ?? [];
 
-    # Add deleted_at column if missing
-    cursor = conn.execute("PRAGMA table_info(memory_journal)")
-    columns = [row[1] for row in cursor.fetchall()]
+  if (!columnNames.includes("deleted_at")) {
+    console.error("Running migration: Adding deleted_at column");
+    db.run("ALTER TABLE memory_journal ADD COLUMN deleted_at TEXT");
+  }
 
-    if 'deleted_at' not in columns:
-        print("Running migration: Adding deleted_at column", file=sys.stderr)
-        conn.execute("ALTER TABLE memory_journal ADD COLUMN deleted_at TEXT")
-
-    # Create relationships table if missing
-    cursor = conn.execute(
-        "SELECT name FROM sqlite_master WHERE type='table' AND name='relationships'"
-    )
-    if not cursor.fetchone():
-        print("Running migration: Creating relationships table", file=sys.stderr)
-        conn.execute("""
-            CREATE TABLE relationships (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                from_entry_id INTEGER NOT NULL,
-                to_entry_id INTEGER NOT NULL,
-                relationship_type TEXT NOT NULL,
-                description TEXT,
-                created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (from_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE,
-                FOREIGN KEY (to_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
-            )
-        """)
-        conn.execute("CREATE INDEX idx_relationships_from ON relationships(from_entry_id)")
-        conn.execute("CREATE INDEX idx_relationships_to ON relationships(to_entry_id)")
+  // Create relationships table if missing
+  const tables = db.exec(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='relationships'",
+  );
+  if (tables.length === 0 || tables[0].values.length === 0) {
+    console.error("Running migration: Creating relationships table");
+    db.run(`
+      CREATE TABLE relationships (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        from_entry_id INTEGER NOT NULL,
+        to_entry_id INTEGER NOT NULL,
+        relationship_type TEXT NOT NULL,
+        description TEXT,
+        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+        FOREIGN KEY (from_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE,
+        FOREIGN KEY (to_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+      )
+    `);
+    db.run(
+      "CREATE INDEX idx_relationships_from ON relationships(from_entry_id)",
+    );
+    db.run("CREATE INDEX idx_relationships_to ON relationships(to_entry_id)");
+  }
+}
 ```
 
 **Migration Strategy:**
