@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **38 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **39 tools** by default. While this is modest compared to some servers, some MCP clients:
 
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
@@ -111,18 +111,18 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 ## Available Groups
 
-| Group           | Tool Count | Tools                                                                                                                                                                                     |
-| --------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `core`          | 6          | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple                                                                                           |
-| `search`        | 4          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats                                                                                                             |
-| `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                |
-| `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                     |
-| `export`        | 1          | export_entries                                                                                                                                                                            |
-| `admin`         | 5          | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags                                                                                                         |
-| `github`        | 14         | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone |
-| `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                             |
+| Group           | Tool Count | Tools                                                                                                                                                                                                                                                                                                                                |
+| --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `core`          | 6          | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple                                                                                                                                                                                                                                      |
+| `search`        | 4          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats                                                                                                                                                                                                                                                        |
+| `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
+| `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
+| `export`        | 1          | export_entries                                                                                                                                                                                                                                                                                                                       |
+| `admin`         | 5          | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags                                                                                                                                                                                                                                                    |
+| `github`        | 15         | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights |
+| `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
 
-**Total: 38 tools across 8 groups**
+**Total: 39 tools across 8 groups**
 
 ---
 
@@ -136,7 +136,7 @@ Disable destructive admin tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-This reduces from 38 to 33 tools.
+This reduces from 39 to 34 tools.
 
 ### Read-Only Mode
 
@@ -184,7 +184,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 38 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 39 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -217,7 +217,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration      | Filter                                                             | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                           | 38    | Baseline (~5,900 tokens)         |
+| **Full** (default) | _(none)_                                                           | 39    | Baseline (~6,050 tokens)         |
 | **Read-only**      | `-admin`                                                           | 33    | ~15% (~900 tokens/request)       |
 | **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
@@ -278,7 +278,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 38 tools for maximum capability.
+No filtering - use all 39 tools for maximum capability.
 
 ---
 

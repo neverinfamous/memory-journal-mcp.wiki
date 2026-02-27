@@ -2,7 +2,6 @@
 
 Complete installation instructions for Memory Journal MCP Server - Project context management for AI-assisted development.
 
-
 ## Prerequisites
 
 - **MCP Client**: Cursor IDE, Claude Desktop, or any MCP-compatible client
@@ -173,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 38 tools, 15 prompts, and 20 resources (13 static + 7 template).
+The server should start in ~2-3 seconds and show 39 tools, 15 prompts, and 21 resources (14 static + 7 template).
 
 ### Docker Configuration Options
 
@@ -399,13 +398,13 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 
-- **38 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, etc.
+- **39 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
-- **20 Resources** (13 static + 7 template):
-  - **Static** (12): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
-  - **Template** (6, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram
+- **21 Resources** (14 static + 7 template):
+  - **Static** (14): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://github/insights, memory://github/milestones, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
+  - **Template** (7, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram, memory://milestones/{number}
 
-**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 12 static resources appear in the listing; 6 template resources require parameters and are accessed directly by URI.
+**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 14 static resources appear in the listing; 7 template resources require parameters and are accessed directly by URI.
 
 ---
 
@@ -473,7 +472,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 38 tools
+- **[Tools Reference](Tools)** - Explore all 39 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

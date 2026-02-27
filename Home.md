@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
-- **38 MCP Tools** in 8 groups with configurable filtering
+- **39 MCP Tools** in 8 groups with configurable filtering
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
@@ -28,9 +28,9 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 38 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 39 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Resources)** - 20 MCP resources (including health, GitHub status, Milestones, Kanban & GitHub Actions)
+- **[Resources Guide](Resources)** - 21 MCP resources (including health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -75,7 +75,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 38 MCP Tools**
+**🛠️ 39 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
@@ -86,6 +86,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **GitHub Issue Lifecycle Tools**
 - **GitHub Milestones CRUD**
 - Cross-project insights
+- **Repository insights** (stars, traffic, referrers)
 - Data export (JSON/Markdown)
 
 **🎯 15 Workflow Prompts**

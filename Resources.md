@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 20 MCP resources available in Memory Journal.
+Complete guide to all 21 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -168,6 +168,22 @@ A compact summary of the GitHub repository status.
 - Open PRs count
 - Open Milestones summary (with completion percentages)
 - Link to repo
+
+---
+
+### `memory://github/insights`
+
+**Repository Insights Summary**
+
+A compact summary of repository health metrics, designed for minimal token usage (~150 tokens).
+
+**Contains:**
+
+- Stars, forks, watchers count
+- 14-day clone and view totals
+
+> [!TIP]
+> For detailed traffic data including referrers and popular paths, use the `get_repo_insights` tool with specific `sections`.
 
 ---
 

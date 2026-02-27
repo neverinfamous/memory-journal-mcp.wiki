@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 38 MCP tools available in Memory Journal.
+Complete guide to all 39 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -1372,6 +1372,91 @@ delete_github_milestone({
 
 ---
 
+### `get_repo_insights`
+
+Get repository health metrics and traffic analytics with token-efficient section selection.
+
+**Parameters:**
+
+- `sections` (optional, string): Data section to return (default: `stars`)
+  - `stars` — Stars, forks, watchers, open issues (~50 tokens)
+  - `traffic` — 14-day clone/view aggregates with daily averages (~100 tokens)
+  - `referrers` — Top 5 referral sources (~100 tokens)
+  - `paths` — Top 5 popular content pages (~100 tokens)
+  - `all` — Full payload with all sections (~350 tokens)
+- `owner` (optional, string): Repository owner — leave empty to auto-detect
+- `repo` (optional, string): Repository name — leave empty to auto-detect
+
+> [!TIP]
+> Start with the default `stars` section (~50 tokens). Only request `all` when you need the complete picture.
+
+> [!NOTE]
+> The `traffic`, `referrers`, and `paths` sections require push access to the repository. If unavailable, a hint is returned instead of an error.
+
+**Example (Default — stars):**
+
+```javascript
+get_repo_insights();
+```
+
+**Output:**
+
+```javascript
+{
+  stars: 42,
+  forks: 8,
+  watchers: 42,
+  openIssues: 3
+}
+```
+
+**Example (Traffic):**
+
+```javascript
+get_repo_insights({ sections: "traffic" });
+```
+
+**Output:**
+
+```javascript
+{
+  clones14d: { total: 642, unique: 189, dailyAvg: 45.9 },
+  views14d: { total: 235, unique: 87, dailyAvg: 16.8 }
+}
+```
+
+**Example (All sections):**
+
+```javascript
+get_repo_insights({ sections: "all" });
+```
+
+**Output:**
+
+```javascript
+{
+  stars: 42,
+  forks: 8,
+  watchers: 42,
+  openIssues: 3,
+  size: 1297,
+  defaultBranch: "main",
+  clones14d: { total: 642, unique: 189, dailyAvg: 45.9 },
+  views14d: { total: 235, unique: 87, dailyAvg: 16.8 },
+  topReferrers: [
+    { source: "Google", count: 72, uniques: 45 },
+    { source: "github.com", count: 58, uniques: 32 }
+  ],
+  popularPaths: [
+    { path: "/neverinfamous/memory-journal-mcp", title: "repo root", count: 118, uniques: 43 }
+  ]
+}
+```
+
+**Caching:** Results are cached for 10 minutes to minimize GitHub API usage.
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1436,7 +1521,7 @@ create_entry_minimal({
 | `visualize_relationships`        | Visual graphs            | See connections                   |
 | `merge_tags`                     | Consolidate tags         | Tag cleanup                       |
 | `rebuild_vector_index`           | Rebuild embeddings       | Index maintenance                 |
-| `add_to_vector_index`           | Add to embeddings        | Index new entries                 |
+| `add_to_vector_index`            | Add to embeddings        | Index new entries                 |
 | `get_vector_index_stats`         | Index statistics         | Monitor vector index              |
 | `backup_journal`                 | Create backup            | Data protection                   |
 | `list_backups`                   | List backups             | See available backups             |
@@ -1456,6 +1541,7 @@ create_entry_minimal({
 | `create_github_milestone`        | Create milestone         | Milestone CRUD                    |
 | `update_github_milestone`        | Update milestone         | Edit/close milestone              |
 | `delete_github_milestone`        | Delete milestone         | Remove milestone                  |
+| `get_repo_insights`              | Repo traffic & analytics | Stars, clones, views, referrers   |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 

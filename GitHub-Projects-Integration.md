@@ -600,6 +600,7 @@ All advanced GitHub Projects features are already available! See:
 - **Multi-Repository** - Track work across multiple repos in same project
 
 **Already Shipped:**
+
 - ✅ **GitHub Actions Integration** - Workflow run tracking and CI status (shipped in v2.1.0)
 - ✅ **GraphQL API** - Used for all Projects v2 operations
 

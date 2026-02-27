@@ -142,21 +142,21 @@ git log -1 --format=%H,%s
 
 Memory Journal provides a **hybrid approach** to GitHub management, combining MCP server tools with agent-native `gh` CLI capabilities:
 
-| Capability              | MCP Server                                  | Agent (gh CLI)                   |
-| ----------------------- | ------------------------------------------- | -------------------------------- |
-| **List issues/PRs**     | ✅ `get_github_issues`, `get_github_prs`    | ✅ `gh issue list`, `gh pr list` |
-| **Get details**         | ✅ `get_github_issue`, `get_github_pr`      | ✅ `gh issue view`, `gh pr view` |
-| **Repository context**  | ✅ `get_github_context`                     | ✅ `gh repo view`                |
-| **Kanban boards**       | ✅ `get_kanban_board`, `move_kanban_item`   | Limited                          |
-| **Create issue**        | ✅ `create_github_issue_with_entry` **NEW** | ✅ `gh issue create`             |
-| **Close issue**         | ✅ `close_github_issue_with_entry` **NEW**  | ✅ `gh issue close`              |
-| **Reopen/Update issue** | ❌                                          | ✅ `gh issue reopen/edit`        |
-| **Comment on issue**    | ❌                                          | ✅ `gh issue comment`            |
-| **Create PR**           | ❌                                          | ✅ `gh pr create`                |
-| **Merge/close PR**      | ❌                                          | ✅ `gh pr merge/close`           |
+| Capability              | MCP Server                                     | Agent (gh CLI)                   |
+| ----------------------- | ---------------------------------------------- | -------------------------------- |
+| **List issues/PRs**     | ✅ `get_github_issues`, `get_github_prs`       | ✅ `gh issue list`, `gh pr list` |
+| **Get details**         | ✅ `get_github_issue`, `get_github_pr`         | ✅ `gh issue view`, `gh pr view` |
+| **Repository context**  | ✅ `get_github_context`                        | ✅ `gh repo view`                |
+| **Kanban boards**       | ✅ `get_kanban_board`, `move_kanban_item`      | Limited                          |
+| **Create issue**        | ✅ `create_github_issue_with_entry` **NEW**    | ✅ `gh issue create`             |
+| **Close issue**         | ✅ `close_github_issue_with_entry` **NEW**     | ✅ `gh issue close`              |
+| **Reopen/Update issue** | ❌                                             | ✅ `gh issue reopen/edit`        |
+| **Comment on issue**    | ❌                                             | ✅ `gh issue comment`            |
+| **Create PR**           | ❌                                             | ✅ `gh pr create`                |
+| **Merge/close PR**      | ❌                                             | ✅ `gh pr merge/close`           |
 | **Milestones**          | ✅ `get/create/update/delete_github_milestone` | ✅ `gh api`                      |
-| **Releases**            | ❌                                          | ✅ `gh release create`           |
-| **Project management**  | ❌                                          | ✅ `gh project`                  |
+| **Releases**            | ❌                                             | ✅ `gh release create`           |
+| **Project management**  | ❌                                             | ✅ `gh project`                  |
 
 #### Why This Design?
 
