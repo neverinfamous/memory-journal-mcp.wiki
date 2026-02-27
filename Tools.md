@@ -432,6 +432,14 @@ Content: Researching lazy initialization patterns...
 
 ---
 
+### `get_vector_index_stats`
+
+Get statistics about the semantic search vector index, including entry counts and status.
+
+**Parameters:** None
+
+---
+
 ### `get_recent_entries`
 
 Retrieve most recent journal entries.
@@ -594,6 +602,24 @@ The output also includes these structured metrics:
   },
   "causalMetrics": { "blocked_by": 3, "resolved": 5, "caused": 2 }
 }
+```
+
+---
+
+### `get_cross_project_insights`
+
+Analyze patterns across all GitHub Projects tracked in journal entries.
+
+**Parameters:**
+
+- `start_date` (optional, string): Start date (YYYY-MM-DD)
+- `end_date` (optional, string): End date (YYYY-MM-DD)
+- `min_entries` (optional, integer): Minimum entries to include a project (default: 3)
+
+**Example:**
+
+```javascript
+get_cross_project_insights({ min_entries: 5 });
 ```
 
 ---
@@ -876,6 +902,86 @@ merge_tags({
 
 ---
 
+### `rebuild_vector_index`
+
+Rebuild the semantic search vector index from all existing journal entries. This can be useful after restoring a backup or if the index gets out of sync.
+
+**Parameters:** None
+
+---
+
+### `add_to_vector_index`
+
+Add a specific journal entry to the semantic search vector index. Usually handled automatically when entries are created.
+
+**Parameters:**
+
+- `entry_id` (required, integer): ID of the entry to index
+
+---
+
+## GitHub Query & Context Tools
+
+These tools allow your AI agent to query GitHub directly, rather than relying exclusively on the CLI.
+
+### `get_github_issues`
+
+List open or closed issues from a GitHub repository.
+
+**Parameters:**
+
+- `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
+- `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+- `state` (optional, string): Issue state (`open`, `closed`, `all`, default: `open`)
+- `limit` (optional, integer): Maximum issues to return (default: 20)
+
+---
+
+### `get_github_issue`
+
+Get detailed information about a specific GitHub issue.
+
+**Parameters:**
+
+- `issue_number` (required, integer): The issue number
+- `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
+- `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+
+---
+
+### `get_github_prs`
+
+List open or closed pull requests from a GitHub repository.
+
+**Parameters:**
+
+- `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
+- `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+- `state` (optional, string): PR state (`open`, `closed`, `all`, default: `open`)
+- `limit` (optional, integer): Maximum PRs to return (default: 20)
+
+---
+
+### `get_github_pr`
+
+Get detailed information about a specific GitHub pull request.
+
+**Parameters:**
+
+- `pr_number` (required, integer): The pull request number
+- `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
+- `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+
+---
+
+### `get_github_context`
+
+Get the current repository context including branch, commit, and a count of open issues and PRs.
+
+**Parameters:** None
+
+---
+
 ## GitHub Projects v2 Kanban Tools (NEW in v3.0.0+)
 
 These tools enable viewing and managing GitHub Projects v2 as Kanban boards directly from AI agents.
@@ -984,9 +1090,11 @@ Create a GitHub issue AND automatically create a linked journal entry documentin
 - `body` (optional, string): Issue body/description
 - `labels` (optional, array): Labels to apply
 - `assignees` (optional, array): Users to assign
+- `milestone_number` (optional, integer): Milestone number to assign this issue to - **NEW in v4.2.0**
+- `project_number` (optional, integer): Project to add issue to (defaults to configured `DEFAULT_PROJECT_NUMBER`)
+- `initial_status` (optional, string): Initial status column (e.g., "Backlog", "Ready")
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
-- `project_number` (optional, integer): Project to add issue to (defaults to configured `DEFAULT_PROJECT_NUMBER`)
 - `entry_content` (optional, string): Custom journal content (defaults to auto-generated summary)
 - `tags` (optional, array): Journal entry tags
 

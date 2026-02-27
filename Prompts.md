@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 15 interactive workflow prompts available in Memory Journal v4.1.0.
+Complete guide to all 15 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -882,6 +882,44 @@ Analyzing 3 recent failure(s) from the last 7 days.
 4. Uses semantic search to find similar past failures
 5. Generates AI-assisted root cause analysis
 6. Provides actionable next steps
+
+---
+
+### `confirm-briefing`
+
+Acknowledge session context received from `memory://briefing` to inform the user.
+
+**Arguments:** None
+
+**When to Use:**
+
+- At the start of a new AI session after reading `memory://briefing`
+- To quickly verify what context the AI has loaded
+
+**Example Usage:**
+
+```
+/confirm-briefing
+```
+
+**Sample Output:**
+
+```
+Generate a briefing acknowledgment for the user with this context:
+
+**Session Context Received:**
+- **Journal**: 54 total entries
+- **Latest Entries**:
+  - #42 (technical_achievement) Implemented lazy loading...
+  - #41 (development_note) Testing the new relationship...
+
+**My Behaviors:**
+- Create entries for: implementations, decisions, bug fixes, milestones
+- Search before: major decisions, referencing prior work
+- Link entries: implementation→spec, bugfix→issue
+
+Please confirm this context to the user in a concise, friendly format.
+```
 
 ---
 

@@ -500,7 +500,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 In addition to the built-in search tools, you can use the **[Adamic AI Search](https://search.adamic.tech)** to search across all MCP server documentation:
 
-- **Coverage:** All 151 tools across SQLite MCP, PostgreSQL MCP, and Memory Journal MCP
+- **Coverage:** All 284 tools across SQLite MCP, PostgreSQL MCP, and Memory Journal MCP
 - **Intelligent Search:** AI-powered semantic search across GitHub wikis, Gists, and documentation
 - **Quick Access:** Search all three MCP servers in one place
 - **Real-World Examples:** Find usage patterns and best practices
