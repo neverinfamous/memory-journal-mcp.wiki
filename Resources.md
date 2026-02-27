@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 18 MCP resources available in Memory Journal v4.1.0.
+Complete guide to all 20 MCP resources available in Memory Journal v4.1.0.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -176,6 +176,7 @@ A compact summary of the GitHub repository status.
 - CI Status (passing/failing)
 - Open Issues count
 - Open PRs count
+- Open Milestones summary (with completion percentages)
 - Link to repo
 
 ---
@@ -280,3 +281,47 @@ These resources require parameters in the URI.
 
 - Mermaid diagram of the Kanban board state.
 - Example: `memory://kanban/5/diagram`
+
+---
+
+## Milestone Resources
+
+### `memory://github/milestones`
+
+**Open Milestones**
+
+Returns a list of open GitHub milestones with completion tracking.
+
+**Contains:**
+
+- Milestone number, title, description
+- Open and closed issue counts
+- Completion percentage
+- Due date (if set)
+- URL link
+
+**Usage:**
+
+- Track progress toward release targets.
+- Identify milestones approaching their due dates.
+- Get a quick overview of project planning status.
+
+---
+
+### `memory://milestones/{number}`
+
+**Milestone Detail**
+
+- Full details for a specific milestone including linked issues.
+- Example: `memory://milestones/1`
+
+**Contains:**
+
+- Complete milestone metadata
+- Completion percentage
+- List of associated open and closed issues
+
+**Usage:**
+
+- Deep-dive into a specific milestone's progress.
+- See which issues are blocking milestone completion.

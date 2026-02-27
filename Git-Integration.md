@@ -154,7 +154,7 @@ Memory Journal provides a **hybrid approach** to GitHub management, combining MC
 | **Comment on issue**    | ❌                                          | ✅ `gh issue comment`            |
 | **Create PR**           | ❌                                          | ✅ `gh pr create`                |
 | **Merge/close PR**      | ❌                                          | ✅ `gh pr merge/close`           |
-| **Milestones**          | ❌                                          | ✅ `gh api`                      |
+| **Milestones**          | ✅ `get/create/update/delete_github_milestone` | ✅ `gh api`                      |
 | **Releases**            | ❌                                          | ✅ `gh release create`           |
 | **Project management**  | ❌                                          | ✅ `gh project`                  |
 
@@ -163,21 +163,23 @@ Memory Journal provides a **hybrid approach** to GitHub management, combining MC
 The MCP server focuses on **value-added features** that integrate journal entries with GitHub:
 
 1. **Kanban Integration** - View and move items on GitHub Project boards with journal linking
-2. **Timeline Resources** - `memory://issues/{n}/entries`, `memory://prs/{n}/timeline`
-3. **Context Linking** - Journal entries automatically linked to issues, PRs, workflow runs
-4. **Visualization** - Mermaid diagrams for Kanban and CI/CD workflows
+2. **Milestone Tracking** - Full CRUD for milestones with completion percentages and progress tracking
+3. **Timeline Resources** - `memory://issues/{n}/entries`, `memory://prs/{n}/timeline`
+4. **Context Linking** - Journal entries automatically linked to issues, PRs, workflow runs
+5. **Visualization** - Mermaid diagrams for Kanban and CI/CD workflows
 
 Standard GitHub mutations (create/close/merge) are handled by **gh CLI**, which agents can invoke directly via `run_command`. This avoids duplicating functionality and keeps the MCP server focused on its unique value proposition.
 
 #### Example: Full Issue Lifecycle with Journal Linking
 
 ```bash
-# 1. Create issue AND link to journal + project (all in one)
+# 1. Create issue AND link to journal + project + milestone (all in one)
 create_github_issue_with_entry({
   title: "Add OAuth support",
   body: "Description...",
   tags: ["oauth", "security"],
-  project_number: 5  // Optional if DEFAULT_PROJECT_NUMBER is set
+  project_number: 5,       // Optional if DEFAULT_PROJECT_NUMBER is set
+  milestone_number: 2      // Optional: assign to milestone
 })
 
 # 2. Agent links work to journal

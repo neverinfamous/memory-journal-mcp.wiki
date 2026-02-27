@@ -28,9 +28,9 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 33 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 38 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Resources)** - 18 MCP resources (including health, GitHub status, Kanban & GitHub Actions)
+- **[Resources Guide](Resources)** - 20 MCP resources (including health, GitHub status, Milestones, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -75,7 +75,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 33 MCP Tools**
+**🛠️ 38 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)
@@ -84,6 +84,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Backup & Restore** (v3.0.0)
 - **GitHub Projects v2 Kanban** (v3.0.0+)
 - **GitHub Issue Lifecycle Tools** (Unreleased)
+- **GitHub Milestones CRUD** (Unreleased)
 - Cross-project insights
 - Data export (JSON/Markdown)
 

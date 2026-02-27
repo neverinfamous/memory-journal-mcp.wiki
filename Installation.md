@@ -174,7 +174,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 33 tools, 15 prompts, and 18 resources (12 static + 6 template).
+The server should start in ~2-3 seconds and show 38 tools, 15 prompts, and 20 resources (13 static + 7 template).
 
 ### Docker Configuration Options
 
@@ -400,9 +400,9 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 
-- **33 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, etc.
+- **38 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, etc.
 - **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
-- **18 Resources** (12 static + 6 template):
+- **20 Resources** (13 static + 7 template):
   - **Static** (12): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://graph/recent, memory://team/recent, memory://health, memory://github/status, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics
   - **Template** (6, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram
 
@@ -474,7 +474,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 33 tools
+- **[Tools Reference](Tools)** - Explore all 38 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

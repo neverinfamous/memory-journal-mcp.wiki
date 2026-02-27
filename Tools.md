@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 33 MCP tools available in Memory Journal v4.1.0.
+Complete guide to all 38 MCP tools available in Memory Journal v4.1.0.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -1076,6 +1076,196 @@ close_github_issue_with_entry({
 
 ---
 
+### `get_github_milestones`
+
+List GitHub milestones for the repository with completion tracking.
+
+**Parameters:**
+
+- `state` (optional, string): Filter by state (`open`, `closed`, `all`, default: `open`)
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+get_github_milestones({
+  state: "open",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  milestones: [
+    {
+      number: 1,
+      title: "v2.0.0 Release",
+      description: "Major release with milestone support",
+      state: "open",
+      open_issues: 3,
+      closed_issues: 7,
+      due_on: "2026-03-15T00:00:00Z",
+      html_url: "https://github.com/owner/repo/milestone/1",
+      completion_percentage: 70
+    }
+  ],
+  total: 1
+}
+```
+
+---
+
+### `get_github_milestone`
+
+Get details for a specific milestone by number.
+
+**Parameters:**
+
+- `milestone_number` (required, integer): Milestone number
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+get_github_milestone({
+  milestone_number: 1,
+});
+```
+
+**Output:**
+
+```javascript
+{
+  milestone: {
+    number: 1,
+    title: "v2.0.0 Release",
+    description: "Major release with milestone support",
+    state: "open",
+    open_issues: 3,
+    closed_issues: 7,
+    due_on: "2026-03-15T00:00:00Z",
+    html_url: "https://github.com/owner/repo/milestone/1",
+    completion_percentage: 70
+  }
+}
+```
+
+---
+
+### `create_github_milestone`
+
+Create a new GitHub milestone.
+
+**Parameters:**
+
+- `title` (required, string): Milestone title
+- `description` (optional, string): Milestone description
+- `due_on` (optional, string): Due date in ISO 8601 format (e.g., `2026-03-15T00:00:00Z`)
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+create_github_milestone({
+  title: "v3.0.0",
+  description: "Major release with GitHub Milestones support",
+  due_on: "2026-04-01T00:00:00Z",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  milestone: {
+    number: 2,
+    title: "v3.0.0",
+    html_url: "https://github.com/owner/repo/milestone/2"
+  },
+  message: "Created milestone #2: v3.0.0"
+}
+```
+
+---
+
+### `update_github_milestone`
+
+Update an existing GitHub milestone.
+
+**Parameters:**
+
+- `milestone_number` (required, integer): Milestone number to update
+- `title` (optional, string): New title
+- `description` (optional, string): New description
+- `state` (optional, string): New state (`open` or `closed`)
+- `due_on` (optional, string): New due date in ISO 8601 format
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+update_github_milestone({
+  milestone_number: 1,
+  state: "closed",
+  description: "Released! All issues resolved.",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  milestone: {
+    number: 1,
+    title: "v2.0.0 Release",
+    state: "closed",
+    html_url: "https://github.com/owner/repo/milestone/1"
+  },
+  message: "Updated milestone #1: v2.0.0 Release"
+}
+```
+
+---
+
+### `delete_github_milestone`
+
+Delete a GitHub milestone.
+
+**Parameters:**
+
+- `milestone_number` (required, integer): Milestone number to delete
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+> [!WARNING]
+> Deleting a milestone removes it permanently and unassigns all issues from it. Issues themselves are NOT deleted.
+
+**Example:**
+
+```javascript
+delete_github_milestone({
+  milestone_number: 2,
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  message: "Deleted milestone #2"
+}
+```
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1144,6 +1334,11 @@ create_entry_minimal({
 | `move_kanban_item`               | Move Kanban item     | **v3.0.0+** Change item status    |
 | `create_github_issue_with_entry` | Issue + entry        | **NEW** Create issue with journal |
 | `close_github_issue_with_entry`  | Close + entry        | **NEW** Close issue with journal  |
+| `get_github_milestones`          | List milestones      | **NEW** Milestone tracking        |
+| `get_github_milestone`           | Milestone details    | **NEW** Single milestone          |
+| `create_github_milestone`        | Create milestone     | **NEW** Milestone CRUD            |
+| `update_github_milestone`        | Update milestone     | **NEW** Edit/close milestone      |
+| `delete_github_milestone`        | Delete milestone     | **NEW** Remove milestone          |
 | `test_simple`                    | Test connection      | Debugging                         |
 | `create_entry_minimal`           | Quick entry          | Testing, minimal overhead         |
 
