@@ -98,7 +98,7 @@ docker run --rm -i \
 create_entry({
   content:
     "Sprint planning meeting - discussed Q4 roadmap and feature priorities",
-  entry_type: "technical_note",
+  entry_type: "meeting_notes",
   tags: ["sprint-planning", "Q4", "team-meeting"],
   project_number: 5,
   project_owner: "my-company",

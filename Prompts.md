@@ -68,8 +68,6 @@ Get current project context as structured JSON including Git state, recent commi
 }
 ```
 
-**Note:** `ci_status` and `github_workflow_runs` are added in an upcoming release.
-
 **Requirements:**
 
 - Git repository (optional)
@@ -116,7 +114,7 @@ Implemented lazy loading for ML dependencies - startup time improved from 14s to
 ---
 
 **Entry #41** - October 4, 2025 2:30 PM
-Type: development_note | Tags: testing, visualization
+Type: research | Tags: testing, visualization
 
 Testing the new relationship visualization feature with multiple relationship types.
 
@@ -154,11 +152,11 @@ Find entries related to a specific entry using semantic similarity and shared ta
 
 **Directly Linked:**
 
-Entry #40 (development_note)
+Entry #40 (research)
 Relationship: implements
 Performance optimization specification...
 
-Entry #43 (enhancement)
+Entry #43 (feature_implementation)
 Relationship: clarifies
 Documentation for lazy loading pattern...
 
@@ -438,7 +436,7 @@ Track progress on goals and milestones from journal entries.
   Complete Mermaid diagram generation with depth control
 
 **September 2025**
-- ✅ Sep 20: Version 1.0 release (major_milestone)
+- ✅ Sep 20: Version 1.0 release (milestone)
   Full feature set with Git integration
 
 - ✅ Sep 15: Semantic search implementation (technical_breakthrough)
@@ -829,7 +827,7 @@ Analyzing 3 recent failure(s) from the last 7 days.
 
 ## 🔗 Linked Journal Entries
 
-- **Entry #123** (development_note) - 2025-11-25
+- **Entry #123** (research) - 2025-11-25
   Content: Working on fixing the authentication module...
   Commit: a1b2c3d
   PR: #42
@@ -911,7 +909,7 @@ Generate a briefing acknowledgment for the user with this context:
 - **Journal**: 54 total entries
 - **Latest Entries**:
   - #42 (technical_achievement) Implemented lazy loading...
-  - #41 (development_note) Testing the new relationship...
+  - #41 (research) Testing the new relationship...
 
 **My Behaviors:**
 - Create entries for: implementations, decisions, bug fixes, milestones

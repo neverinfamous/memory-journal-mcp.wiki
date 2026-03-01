@@ -321,7 +321,7 @@ See **[Visualization](Visualization)** page for complete guide.
 // 1. Create specification
 create_entry({
   content: "Spec: Lazy loading system...",
-  entry_type: "development_note",
+  entry_type: "planning",
   tags: ["spec", "planning"],
 });
 // Entry #100

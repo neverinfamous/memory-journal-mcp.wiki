@@ -98,20 +98,28 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 **Entry Types:**
 
 - `personal_reflection`
+- `project_decision`
 - `technical_achievement`
-- `development_note`
-- `milestone`
-- `enhancement`
 - `bug_fix`
-- `technical_note`
+- `feature_implementation`
+- `code_review`
+- `meeting_notes`
+- `learning`
+- `research`
+- `planning`
+- `retrospective`
+- `standup`
+- `other`
 
 **Significance Types:**
 
-- `technical_breakthrough`
 - `milestone`
-- `major_breakthrough`
-- `project_completion`
-- `identity_development`
+- `breakthrough`
+- `technical_breakthrough`
+- `decision`
+- `lesson_learned`
+- `blocker_resolved`
+- `release`
 
 ---
 

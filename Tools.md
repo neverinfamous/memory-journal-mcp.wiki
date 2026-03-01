@@ -40,10 +40,10 @@ Create a new project context entry with automatic Git/GitHub state capture.
 create_entry({
   content:
     "Architecture Decision: Switched to event-driven architecture for order processing. Rationale: Need to decouple services for independent scaling. Considered microservices but overhead too high for current team size. Using RabbitMQ for message queue with 3-retry policy.",
-  entry_type: "development_note",
+  entry_type: "project_decision",
   is_personal: false,
   tags: ["architecture", "event-driven", "decision", "rabbitmq"],
-  significance_type: "technical_decision",
+  significance_type: "decision",
   auto_context: true, // Captures current Git branch, commit, repo state
 });
 ```
@@ -142,20 +142,28 @@ Tags: ci, dependencies, testing
 **Entry Types:**
 
 - `personal_reflection` - Personal thoughts and reflections
+- `project_decision` - Architectural and team decisions
 - `technical_achievement` - Technical wins and breakthroughs
-- `development_note` - Work in progress, decisions
-- `milestone` - Project milestones
-- `enhancement` - Improvements and optimizations
-- `bug_fix` - Bug resolutions
-- `technical_note` - Technical documentation
+- `bug_fix` - Bug fixes and resolutions
+- `feature_implementation` - Feature builds and rollouts
+- `code_review` - Code review notes
+- `meeting_notes` - Meeting summaries
+- `learning` - Learning and research insights
+- `research` - Research and exploration
+- `planning` - Planning sessions and roadmaps
+- `retrospective` - Sprint and project retrospectives
+- `standup` - Daily standup notes
+- `other` - Miscellaneous
 
 **Significance Types:**
 
-- `technical_breakthrough` - Major technical achievement
 - `milestone` - Important project milestone
-- `major_breakthrough` - Significant breakthrough
-- `project_completion` - Project completed
-- `identity_development` - Personal growth milestone
+- `breakthrough` - Significant breakthrough
+- `technical_breakthrough` - Major technical achievement
+- `decision` - Architectural or team decision
+- `lesson_learned` - Key insight or lesson
+- `blocker_resolved` - Blocker removed
+- `release` - Version release
 
 ---
 
@@ -339,7 +347,7 @@ Found 3 entries:
 Personal: False
 Snippet: Implemented **lazy** **loading** for ML dependencies - **performance** improved...
 
-#38 (development_note) - 2025-10-03 14:20:15
+#38 (research) - 2025-10-03 14:20:15
 Personal: False
 Snippet: Researching **lazy** initialization patterns for **performance** **optimization**...
 ```
@@ -422,7 +430,7 @@ Type: technical_achievement | Personal: False | 2025-10-04 16:45:30
 Content: Implemented lazy loading for ML dependencies...
 
 **Entry #38** (similarity: 0.521)
-Type: development_note | Personal: False | 2025-10-03 14:20:15
+Type: research | Personal: False | 2025-10-03 14:20:15
 Content: Researching lazy initialization patterns...
 ```
 
@@ -557,8 +565,8 @@ get_statistics({
 
 **Entries by Type:**
   • technical_achievement: 12
-  • development_note: 15
-  • milestone: 8
+  • project_decision: 15
+  • planning: 8
   ...
 
 **Top Tags:**
@@ -714,9 +722,9 @@ visualize_relationships({
 
 ```mermaid
 graph TD
-    E40["#40: Performance optimization spec<br/>development_note"]
+    E40["#40: Performance optimization spec<br/>research"]
     E42["#42: Lazy loading implementation<br/>technical_achievement"]
-    E43["#43: Documentation update<br/>enhancement"]
+    E43["#43: Documentation update<br/>feature_implementation"]
 
     E42 -->>|implements| E40
     E43 -.->|clarifies| E42

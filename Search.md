@@ -52,7 +52,7 @@ Found 3 entries:
 Personal: False
 Snippet: Implemented **lazy** **loading** for ML dependencies - **startup** improved...
 
-#38 (development_note) - 2025-10-03 14:20:15
+#38 (research) - 2025-10-03 14:20:15
 Personal: False
 Snippet: Researching **lazy** initialization patterns for **performance**...
 ```
@@ -140,7 +140,7 @@ search_by_date_range({
 **Entry #42** (technical_achievement) - 2025-10-04 16:45:30
 Implemented lazy loading for ML dependencies...
 
-**Entry #38** (development_note) - 2025-10-03 14:20:15
+**Entry #38** (research) - 2025-10-03 14:20:15
 Researching lazy initialization patterns...
 ```
 
@@ -217,7 +217,7 @@ Type: technical_achievement | Personal: False
 Content: Implemented lazy loading for ML dependencies...
 
 **Entry #38** (similarity: 0.521)
-Type: development_note | Personal: False
+Type: research | Personal: False
 Content: Researching lazy initialization patterns...
 ```
 

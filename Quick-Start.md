@@ -139,9 +139,9 @@ Snippet: Just set up Memory **Journal**! Excited to track my development work...
 create_entry({
   content:
     "Decided to use Redis for session caching instead of in-memory store. Rationale: Better scalability for multi-instance deployment. Considered memcached but Redis provides persistence we need for disaster recovery.",
-  entry_type: "development_note",
+  entry_type: "project_decision",
   tags: ["architecture", "caching", "decision"],
-  significance_type: "technical_decision",
+  significance_type: "decision",
 });
 ```
 
@@ -248,10 +248,10 @@ create_entry_minimal({
 // Full entry with all options
 create_entry({
   content: "Detailed technical description...",
-  entry_type: "development_note",
+  entry_type: "project_decision",
   is_personal: false,
   tags: ["api", "refactor", "breaking-change"],
-  significance_type: "major_milestone",
+  significance_type: "milestone",
   auto_context: true, // Captures Git info
 });
 ```
@@ -363,13 +363,15 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ### Entry Types for AI Context Management
 
-- **`development_note`** - Technical decisions, architecture choices (MOST IMPORTANT for AI context)
+- **`project_decision`** - Technical decisions, architecture choices (MOST IMPORTANT for AI context)
 - **`technical_achievement`** - Implementations, breakthroughs
-- **`milestone`** - Project milestones, releases, version completions
+- **`feature_implementation`** - Feature builds, rollouts, improvements
 - **`bug_fix`** - Bug resolutions with root cause analysis
-- **`enhancement`** - Improvements, optimizations, refactorings
-- **`technical_note`** - API documentation, integration notes
-- **`personal_reflection`** - Learning insights, retrospectives (optional)
+- **`research`** - Research, exploration, investigation
+- **`learning`** - Learning insights, patterns, documentation
+- **`planning`** - Planning sessions, roadmaps, specs
+- **`retrospective`** - Sprint and project retrospectives
+- **`personal_reflection`** - Personal thoughts and notes (optional)
 
 ### Tagging Strategy
 

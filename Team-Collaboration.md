@@ -68,7 +68,7 @@ Use the `create_entry` tool with `share_with_team: true`:
 create_entry({
   content:
     "Implemented new authentication flow using JWT tokens with refresh rotation. Decision: 15-minute access tokens, 7-day refresh tokens.",
-  entry_type: "technical_decision",
+  entry_type: "project_decision",
   tags: ["authentication", "security", "architecture"],
   share_with_team: true, // ← Share with team
   project_number: 1,
@@ -79,7 +79,7 @@ create_entry({
 
 ```
 ✅ Created journal entry #42
-Type: technical_decision
+Type: project_decision
 Personal: false
 Tags: authentication, security, architecture
 🔗 Entry shared with team (copied to .memory-journal-team.db)
@@ -128,7 +128,7 @@ search_entries({
 ```
 Found 8 entries (5 personal, 3 team):
 
-👥 #42 (technical_decision) - 2025-10-28T10:30:00
+👥 #42 (project_decision) - 2025-10-28T10:30:00
 Personal: false
 Source: Team-shared entry
 Snippet: Implemented new authentication flow using JWT tokens...
@@ -185,7 +185,7 @@ Returns:
   "entries": [
     {
       "id": 42,
-      "entry_type": "technical_decision",
+      "entry_type": "project_decision",
       "content": "Implemented new authentication flow...",
       "timestamp": "2025-10-28T10:30:00",
       "tags": ["authentication", "security"],
@@ -250,7 +250,7 @@ Share important technical decisions with the team:
 create_entry({
   content:
     "Decision: Using microservices architecture for the new payment system. Rationale: Better scalability, independent deployment, technology flexibility per service.",
-  entry_type: "technical_decision",
+  entry_type: "project_decision",
   tags: ["architecture", "microservices", "payments"],
   significance_type: "technical_breakthrough",
   share_with_team: true,

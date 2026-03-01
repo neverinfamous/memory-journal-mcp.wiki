@@ -63,9 +63,9 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 create_entry({
   content:
     "Architecture Decision: Using PostgreSQL for primary datastore instead of MongoDB. Reasoning: Need ACID guarantees for financial transactions, strong typing helps prevent bugs. Considered MongoDB for flexibility but transaction support is immature. Performance testing shows PostgreSQL handles our 10k TPS requirement with room to grow.",
-  entry_type: "development_note",
+  entry_type: "project_decision",
   tags: ["architecture", "database", "decision", "postgresql"],
-  significance_type: "technical_decision",
+  significance_type: "decision",
   is_personal: false,
 });
 ```
@@ -90,7 +90,7 @@ create_entry({
 create_entry({
   content:
     "Attempted MongoDB with multi-document transactions but hit performance issues at scale. Transaction overhead added 200ms latency - unacceptable for our use case. Rolled back to PostgreSQL approach.",
-  entry_type: "technical_note",
+  entry_type: "learning",
   tags: ["mongodb", "failed-approach", "performance"],
   is_personal: false,
 });
@@ -154,7 +154,7 @@ link_entries({
 create_entry({
   content:
     "Started implementing relationship visualization. Researched Mermaid diagram syntax and tested with sample data.",
-  entry_type: "development_note",
+  entry_type: "research",
   tags: ["sprint-15", "visualization", "research"],
   is_personal: false,
 });
@@ -212,7 +212,7 @@ visualize_relationships({
 create_entry({
   content:
     "Feature Request: Add visual relationship mapping to help users understand how their entries connect. Should support different relationship types and depth control.",
-  entry_type: "development_note",
+  entry_type: "planning",
   tags: ["feature-request", "visualization", "planning"],
   is_personal: false,
 });
@@ -225,7 +225,7 @@ create_entry({
 create_entry({
   content:
     "Researched Mermaid diagram syntax. Supports multiple graph types (flowchart, sequence, etc.). Flowchart with TD (top-down) orientation looks best for our use case.",
-  entry_type: "development_note",
+  entry_type: "research",
   tags: ["visualization", "research", "mermaid"],
   is_personal: false,
 });
@@ -264,7 +264,7 @@ link_entries({
 create_entry({
   content:
     "Tested visualization with complex graphs (50+ entries). Works well but needs optimization for large datasets. Added limit parameter.",
-  entry_type: "development_note",
+  entry_type: "research",
   tags: ["visualization", "testing", "optimization"],
   is_personal: false,
 });
@@ -331,7 +331,7 @@ create_entry({
 create_entry({
   content:
     "Pattern: Lazy Loading with Dynamic Import\n\n1. Check module availability without importing\n2. Import only on first use\n3. Cache imported module globally\n4. Handle import errors gracefully",
-  entry_type: "development_note",
+  entry_type: "learning",
   tags: ["pattern", "typescript", "performance", "best-practice"],
   is_personal: false,
 });
@@ -462,7 +462,7 @@ visualize_relationships({
 create_entry({
   content:
     "PR #123: Implemented lazy loading for ML dependencies. Key changes: (1) Deferred imports, (2) Lazy init on first use, (3) Error handling. Performance: 10x improvement.",
-  entry_type: "development_note",
+  entry_type: "code_review",
   tags: ["pr-123", "performance", "code-review"],
   is_personal: false,
 });
@@ -503,7 +503,7 @@ create_entry({
 create_entry({
   content:
     "Investigation: Found nested database connections in update_entry. auto_create_tags opens new connection while one is already open. WAL mode can't handle this.",
-  entry_type: "development_note",
+  entry_type: "research",
   tags: ["bug", "database", "investigation"],
   is_personal: false,
 });
@@ -570,9 +570,9 @@ create_entry({
 create_entry({
   content:
     "Milestone: Successfully diagnosed and fixed complex concurrency bug. Learned about WAL mode, connection pooling, and thread safety.",
-  entry_type: "milestone",
+  entry_type: "technical_achievement",
   tags: ["learning", "achievement", "database"],
-  significance_type: "identity_development",
+  significance_type: "lesson_learned",
   is_personal: true,
 });
 ```
@@ -599,7 +599,7 @@ create_entry({
 // 1. Specification
 create_entry({
   content: "Spec: Lazy loading system...",
-  entry_type: "development_note",
+  entry_type: "planning",
   tags: ["spec"],
 });
 // Entry #100
@@ -873,7 +873,7 @@ Mark important entries:
 ```javascript
 significance_type: "technical_breakthrough"; // Major win
 significance_type: "milestone"; // Project milestone
-significance_type: "major_breakthrough"; // Career milestone
+significance_type: "breakthrough"; // Career milestone
 ```
 
 ### Regular Visualization

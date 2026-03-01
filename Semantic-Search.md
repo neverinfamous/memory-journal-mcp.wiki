@@ -65,7 +65,7 @@ Type: technical_achievement | Personal: False | 2025-10-04 16:45:30
 Content: Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!
 
 **Entry #38** (similarity: 0.521)
-Type: development_note | Personal: False | 2025-10-03 14:20:15
+Type: research | Personal: False | 2025-10-03 14:20:15
 Content: Researching lazy initialization patterns for performance optimization...
 ```
 

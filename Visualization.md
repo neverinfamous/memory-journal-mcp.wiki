@@ -56,9 +56,9 @@ visualize_relationships({
 graph TD
     E50["#50: Race test alpha<br/>personal_reflection"]
     E51["#51: Race test beta<br/>personal_reflection"]
-    E55["#55: Implementing visualization<br/>development_note"]
-    E56["#56: Testing the new tool<br/>technical_note"]
-    E57["#57: Documentation improvements<br/>enhancement"]
+    E55["#55: Implementing visualization<br/>feature_implementation"]
+    E56["#56: Testing the new tool<br/>research"]
+    E57["#57: Documentation improvements<br/>learning"]
 
     E50 -->|references| E51
     E56 ==>|implements| E55
@@ -302,7 +302,7 @@ technical_achievement
 create_entry({
   content:
     "Specification for lazy loading ML dependencies to improve startup time from 14s to <3s",
-  entry_type: "development_note",
+  entry_type: "planning",
   tags: ["performance", "ml", "optimization"],
   is_personal: false,
 });
@@ -361,9 +361,9 @@ visualize_relationships({
 
 ```mermaid
 graph TD
-    E40["#40: Specification for lazy loading ML...<br/>development_note"]
+    E40["#40: Specification for lazy loading ML...<br/>planning"]
     E42["#42: Implemented lazy loading for ML d...<br/>technical_achievement"]
-    E43["#43: Documented the lazy loading patte...<br/>enhancement"]
+    E43["#43: Documented the lazy loading patte...<br/>learning"]
 
     E42 ==>|implements| E40
     E43 -.->|clarifies| E42

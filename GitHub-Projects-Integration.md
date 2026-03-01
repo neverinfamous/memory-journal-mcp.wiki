@@ -148,7 +148,7 @@ Explicitly specify project information:
 ```javascript
 create_entry({
   content: "Working on issue #42 in memory-journal-mcp project",
-  entry_type: "development_note",
+  entry_type: "bug_fix",
   tags: ["bug-fix"],
   project_number: 1,
   project_item_id: 12345,
@@ -422,7 +422,7 @@ Enable automatic project detection for development-related entries:
 ```javascript
 create_entry({
   content: "Implemented feature X",
-  entry_type: "development_note",
+  entry_type: "feature_implementation",
   tags: ["feature-x"],
   auto_context: true, // Captures GitHub Projects info
 });

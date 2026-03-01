@@ -185,7 +185,7 @@ create_github_issue_with_entry({
 # 2. Agent links work to journal
 create_entry({
   content: "Started implementing OAuth support...",
-  entry_type: "development_note",
+  entry_type: "feature_implementation",
   issue_number: 42,
   tags: ["oauth", "security"]
 })
@@ -282,7 +282,7 @@ Memory Journal automatically captures Pull Request context and allows linking en
 ```javascript
 create_entry({
   content: "Implemented code review feedback - refactored auth service",
-  entry_type: "development_note",
+  entry_type: "code_review",
   tags: ["code-review", "refactoring", "auth"],
   pr_number: 456, // Link to PR #456
   pr_status: "open",
@@ -538,7 +538,7 @@ _15 events_
 
 ### 📝 Journal Entry #42 - 09:45
 
-**Type:** development_note  
+**Type:** bug_fix  
 Fixed flaky test in CI pipeline...
 ```
 

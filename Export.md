@@ -422,7 +422,11 @@ import_entries({
 export_entries({
   format: "markdown",
   tags: ["memory-journal-mcp"],
-  entry_types: ["development_note", "technical_achievement", "milestone"],
+  entry_types: [
+    "project_decision",
+    "technical_achievement",
+    "feature_implementation",
+  ],
 });
 ```
 

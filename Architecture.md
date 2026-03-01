@@ -813,7 +813,7 @@ import { z } from 'zod';
 
 const CreateEntrySchema = z.object({
   content: z.string().max(50 * 1024), // 50KB limit
-  entry_type: z.enum(['development_note', 'milestone', ...]).optional(),
+  entry_type: z.enum(['project_decision', 'technical_achievement', ...]).optional(),
   tags: z.array(z.string().max(100)).optional(),
 });
 
