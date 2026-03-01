@@ -44,7 +44,7 @@ npm install -g memory-journal-mcp
 
 ### Advanced Topics
 
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69% (v2.2.0)
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 84% (v2.2.0)
 - **[Git Integration](Git-Integration)** - Auto-context capture
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
 - **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics & tracking

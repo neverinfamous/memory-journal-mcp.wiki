@@ -414,7 +414,7 @@ The server should provide:
 
 **npm Installation:**
 
-- Check Node.js version: `node --version` (need 18+)
+- Check Node.js version: `node --version` (need 24+)
 - Reinstall: `npm uninstall -g memory-journal-mcp && npm install -g memory-journal-mcp`
 - Check logs in your MCP client
 
@@ -470,7 +470,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 ## Next Steps
 
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 69%
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 84%
 - **[Configuration](Configuration)** - Customize your setup
 - **[Tools Reference](Tools)** - Explore all 39 tools
 - **[Examples](Examples)** - See real-world usage patterns

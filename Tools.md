@@ -298,9 +298,10 @@ Full-text search with FTS5 and result highlighting.
 
 **Parameters:**
 
-- `query` (required, string): Search terms
+- `query` (optional, string): Search terms
 - `limit` (optional, integer): Max results (default: 10)
 - `is_personal` (optional, boolean): Filter by personal vs project
+- `project_number` (optional, integer): Filter by GitHub Project number
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `pr_status` (optional, string): Filter by PR status (draft/open/merged/closed) - **v2.0.0**
@@ -372,6 +373,7 @@ Search entries within a specific date range.
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `entry_type` (optional, string): Filter by entry type
 - `tags` (optional, array): Filter by tags
+- `project_number` (optional, integer): Filter by GitHub Project number
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
@@ -546,6 +548,7 @@ Get comprehensive journal analytics with enhanced metrics.
 - `start_date` (optional, string): Start date (YYYY-MM-DD)
 - `end_date` (optional, string): End date (YYYY-MM-DD)
 - `group_by` (optional, string): Group by period (`day`, `week`, `month`, default: `week`)
+- `project_breakdown` (optional, boolean): Include per-project breakdown (default: `false`)
 
 **Example:**
 
@@ -643,6 +646,7 @@ Export journal entries to JSON or Markdown.
 - `end_date` (optional, string): End date (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
 - `entry_types` (optional, array): Filter by entry types
+- `limit` (optional, integer): Maximum entries to export (default: 100)
 
 **Example:**
 

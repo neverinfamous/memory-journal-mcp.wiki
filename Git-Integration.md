@@ -416,7 +416,7 @@ create_entry({
 
 ### Overview
 
-Five new MCP resources expose GitHub Actions as first-class queryable data, enabling AI to "see" CI health directly.
+Two MCP resources expose GitHub Actions as first-class queryable data, enabling AI to "see" CI health directly.
 
 ### `memory://graph/actions`
 

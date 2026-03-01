@@ -83,7 +83,8 @@ src/ (TypeScript modules)
 ├── index.ts                       # Module exports
 ├── constants/                     # Configuration & constants
 │   ├── ServerInstructions.ts     # AI agent instructions
-│   └── icons.ts                  # MCP icon constants
+│   ├── icons.ts                  # MCP icon constants
+│   └── server-instructions.md   # Markdown source for instructions
 ├── database/                      # Storage layer
 │   └── SqliteAdapter.ts          # SQLite (sql.js) operations
 ├── filtering/                     # Tool management
@@ -153,7 +154,7 @@ This creates a navigable project history that semantic search can traverse.
 
 ### 1. MCP Server Layer
 
-**File:** `src/server.ts`
+**File:** `src/server/McpServer.ts`
 
 **Responsibilities:**
 
@@ -170,7 +171,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 
 // Create MCP server with capabilities
 const server = new Server(
-  { name: "memory-journal-mcp", version: "4.1.0" },
+  { name: "memory-journal-mcp", version: "<current>" },
   {
     capabilities: {
       tools: {},
@@ -223,9 +224,9 @@ export async function initializeManagers(): Promise<void> {
 
 ### 2. Database Layer
 
-**File:** `src/managers/DatabaseManager.ts`
+**File:** `src/database/SqliteAdapter.ts`
 
-**Class:** `DatabaseManager`
+**Class:** `SqliteAdapter`
 
 **Responsibilities:**
 
@@ -238,7 +239,7 @@ export async function initializeManagers(): Promise<void> {
 **Key Methods:**
 
 ```typescript
-export class DatabaseManager {
+export class SqliteAdapter {
   private db: Database | null = null;
   private dbPath: string;
 
@@ -272,10 +273,6 @@ export class DatabaseManager {
   }
 }
 ```
-
-#### `database/operations.ts`
-
-**Helper functions** for database operations (extracted from main file)
 
 #### Context Gathering
 
@@ -314,7 +311,7 @@ export async function getProjectContext(): Promise<ProjectContext> {
 
 ### 3. Vector Search Layer
 
-**File:** `src/managers/VectorSearchManager.ts`
+**File:** `src/vector/VectorSearchManager.ts`
 
 **Class:** `VectorSearchManager`
 
@@ -373,9 +370,7 @@ export class VectorSearchManager {
 
 ### 4. GitHub Integration Layer
 
-**Files:** `src/github/` (3 modules)
-
-#### `github/GitHubIntegration.ts`
+**File:** `src/github/GitHubIntegration.ts`
 
 **Class:** `GitHubProjectsIntegration`
 
@@ -385,11 +380,13 @@ export class VectorSearchManager {
 - Owner type detection (user vs org)
 - URL parsing & validation
 - Project context orchestration
+- TTL-based caching for GitHub API responses (reduces API calls by 80%+)
+- REST + GraphQL API operations (Issues, PRs, Kanban, Milestones, Actions)
 
 **Key Methods:**
 
 ```typescript
-export class GitHubManager {
+export class GitHubProjectsIntegration {
   private octokit: Octokit | null = null;
   private token: string | null;
 
@@ -415,16 +412,6 @@ export class GitHubManager {
 }
 ```
 
-#### `github/cache.ts`
-
-**Functions:** `get_cache()`, `set_cache()`
-
-**Responsibilities:**
-
-- TTL-based caching for GitHub API responses
-- SQLite-backed cache storage
-- Reduces API calls by 80%+
-
 **Cache TTLs:**
 
 - Owner type: 24 hours
@@ -435,54 +422,9 @@ export class GitHubManager {
 - Pull requests: 5 minutes
 - Workflow runs: 5 minutes
 
-#### `github/api.ts`
+### 5. Git Integration
 
-**API operation functions** (used by `GitHubProjectsIntegration`)
-
-**Key Functions:**
-
-```typescript
-// GitHub Projects v2 (GraphQL API)
-async function getProjects(
-  owner: string,
-  ownerType: "user" | "org",
-): Promise<Project[]>;
-async function getProjectItems(projectId: string): Promise<ProjectItem[]>;
-async function getKanbanBoard(projectNumber: number): Promise<KanbanBoard>;
-async function moveKanbanItem(
-  projectId: string,
-  itemId: string,
-  statusId: string,
-): Promise<void>;
-
-// GitHub Issues & PRs
-async function getIssues(owner: string, repo: string): Promise<Issue[]>;
-async function getPullRequests(
-  owner: string,
-  repo: string,
-): Promise<PullRequest[]>;
-
-// GitHub Actions
-async function getWorkflowRuns(
-  owner: string,
-  repo: string,
-  options?: WorkflowRunOptions,
-): Promise<WorkflowRun[]>;
-async function getWorkflowRunDetails(
-  owner: string,
-  repo: string,
-  runId: number,
-): Promise<WorkflowRunDetails>;
-function computeCIStatus(
-  runs: WorkflowRun[],
-): "passing" | "failing" | "pending" | "unknown";
-```
-
-### 5. Git Integration Layer
-
-**Location:** `src/utils/git.ts`
-
-**Git context capture:**
+Git context capture is handled within `GitHubIntegration.ts` via `child_process.execSync()`:
 
 ```typescript
 import { execSync } from "child_process";
@@ -563,7 +505,7 @@ User Query
     ▼
 Check VectorSearchManager
     │
-    ├─ Not Initialized ──► Lazy Load ML Model (15s)
+    ├─ Not Initialized ──► Lazy Load ML Model (~5s)
     │                              │
     └──────────────────────────────┘
     │
@@ -1007,15 +949,10 @@ Planned enhancements:
 
 1. **Connection pooling** - Reuse connections
 2. **Cache layer** - Redis for hot data
-3. **Async database** - aiosqlite for better concurrency
-4. **Incremental embeddings** - Background generation
-5. **Plugin system** - Custom search/export plugins
-6. **Multi-database** - Separate DBs per project
-7. **Unit test suite** - Comprehensive coverage for all modules
-8. **Integration tests** - End-to-end testing framework
+3. **Incremental embeddings** - Background generation
+4. **Plugin system** - Custom search/export plugins
+5. **Multi-database** - Separate DBs per project
 
 ---
 
 **Next:** Check out [Schema](Schema) or [Performance](Performance) pages.
-
-**Learn More:** See the complete [REFACTORING_SUMMARY.md](https://github.com/neverinfamous/memory-journal-mcp/blob/main/REFACTORING_SUMMARY.md) in the repository.
