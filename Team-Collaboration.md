@@ -294,7 +294,7 @@ Document bug findings for team awareness:
 create_entry({
   content:
     "Root cause of payment processing bug: Race condition in concurrent transaction handling. Fixed by adding database-level locking. See commit #abc123.",
-  entry_type: "bug_resolution",
+  entry_type: "bug_fix",
   tags: ["debugging", "payments", "concurrency"],
   share_with_team: true,
 });

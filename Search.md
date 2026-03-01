@@ -483,7 +483,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 **Semantic:**
 
-- First search: 15s (model load)
+- First search: ~5s (model load)
 - Subsequent: 50-200ms
 - Depends on index size
 

@@ -122,37 +122,21 @@ create_entry({
 
 ```javascript
 // Explicit org specification
-project -
-  status -
-  summary({
-    project_number: 5,
-    owner: "my-company",
-    owner_type: "org",
-    time_period: "sprint",
-    include_items: true,
-  });
+// Use prompt: /project-status-summary
+// project_number: 5, time_period: "sprint", include_items: "true"
 // Returns: Org project overview, team activity, GitHub items, insights
 
 // Auto-detect from context (recommended)
-project -
-  status -
-  summary({
-    project_number: 5,
-    time_period: "sprint",
-  });
+// Use prompt: /project-status-summary
+// project_number: 5, time_period: "sprint"
 // Automatically detects owner is "my-company" and type is "org"
 ```
 
 ### Org Milestone Tracking
 
 ```javascript
-project -
-  milestone -
-  tracker({
-    project_number: 5,
-    owner: "my-company",
-    owner_type: "org",
-  });
+// Use prompt: /project-milestone-tracker
+// project_number: 5
 // Returns: Org milestone progress, team velocity, activity summary
 ```
 
@@ -358,7 +342,7 @@ Combine and prioritize based on owner type
 // Create entry in org repo
 create_entry({
   content: "Testing org support",
-  entry_type: "test_entry",
+  entry_type: "other",
 });
 // Check context includes both user_projects and org_projects
 ```

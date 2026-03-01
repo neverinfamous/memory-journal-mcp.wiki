@@ -656,7 +656,7 @@ graph LR
     J_100[/"test job<br/>Step: Run tests"/]
 
     %% Investigation Entries
-    E_55["📝 #55: Investigating test failure<br/>debug_session"]
+    E_55["📝 #55: Investigating test failure<br/>bug_fix"]
 
     %% Deployments
     D_3(["🚀 Deploy"])

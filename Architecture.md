@@ -950,21 +950,22 @@ export function getDbManager(): DatabaseManager {
 
 ## v2.0.1+ Technical Improvements
 
+> [!NOTE]
+> These improvements were originally implemented in the Python v2.x codebase. The v3.0.0 TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).
+
 ### Windows Platform Fixes
 
 **Subprocess Handling:**
 
 - **Issue**: Git commands hung indefinitely on Windows when MCP server used stdio communication
-- **Root Cause**: `subprocess.run()` inherited stdin from MCP server's stdio channel, causing deadlocks
-- **Solution**: Migrated all subprocess calls to `Popen()` with `stdin=subprocess.DEVNULL`
-- **Files Changed**: `database/context.py`, `github/integration.py`
+- **Root Cause**: Subprocess calls inherited stdin from MCP server's stdio channel, causing deadlocks
+- **Solution**: Isolated stdin for all subprocess calls (TypeScript: `execSync()` with `stdio: ['pipe', 'pipe', 'pipe']`)
 - **Impact**: All Git operations now work reliably on Windows
 
 **Working Directory Management:**
 
 - **Issue**: Server starting in wrong directory, causing "Not a Git repository" errors
-- **Solution**: Added `os.chdir(project_root)` on server startup
-- **Configuration**: `cwd` parameter in MCP config recommended
+- **Solution**: Working directory set on startup; `cwd` parameter in MCP config recommended
 - **Impact**: Reliable Git context detection regardless of startup location
 
 ### GitHub Projects v2 Migration
@@ -974,7 +975,6 @@ export function getDbManager(): DatabaseManager {
 - **Old**: REST API endpoints (`/users/{owner}/projects`)
 - **New**: GraphQL API (`projectsV2` query)
 - **Reason**: REST API deprecated (returns HTTP 410 Gone)
-- **New Module**: `github/graphql.py` with GraphQL query definitions
 - **Token Requirement**: `read:project` or `project` scope
 
 **Query Example:**
