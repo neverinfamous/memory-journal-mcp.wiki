@@ -201,7 +201,8 @@ gh issue close 42 --comment "Implemented in #43"
 # 6. Document resolution in journal
 create_entry({
   content: "OAuth implementation complete - shipped in PR #43",
-  entry_type: "milestone",
+  entry_type: "feature_implementation",
+  significance_type: "milestone",
   issue_number: 42,
   pr_number: 43
 })
@@ -510,63 +511,6 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 }
 ```
 
-### `memory://actions/workflows/{workflow_name}/timeline`
-
-**Returns:** Markdown timeline blending workflow runs, journal entries, and PR events for a specific workflow.
-
-**Example:** `memory://actions/workflows/CI/timeline`
-
-**Output:**
-
-```markdown
-# Workflow Timeline: CI
-
-**Repository:** owner/repo  
-**CI Status:** passing  
-_15 events_
-
----
-
-## 2025-11-26
-
-### ✅ Workflow Run - 10:00
-
-**Status:** completed (success)  
-**Branch:** main  
-**Commit:** abc1234  
-**Trigger:** push
-
-### 📝 Journal Entry #42 - 09:45
-
-**Type:** bug_fix  
-Fixed flaky test in CI pipeline...
-```
-
-### `memory://actions/branches/{branch}/timeline`
-
-**Returns:** Markdown timeline for a specific branch including workflow runs, journal entries, and PR lifecycle events.
-
-**Example:** `memory://actions/branches/main/timeline`
-
-**Includes:**
-
-- Workflow runs filtered by branch
-- Journal entries with matching branch in project_context
-- PR events (created, merged, closed) if branch has associated PR
-
-### `memory://actions/commits/{sha}/timeline`
-
-**Returns:** Markdown timeline for a specific commit SHA.
-
-**Example:** `memory://actions/commits/abc1234def5678/timeline`
-
-**Includes:**
-
-- Workflow runs for the specific commit
-- Journal entries referencing the commit
-
-**Note:** Requires full commit SHA (short SHAs may not return results from GitHub API).
-
 ---
 
 ## Context Bundle Prompt
@@ -578,7 +522,7 @@ Get comprehensive project context as JSON.
 **Usage:**
 
 ```
-/get-context-bundle include_git:true
+/get-context-bundle
 ```
 
 **Output:**

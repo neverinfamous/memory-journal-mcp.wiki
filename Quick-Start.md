@@ -95,7 +95,8 @@ This provides:
 create_entry({
   content:
     "Set up Memory Journal for project context management. Now AI can access complete project history across all threads.",
-  entry_type: "milestone",
+  entry_type: "technical_achievement",
+  significance_type: "milestone",
   tags: ["setup", "context-management", "ai-assistant"],
   is_personal: false,
 });
@@ -105,7 +106,7 @@ create_entry({
 
 ```
 ✅ Created journal entry #1
-Type: milestone
+Type: technical_achievement
 Personal: False
 Tags: setup, journal, productivity
 ```
@@ -195,7 +196,7 @@ list_backups();
 Use the prompt palette (type `/` in Cursor):
 
 ```
-/prepare-standup days_back:1
+/prepare-standup
 ```
 
 **Output:**
@@ -324,37 +325,37 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 ### Daily Standup
 
 ```
-/prepare-standup days_back:1
+/prepare-standup
 ```
 
 ### Sprint Retrospective
 
 ```
-/prepare-retro sprint_start:2025-10-01 sprint_end:2025-10-14
+/prepare-retro days:14
 ```
 
 ### Weekly Digest
 
 ```
-/weekly-digest week_offset:0
+/weekly-digest
 ```
 
 ### Period Analysis
 
 ```
-/analyze-period start_date:2025-10-01 end_date:2025-10-31 focus_area:performance
+/analyze-period start_date:2025-10-01 end_date:2025-10-31
 ```
 
 ### Goal Tracking
 
 ```
-/goal-tracker project_name:memory-journal
+/goal-tracker
 ```
 
 ### Find Related Entries
 
 ```
-/find-related entry_id:1
+/find-related query:"context management"
 ```
 
 ---

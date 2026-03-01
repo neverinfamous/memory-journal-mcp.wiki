@@ -343,7 +343,7 @@ link_entries({
 // 3. Document the implementation
 create_entry({
   content: "Documented lazy loading pattern...",
-  entry_type: "enhancement",
+  entry_type: "other",
   tags: ["documentation"],
 });
 // Entry #102
@@ -536,7 +536,7 @@ visualize_relationships({
 Discover entries related to a specific entry:
 
 ```
-/find-related entry_id:42
+/find-related query:"database concurrency"
 ```
 
 **Output:**

@@ -86,7 +86,7 @@ semantic_search({
 
 - `query` (required): Natural language query
 - `limit` (optional): Max results, default 10
-- `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.3
+- `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
 - `is_personal` (optional): Filter by personal vs project
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
 
@@ -126,7 +126,7 @@ Semantic search uses **cosine similarity**:
 | 0.3-0.4 | Somewhat similar           |
 | <0.3    | Not similar (filtered out) |
 
-**Default threshold:** 0.3
+**Default threshold:** 0.25
 
 ---
 
@@ -282,11 +282,11 @@ semantic_search({
 
 **Recommended thresholds:**
 
-| Threshold     | Use Case                        |
-| ------------- | ------------------------------- |
-| 0.3 (default) | Balanced precision and recall   |
-| 0.2-0.25      | Broader matches, discovery mode |
-| 0.4+          | Strict matches, high precision  |
+| Threshold      | Use Case                        |
+| -------------- | ------------------------------- |
+| 0.25 (default) | Balanced precision and recall   |
+| 0.2-0.25       | Broader matches, discovery mode |
+| 0.4+           | Strict matches, high precision  |
 
 **High threshold (0.4-0.6):**
 
@@ -515,7 +515,7 @@ When semantic search returns no results, a `hint` field is included by default t
   "query": "...",
   "entries": [],
   "count": 0,
-  "hint": "No entries matched your query above the similarity threshold (0.3). Try lowering to 0.2 for broader matches."
+  "hint": "No entries matched your query above the similarity threshold (0.25). Try lowering to 0.2 for broader matches."
 }
 ```
 
@@ -648,7 +648,7 @@ async function semanticSearch(
 
 **4. Adjust threshold as needed:**
 
-- Start with default (0.3)
+- Start with default (0.25)
 - Increase for quality
 - Decrease for breadth
 

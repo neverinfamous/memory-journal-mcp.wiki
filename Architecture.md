@@ -79,24 +79,34 @@ Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular archit
 
 ```
 src/ (TypeScript modules)
-├── cli.ts                         # Entry point
-├── server.ts                      # MCP server setup
+├── cli.ts                         # CLI entry point
+├── index.ts                       # Module exports
 ├── constants/                     # Configuration & constants
-│   └── ServerInstructions.ts     # AI agent instructions
-├── managers/                      # Core managers
-│   ├── DatabaseManager.ts        # SQLite (sql.js) operations
-│   ├── VectorSearchManager.ts    # vectra + transformers
-│   └── GitHubManager.ts          # GitHub API integration
-├── tools/                         # MCP tool handlers
-│   ├── core.ts                   # Entry CRUD
-│   ├── search.ts                 # Search operations
-│   ├── analytics.ts              # Statistics
-│   ├── relationships.ts          # Entry linking
-│   ├── backup.ts                 # Backup/restore
-│   └── github.ts                 # GitHub tools + Kanban
-├── resources/                     # MCP resource handlers
-├── prompts/                       # MCP prompt handlers
-└── types/                         # TypeScript type definitions
+│   ├── ServerInstructions.ts     # AI agent instructions
+│   └── icons.ts                  # MCP icon constants
+├── database/                      # Storage layer
+│   └── SqliteAdapter.ts          # SQLite (sql.js) operations
+├── filtering/                     # Tool management
+│   └── ToolFilter.ts             # Tool group filtering
+├── github/                        # GitHub API integration
+│   └── GitHubIntegration.ts      # REST + GraphQL + caching
+├── handlers/                      # MCP protocol handlers
+│   ├── tools/index.ts            # 39 MCP tools
+│   ├── resources/index.ts        # 21 MCP resources
+│   └── prompts/index.ts          # 15 MCP prompts
+├── server/                        # Server infrastructure
+│   ├── McpServer.ts              # MCP server setup + transport
+│   └── Scheduler.ts              # Auto-backup/maintenance
+├── types/                         # TypeScript definitions
+│   ├── index.ts                  # All type definitions
+│   └── sql.js.d.ts               # sql.js type declarations
+├── utils/                         # Shared utilities
+│   ├── McpLogger.ts              # MCP logging utility
+│   ├── logger.ts                 # General logger
+│   ├── progress-utils.ts         # Progress notifications
+│   └── security-utils.ts         # Input validation
+└── vector/                        # ML/semantic search
+    └── VectorSearchManager.ts    # vectra + transformers
 ```
 
 ### Benefits

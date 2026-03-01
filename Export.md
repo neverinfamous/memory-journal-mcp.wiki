@@ -139,7 +139,7 @@ export_entries({
 ```javascript
 export_entries({
   format: "markdown",
-  entry_types: ["technical_achievement", "milestone"],
+  entry_types: ["technical_achievement", "project_decision"],
 });
 ```
 
@@ -159,7 +159,7 @@ export_entries({
   start_date: "2025-10-01",
   end_date: "2025-10-31",
   tags: ["sprint-15"],
-  entry_types: ["technical_achievement", "milestone"],
+  entry_types: ["technical_achievement", "project_decision"],
 });
 ```
 
@@ -292,7 +292,7 @@ export_entries({
 ```javascript
 export_entries({
   format: "markdown",
-  entry_types: ["technical_achievement", "milestone"],
+  entry_types: ["technical_achievement", "project_decision"],
   tags: ["significant"],
 });
 ```
@@ -505,7 +505,7 @@ export_entries({
   format: "markdown",
   start_date: "2025-07-01",
   end_date: "2025-09-30",
-  entry_types: ["milestone", "technical_achievement"],
+  entry_types: ["project_decision", "technical_achievement"],
 });
 ```
 

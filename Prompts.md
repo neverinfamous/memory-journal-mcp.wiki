@@ -16,9 +16,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 Get current project context as structured JSON including Git state, recent commits, open issues, and working directory.
 
-**Arguments:**
-
-- `include_git` (optional, default: `true`): Include Git repository information
+**Arguments:** None
 
 **When to Use (CRITICAL for AI context continuity):**
 
@@ -30,7 +28,7 @@ Get current project context as structured JSON including Git state, recent commi
 **Example Usage:**
 
 ```
-/get-context-bundle include_git:true
+/get-context-bundle
 ```
 
 **Sample Output:**
@@ -85,8 +83,7 @@ Get formatted display of recent project entries with full content, tags, and met
 
 **Arguments:**
 
-- `count` (optional, default: `5`): Number of entries to retrieve
-- `personal_only` (optional, default: `false`): Only show personal entries
+- `limit` (optional, default: `10`): Number of entries to retrieve
 
 **When to Use (Essential for thread continuity):**
 
@@ -98,7 +95,7 @@ Get formatted display of recent project entries with full content, tags, and met
 **Example Usage:**
 
 ```
-/get-recent-entries count:10 personal_only:false
+/get-recent-entries limit:10
 ```
 
 **Sample Output:**
@@ -129,20 +126,19 @@ Find entries related to a specific entry using semantic similarity and shared ta
 
 **Arguments:**
 
-- `entry_id` (required): Entry ID to find related entries for
-- `similarity_threshold` (optional, default: `0.3`): Minimum similarity score (0.0-1.0)
+- `query` (required): Search query for finding related entries
 
 **When to Use:**
 
 - Discovering connected work
-- Finding context for an entry
+- Finding context for a topic
 - Building on previous work
 - Exploring knowledge graph
 
 **Example Usage:**
 
 ```
-/find-related entry_id:42 similarity_threshold:0.4
+/find-related query:"performance optimization"
 ```
 
 **Sample Output:**
@@ -181,7 +177,6 @@ Analyze journal entries over a specific time period for insights, patterns, and 
 
 - `start_date` (required): Start date (YYYY-MM-DD)
 - `end_date` (required): End date (YYYY-MM-DD)
-- `focus_area` (optional): Focus area (e.g., 'technical', 'personal', 'productivity')
 
 **When to Use:**
 
@@ -194,7 +189,7 @@ Analyze journal entries over a specific time period for insights, patterns, and 
 **Example Usage:**
 
 ```
-/analyze-period start_date:2025-10-01 end_date:2025-10-31 focus_area:performance
+/analyze-period start_date:2025-10-01 end_date:2025-10-31
 ```
 
 **Sample Output:**
@@ -236,9 +231,7 @@ Focus: performance
 
 Prepare daily standup summary from recent technical journal entries.
 
-**Arguments:**
-
-- `days_back` (optional, default: `1`): Number of days to look back
+**Arguments:** None (automatically uses yesterday-to-today range)
 
 **When to Use:**
 
@@ -249,7 +242,7 @@ Prepare daily standup summary from recent technical journal entries.
 **Example Usage:**
 
 ```
-/prepare-standup days_back:1
+/prepare-standup
 ```
 
 **Sample Output:**
@@ -284,8 +277,7 @@ Prepare sprint retrospective with achievements, learnings, and areas for improve
 
 **Arguments:**
 
-- `sprint_start` (required): Sprint start date (YYYY-MM-DD)
-- `sprint_end` (required): Sprint end date (YYYY-MM-DD)
+- `days` (optional, default: `14`): Number of days to include in retrospective
 
 **When to Use:**
 
@@ -297,7 +289,7 @@ Prepare sprint retrospective with achievements, learnings, and areas for improve
 **Example Usage:**
 
 ```
-/prepare-retro sprint_start:2025-10-01 sprint_end:2025-10-14
+/prepare-retro days:14
 ```
 
 **Sample Output:**
@@ -345,9 +337,7 @@ Prepare sprint retrospective with achievements, learnings, and areas for improve
 
 Generate formatted summary of journal entries for a specific week.
 
-**Arguments:**
-
-- `week_offset` (optional, default: `0`): Week offset (0 = current week, -1 = last week, etc.)
+**Arguments:** None (automatically uses last 7 days)
 
 **When to Use:**
 
@@ -359,7 +349,7 @@ Generate formatted summary of journal entries for a specific week.
 **Example Usage:**
 
 ```
-/weekly-digest week_offset:0
+/weekly-digest
 ```
 
 **Sample Output:**
@@ -403,10 +393,7 @@ Weekend - no entries
 
 Track progress on goals and milestones from journal entries.
 
-**Arguments:**
-
-- `project_name` (optional): Filter by specific project name
-- `goal_type` (optional): Type of goal (milestone, technical_breakthrough, etc.)
+**Arguments:** None (automatically queries entries with significance types)
 
 **When to Use:**
 
@@ -418,7 +405,7 @@ Track progress on goals and milestones from journal entries.
 **Example Usage:**
 
 ```
-/goal-tracker project_name:memory-journal
+/goal-tracker
 ```
 
 **Sample Output:**
@@ -464,9 +451,7 @@ Generate comprehensive status summary for a GitHub Project with journal activity
 
 **Arguments:**
 
-- `project_name` (optional): Filter by repository name
-- `time_period` (optional, default: `sprint`): Time period (week, sprint, month)
-- `include_items` (optional, default: `true`): Include GitHub Project items
+- `project_number` (required): GitHub Project number
 
 **When to Use:**
 
@@ -478,7 +463,7 @@ Generate comprehensive status summary for a GitHub Project with journal activity
 **Example Usage:**
 
 ```
-/project-status-summary project_name:memory-journal-mcp time_period:sprint
+/project-status-summary project_number:5
 ```
 
 **Sample Output:**
@@ -514,8 +499,7 @@ Track milestone progress with velocity charts and journal activity summary.
 
 **Arguments:**
 
-- `project_name` (optional): Filter by repository name
-- `milestone_name` (optional): Filter by milestone name
+- `project_number` (required): GitHub Project number
 
 **When to Use:**
 
@@ -527,7 +511,7 @@ Track milestone progress with velocity charts and journal activity summary.
 **Example Usage:**
 
 ```
-/project-milestone-tracker project_name:memory-journal-mcp milestone_name:v2.0.0
+/project-milestone-tracker project_number:5
 ```
 
 **Sample Output:**
@@ -565,7 +549,6 @@ Generate comprehensive summary of journal activity for a specific Pull Request.
 **Arguments:**
 
 - `pr_number` (required): Pull request number
-- `include_commits` (optional, default: `false`): Include commit details
 
 **When to Use:**
 
@@ -577,7 +560,7 @@ Generate comprehensive summary of journal activity for a specific Pull Request.
 **Example Usage:**
 
 ```
-/pr-summary pr_number:21 include_commits:true
+/pr-summary pr_number:21
 ```
 
 **Sample Output:**
@@ -624,7 +607,6 @@ Prepare for code review by gathering PR context, linked issues, and related jour
 **Arguments:**
 
 - `pr_number` (required): Pull request number
-- `author` (optional): PR author username
 
 **When to Use:**
 
@@ -699,8 +681,7 @@ Analyze completed PR for learnings, metrics, and insights from journal entries.
 
 **Arguments:**
 
-- `pr_number` (required): Completed PR number
-- `include_metrics` (optional, default: `true`): Include time metrics
+- `pr_number` (required): Pull request number
 
 **When to Use:**
 
@@ -712,7 +693,7 @@ Analyze completed PR for learnings, metrics, and insights from journal entries.
 **Example Usage:**
 
 ```
-/pr-retrospective pr_number:21 include_metrics:true
+/pr-retrospective pr_number:21
 ```
 
 **Sample Output:**
@@ -777,13 +758,7 @@ Merged by: neverinfamous
 
 **NEW in v2.1.0:** Generate comprehensive analysis of recent GitHub Actions failures with root cause analysis and actionable next steps.
 
-**Arguments:**
-
-- `branch` (optional): Filter failures to a specific branch
-- `workflow_name` (optional): Filter by workflow name
-- `pr_number` (optional): Filter by associated Pull Request number
-- `days_back` (optional, default: `7`): How many days back to look for failures
-- `limit` (optional, default: `5`): Maximum number of failures to analyze
+**Arguments:** None (automatically queries entries with workflow run data)
 
 **When to Use:**
 
@@ -795,15 +770,7 @@ Merged by: neverinfamous
 **Example Usage:**
 
 ```
-/actions-failure-digest days_back:7 limit:5
-```
-
-```
-/actions-failure-digest branch:main workflow_name:CI
-```
-
-```
-/actions-failure-digest pr_number:42
+/actions-failure-digest
 ```
 
 **Sample Output:**
@@ -923,23 +890,23 @@ Please confirm this context to the user in a concise, friendly format.
 
 ## Quick Reference
 
-| Prompt                      | Purpose                | Arguments                                          | Output                    |
-| --------------------------- | ---------------------- | -------------------------------------------------- | ------------------------- |
-| `get-context-bundle`        | Project context JSON   | include_git                                        | JSON context              |
-| `get-recent-entries`        | Recent entries         | count, personal_only                               | Formatted list            |
-| `find-related`              | Related entries        | entry_id, threshold                                | Related entries           |
-| `analyze-period`            | Period analysis        | start_date, end_date, focus_area                   | Insights                  |
-| `prepare-standup`           | Daily standup          | days_back                                          | Standup format            |
-| `prepare-retro`             | Sprint retro           | sprint_start, sprint_end                           | Retrospective             |
-| `weekly-digest`             | Weekly summary         | week_offset                                        | Day-by-day                |
-| `goal-tracker`              | Milestone tracking     | project_name, goal_type                            | Progress report           |
-| `project-status-summary`    | Project status         | project_name, time_period                          | Status report             |
-| `project-milestone-tracker` | Milestone progress     | project_name, milestone_name                       | Progress chart            |
-| `pr-summary`                | PR activity            | pr_number, include_commits                         | PR summary                |
-| `code-review-prep`          | Review prep            | pr_number, author                                  | Review guide              |
-| `pr-retrospective`          | PR analysis            | pr_number, include_metrics                         | Retrospective             |
-| `actions-failure-digest`    | CI/CD failure analysis | branch, workflow_name, pr_number, days_back, limit | Failure digest            |
-| `confirm-briefing`          | Session acknowledgment | _(none)_                                           | Formatted context summary |
+| Prompt                      | Purpose                | Arguments            | Output                    |
+| --------------------------- | ---------------------- | -------------------- | ------------------------- |
+| `get-context-bundle`        | Project context JSON   | _(none)_             | JSON context              |
+| `get-recent-entries`        | Recent entries         | limit                | Formatted list            |
+| `find-related`              | Related entries        | query                | Related entries           |
+| `analyze-period`            | Period analysis        | start_date, end_date | Insights                  |
+| `prepare-standup`           | Daily standup          | _(none)_             | Standup format            |
+| `prepare-retro`             | Sprint retro           | days                 | Retrospective             |
+| `weekly-digest`             | Weekly summary         | _(none)_             | Day-by-day                |
+| `goal-tracker`              | Milestone tracking     | _(none)_             | Progress report           |
+| `project-status-summary`    | Project status         | project_number       | Status report             |
+| `project-milestone-tracker` | Milestone progress     | project_number       | Progress chart            |
+| `pr-summary`                | PR activity            | pr_number            | PR summary                |
+| `code-review-prep`          | Review prep            | pr_number            | Review guide              |
+| `pr-retrospective`          | PR analysis            | pr_number            | Retrospective             |
+| `actions-failure-digest`    | CI/CD failure analysis | _(none)_             | Failure digest            |
+| `confirm-briefing`          | Session acknowledgment | _(none)_             | Formatted context summary |
 
 ---
 
@@ -964,7 +931,7 @@ Please confirm this context to the user in a concise, friendly format.
 **Personal Growth:**
 
 1. Weekly: `/weekly-digest` for reflection
-2. Monthly: `/analyze-period` with personal_only filter
+2. Monthly: `/analyze-period` with personal entries filter
 3. Quarterly: `/goal-tracker` for milestone review
 
 ### Troubleshooting
@@ -984,7 +951,7 @@ Please confirm this context to the user in a concise, friendly format.
 **GitHub issues not showing?**
 
 - Install GitHub CLI: `gh auth login`
-- Set `include_git:true` (default)
+- Ensure GitHub CLI is configured: `gh auth login`
 - Check repo has issues enabled
 
 ---

@@ -115,7 +115,7 @@ create_entry({
 **Check your progress:**
 
 ```
-/weekly-digest week_offset:0
+/weekly-digest
 ```
 
 ---
@@ -130,7 +130,8 @@ create_entry({
 create_entry({
   content:
     "Sprint 15 Goals: (1) Implement relationship visualization, (2) Fix database locking issues, (3) Add export functionality. Target: 2 weeks.",
-  entry_type: "milestone",
+  entry_type: "planning",
+  significance_type: "milestone",
   tags: ["sprint-15", "planning", "goals"],
   is_personal: false,
 });
@@ -193,7 +194,7 @@ visualize_relationships({
 **Generate retro:**
 
 ```
-/prepare-retro sprint_start:2025-10-01 sprint_end:2025-10-14
+/prepare-retro days:14
 ```
 
 **Analyze the period:**
@@ -283,7 +284,7 @@ link_entries({
 create_entry({
   content:
     "Created comprehensive visualization guide in wiki. Includes examples, relationship types, and troubleshooting. Added Mermaid diagram samples.",
-  entry_type: "enhancement",
+  entry_type: "other",
   tags: ["visualization", "documentation", "wiki"],
   is_personal: false,
 });
@@ -361,7 +362,7 @@ semantic_search({
 **Find related to a specific entry:**
 
 ```
-/find-related entry_id:59
+/find-related query:"visualization patterns"
 ```
 
 **Visualize knowledge connections:**
@@ -440,7 +441,7 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   tags: ["sprint-15"],
-  entry_types: ["technical_achievement", "milestone"],
+  entry_types: ["technical_achievement", "project_decision"],
 });
 ```
 
@@ -580,13 +581,13 @@ create_entry({
 **Reflect weekly:**
 
 ```
-/weekly-digest week_offset:0
+/weekly-digest
 ```
 
 **Monthly review:**
 
 ```
-/analyze-period start_date:2025-10-01 end_date:2025-10-31 focus_area:learning
+/analyze-period start_date:2025-10-01 end_date:2025-10-31
 ```
 
 ---
@@ -621,7 +622,7 @@ link_entries({
 // 3. Documentation
 create_entry({
   content: "Documented lazy loading pattern...",
-  entry_type: "enhancement",
+  entry_type: "other",
   tags: ["documentation"],
 });
 // Entry #102
@@ -722,33 +723,6 @@ memory://actions/recent
 ```
 // MCP Resource with query params
 memory://actions/recent?branch=main&workflow=CI&limit=5
-```
-
-**View timeline for a specific workflow:**
-
-```
-// MCP Resource
-memory://actions/workflows/CI/timeline
-```
-
-**Returns Markdown timeline blending:**
-
-- Workflow runs with status icons (✅/❌/🔄)
-- Related journal entries
-- PR events if workflow is PR-triggered
-
-**View CI timeline for a branch:**
-
-```
-// MCP Resource
-memory://actions/branches/main/timeline
-```
-
-**View CI timeline for a specific commit:**
-
-```
-// MCP Resource (requires full SHA)
-memory://actions/commits/abc1234def5678901234567890123456789012ab/timeline
 ```
 
 ---

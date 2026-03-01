@@ -1197,6 +1197,7 @@ List GitHub milestones for the repository with completion tracking.
 **Parameters:**
 
 - `state` (optional, string): Filter by state (`open`, `closed`, `all`, default: `open`)
+- `limit` (optional, integer): Maximum milestones to return (default: 20)
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 
@@ -1277,7 +1278,7 @@ Create a new GitHub milestone.
 
 - `title` (required, string): Milestone title
 - `description` (optional, string): Milestone description
-- `due_on` (optional, string): Due date in ISO 8601 format (e.g., `2026-03-15T00:00:00Z`)
+- `due_on` (optional, string): Due date in YYYY-MM-DD format (e.g., `2026-03-15`)
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 
@@ -1287,7 +1288,7 @@ Create a new GitHub milestone.
 create_github_milestone({
   title: "v3.0.0",
   description: "Major release with GitHub Milestones support",
-  due_on: "2026-04-01T00:00:00Z",
+  due_on: "2026-04-01",
 });
 ```
 
@@ -1317,7 +1318,7 @@ Update an existing GitHub milestone.
 - `title` (optional, string): New title
 - `description` (optional, string): New description
 - `state` (optional, string): New state (`open` or `closed`)
-- `due_on` (optional, string): New due date in ISO 8601 format
+- `due_on` (optional, string): New due date in YYYY-MM-DD format
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 
@@ -1355,6 +1356,7 @@ Delete a GitHub milestone.
 **Parameters:**
 
 - `milestone_number` (required, integer): Milestone number to delete
+- `confirm` (required, boolean): Must be `true` to confirm deletion
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 
@@ -1366,6 +1368,7 @@ Delete a GitHub milestone.
 ```javascript
 delete_github_milestone({
   milestone_number: 2,
+  confirm: true,
 });
 ```
 

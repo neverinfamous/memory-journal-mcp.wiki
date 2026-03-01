@@ -323,7 +323,7 @@ create_entry({
 create_entry({
   content:
     "Documented the lazy loading pattern and added usage examples to the README",
-  entry_type: "enhancement",
+  entry_type: "other",
   tags: ["documentation", "optimization"],
   is_personal: false,
 });
