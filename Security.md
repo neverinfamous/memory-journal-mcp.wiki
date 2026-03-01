@@ -50,6 +50,66 @@ db.run(`INSERT INTO memory_journal (content) VALUES ('${userContent}')`); // DON
 - Safe handling of quotes and special characters
 - Database-level validation
 
+### LIKE Pattern Sanitization
+
+Search queries using SQL `LIKE` clauses have wildcards (`%`, `_`, `\`) escaped to prevent unintended pattern matching:
+
+```typescript
+// User searches for "100%" — safely escaped to "100\%"
+sanitizeSearchQuery("100%"); // Returns '100\\%'
+```
+
+### Path Traversal Protection
+
+Backup and restore filenames are validated against path traversal attacks:
+
+```typescript
+// Rejects malicious filenames like "../../etc/passwd"
+assertNoPathTraversal(filename); // Throws PathTraversalError
+```
+
+---
+
+## 🌐 HTTP Transport Security
+
+When running in HTTP mode (`--transport http`), the following security measures apply:
+
+### Security Headers
+
+Every HTTP response includes these security headers:
+
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
+- `Cache-Control: no-store`
+- `Referrer-Policy: no-referrer`
+
+### Rate Limiting
+
+HTTP endpoints are rate-limited to **100 requests per minute per IP** to prevent abuse:
+
+```typescript
+// Automatic — no configuration needed
+// Returns 429 Too Many Requests when exceeded
+```
+
+### CORS Configuration
+
+```bash
+# Restrict CORS to specific origin (recommended)
+memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
+```
+
+### Body Size Limit
+
+Request bodies are limited to **1MB** to prevent memory exhaustion.
+
+### Session Management
+
+- UUID-based session IDs via `crypto.randomUUID()`
+- **30-minute timeout** with automatic cleanup
+- **5-minute sweep interval** for expired sessions
+
 ---
 
 ## Docker Security
@@ -215,6 +275,17 @@ try {
 
 - npm: `~/.memory-journal/memory_journal.db`
 - Docker: `./data/memory_journal.db` (volume mount)
+
+### Team Database (Git-Tracked by Design)
+
+The `.memory-journal-team.db` file is **intentionally committed to Git** to enable team collaboration. This is the mechanism that allows team members to share project context.
+
+- Only entries explicitly marked with `share_with_team: true` are included
+- Access is controlled by Git repository permissions
+- Personal entries are never shared automatically
+- See [Team Collaboration](Team-Collaboration) for full details
+
+> **Security note:** Be mindful of what you share — entries in the team database are visible to anyone with repository access.
 
 ### Git/GitHub Integration
 
@@ -442,15 +513,21 @@ try {
 
 ### Self-Audit Checklist
 
-- ✅ Input validation (size limits)
+- ✅ Input validation (Zod schemas + size limits)
 - ✅ SQL injection prevention (parameterized queries)
+- ✅ LIKE pattern sanitization (wildcard escaping)
+- ✅ Path traversal protection (backup filenames)
+- ✅ HTTP security headers (CSP, X-Frame-Options, etc.)
+- ✅ HTTP rate limiting (100 req/min)
+- ✅ CORS configuration (configurable origin)
+- ✅ Session timeout management (30 min)
+- ✅ Token scrubbing in error logs
 - ✅ No credentials in code
 - ✅ Non-root Docker execution
 - ✅ Minimal base image (Alpine)
-- ✅ No unnecessary privileges
 - ✅ Local-only data storage
 - ✅ Transaction safety (ACID)
-- ✅ Error handling
+- ✅ Error handling (typed security errors)
 - ✅ Soft delete option
 
 ---
