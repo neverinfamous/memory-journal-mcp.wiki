@@ -78,24 +78,19 @@ Generate comprehensive status reports for specific GitHub Projects.
 **Parameters:**
 
 - `project_number` (required): GitHub Project number
-- `time_period` (optional): "week", "sprint", or "month" (default: "week")
-- `include_items` (optional): Include GitHub Project items (default: "true")
 
 **Output Includes:**
 
 - Project overview (name, description, status, URL)
 - Journal activity statistics
-- Recent journal entries (up to 10)
-- Project items grouped by status
-- Key insights (avg entries/day, completion rate)
+- Recent journal entries (up to 20)
+- Key insights and next steps
 
 **Example:**
 
 ```
 project-status-summary({
-  project_number: 1,
-  time_period: "sprint",
-  include_items: true
+  project_number: 1
 })
 ```
 
@@ -108,22 +103,18 @@ Track GitHub milestones with velocity analysis.
 **Parameters:**
 
 - `project_number` (required): GitHub Project number
-- `milestone_name` (optional): Filter by specific milestone
 
 **Output Includes:**
 
-- GitHub milestone details (progress, due dates)
-- Journal entry count and date range
-- Velocity chart (last 12 weeks)
-- Average entries per week
-- Timeline resource suggestion
+- Significant milestone entries for the project
+- Progress summary and timeline
+- Upcoming milestones
 
 **Example:**
 
 ```
 project-milestone-tracker({
-  project_number: 1,
-  milestone_name: "v1.2.0"
+  project_number: 1
 })
 ```
 

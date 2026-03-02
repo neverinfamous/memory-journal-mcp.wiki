@@ -226,7 +226,7 @@ The visualization uses different arrow styles for different relationship types:
 | `references`   | `-->`  | General connection  | Blog post → research notes |
 | `implements`   | `==>`  | Implementation      | Code → specification       |
 | `clarifies`    | `-.->` | Explanation         | Docs → complex feature     |
-| `evolves_from` | `-->`  | Iteration           | V2 → V1                    |
+| `evolves_from` | `-->>` | Iteration           | V2 → V1                    |
 | `response_to`  | `<-->` | Reply               | Answer → question          |
 | `blocked_by`   | `--x`  | Blocked by (causal) | Fix → blocker              |
 | `resolved`     | `==>`  | Resolved (causal)   | Fix → bug                  |

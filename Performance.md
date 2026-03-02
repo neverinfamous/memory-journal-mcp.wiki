@@ -544,13 +544,13 @@ PRAGMA integrity_check;
 
 **Check:**
 
-- Version (should be v2.1.0+)
-- ML dependencies installed (v1.2.1 fixed first-load delay)
+- Version (should be latest)
+- ML dependencies installed
 - System resources (CPU, disk)
 
 **Fix:**
 
-- Update to v2.1.0 (includes all performance optimizations)
+- Update to the latest version (includes all performance optimizations)
 - Use Docker image (optimized)
 - Remove ML dependencies if not needed
 
@@ -579,7 +579,7 @@ PRAGMA integrity_check;
 
 **Fix:**
 
-- Update to v2.1.0 (includes all locking fixes)
+- Update to the latest version (includes all locking fixes)
 - Use single connection per transaction
 - Avoid nested database calls
 

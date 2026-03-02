@@ -442,8 +442,8 @@ Organization support is 100% backward compatible. If you don't use organization 
 
 **Advanced Prompts:**
 
-- `project-status-summary` - Supports `owner` and `owner_type` parameters
-- `project-milestone-tracker` - Supports `owner` and `owner_type` parameters
+- `project-status-summary` - Accepts `project_number`; org detection is automatic
+- `project-milestone-tracker` - Accepts `project_number`; org detection is automatic
 
 > [!NOTE]
 > Organization support is handled internally by the server. Owner type detection, project lookup, and caching are automatic — you only need to specify `project_owner` when auto-detection is insufficient.
