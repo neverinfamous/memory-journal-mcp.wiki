@@ -423,10 +423,10 @@ git ls-files | grep memory-journal-team
 
 ## 📚 Related Documentation
 
-- [Home](Home.md) - Complete documentation overview
-- [Tools](Tools.md) - All MCP tools reference
-- [Examples](Examples.md) - Usage examples and patterns
-- [Architecture](Architecture.md) - System architecture details
+- [Home](Home) - Complete documentation overview
+- [Tools](Tools) - All MCP tools reference
+- [Examples](Examples) - Usage examples and patterns
+- [Architecture](Architecture) - System architecture details
 
 ## 🎯 Best Practices
 

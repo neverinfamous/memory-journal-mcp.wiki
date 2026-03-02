@@ -595,11 +595,11 @@ All advanced GitHub Projects features are already available! See:
 
 ## Related Documentation
 
-- [Git Integration](Git-Integration.md) - Git repository context
-- [Context Capture](Configuration.md#context-capture) - Automatic context system
-- [Tools Reference](Tools.md) - Complete tool documentation
-- [Search](Search.md) - Search and filtering capabilities
-- [Architecture](Architecture.md) - System architecture overview
+- [Git Integration](Git-Integration) - Git repository context
+- [Configuration](Configuration) - Automatic context system
+- [Tools Reference](Tools) - Complete tool documentation
+- [Search](Search) - Search and filtering capabilities
+- [Architecture](Architecture) - System architecture overview
 
 ## References
 

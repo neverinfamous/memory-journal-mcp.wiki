@@ -363,7 +363,7 @@ visualize_relationships({
 graph TD
     E40["#40: Specification for lazy loading ML...<br/>planning"]
     E42["#42: Implemented lazy loading for ML d...<br/>technical_achievement"]
-    E43["#43: Documented the lazy loading patte...<br/>learning"]
+    E43["#43: Documented the lazy loading patte...<br/>other"]
 
     E42 ==>|implements| E40
     E43 -.->|clarifies| E42
@@ -684,13 +684,13 @@ graph LR
 
 ### Edge Types
 
-| Edge         | Symbol | Meaning                         |
-| ------------ | ------ | ------------------------------- | --- | ---------------------------------- |
-| triggers     | `-->`  | Commit/PR triggers workflow run |
-| failure      | `-->   | failure                         | `   | Workflow run has failed job        |
-| investigates | `-.->  | investigates                    | `   | Entry investigates failure         |
-| fixes        | `==>   | fixes                           | `   | Entry leads to fix commit          |
-| deploys      | `-->   | deploys                         | `   | Successful run triggers deployment |
+| Edge         | Symbol                 | Meaning                            |
+| ------------ | ---------------------- | ---------------------------------- |
+| triggers     | `-->`                  | Commit/PR triggers workflow run    |
+| failure      | `-->\|failure\|`       | Workflow run has failed job        |
+| investigates | `-.->\|investigates\|` | Entry investigates failure         |
+| fixes        | `==>\|fixes\|`         | Entry leads to fix commit          |
+| deploys      | `-->\|deploys\|`       | Successful run triggers deployment |
 
 ### Color Legend
 

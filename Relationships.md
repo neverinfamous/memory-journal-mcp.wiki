@@ -645,8 +645,8 @@ CREATE TABLE relationships (
     relationship_type TEXT NOT NULL,
     description TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (from_entry_id) REFERENCES memory_journal(id),
-    FOREIGN KEY (to_entry_id) REFERENCES memory_journal(id)
+    FOREIGN KEY (from_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE,
+    FOREIGN KEY (to_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 );
 ```
 

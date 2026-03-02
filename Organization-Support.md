@@ -98,7 +98,7 @@ docker run --rm -i \
 create_entry({
   content:
     "Sprint planning meeting - discussed Q4 roadmap and feature priorities",
-  entry_type: "meeting_notes",
+  entry_type: "planning",
   tags: ["sprint-planning", "Q4", "team-meeting"],
   project_number: 5,
   project_owner: "my-company",
@@ -426,11 +426,11 @@ Organization support is 100% backward compatible. If you don't use organization 
 
 ## 📚 Related Documentation
 
-- [GitHub Projects Integration](GitHub-Projects-Integration.md)
-- [Advanced GitHub Projects](Advanced-Projects.md)
-- [Configuration Guide](Configuration.md)
-- [Tools Reference](Tools.md)
-- [Security Best Practices](Security.md)
+- [GitHub Projects Integration](GitHub-Projects-Integration)
+- [Advanced GitHub Projects](Advanced-Projects)
+- [Configuration Guide](Configuration)
+- [Tools Reference](Tools)
+- [Security Best Practices](Security)
 
 ## 🔗 API Reference
 

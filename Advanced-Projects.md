@@ -252,10 +252,10 @@ $env:GITHUB_TOKEN="your_github_personal_access_token"
 
 ## 🔗 Related Documentation
 
-- [GitHub Projects Integration](GitHub-Projects-Integration.md)
-- [Tools Reference](Tools.md)
-- [Prompts Guide](Prompts.md)
-- [Architecture](Architecture.md)
+- [GitHub Projects Integration](GitHub-Projects-Integration)
+- [Tools Reference](Tools)
+- [Prompts Guide](Prompts)
+- [Architecture](Architecture)
 
 ## 📝 Changelog
 
