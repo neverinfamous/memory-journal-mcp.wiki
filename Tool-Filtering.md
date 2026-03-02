@@ -126,6 +126,39 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 ---
 
+## Meta-Groups (Presets)
+
+Meta-groups are shortcuts that expand to multiple tool groups at once. Use them as the **first** item in a whitelist-mode filter:
+
+| Meta-Group  | Expands To                                                                            | Tools |
+| ----------- | ------------------------------------------------------------------------------------- | ----- |
+| `starter`   | `core`, `search`                                                                      | 10    |
+| `essential` | `core`                                                                                | 6     |
+| `full`      | `core`, `search`, `analytics`, `relationships`, `export`, `admin`, `github`, `backup` | 39    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `export`                              | 15    |
+
+### Usage
+
+Meta-groups enable **whitelist mode** — only the specified groups are active:
+
+```bash
+# Start with starter preset (core + search = 10 tools)
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"
+
+# Starter minus a specific tool
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter,-get_vector_index_stats"
+
+# Read-only mode (no mutations)
+MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
+
+# Full preset minus admin (same as -admin in blacklist mode)
+MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
+```
+
+> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 39 tools enabled.
+
+---
+
 ## Common Configurations
 
 ### Production Use (Disable Admin Tools)
