@@ -344,46 +344,23 @@ semantic_search({ query: "optimization techniques" });
 
 ---
 
-## Advanced Search Techniques
+## Search Limitations
 
-### Boolean Search
+> [!NOTE]
+> Full-text search uses SQL `LIKE` pattern matching (case-insensitive substring match). Boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and wildcard syntax (`optim*`) are **not supported**.
+
+**For advanced matching needs**, use `semantic_search` which finds conceptually related content using ML embeddings:
 
 ```javascript
-// AND (both terms required)
-search_entries({ query: "performance AND optimization" });
-
-// OR (either term)
-search_entries({ query: "bug OR issue" });
-
-// NOT (exclude term)
-search_entries({ query: "performance NOT testing" });
-
-// Combination
-search_entries({
-  query: "(lazy OR eager) AND loading NOT testing",
+// Find entries about optimization even if they use different wording
+semantic_search({
+  query: "performance optimization techniques",
+  similarity_threshold: 0.25,
+  limit: 10,
 });
 ```
 
-### Phrase Search
-
-```javascript
-// Exact phrase
-search_entries({ query: '"lazy loading"' });
-
-// Multiple phrases
-search_entries({ query: '"lazy loading" OR "eager initialization"' });
-```
-
-### Wildcard Search
-
-```javascript
-// Prefix wildcard
-search_entries({ query: "optim*" });
-// Matches: optimize, optimization, optimized, optimal
-
-// Multiple wildcards
-search_entries({ query: "perform* optim*" });
-```
+See **[Semantic Search](Semantic-Search)** for full documentation.
 
 ---
 
@@ -446,7 +423,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 **Solutions:**
 
-- Use wildcards: `optim*`
+- Try broader or shorter search terms
 - Try semantic search
 - Browse with `get_recent_entries`
 

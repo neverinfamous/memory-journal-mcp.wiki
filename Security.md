@@ -138,7 +138,7 @@ USER appuser
 FROM node:24-alpine
 ```
 
-**Alpine Linux benefits:\*\***
+**Alpine Linux benefits:**
 
 - Small attack surface (~5MB base)
 - Security-focused distribution
@@ -226,9 +226,9 @@ PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 
 **Benefits:**
 
-- Crash recovery
-- Data integrity
-- Concurrent access safety
+- Data integrity via atomic transactions
+- Referential integrity via foreign keys
+- No filesystem I/O during queries (in-memory)
 
 ### Foreign Key Constraints
 

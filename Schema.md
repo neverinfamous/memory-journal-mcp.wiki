@@ -38,6 +38,7 @@ CREATE TABLE memory_journal (
     project_number INTEGER,
     project_item_id INTEGER,
     github_project_url TEXT,
+    project_owner TEXT,
     -- GitHub Issues & PRs (v2.0.0)
     issue_number INTEGER,
     issue_url TEXT,
@@ -493,22 +494,24 @@ SELECT * FROM memory_journal WHERE timestamp > '2025-10-01';
 
 ### Backup
 
-```sql
--- SQLite backup API
-VACUUM INTO '/path/to/backup.db';
+Use the built-in MCP backup tools rather than raw SQLite commands:
 
--- Or simple file copy (stop server first for consistency)
-cp memory_journal.db backup.db
+```javascript
+// Create a backup
+backup_journal({ name: "pre-migration" });
+
+// List available backups
+list_backups();
+
+// Restore from backup (auto-creates safety backup first)
+restore_backup({ filename: "backup_pre-migration.db", confirm: true });
+
+// Clean up old backups
+cleanup_backups({ keep_count: 5 });
 ```
 
-### Restore
-
-```bash
-# Stop server
-# Replace database file
-cp backup.db memory_journal.db
-# Restart server
-```
+> [!NOTE]
+> sql.js operates in-memory, so raw SQLite commands like `VACUUM INTO` are not available. The MCP backup tools handle serialization to/from disk.
 
 ---
 

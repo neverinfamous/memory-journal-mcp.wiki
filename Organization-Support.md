@@ -410,8 +410,8 @@ Organization support is 100% backward compatible. If you don't use organization 
 **Solutions:**
 
 1. Verify database connection (caching requires database)
-2. Check cache table exists: `github_project_cache`
-3. Review TTL settings in GitHubProjectsIntegration
+2. Cache is stored in-memory (restart server to clear)
+3. Review TTL settings in GitHubIntegration
 4. Monitor cache hit rates in logs (if debug enabled)
 
 ### Old Format Breaking

@@ -388,16 +388,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
-**Token savings by configuration:**
-
-| Configuration      | Filter                                                             | Tools | Est. Token Savings               |
-| ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                           | 42    | Baseline (~6,500 tokens)         |
-| **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
-| **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
-| **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup`         | 10    | ~73% (~4,300 tokens/request)     |
-| **Core Only**      | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6     | **~84%** (~5,000 tokens/request) |
+**Token savings:** From the full 42-tool set (~6,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Benefits:**
 
