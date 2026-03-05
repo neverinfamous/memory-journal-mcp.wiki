@@ -41,7 +41,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Server Behavioral Instructions**
 
-Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Useful for clients that do not automatically inject server instructions (like Google AntiGravity) or when the agent needs to re-read its operating procedures.
+Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Useful when the agent needs the full, untruncated version of its operating procedures (server instruction injection may be truncated by some clients).
 
 ---
 

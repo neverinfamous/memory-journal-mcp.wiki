@@ -74,7 +74,7 @@ The server should show green/connected with:
 
 ### Step 4: Initialize Session Context (NEW in v4.0.0)
 
-For AI clients that don't auto-inject server instructions (Antigravity, VSCode, etc.), read the briefing resource at session start:
+For AI clients that don't auto-inject server instructions (or where injection is truncated), read the briefing resource at session start:
 
 ```
 Read memory://briefing for project context.

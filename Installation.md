@@ -465,8 +465,8 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 
 **Google AntiGravity IDE:**
 
+- **Server instructions**: Auto-injected via MCP protocol but may be truncated. Read `memory://instructions` for the full, untruncated version.
 - **Session start**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp."
-- **Full guidance**: If behaviors missing, read `memory://instructions` for complete Dynamic Context Management patterns.
 - **Prompts not available**: AntiGravity does not currently support MCP prompts. The 15 workflow prompts are not accessible.
 
 ---
