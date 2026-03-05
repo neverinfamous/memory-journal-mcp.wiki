@@ -30,7 +30,7 @@ npm install -g memory-journal-mcp
 
 - **[Tools Reference](Tools)** - Complete guide to all 39 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Resources)** - 21 MCP resources (including health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
+- **[Resources Guide](Resources)** - 20 MCP resources (including health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - FTS5, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -49,7 +49,7 @@ npm install -g memory-journal-mcp
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
 - **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics & tracking
 - **[Organization Support](Organization-Support)** - Team collaboration
-- **[Team Collaboration](Team-Collaboration)** - v2.0.0 Git-based entry sharing
+
 - **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
 - **[Entry Relationships](Relationships)** - Building knowledge graphs

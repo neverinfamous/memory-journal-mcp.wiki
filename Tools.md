@@ -24,7 +24,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `tags` (optional, array): List of tag names
 - `significance_type` (optional, string): Mark as significant
 - `auto_context` (optional, boolean): Capture Git context (default: `true`)
-- `share_with_team` (optional, boolean): Share entry with team via Git (default: `false`) - **NEW in v2.0.0**
+
 - `issue_number` (optional, integer): Link to GitHub Issue number - **v2.0.0**
 - `issue_url` (optional, string): GitHub Issue URL - **v2.0.0**
 - `pr_number` (optional, integer): Link to Pull Request number - **v2.0.0**
@@ -58,32 +58,6 @@ Type: technical_achievement
 Personal: False
 Tags: performance, optimization, ml
 ```
-
-**Team Collaboration (v2.0.0):**
-
-Share entries with your team by setting `share_with_team: true`:
-
-```javascript
-create_entry({
-  content:
-    "Implemented Git-based team collaboration - entries can be shared via .memory-journal-team.db",
-  entry_type: "technical_achievement",
-  tags: ["team", "collaboration", "git"],
-  share_with_team: true, // ← Copies entry to team database
-});
-```
-
-**Output with sharing:**
-
-```
-✅ Created journal entry #43
-Type: technical_achievement
-Personal: false
-Tags: team, collaboration, git
-🔗 Entry shared with team (copied to .memory-journal-team.db)
-```
-
-See **[Team Collaboration](Team-Collaboration)** for complete documentation on Git-based entry sharing.
 
 **GitHub Issues & Pull Requests (v2.0.0):**
 

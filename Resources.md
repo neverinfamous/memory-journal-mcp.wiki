@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 21 MCP resources available in Memory Journal.
+Complete guide to all 20 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -218,21 +218,6 @@ Diagnostic information about the server instance.
 - Vector search index status
 - Backup count and location
 - Uptime and version info
-
----
-
-## Team Collaboration
-
-### `memory://team/recent`
-
-**Team Entries**
-
-Returns recent entries shared by teammates via the Git-synced team database.
-
-**Usage:**
-
-- Stay updated on team progress.
-- See shared decisions and announcements.
 
 ---
 

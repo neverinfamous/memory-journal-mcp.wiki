@@ -424,9 +424,7 @@ visualize_relationships({
 
 ---
 
-## Team Collaboration
-
-### Sharing Context
+## Sharing Context
 
 **Prepare context bundle:**
 

@@ -44,8 +44,6 @@ CREATE TABLE memory_journal (
     pr_number INTEGER,
     pr_url TEXT,
     pr_status TEXT,
-    -- Team Collaboration (v2.0.0)
-    share_with_team INTEGER DEFAULT 0,
     -- GitHub Actions (v2.1.0)
     workflow_run_id INTEGER,
     workflow_name TEXT,
@@ -73,10 +71,10 @@ CREATE TABLE memory_journal (
 | `pr_number`          | INTEGER | Yes      | Pull Request number (v2.0.0)                                     |
 | `pr_url`             | TEXT    | Yes      | Full URL to Pull Request (v2.0.0)                                |
 | `pr_status`          | TEXT    | Yes      | PR status: draft/open/merged/closed (v2.0.0)                     |
-| `share_with_team`    | INTEGER | No       | 1 = shared with team, 0 = not shared (v2.0.0)                    |
-| `workflow_run_id`    | INTEGER | Yes      | GitHub Actions workflow run ID (v2.1.0)                          |
-| `workflow_name`      | TEXT    | Yes      | Workflow name for quick reference (v2.1.0)                       |
-| `workflow_status`    | TEXT    | Yes      | Workflow status: queued/in_progress/completed (v2.1.0)           |
+
+| `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
+| `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
+| `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed (v2.1.0) |
 
 **Indexes:**
 

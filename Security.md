@@ -277,17 +277,6 @@ try {
 - npm: `~/.memory-journal/memory_journal.db`
 - Docker: `./data/memory_journal.db` (volume mount)
 
-### Team Database (Git-Tracked by Design)
-
-The `.memory-journal-team.db` file is **intentionally committed to Git** to enable team collaboration. This is the mechanism that allows team members to share project context.
-
-- Only entries explicitly marked with `share_with_team: true` are included
-- Access is controlled by Git repository permissions
-- Personal entries are never shared automatically
-- See [Team Collaboration](Team-Collaboration) for full details
-
-> **Security note:** Be mindful of what you share — entries in the team database are visible to anyone with repository access.
-
 ### Git/GitHub Integration
 
 **Optional and transparent:**
