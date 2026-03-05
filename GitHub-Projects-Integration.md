@@ -156,10 +156,12 @@ create_entry({
 });
 ```
 
-#### Minimal Entry with Project
+#### Quick Entry with Project
+
+> **Note:** `create_entry_minimal` only accepts `content`. To link an entry to a project, use `create_entry`:
 
 ```javascript
-create_entry_minimal({
+create_entry({
   content: "Quick note about project progress",
   project_number: 1,
 });

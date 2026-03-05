@@ -157,7 +157,7 @@ Advanced GitHub Projects integration includes intelligent caching to reduce GitH
 
 ### Cache Storage
 
-Cached data is stored in the `github_project_cache` SQLite table with automatic expiration cleanup.
+Cached data is stored in an in-memory `Map<string, CacheEntry>` with TTL-based expiration inside `GitHubIntegration.ts`. The cache is cleared automatically when the server restarts or when mutation methods invalidate related keys.
 
 ### Cache Keys
 

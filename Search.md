@@ -70,26 +70,27 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 - Rank-ordered results
 - Query term highlighting
 
-**Search Features:**
+**How Multi-Keyword Matching Works:**
 
-- Boolean operators: `AND`, `OR`, `NOT`
-- Phrase search: `"exact phrase"`
-- Wildcards: `optim*` matches optimization, optimized, etc.
+- Query is split on whitespace into individual terms
+- Each term is matched independently via `LIKE '%term%'` (case-insensitive)
+- All terms must match for an entry to appear in results (implicit AND)
+- Matched terms are highlighted in result snippets
+
+> [!NOTE]
+> This is LIKE-based search, not FTS5. Boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and wildcards (`optim*`) are **not** supported. Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
 ```javascript
-// Multiple terms (AND)
+// Multiple terms — all must appear in the entry
 search_entries({ query: "database performance" });
 
-// Exact phrase
-search_entries({ query: '"lazy loading"' });
+// Specific technical term
+search_entries({ query: "lazy loading" });
 
-// Wildcard
-search_entries({ query: "optim*" });
-
-// Boolean
-search_entries({ query: "performance AND (optimization OR tuning)" });
+// Narrow by topic
+search_entries({ query: "PostgreSQL connection pooling" });
 ```
 
 ### Best Practices

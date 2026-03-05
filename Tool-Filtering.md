@@ -187,7 +187,7 @@ Users can create new entries but cannot update or delete existing ones.
 Only keep essential CRUD operations (6 tools):
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup,-team"
 ```
 
 ### Lightweight Mode
@@ -195,7 +195,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin
 Keep core and search, disable everything else (10 tools):
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-export,-admin,-github,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-export,-admin,-github,-backup,-team"
 ```
 
 ### Admin Tools with Specific Exceptions
@@ -249,14 +249,14 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 ### Token Savings by Configuration
 
-| Configuration      | Filter                                                             | Tools | Est. Token Savings               |
-| ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                           | 42    | Baseline (~6,500 tokens)         |
-| **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
-| **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
-| **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
-| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup`         | 10    | ~73% (~4,300 tokens/request)     |
-| **Core Only**      | `-search,-analytics,-relationships,-export,-admin,-github,-backup` | 6     | **~84%** (~5,000 tokens/request) |
+| Configuration      | Filter                                                                   | Tools | Est. Token Savings               |
+| ------------------ | ------------------------------------------------------------------------ | ----- | -------------------------------- |
+| **Full** (default) | _(none)_                                                                 | 42    | Baseline (~6,500 tokens)         |
+| **No Admin**       | `-admin`                                                                 | 37    | ~12% (~780 tokens/request)       |
+| **No GitHub**      | `-github`                                                                | 27    | ~36% (~2,300 tokens/request)     |
+| **Focused**        | `-admin,-github`                                                         | 22    | ~48% (~3,100 tokens/request)     |
+| **Minimal Search** | `-analytics,-relationships,-export,-admin,-github,-backup,-team`         | 10    | ~76% (~4,900 tokens/request)     |
+| **Core Only**      | `-search,-analytics,-relationships,-export,-admin,-github,-backup,-team` | 6     | **~86%** (~5,600 tokens/request) |
 
 ### Real-World Impact
 
@@ -305,7 +305,7 @@ Automated systems only need core operations, search, and analytics.
 ### 4. Lightweight Desktop Client
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup,-team"
 ```
 
 Minimal tool set for basic journaling without advanced features.

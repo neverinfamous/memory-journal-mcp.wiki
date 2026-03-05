@@ -501,7 +501,7 @@ create_entry({
 ```javascript
 create_entry({
   content:
-    "Investigation: Found nested database connections in update_entry. auto_create_tags opens new connection while one is already open. WAL mode can't handle this.",
+    "Investigation: Found nested database connections in update_entry. auto_create_tags opens new connection while one is already open. Concurrent access causes locking errors.",
   entry_type: "research",
   tags: ["bug", "database", "investigation"],
   is_personal: false,
@@ -556,7 +556,7 @@ visualize_relationships({
 ```javascript
 create_entry({
   content:
-    "Started learning about SQLite WAL mode. Discovered it allows concurrent reads but only one writer. This explains our locking issues!",
+    "Started learning about SQLite concurrency. Discovered that managing database connections is critical for avoiding locking issues!",
   entry_type: "personal_reflection",
   tags: ["learning", "database", "sqlite", "concurrency"],
   is_personal: true,
@@ -568,7 +568,7 @@ create_entry({
 ```javascript
 create_entry({
   content:
-    "Milestone: Successfully diagnosed and fixed complex concurrency bug. Learned about WAL mode, connection pooling, and thread safety.",
+    "Milestone: Successfully diagnosed and fixed complex concurrency bug. Learned about connection management, transaction isolation, and thread safety.",
   entry_type: "technical_achievement",
   tags: ["learning", "achievement", "database"],
   significance_type: "lesson_learned",
