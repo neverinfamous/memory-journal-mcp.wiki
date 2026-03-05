@@ -1,483 +1,355 @@
-# Team Collaboration via Git
+# Team Collaboration
 
-_Added in v2.0.0_
+_Redesigned in v2.1.0_
 
 ## Overview
 
-Memory Journal v2.0.0 introduces Git-based team collaboration, allowing you to share specific journal entries with your team while maintaining privacy for personal entries. This feature uses a two-database architecture with explicit opt-in sharing.
+Memory Journal supports team collaboration through a **dedicated team database** with separate tools, resources, and author attribution. Team entries live in their own SQLite database, completely independent from your personal journal.
 
-## 🎯 Why Team Collaboration?
+### Key Concepts
 
-When working on projects with AI assistance across team members, sharing context becomes crucial:
+- **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
+- **Author attribution** — Every team entry records who created it
+- **Dedicated tools** — 3 tools specifically for team operations (`team_create_entry`, `team_get_recent`, `team_search`)
+- **Team resources** — 2 read-only resources for browsing team data
+- **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
-- **Shared Context** - Team members see relevant project decisions and implementations
-- **Privacy Preserved** - Personal reflections and private notes remain local
-- **Git Integration** - Leverage existing Git workflows for synchronization
-- **Version Control** - Complete history of shared entries with Git's versioning
-- **Access Control** - Git repository permissions control who sees shared entries
+## 🔧 Configuration
 
-## 🏗️ How It Works
+### Environment Variables
 
-### Two-Database Architecture
+| Variable       | Description                             | Default                  |
+| -------------- | --------------------------------------- | ------------------------ |
+| `TEAM_DB_PATH` | Absolute path to the team database file | _(none — team disabled)_ |
+| `TEAM_AUTHOR`  | Override author name for team entries   | `git config user.name`   |
 
-Memory Journal uses two separate SQLite database files:
-
-1. **Personal Database**: `memory_journal.db`
-   - Local to your machine
-   - Gitignored (never committed)
-   - Contains all your entries (personal and project)
-   - Private by default
-
-2. **Team Database**: `.memory-journal-team.db`
-   - Git-tracked (committed to repository)
-   - Contains only explicitly shared entries
-   - Visible to all team members with repo access
-   - Synced via standard Git push/pull
-
-### Privacy Model
-
-- **Default Behavior**: All entries are private (personal database only)
-- **Opt-In Sharing**: Mark `share_with_team: true` to copy entry to team database
-- **Explicit Control**: You choose exactly what to share
-- **No Automatic Sharing**: Entries are never shared without your explicit consent
-- **Personal Flag Removed**: Team entries are always marked as project-level (not personal)
-
-### Data Flow
-
-```
-1. Create entry with share_with_team=true
-   ↓
-2. Entry saved to personal database (memory_journal.db)
-   ↓
-3. Entry copied to team database (.memory-journal-team.db)
-   ↓
-4. Commit .memory-journal-team.db to Git
-   ↓
-5. Team members pull and see your shared entry
-   ↓
-6. Search automatically includes both personal + team entries
-```
-
-## 🚀 Usage
-
-### Creating a Shared Entry
-
-Use the `create_entry` tool with `share_with_team: true`:
-
-```javascript
-create_entry({
-  content:
-    "Implemented new authentication flow using JWT tokens with refresh rotation. Decision: 15-minute access tokens, 7-day refresh tokens.",
-  entry_type: "project_decision",
-  tags: ["authentication", "security", "architecture"],
-  share_with_team: true, // ← Share with team
-  project_number: 1,
-});
-```
-
-**Result:**
-
-```
-✅ Created journal entry #42
-Type: project_decision
-Personal: false
-Tags: authentication, security, architecture
-🔗 Entry shared with team (copied to .memory-journal-team.db)
-```
-
-### Creating a Private Entry
-
-Simply omit `share_with_team` or set it to `false` (default):
-
-```javascript
-create_entry({
-  content:
-    "Feeling uncertain about the approach, need to discuss with senior dev tomorrow.",
-  entry_type: "personal_reflection",
-  tags: ["reflection"],
-  share_with_team: false, // ← Private (default)
-});
-```
-
-**Result:**
-
-```
-✅ Created journal entry #43
-Type: personal_reflection
-Personal: true
-Tags: reflection
-```
-
-This entry remains in your personal database only.
-
-## 🔍 Searching Across Databases
-
-Search operations automatically query both personal and team databases:
-
-### Full-Text Search
-
-```javascript
-search_entries({
-  query: "authentication",
-  limit: 10,
-});
-```
-
-**Result:**
-
-```
-Found 8 entries (5 personal, 3 team):
-
-👥 #42 (project_decision) - 2025-10-28T10:30:00
-Personal: false
-Source: Team-shared entry
-Snippet: Implemented new authentication flow using JWT tokens...
-
-#43 (personal_reflection) - 2025-10-28T11:15:00
-Personal: true
-Snippet: Feeling uncertain about the approach...
-```
-
-Team entries are marked with 👥 indicator.
-
-### Date Range Search
-
-```javascript
-search_by_date_range({
-  start_date: "2025-10-01",
-  end_date: "2025-10-31",
-  tags: ["architecture"],
-});
-```
-
-Results include both personal and team entries within the date range.
-
-## 📡 Team Resources
-
-### memory://team/recent
-
-Access recent team-shared entries directly.
-
-**Discovering Resources:** Call `ListMcpResources()` to discover available resources. Cursor prefixes server names with `user-`:
-
-```javascript
-// List all resources (discovers actual server name)
-ListMcpResources();
-
-// Fetch using Cursor's prefixed server name
-FetchMcpResource({
-  server: "user-memory-journal-mcp",
-  uri: "memory://team/recent",
-});
-```
-
-**Natural language (in Cursor):**
-
-```javascript
-"Read the memory://team/recent resource";
-```
-
-Returns:
+### MCP Client Configuration
 
 ```json
 {
-  "count": 5,
+  "mcpServers": {
+    "memory-journal-mcp": {
+      "command": "memory-journal-mcp",
+      "env": {
+        "DB_PATH": "./data/memory_journal.db",
+        "TEAM_DB_PATH": "./data/team.db",
+        "TEAM_AUTHOR": "Alice",
+        "GITHUB_TOKEN": "ghp_..."
+      }
+    }
+  }
+}
+```
+
+### Docker
+
+```yaml
+environment:
+  - TEAM_DB_PATH=/data/team.db
+  - TEAM_AUTHOR=Alice
+volumes:
+  - ./data:/data
+```
+
+> [!NOTE]
+> If `TEAM_DB_PATH` is not set, all 3 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+
+## 🛠️ Tools (3)
+
+### team_create_entry
+
+Create an entry in the team database with author attribution.
+
+**Parameters:**
+
+| Parameter           | Type     | Required | Description                                      |
+| ------------------- | -------- | -------- | ------------------------------------------------ |
+| `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
+| `author`            | string   | ❌       | Override author (default: auto-detected)         |
+| `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)      |
+| `tags`              | string[] | ❌       | Tags to attach                                   |
+| `significance_type` | string   | ❌       | Significance marker                              |
+| `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
+| `pr_number`         | number   | ❌       | Link to GitHub PR                                |
+| `project_number`    | number   | ❌       | Link to GitHub Project                           |
+
+**Author Detection Priority:**
+
+1. Explicit `author` parameter (if provided)
+2. `TEAM_AUTHOR` environment variable
+3. `git config user.name`
+4. `"unknown"` (fallback)
+
+**Example:**
+
+```javascript
+team_create_entry({
+  content:
+    "Decision: Switched to event-driven architecture for order processing.",
+  entry_type: "project_decision",
+  tags: ["architecture", "decisions"],
+  issue_number: 42,
+});
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entry": {
+    "id": 15,
+    "content": "Decision: Switched to event-driven architecture...",
+    "entry_type": "project_decision",
+    "timestamp": "2026-03-05T19:00:00.000Z",
+    "tags": ["architecture", "decisions"],
+    "author": "Alice",
+    "issueUrl": "https://github.com/org/repo/issues/42"
+  },
+  "author": "Alice"
+}
+```
+
+### team_get_recent
+
+Retrieve recent entries from the team database.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                         |
+| --------- | ------ | -------- | ----------------------------------- |
+| `limit`   | number | ❌       | Max entries to return (default: 10) |
+
+**Example:**
+
+```javascript
+team_get_recent({ limit: 5 });
+```
+
+**Response:**
+
+```json
+{
   "entries": [
     {
-      "id": 42,
+      "id": 15,
+      "content": "Decision: Switched to event-driven architecture...",
       "entry_type": "project_decision",
-      "content": "Implemented new authentication flow...",
-      "timestamp": "2025-10-28T10:30:00",
-      "tags": ["authentication", "security"],
-      "source": "team_shared"
-    },
-    ...
+      "timestamp": "2026-03-05T19:00:00.000Z",
+      "tags": ["architecture"],
+      "author": "Alice"
+    }
+  ],
+  "count": 1
+}
+```
+
+### team_search
+
+Search team entries by text, tags, or both.
+
+**Parameters:**
+
+| Parameter | Type     | Required | Description               |
+| --------- | -------- | -------- | ------------------------- |
+| `query`   | string   | ❌       | Full-text search query    |
+| `tags`    | string[] | ❌       | Filter by tags            |
+| `limit`   | number   | ❌       | Max results (default: 10) |
+
+If neither `query` nor `tags` is provided, falls back to returning recent entries.
+
+**Examples:**
+
+```javascript
+// Text search
+team_search({ query: "authentication" });
+
+// Tag filter
+team_search({ tags: ["architecture", "security"] });
+
+// Combined
+team_search({ query: "JWT", tags: ["authentication"], limit: 5 });
+```
+
+## 📡 Resources (2)
+
+### memory://team/recent
+
+Returns the 10 most recent team entries, enriched with author information.
+
+**Response:**
+
+```json
+{
+  "entries": [
+    {
+      "id": 15,
+      "content": "...",
+      "entry_type": "project_decision",
+      "timestamp": "2026-03-05T19:00:00.000Z",
+      "tags": ["architecture"],
+      "author": "Alice"
+    }
+  ],
+  "count": 1,
+  "source": "team"
+}
+```
+
+### memory://team/statistics
+
+Provides team database statistics including author breakdown.
+
+**Response:**
+
+```json
+{
+  "configured": true,
+  "totalEntries": 42,
+  "entriesByType": {
+    "project_decision": 15,
+    "technical_achievement": 12,
+    "learning": 8,
+    "bug_fix": 7
+  },
+  "authors": [
+    { "author": "Alice", "count": 20 },
+    { "author": "Bob", "count": 15 },
+    { "author": "Carol", "count": 7 }
+  ],
+  "source": "team"
+}
+```
+
+## 🔍 Cross-Database Search
+
+When `TEAM_DB_PATH` is configured, the standard search tools automatically merge results from both databases:
+
+### search_entries
+
+```javascript
+search_entries({ query: "authentication" });
+```
+
+Results include a `source` marker on each entry:
+
+```json
+{
+  "entries": [
+    { "id": 42, "content": "...", "source": "personal" },
+    { "id": 15, "content": "...", "source": "team", "author": "Alice" }
   ]
 }
 ```
 
-## 🔄 Git Workflow
-
-### Initial Setup (First Team Member)
-
-1. Create shared entries with `share_with_team: true`
-2. Verify team database exists:
-   ```bash
-   ls -la .memory-journal-team.db
-   ```
-3. Commit and push:
-   ```bash
-   git add .memory-journal-team.db
-   git commit -m "Add team collaboration database with initial entries"
-   git push
-   ```
-
-### Syncing (All Team Members)
-
-**Pull updates:**
-
-```bash
-git pull  # Automatically updates .memory-journal-team.db
-```
-
-**Share new entries:**
-
-1. Create entries with `share_with_team: true`
-2. Commit and push:
-   ```bash
-   git add .memory-journal-team.db
-   git commit -m "Share team context for feature X"
-   git push
-   ```
-
-### Viewing Team Database Status
-
-Check team entry status using the MCP resource:
-
-```
-memory://team/recent
-```
-
-This returns recent team-shared entries with count, timestamps, and content.
-
-## 🎨 Use Cases
-
-### 1. Architecture Decisions
-
-Share important technical decisions with the team:
+### search_by_date_range
 
 ```javascript
-create_entry({
-  content:
-    "Decision: Using microservices architecture for the new payment system. Rationale: Better scalability, independent deployment, technology flexibility per service.",
-  entry_type: "project_decision",
-  tags: ["architecture", "microservices", "payments"],
-  significance_type: "technical_breakthrough",
-  share_with_team: true,
+search_by_date_range({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31",
 });
 ```
 
-### 2. Implementation Notes
+Team entries are merged into results with `source: "team"` markers.
 
-Document implementations for team reference:
+## 📊 Integration Points
+
+Team data is surfaced in several existing resources:
+
+| Resource            | Team Integration                                                         |
+| ------------------- | ------------------------------------------------------------------------ |
+| `memory://briefing` | Includes "Team DB" row with team entry count in the session table        |
+| `memory://health`   | Includes `teamDatabase` block with `configured`, `entryCount`, `authors` |
+
+## 🎨 Use Cases
+
+### Architecture Decisions
 
 ```javascript
-create_entry({
+team_create_entry({
   content:
-    "Completed payment gateway integration. Key points: Webhook endpoints at /api/webhooks/stripe, retry logic with exponential backoff, idempotency keys for duplicate prevention.",
+    "Decision: Using microservices for the payment system. Rationale: Better scalability, independent deployment.",
+  entry_type: "project_decision",
+  tags: ["architecture", "microservices", "payments"],
+  significance_type: "technical_breakthrough",
+});
+```
+
+### Implementation Notes
+
+```javascript
+team_create_entry({
+  content:
+    "Completed payment gateway integration. Webhook endpoints at /api/webhooks/stripe, retry with exponential backoff.",
   entry_type: "technical_achievement",
   tags: ["implementation", "payments", "stripe"],
-  share_with_team: true,
   project_number: 2,
 });
 ```
 
-### 3. Code Review Insights
-
-Share learnings from code reviews:
+### Bug Investigation Results
 
 ```javascript
-create_entry({
+team_create_entry({
   content:
-    "Code review feedback: Always validate input at API boundaries, not just in business logic. Added input validation middleware to all endpoints.",
-  entry_type: "learning",
-  tags: ["code-review", "security", "best-practices"],
-  share_with_team: true,
-});
-```
-
-### 4. Bug Investigation Results
-
-Document bug findings for team awareness:
-
-```javascript
-create_entry({
-  content:
-    "Root cause of payment processing bug: Race condition in concurrent transaction handling. Fixed by adding database-level locking. See commit #abc123.",
+    "Root cause: Race condition in concurrent transaction handling. Fixed with database-level locking. See PR #85.",
   entry_type: "bug_fix",
   tags: ["debugging", "payments", "concurrency"],
-  share_with_team: true,
+  pr_number: 85,
 });
 ```
 
 ## 🔒 Security & Privacy
 
-### What's Shared?
+### Separation Model
 
-When you set `share_with_team: true`, the following data is copied to the team database:
-
-- ✅ Entry content
-- ✅ Entry type
-- ✅ Tags
-- ✅ Timestamp
-- ✅ Project associations (GitHub Projects)
-- ✅ Significance markers
-- ✅ Relationships (if entry is linked to other entries)
-
-### What's NOT Shared?
-
-- ❌ Entries without `share_with_team: true`
-- ❌ Personal reflections (unless explicitly shared)
-- ❌ Metadata about your personal database
-- ❌ Entries marked with `is_personal: true` (flag is removed in team DB)
+- **Personal database** (`DB_PATH`) — Your private journal, never shared
+- **Team database** (`TEAM_DB_PATH`) — Shared entries with author attribution
+- **No cross-contamination** — Tools operate on one database at a time; only search merges results read-only
+- **Author transparency** — Every team entry records who created it
 
 ### Access Control
 
-- Team database access is controlled by Git repository permissions
-- Only team members with repository access can see shared entries
-- Use Git's branch protection, private repos, or organization access controls
-- Sensitive data should never be marked `share_with_team: true`
-
-## 📊 Team Database Statistics
-
-Check team collaboration status:
-
-```javascript
-// Read the team resource to see recent shared entries
-// memory://team/recent
-
-// Or search across both personal + team databases
-search_entries({
-  query: "team decision",
-  limit: 10,
-});
-```
-
-### Filtering Team Entries
-
-Search team entries with filters using MCP tools:
-
-```javascript
-search_by_date_range({
-  start_date: "2025-10-01",
-  end_date: "2025-10-31",
-  tags: ["architecture", "security"],
-});
-// Results include both personal and team entries
-```
-
-### Database Structure
-
-Both databases use the same schema (`src/schema.sql`):
-
-- `memory_journal` table - Core entries (includes `significance_type` column)
-- `tags` table - Tag definitions
-- `entry_tags` table - Entry-tag associations
-- `relationships` table - Entry relationships
-
-### Updating Shared Entries
-
-If you update an entry that was previously shared, you need to reshare it:
-
-1. Update the entry in your personal database
-2. No automatic re-sync to team database
-3. Re-share if needed by creating a new shared entry or manually updating team DB
-
-### Conflict Resolution
-
-Git handles conflicts in `.memory-journal-team.db`:
-
-- SQLite databases are binary files
-- Use "accept theirs" or "accept yours" strategy
-- Or manually merge by exporting/importing entries
-- Consider coordination: share entries during designated times
+- Control access by managing who can read/write the team database file
+- In Git-based workflows, use repository permissions
+- In Docker, mount the team DB as a shared volume with appropriate permissions
+- Never store sensitive personal data in the team database
 
 ## 🔍 Troubleshooting
 
-### Team Database Not Found
+### Team Database Not Configured
 
-**Error:** `[WARNING] Team database initialization failed`
+**Error:** `"Team database not configured. Set TEAM_DB_PATH environment variable to enable team collaboration."`
 
-**Solution:**
+**Solution:** Add `TEAM_DB_PATH` to your MCP client configuration pointing to a writable file path. The database file is created automatically on first use.
 
-The team database is created automatically when you first share an entry with `share_with_team: true`. If it doesn't exist yet, create a shared entry:
+### Schema Migration
 
-### Entries Not Appearing for Team
+If you encounter `"no such column"` errors after upgrading, the server automatically detects and adds missing columns to existing team databases. Restart the MCP server to trigger migration.
 
-**Checklist:**
+### Author Shows as "unknown"
 
-1. ✅ Entry created with `share_with_team: true`
-2. ✅ Team database file exists (`.memory-journal-team.db`)
-3. ✅ File is committed to Git
-4. ✅ Team members have pulled latest changes
-5. ✅ MCP server restarted after pull
-
-### Git Tracking Issues
-
-**Problem:** `.memory-journal-team.db` not tracked by Git
+**Cause:** Neither `TEAM_AUTHOR` env var nor `git config user.name` is set.
 
 **Solution:**
 
 ```bash
-# Force add despite .db ignore rule
-git add -f .memory-journal-team.db
-git commit -m "Add team collaboration database"
-```
+# Option 1: Set env var
+export TEAM_AUTHOR="Your Name"
 
-**Verify:**
-
-```bash
-git ls-files | grep memory-journal-team
-# Should output: .memory-journal-team.db
+# Option 2: Configure Git
+git config --global user.name "Your Name"
 ```
 
 ## 📚 Related Documentation
 
-- [Home](Home) - Complete documentation overview
-- [Tools](Tools) - All MCP tools reference
-- [Examples](Examples) - Usage examples and patterns
-- [Architecture](Architecture) - System architecture details
-
-## 🎯 Best Practices
-
-1. **Share Intentionally** - Only share entries with lasting team value
-2. **Use Descriptive Content** - Write for team consumption, not just yourself
-3. **Tag Consistently** - Use shared tag conventions for easier filtering
-4. **Commit Regularly** - Push shared entries at logical intervals
-5. **Coordinate Timing** - Avoid simultaneous commits to prevent conflicts
-6. **Review Before Sharing** - Ensure no sensitive personal data
-7. **Link to Code** - Include commit hashes, PR numbers for context
-8. **Update Team** - Notify team when sharing important entries
-
-## 🚀 Getting Started
-
-**Quick Start:**
-
-1. Create an entry with team sharing:
-
-   ```javascript
-   create_entry({
-     content: "Team: Starting work on feature X",
-     share_with_team: true,
-   });
-   ```
-
-2. Verify sharing worked:
-   - Check for "🔗 Entry shared with team" message
-   - Query `memory://team/recent` resource
-
-3. Commit to Git:
-
-   ```bash
-   git add .memory-journal-team.db
-   git commit -m "Share initial team context"
-   git push
-   ```
-
-4. Team pulls and searches:
-   ```bash
-   git pull
-   # Use MCP search tools - team entries appear automatically
-   ```
-
-## 💡 Tips
-
-- Use `share_with_team: true` for architecture decisions, bug resolutions, and implementations
-- Keep personal reflections and sensitive notes private
-- Leverage search to find both your own and team entries
-- Use tags to organize shared knowledge
-- Review `memory://team/recent` periodically to stay updated
+- [Tools](Tools) — Complete MCP tools reference
+- [Resources](Resources) — All MCP resources
+- [Configuration](Configuration) — Environment variables and setup
+- [Architecture](Architecture) — System architecture details
+- [Home](Home) — Documentation overview
 
 ---
 
-**Questions?** See [Troubleshooting](#troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+**Questions?** See [Troubleshooting](#-troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
