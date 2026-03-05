@@ -309,10 +309,10 @@ docker run --rm -p 3000:3000 \
 
 ### Stateful vs Stateless Modes
 
-| Mode                      | Progress Notifications | SSE Streaming | Serverless |
-| ------------------------- | ---------------------- | ------------- | ---------- |
-| Stateful (default)        | ✅ Yes                 | ✅ Yes        | ⚠️ Complex |
-| Stateless (`--stateless`) | ❌ No                  | ❌ No         | ✅ Native  |
+| Mode                      | Progress Notifications | Legacy SSE | Serverless |
+| ------------------------- | ---------------------- | ---------- | ---------- |
+| Stateful (default)        | ✅ Yes                 | ✅ Yes     | ⚠️ Complex |
+| Stateless (`--stateless`) | ❌ No                  | ❌ No      | ✅ Native  |
 
 **Choose Stateful when:**
 
@@ -328,11 +328,15 @@ docker run --rm -p 3000:3000 \
 
 ### Endpoints
 
-| Method   | Path   | Description                                      |
-| -------- | ------ | ------------------------------------------------ |
-| `POST`   | `/mcp` | JSON-RPC requests (initialize, tools/call, etc.) |
-| `GET`    | `/mcp` | SSE stream (stateful only, 405 in stateless)     |
-| `DELETE` | `/mcp` | Session termination (stateful only)              |
+| Method   | Path        | Description                                      | Mode     |
+| -------- | ----------- | ------------------------------------------------ | -------- |
+| `GET`    | `/`         | Server info and available endpoints              | Both     |
+| `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
+| `GET`    | `/mcp`      | SSE stream (stateful only, 405 in stateless)     | Stateful |
+| `DELETE` | `/mcp`      | Session termination (stateful only)              | Stateful |
+| `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
+| `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
+| `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |
 
 ### Session Management
 

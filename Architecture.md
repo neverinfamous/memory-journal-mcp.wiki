@@ -35,9 +35,10 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 ┌─────────────────────────────────────────────────────────────┐
 │              Memory Journal Server (v4.x)                    │
 │  ┌────────────────────────────────────────────────────┐     │
-│  │      Transport Layer (cli.ts / McpServer.ts)        │     │
+│  │      Transport Layer (cli.ts / transports/http.ts)    │     │
 │  │  • stdio: StdioServerTransport                     │     │
 │  │  • HTTP: StreamableHTTPServerTransport             │     │
+│  │  • Legacy SSE: SSEServerTransport                  │     │
 │  │    - Stateful (default): session management        │     │
 │  │    - Stateless (--stateless): serverless-ready     │     │
 │  └──────────┬─────────────────────────────────────────┘     │
@@ -96,8 +97,10 @@ src/ (TypeScript modules)
 │   ├── resources/index.ts        # 21 MCP resources
 │   └── prompts/index.ts          # 15 MCP prompts
 ├── server/                        # Server infrastructure
-│   ├── McpServer.ts              # MCP server setup + transport
+│   ├── McpServer.ts              # MCP server setup + tool/resource/prompt registration
 │   └── Scheduler.ts              # Auto-backup/maintenance
+├── transports/                    # HTTP transport layer
+│   └── http.ts                   # Streamable HTTP + Legacy SSE + security
 ├── types/                         # TypeScript definitions
 │   ├── index.ts                  # All type definitions
 │   └── sql.js.d.ts               # sql.js type declarations

@@ -1,0 +1,274 @@
+# HTTP Transport
+
+HTTP transport configuration and reference for Memory Journal MCP Server.
+
+---
+
+## Protocol Support
+
+Memory Journal supports **two MCP transport protocols** simultaneously when running in HTTP mode:
+
+| Protocol            | Spec Version | Endpoints                    | Session Management      |
+| ------------------- | ------------ | ---------------------------- | ----------------------- |
+| **Streamable HTTP** | 2025-03-26   | `POST/GET/DELETE /mcp`       | `mcp-session-id` header |
+| **Legacy SSE**      | 2024-11-05   | `GET /sse`, `POST /messages` | `sessionId` query param |
+
+**Why both?** Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions).
+
+> [!NOTE]
+> Legacy SSE is only available in **stateful mode**. Stateless mode only supports Streamable HTTP.
+
+---
+
+## Starting the Server
+
+**npm:**
+
+```bash
+# Stateful (default) — supports both protocols
+memory-journal-mcp --transport http --port 3000
+
+# Bind to all interfaces (required for containers)
+memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
+
+# Stateless (serverless) — Streamable HTTP only
+memory-journal-mcp --transport http --port 3000 --stateless
+```
+
+**Docker:**
+
+```bash
+# Stateful
+docker run --rm -p 3000:3000 \
+  -v ./data:/app/data \
+  writenotenow/memory-journal-mcp:latest \
+  --transport http --port 3000 --server-host 0.0.0.0
+
+# Stateless
+docker run --rm -p 3000:3000 \
+  -v ./data:/app/data \
+  writenotenow/memory-journal-mcp:latest \
+  --transport http --port 3000 --server-host 0.0.0.0 --stateless
+```
+
+> [!IMPORTANT]
+> Docker containers **must** use `--server-host 0.0.0.0` to accept connections from outside the container.
+
+---
+
+## Endpoint Reference
+
+| Endpoint         | Description                                       | Mode     |
+| ---------------- | ------------------------------------------------- | -------- |
+| `GET /`          | Server info (name, version, protocols, endpoints) | Both     |
+| `POST /mcp`      | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
+| `GET /mcp`       | SSE stream for server-to-client notifications     | Stateful |
+| `DELETE /mcp`    | Session termination                               | Stateful |
+| `GET /sse`       | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
+| `POST /messages` | Legacy SSE message endpoint                       | Stateful |
+| `GET /health`    | Health check (`{ status: "ok", timestamp }`)      | Both     |
+
+### Root Info (`GET /`)
+
+Returns server metadata and available endpoints:
+
+```json
+{
+  "name": "memory-journal-mcp",
+  "version": "4.x.x",
+  "status": "running",
+  "protocols": [
+    "Streamable HTTP (MCP 2025-03-26)",
+    "Legacy SSE (MCP 2024-11-05)"
+  ],
+  "endpoints": {
+    "POST /mcp": "Streamable HTTP endpoint",
+    "GET /mcp": "SSE stream (stateful)",
+    "DELETE /mcp": "Session termination",
+    "GET /sse": "Legacy SSE connection (MCP 2024-11-05)",
+    "POST /messages": "Legacy SSE message endpoint",
+    "GET /health": "Health check"
+  }
+}
+```
+
+### Health Check (`GET /health`)
+
+Always public (no authentication, no rate limiting):
+
+```json
+{
+  "status": "ok",
+  "timestamp": "2026-03-05T07:00:00.000Z"
+}
+```
+
+---
+
+## Security Features
+
+Every HTTP response includes the following security headers:
+
+| Header                    | Value                                        |
+| ------------------------- | -------------------------------------------- |
+| `X-Content-Type-Options`  | `nosniff`                                    |
+| `X-Frame-Options`         | `DENY`                                       |
+| `Content-Security-Policy` | `default-src 'none'; frame-ancestors 'none'` |
+| `Cache-Control`           | `no-store`                                   |
+| `Referrer-Policy`         | `no-referrer`                                |
+| `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`   |
+
+### Rate Limiting
+
+- **100 requests per minute per IP** (sliding window)
+- Returns `429 Too Many Requests` when exceeded
+- Health check (`GET /health`) is exempt
+
+### CORS
+
+Configurable via CLI or environment variable:
+
+```bash
+# CLI flag
+memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
+
+# Environment variable
+MCP_CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
+```
+
+Default: `*` (all origins). Use a specific origin in production.
+
+### Body Size Limit
+
+Request bodies are limited to **1 MB** to prevent memory exhaustion. Requests exceeding this limit receive `413 Payload Too Large`.
+
+### 404 Handler
+
+Unknown paths return a structured JSON response:
+
+```json
+{
+  "error": "Not found"
+}
+```
+
+### Cross-Protocol Guard
+
+Session IDs are protocol-scoped:
+
+- SSE session IDs are rejected on `/mcp` endpoints
+- Streamable HTTP session IDs are rejected on `/messages` endpoint
+
+This prevents session confusion when both protocols are active simultaneously.
+
+---
+
+## Session Management
+
+### Stateful Mode (Default)
+
+- UUID-based session IDs via `crypto.randomUUID()`
+- **30-minute timeout** with automatic cleanup
+- **5-minute sweep interval** for expired sessions
+
+**Streamable HTTP sessions:**
+
+```bash
+# 1. Initialize — server returns mcp-session-id header
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-03-26","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}'
+
+# 2. Subsequent requests — include mcp-session-id
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -H "mcp-session-id: YOUR_SESSION_ID" \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}'
+
+# 3. Terminate session
+curl -X DELETE http://localhost:3000/mcp \
+  -H "mcp-session-id: YOUR_SESSION_ID"
+```
+
+**Legacy SSE sessions:**
+
+```bash
+# 1. Open SSE connection — server sends endpoint event with sessionId
+curl -N http://localhost:3000/sse
+
+# 2. Send messages to the returned endpoint
+curl -X POST "http://localhost:3000/messages?sessionId=YOUR_SSE_SESSION_ID" \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"test","version":"1.0"}}}'
+```
+
+### Stateless Mode
+
+No session tracking. Each request is independent. Best for serverless deployments.
+
+```bash
+curl -X POST http://localhost:3000/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"test_simple","arguments":{"message":"Hello"}}}'
+```
+
+---
+
+## Stateful vs Stateless
+
+| Feature                | Stateful (default) | Stateless (`--stateless`) |
+| ---------------------- | ------------------ | ------------------------- |
+| Progress Notifications | ✅ Yes             | ❌ No                     |
+| SSE Streaming          | ✅ Yes             | ❌ No                     |
+| Legacy SSE Protocol    | ✅ Yes             | ❌ No                     |
+| Session Management     | ✅ Yes             | ❌ No                     |
+| Serverless Compatible  | ⚠️ Complex         | ✅ Native                 |
+| Horizontal Scaling     | ⚠️ Sticky sessions | ✅ Any instance           |
+
+**Choose Stateful when:**
+
+- Running on persistent infrastructure (VMs, containers, dedicated servers)
+- Need progress notifications for long-running tools
+- Need Legacy SSE for backward compatibility
+
+**Choose Stateless when:**
+
+- Deploying to serverless (AWS Lambda, Cloudflare Workers, Vercel)
+- Horizontal scaling without sticky sessions
+- Simple request-response patterns
+
+---
+
+## Architecture
+
+The HTTP transport is implemented as a standalone module:
+
+```
+src/transports/http.ts   — HttpTransport class
+```
+
+**Key design decisions:**
+
+- **Extracted from McpServer.ts** — HTTP logic lives in its own module, keeping `McpServer.ts` focused on tool/resource/prompt registration
+- **Dual-protocol** — Both `StreamableHTTPServerTransport` and `SSEServerTransport` share the same Express app
+- **Per-IP rate limiting** — Sliding window with automatic cleanup (no external dependencies)
+- **Session isolation** — Each protocol maintains its own session map; cross-protocol access is blocked
+
+---
+
+## Configuration Reference
+
+| CLI Flag                 | Env Variable      | Default     | Description                             |
+| ------------------------ | ----------------- | ----------- | --------------------------------------- |
+| `--transport http`       | —                 | `stdio`     | Enable HTTP transport                   |
+| `--port <number>`        | `PORT`            | `3000`      | HTTP port                               |
+| `--server-host <host>`   | `MCP_HOST`        | `localhost` | Bind address (`0.0.0.0` for containers) |
+| `--stateless`            | —                 | `false`     | Disable session management              |
+| `--cors-origin <origin>` | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origin                     |
+
+---
+
+**Next:** Learn about [Configuration](Configuration) or check [Security](Security).

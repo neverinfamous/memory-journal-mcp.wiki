@@ -83,6 +83,7 @@ Every HTTP response includes these security headers:
 - `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
 - `Cache-Control: no-store`
 - `Referrer-Policy: no-referrer`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 
 ### Rate Limiting
 
@@ -517,7 +518,7 @@ try {
 - ✅ SQL injection prevention (parameterized queries)
 - ✅ LIKE pattern sanitization (wildcard escaping)
 - ✅ Path traversal protection (backup filenames)
-- ✅ HTTP security headers (CSP, X-Frame-Options, etc.)
+- ✅ HTTP security headers (CSP, X-Frame-Options, Permissions-Policy, etc.)
 - ✅ HTTP rate limiting (100 req/min)
 - ✅ CORS configuration (configurable origin)
 - ✅ Session timeout management (30 min)
