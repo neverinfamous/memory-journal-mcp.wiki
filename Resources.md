@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 20 MCP resources available in Memory Journal.
+Complete guide to all 22 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -218,6 +218,49 @@ Diagnostic information about the server instance.
 - Vector search index status
 - Backup count and location
 - Uptime and version info
+
+---
+
+## Team Resources
+
+These resources are available when `TEAM_DB_PATH` is configured. If team collaboration is not configured, they return structured error messages.
+
+### `memory://team/recent`
+
+**Recent Team Entries**
+
+Returns the 10 most recent team entries, enriched with author information.
+
+**Contains:**
+
+- Full entry content with author attribution
+- Tags, types, and timestamps
+- `source: "team"` marker
+
+**Usage:**
+
+- Review recent team activity and decisions.
+- See who has been contributing and what they've been working on.
+
+---
+
+### `memory://team/statistics`
+
+**Team Database Statistics**
+
+Provides team database statistics including author breakdown.
+
+**Contains:**
+
+- `configured`: Whether team DB is active
+- `totalEntries`: Total team entry count
+- `entriesByType`: Breakdown by entry type
+- `authors`: Author list with entry counts
+
+**Usage:**
+
+- Monitor team participation and activity patterns.
+- Track the distribution of work across team members.
 
 ---
 

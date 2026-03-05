@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **39 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **42 tools** by default. While this is modest compared to some servers, some MCP clients:
 
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
@@ -121,8 +121,9 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 | `admin`         | 5          | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags                                                                                                                                                                                                                                                    |
 | `github`        | 15         | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights |
 | `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
+| `team`          | 3          | team_create_entry, team_get_recent, team_search                                                                                                                                                                                                                                                                                      |
 
-**Total: 39 tools across 8 groups**
+**Total: 42 tools across 9 groups**
 
 ---
 
@@ -130,12 +131,12 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 Meta-groups are shortcuts that expand to multiple tool groups at once. Use them as the **first** item in a whitelist-mode filter:
 
-| Meta-Group  | Expands To                                                                            | Tools |
-| ----------- | ------------------------------------------------------------------------------------- | ----- |
-| `starter`   | `core`, `search`                                                                      | 10    |
-| `essential` | `core`                                                                                | 6     |
-| `full`      | `core`, `search`, `analytics`, `relationships`, `export`, `admin`, `github`, `backup` | 39    |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `export`                              | 15    |
+| Meta-Group  | Expands To                                                                                    | Tools |
+| ----------- | --------------------------------------------------------------------------------------------- | ----- |
+| `starter`   | `core`, `search`                                                                              | 10    |
+| `essential` | `core`                                                                                        | 6     |
+| `full`      | `core`, `search`, `analytics`, `relationships`, `export`, `admin`, `github`, `backup`, `team` | 42    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `export`                                      | 15    |
 
 ### Usage
 
@@ -155,7 +156,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
-> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 39 tools enabled.
+> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 42 tools enabled.
 
 ---
 
@@ -169,7 +170,7 @@ Disable destructive admin tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-This reduces from 39 to 34 tools.
+This reduces from 42 to 37 tools.
 
 ### Read-Only Mode
 
@@ -217,7 +218,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 39 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 42 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -250,7 +251,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration      | Filter                                                             | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                           | 39    | Baseline (~6,050 tokens)         |
+| **Full** (default) | _(none)_                                                           | 42    | Baseline (~6,500 tokens)         |
 | **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
 | **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |
@@ -311,7 +312,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 39 tools for maximum capability.
+No filtering - use all 42 tools for maximum capability.
 
 ---
 

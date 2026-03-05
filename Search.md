@@ -14,6 +14,9 @@ Memory Journal provides three complementary search methods designed to help AI f
 
 **Why This Matters for AI:** Different types of questions need different search approaches. Combined, these three methods ensure AI can always find relevant context, regardless of how you phrase the query.
 
+> [!TIP]
+> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker, so you get results from both your personal journal and the team database in a single query.
+
 ---
 
 ## Full-Text Search

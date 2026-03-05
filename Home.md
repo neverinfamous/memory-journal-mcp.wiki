@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
-- **39 MCP Tools** in 8 groups with configurable filtering
+- **42 MCP Tools** in 9 groups with configurable filtering
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
@@ -29,11 +29,11 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 39 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 42 MCP tools
 - **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Resources)** - 20 MCP resources (including health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
+- **[Resources Guide](Resources)** - 22 MCP resources (15 static + 7 template, including team resources, health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
-- **[Search Guide](Search)** - FTS5, date range, and semantic search
+- **[Search Guide](Search)** - Full-text, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 
 ### Technical Documentation
@@ -50,6 +50,7 @@ npm install -g memory-journal-mcp
 - **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
 - **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics & tracking
 - **[Organization Support](Organization-Support)** - Team collaboration
+- **[Team Collaboration](Team-Collaboration)** - Separate team database with author attribution
 
 - **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
@@ -76,7 +77,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 39 MCP Tools**
+**🛠️ 42 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (FTS5 + date + semantic)

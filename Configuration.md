@@ -83,6 +83,7 @@ memory-journal-mcp [options]
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
 | `--cors-origin <origin>`     | `*`                   | CORS allowed origin (use specific origins in prod)  |
+| `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
 
 ### Transport Examples
 
@@ -325,6 +326,8 @@ Uses @xenova/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
+- `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)
 
 ---
 

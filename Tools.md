@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 39 MCP tools available in Memory Journal.
+Complete guide to all 42 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -33,6 +33,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `workflow_run_id` (optional, integer): GitHub Actions workflow run ID - **v2.1.0**
 - `workflow_name` (optional, string): Workflow name - **v2.1.0**
 - `workflow_status` (optional, string): Workflow status (`queued`, `in_progress`, `completed`) - **v2.1.0**
+- `share_with_team` (optional, boolean): Copy entry to team database (requires `TEAM_DB_PATH`) - **Unreleased**
 
 **Example (Documenting a Technical Decision):**
 
@@ -1446,6 +1447,51 @@ get_repo_insights({ sections: "all" });
 
 ---
 
+## Team Collaboration Tools (Unreleased)
+
+These tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+
+See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
+
+### `team_create_entry`
+
+Create an entry in the team database with author attribution.
+
+**Parameters:**
+
+- `content` (required, string): Entry content (1–50,000 chars)
+- `author` (optional, string): Override author (default: auto-detected from `TEAM_AUTHOR` env or `git config user.name`)
+- `entry_type` (optional, string): Entry type (default: `personal_reflection`)
+- `tags` (optional, array): Tags to attach
+- `significance_type` (optional, string): Significance marker
+- `issue_number` (optional, integer): Link to GitHub issue
+- `pr_number` (optional, integer): Link to GitHub PR
+- `project_number` (optional, integer): Link to GitHub Project
+
+---
+
+### `team_get_recent`
+
+Retrieve recent entries from the team database.
+
+**Parameters:**
+
+- `limit` (optional, integer): Max entries to return (default: 10)
+
+---
+
+### `team_search`
+
+Search team entries by text, tags, or both.
+
+**Parameters:**
+
+- `query` (optional, string): Full-text search query
+- `tags` (optional, array): Filter by tags
+- `limit` (optional, integer): Max results (default: 10)
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1531,6 +1577,9 @@ create_entry_minimal({
 | `update_github_milestone`        | Update milestone         | Edit/close milestone              |
 | `delete_github_milestone`        | Delete milestone         | Remove milestone                  |
 | `get_repo_insights`              | Repo traffic & analytics | Stars, clones, views, referrers   |
+| `team_create_entry`              | Team entry creation      | Shared team entries with author   |
+| `team_get_recent`                | Recent team entries      | Browse team activity              |
+| `team_search`                    | Search team entries      | Find team decisions & work        |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 
