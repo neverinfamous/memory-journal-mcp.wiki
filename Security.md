@@ -456,17 +456,23 @@ if (content.length > MAX_CONTENT_SIZE) {
 db.run("SELECT * FROM memory_journal WHERE id = ?", [entryId]);
 ```
 
-**3. Error handling:**
+**3. Deterministic error handling:**
+
+Every tool handler uses `formatHandlerError()` to guarantee structured responses:
 
 ```typescript
+import { formatHandlerError } from "../utils/error-helpers.js";
+
 try {
   // Operation
+  return { success: true /* ... */ };
 } catch (error) {
-  // Log, don't expose internals to user
-  logger.error("Internal error", { error });
-  return { error: "Operation failed" };
+  return formatHandlerError(error, "tool_name");
+  // → { success: false, error: "tool_name failed: <message>" }
 }
 ```
+
+Agents always receive `{ success, error }` — no raw exceptions, no silent failures.
 
 **4. Least privilege:**
 
@@ -517,7 +523,7 @@ try {
 - ✅ Minimal base image (Alpine)
 - ✅ Local-only data storage
 - ✅ Transaction safety (ACID)
-- ✅ Error handling (typed security errors)
+- ✅ Error handling (deterministic `{success, error}` on every tool via `formatHandlerError`)
 - ✅ Soft delete option
 
 ---

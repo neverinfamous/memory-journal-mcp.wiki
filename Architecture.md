@@ -740,6 +740,34 @@ try {
 
 ## Error Handling
 
+### Deterministic Structured Responses
+
+Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerError()` to guarantee a deterministic response shape. Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
+
+```typescript
+import { formatHandlerError } from "../utils/error-helpers.js";
+
+export async function handleCreateEntry(args: Record<string, unknown>) {
+  try {
+    // ... business logic ...
+    return { success: true, entryId: id /* ... */ };
+  } catch (error) {
+    return formatHandlerError(error, "create_entry");
+    // → { success: false, error: "create_entry failed: <message>" }
+  }
+}
+```
+
+**Key guarantees:**
+
+- ✅ Every tool returns `{ success: true, ... }` or `{ success: false, error: "..." }`
+- ✅ No raw exceptions bubble to the MCP transport layer
+- ✅ No silent failures — every code path produces an explicit response
+- ✅ Error messages include the tool name and a human-readable description
+- ✅ GitHub tokens and credentials are automatically scrubbed from error messages
+
+**Why this matters for agents:** AI assistants can branch on `success` deterministically without parsing free-text error messages or guessing whether a tool call succeeded.
+
 ### Graceful Degradation
 
 ```typescript
@@ -757,7 +785,7 @@ try {
   return results;
 } catch (error) {
   logger.warn("VECTOR_SEARCH_FAILED", "Semantic search unavailable", { error });
-  return { error: "Semantic search temporarily unavailable" };
+  return { success: false, error: "Semantic search temporarily unavailable" };
 }
 ```
 
@@ -774,6 +802,19 @@ const CreateEntrySchema = z.object({
 
 // Parameterized queries prevent SQL injection
 db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
+```
+
+### Output Schema Compatibility
+
+Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerError()` error shape always passes output validation:
+
+```typescript
+const backupOutputSchema = z.object({
+  success: z.boolean().optional(),
+  error: z.string().optional(),
+  filename: z.string().optional(), // present on success
+  sizeBytes: z.number().optional(), // present on success
+});
 ```
 
 ---
