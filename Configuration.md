@@ -176,18 +176,16 @@ find ./backups -name "journal-*.db" -mtime +30 -delete
 The server automatically configures SQLite for optimal performance:
 
 ```sql
-PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         -- Balance speed/safety
-PRAGMA cache_size = -64000;          -- 64MB cache
-PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          -- Temp tables in memory
-PRAGMA busy_timeout = 30000;         -- 30s timeout
+-- sql.js uses an in-memory WASM database
+-- Disk-based PRAGMAs (journal_mode, synchronous, mmap_size) do not apply
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 These settings provide:
 
-- **Better concurrency** - Multiple readers, one writer
-- **Crash recovery** - WAL mode is crash-safe
+- **In-memory WASM** - All data in memory for fast access
+- **Automatic persistence** - Database saved to disk on changes
 - **Performance** - Large caches and memory-mapped I/O
 
 ### Startup Performance

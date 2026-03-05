@@ -269,7 +269,7 @@ The response includes a computed `importance` score (0.0-1.0):
 
 ### `search_entries`
 
-Full-text search with FTS5 and result highlighting.
+Full-text search with LIKE-based matching and result highlighting.
 
 **Parameters:**
 
@@ -330,7 +330,7 @@ Snippet: Researching **lazy** initialization patterns for **performance** **opti
 
 **Features:**
 
-- SQLite FTS5 full-text search
+- SQLite LIKE-based full-text search
 - Automatic query term highlighting
 - Rank-ordered results
 - Stop word filtering

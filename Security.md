@@ -214,11 +214,14 @@ docker pull writenotenow/memory-journal-mcp:latest
 
 ## Database Security
 
-### WAL Mode Safety
+### sql.js In-Memory Model
+
+sql.js operates as an in-memory WASM database. The database is loaded from a file on startup and saved back on changes.
 
 ```sql
-PRAGMA journal_mode = WAL;      -- Write-Ahead Logging
-PRAGMA synchronous = NORMAL;    -- Balance safety/speed
+-- sql.js does not use disk-based PRAGMAs like WAL mode
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 **Benefits:**
@@ -537,7 +540,7 @@ Agents always receive `{ success, error }` — no raw exceptions, no silent fail
 - SQL injection
 - Resource exhaustion (size limits)
 - Accidental data loss (soft delete)
-- Database corruption (WAL, transactions)
+- Database integrity (transactions)
 - Container escape (non-root, no privileges)
 
 ### Out of Scope

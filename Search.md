@@ -62,10 +62,10 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 
 ### How It Works
 
-**SQLite FTS5:**
+**SQLite LIKE-Based Search:**
 
-- Full-text index on entry content
-- Automatic tokenization
+- Content search via parameterized LIKE queries
+- Special character escaping for safe queries
 - Stop word filtering
 - Rank-ordered results
 - Query term highlighting
@@ -473,7 +473,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 ### Search Speed
 
-**Full-Text (FTS5):**
+**Full-Text (LIKE-based):**
 
 - Small DB (<1000 entries): <10ms
 - Medium DB (1000-10000): <50ms

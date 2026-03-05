@@ -458,7 +458,7 @@ Organization support is 100% backward compatible. If you don't use organization 
 ✅ Zero breaking changes for user-only workflows  
 ✅ All advanced features work with org projects  
 ✅ Cache performance maintained (80%+ API reduction)  
-✅ FTS5 search works with org names (hyphens, special chars)  
+✅ Full-text search works with org names (hyphens, special chars)  
 ✅ Complete documentation for org setup
 
 ---

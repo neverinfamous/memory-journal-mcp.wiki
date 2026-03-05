@@ -12,7 +12,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 - **MCP Server** - stdio and HTTP/SSE transport for AI client integration
 - **TypeScript Modules** - Clean modular architecture with strict type safety
-- **SQLite Database** - Persistent storage with FTS5 full-text search (via sql.js)
+- **SQLite Database** - Persistent storage with full-text search (via sql.js WASM)
 - **Knowledge Graph** - Entry relationships tracking decision evolution
 - **Git/GitHub Integration** - Automatic context capture from version control
 - **Semantic Search** - ML-powered similarity via vectra + @xenova/transformers
@@ -56,7 +56,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │ Database Layer     │  │   GitHub    │  │  Vector   │  │
 │  │  • SqliteAdapter    │  │ Integration │  │  Search   │  │
 │  │  • sql.js          │  │  • API      │  │  Manager  │  │
-│  │  • FTS5            │  │  • Cache    │  │  • vectra │  │
+│  │  • LIKE search     │  │  • Cache    │  │  • vectra │  │
 │  └─────────┬───────────┘  └──────┬──────┘  └─────┬─────┘  │
 │            │                      │                │         │
 └────────────┼──────────────────────┼────────────────┼─────────┘
@@ -64,8 +64,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
              ▼                      ▼                ▼
     ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
     │SQLite Database  │   │ GitHub API   │  │  ML Models   │
-    │ • WAL mode      │   │ • GraphQL v2 │  │• Transformers│
-    │ • FTS5 index    │   │ • gh CLI     │  │• vectra      │
+    │ • In-memory WASM │   │ • GraphQL v2 │  │• Transformers│
+    │ • LIKE search    │   │ • gh CLI     │  │• vectra      │
     │ • Relationships │   │ • Kanban     │  │(lazy loaded) │
     └─────────────────┘   └──────────────┘  └──────────────┘
 ```
@@ -306,8 +306,8 @@ export async function getProjectContext(): Promise<ProjectContext> {
 **Connection Management:**
 
 - Context manager for transactions
-- WAL mode for concurrency
-- Single connection per transaction
+- sql.js in-memory WASM database
+- Single connection per operation
 - Automatic rollback on error
 
 ---
@@ -630,36 +630,18 @@ CREATE TABLE embeddings (
 
 ### Full-Text Search
 
-**FTS5 virtual table:**
+**Full-text search (LIKE-based):**
+
+> [!NOTE]
+> The TypeScript codebase uses parameterized `LIKE` queries for full-text search. The FTS5 virtual table and triggers shown below are **legacy artifacts from the Python era** and are automatically dropped by `migrateSchema()` on startup (sql.js WASM does not include the FTS5 module).
 
 ```sql
-CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
-    content,
-    entry_type,
-    content='memory_journal',
-    content_rowid='id'
-);
-```
-
-**Auto-sync triggers:**
-
-```sql
--- Insert trigger
-CREATE TRIGGER memory_journal_ai AFTER INSERT ON memory_journal BEGIN
-    INSERT INTO memory_journal_fts(rowid, content, entry_type)
-    VALUES (new.id, new.content, new.entry_type);
-END;
-
--- Update trigger
-CREATE TRIGGER memory_journal_au AFTER UPDATE ON memory_journal BEGIN
-    UPDATE memory_journal_fts SET content = new.content, entry_type = new.entry_type
-    WHERE rowid = new.id;
-END;
-
--- Delete trigger
-CREATE TRIGGER memory_journal_ad AFTER DELETE ON memory_journal BEGIN
-    DELETE FROM memory_journal_fts WHERE rowid = old.id;
-END;
+-- Legacy schema (dropped by migrateSchema):
+-- CREATE VIRTUAL TABLE memory_journal_fts USING fts5(...)
+-- Triggers: memory_journal_ai, memory_journal_au, memory_journal_ad
+--
+-- Current implementation uses LIKE queries:
+-- SELECT ... FROM memory_journal WHERE content LIKE '%search_term%'
 ```
 
 ---
@@ -669,12 +651,10 @@ END;
 ### SQLite Configuration
 
 ```sql
--- Configured via sql.js initialization
-PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         -- Balance speed/safety
-PRAGMA cache_size = -64000;          -- 64MB cache
-PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          -- Temp tables in memory
+-- sql.js uses an in-memory WASM database
+-- PRAGMAs like journal_mode, synchronous, mmap_size do not apply
+-- The database is loaded from disk on startup and saved on changes
+PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
@@ -710,12 +690,12 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ## Concurrency Model
 
-### WAL Mode Benefits
+### sql.js In-Memory Model
 
-- Multiple concurrent readers
-- One writer at a time
-- Readers don't block writers
-- Writers don't block readers
+- sql.js operates as an in-memory WASM database
+- Database loaded from file on startup, saved on changes
+- Single-threaded within Node.js event loop
+- No WAL mode (WAL is a disk-based SQLite feature)
 
 ### Transaction Safety
 

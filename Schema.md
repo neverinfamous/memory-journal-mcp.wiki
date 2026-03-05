@@ -8,13 +8,13 @@ Complete reference for Memory Journal's SQLite database schema - the persistent 
 
 ## Overview
 
-Memory Journal uses SQLite with:
+Memory Journal uses SQLite via sql.js (in-memory WASM):
 
-- WAL (Write-Ahead Logging) mode
-- FTS5 full-text search
+- In-memory database loaded from file on startup
+- LIKE-based full-text search
 - Foreign key constraints
-- Automatic triggers
 - Comprehensive indexes
+- Automatic schema migrations
 
 ---
 
@@ -279,70 +279,29 @@ CREATE TABLE embeddings (
 
 ## Full-Text Search
 
-### `memory_journal_fts`
+### LIKE-Based Search
 
-FTS5 virtual table for full-text search.
+The TypeScript codebase uses parameterized `LIKE` queries for full-text search. This approach works universally with sql.js WASM.
+
+> [!NOTE]
+> The Python-era codebase used an FTS5 virtual table (`memory_journal_fts`) with INSERT/UPDATE/DELETE triggers for index synchronization. These are **legacy artifacts** — `migrateSchema()` automatically drops any leftover FTS5 triggers on startup because sql.js WASM does not include the FTS5 module.
+
+**Current implementation:**
 
 ```sql
-CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
-    content,
-    entry_type,
-    content='memory_journal',
-    content_rowid='id',
-    tokenize='porter unicode61'
-);
+-- Full-text search uses LIKE queries with special character escaping
+SELECT * FROM memory_journal
+WHERE content LIKE '%search_term%' AND deleted_at IS NULL
+ORDER BY timestamp DESC
+LIMIT ?;
 ```
-
-**Configuration:**
-
-- `content='memory_journal'` - External content table
-- `content_rowid='id'` - Links to memory_journal.id
-- `tokenize='porter unicode61'` - Porter stemming + Unicode support
 
 **Features:**
 
-- Automatic tokenization
-- Stop word filtering
-- Porter stemming (e.g., "optimize" matches "optimization")
-- Rank-ordered results
-- BM25 scoring
-
----
-
-## Automatic Triggers
-
-### FTS5 Synchronization
-
-Keep FTS5 index in sync with main table.
-
-**Insert trigger:**
-
-```sql
-CREATE TRIGGER memory_journal_ai AFTER INSERT ON memory_journal BEGIN
-    INSERT INTO memory_journal_fts(rowid, content, entry_type)
-    VALUES (new.id, new.content, new.entry_type);
-END;
-```
-
-**Update trigger:**
-
-```sql
-CREATE TRIGGER memory_journal_au AFTER UPDATE ON memory_journal BEGIN
-    UPDATE memory_journal_fts
-    SET content = new.content, entry_type = new.entry_type
-    WHERE rowid = new.id;
-END;
-```
-
-**Delete trigger:**
-
-```sql
-CREATE TRIGGER memory_journal_ad AFTER DELETE ON memory_journal BEGIN
-    DELETE FROM memory_journal_fts WHERE rowid = old.id;
-END;
-```
-
-**Note:** Soft deletes don't trigger the delete trigger (deleted_at is an UPDATE).
+- Case-insensitive matching
+- Special character escaping for safe queries
+- Result highlighting via post-processing
+- Compatible with all sql.js builds
 
 ---
 
@@ -417,9 +376,6 @@ function runMigrations(db: Database): void {
 | 10,000  | 22 MB           | 7.5 MB             |
 | 100,000 | 220 MB          | 75 MB              |
 
-**Plus:**
-
-- FTS5 index: ~50% of content size
 - Tags table: negligible
 - Relationships: ~100 bytes each
 
@@ -448,13 +404,11 @@ SELECT
     e.id,
     e.content,
     e.entry_type,
-    e.timestamp,
-    snippet(memory_journal_fts, 0, '**', '**', '...', 64) as snippet
-FROM memory_journal_fts fts
-JOIN memory_journal e ON fts.rowid = e.id
-WHERE fts MATCH ?
+    e.timestamp
+FROM memory_journal e
+WHERE e.content LIKE '%' || ? || '%'
   AND e.deleted_at IS NULL
-ORDER BY rank
+ORDER BY e.timestamp DESC
 LIMIT ?;
 ```
 
@@ -543,7 +497,7 @@ SELECT * FROM memory_journal WHERE timestamp > '2025-10-01';
 -- SQLite backup API
 VACUUM INTO '/path/to/backup.db';
 
--- Or simple copy (while WAL mode handles consistency)
+-- Or simple file copy (stop server first for consistency)
 cp memory_journal.db backup.db
 ```
 

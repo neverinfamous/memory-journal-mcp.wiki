@@ -83,20 +83,17 @@ private async ensureInitialized(): Promise<void> {
 Memory Journal uses optimal SQLite settings:
 
 ```sql
-PRAGMA journal_mode = WAL;          -- Write-Ahead Logging
-PRAGMA synchronous = NORMAL;         -- Balance speed/safety
-PRAGMA cache_size = -64000;          -- 64MB cache
-PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O
-PRAGMA temp_store = MEMORY;          -- Temp tables in memory
-PRAGMA busy_timeout = 30000;         -- 30s lock timeout
+-- sql.js uses an in-memory WASM database
+-- Disk-based PRAGMAs (journal_mode, synchronous, mmap_size) do not apply
+PRAGMA foreign_keys = ON;
+PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 **Benefits:**
 
-- WAL mode: Concurrent reads + writes
-- Large cache: Hot data stays in memory
-- Memory-mapped I/O: Direct memory access
-- Memory temp store: Fast temporary operations
+- In-memory WASM: All data in memory for fast access
+- Database loaded from disk on startup, saved on changes
+- No I/O overhead for queries
 
 ---
 
@@ -129,7 +126,7 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ---
 
-### FTS5 Performance
+### Full-Text Search Performance
 
 **Full-text search speed:**
 
@@ -142,8 +139,8 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 **Optimization:**
 
-- Porter stemming (matches variations)
-- BM25 ranking (relevance scoring)
+- LIKE-based queries with parameterized inputs
+- Query term escaping for safe search
 - Result limits (default 10)
 
 ---
@@ -208,12 +205,12 @@ const tagId = result[0].values[0][0];
 
 ## Search Performance
 
-### Full-Text Search (FTS5)
+### Full-Text Search (LIKE-based)
 
 **Fastest option:**
 
-- SQLite native
-- Optimized C implementation
+- sql.js in-memory WASM
+- LIKE-based queries
 - No external dependencies
 
 **Best practices:**
@@ -352,7 +349,7 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 
 **Performance:**
 
-- FTS5 search: <50ms
+- Full-text search: <50ms
 - Semantic search: <200ms
 - Startup: 2-3s
 
@@ -368,7 +365,7 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 
 **Performance:**
 
-- FTS5 search: <200ms
+- Full-text search: <200ms
 - Semantic search: <500ms
 - Startup: 2-3s
 
@@ -395,7 +392,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin
 
 | Configuration      | Filter                                                             | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                           | 39    | Baseline (~6,050 tokens)         |
+| **Full** (default) | _(none)_                                                           | 42    | Baseline (~6,500 tokens)         |
 | **Read-only**      | `-admin`                                                           | 34    | ~15% (~900 tokens/request)       |
 | **No GitHub**      | `-github`                                                          | 24    | ~36% (~2,100 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                   | 19    | ~51% (~3,000 tokens/request)     |

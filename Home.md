@@ -41,7 +41,7 @@ npm install -g memory-journal-mcp
 - **[Architecture](Architecture)** - System design and implementation
 - **[Database Schema](Schema)** - Tables, relationships, and indexes
 - **[Performance](Performance)** - Optimization and best practices
-- **[Security](Security)** - Input validation, WAL mode, Docker hardening
+- **[Security](Security)** - Input validation, database security, Docker hardening
 
 ### Advanced Topics
 
@@ -80,7 +80,7 @@ Memory Journal is a **project context management system** designed to solve the 
 **🛠️ 42 MCP Tools**
 
 - Complete CRUD operations
-- Triple search system (FTS5 + date + semantic)
+- Triple search system (full-text + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
 - **Backup & Restore** (v3.0.0)
@@ -121,7 +121,7 @@ Memory Journal is a **project context management system** designed to solve the 
 
 **🔍 Triple Search System**
 
-1. **Full-text** - SQLite FTS5 with highlighting
+1. **Full-text** - SQLite LIKE-based search with highlighting
 2. **Date range** - Time-based filtering with tags
 3. **Semantic** - @xenova/transformers vector similarity (included by default)
 
