@@ -51,7 +51,7 @@ Enhanced `get_statistics` tool with project-level analytics.
 - Entries per project
 - Active days per project
 
-**Enhanced Analytics (v4.3.0):**
+**Enhanced Analytics:**
 
 - `decisionDensity`: Significant entries per period
 - `relationshipComplexity`: Avg relationships per entry
@@ -259,13 +259,4 @@ $env:GITHUB_TOKEN="your_github_personal_access_token"
 
 ## 📝 Changelog
 
-### v1.2.0 (October 26, 2025)
-
-- ✅ Added `get_cross_project_insights` tool
-- ✅ Enhanced `get_statistics` with `project_breakdown`
-- ✅ Added `project-status-summary` prompt
-- ✅ Added `project-milestone-tracker` prompt
-- ✅ Added `memory://projects/{number}/timeline` resource
-- ✅ Implemented smart caching system
-- ✅ Database schema update (cache table)
-- ✅ Fully backward compatible
+See the [canonical CHANGELOG](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md) for version history.

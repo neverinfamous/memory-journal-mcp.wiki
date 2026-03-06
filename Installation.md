@@ -467,7 +467,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp."
-- **Prompts not available**: AntiGravity does not currently support MCP prompts. The 15 workflow prompts are not accessible.
+- **Prompts**: All 15 workflow prompts are accessible via MCP prompts support.
 
 ---
 

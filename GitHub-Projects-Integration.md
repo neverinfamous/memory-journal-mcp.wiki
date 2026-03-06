@@ -567,9 +567,9 @@ The Kanban tools automatically search for projects at multiple levels:
 
 This ensures the tool finds your project regardless of how it's configured.
 
-## Advanced Features (Available Now in v1.2.0)
+## Advanced Features
 
-All advanced GitHub Projects features are already available! See:
+All advanced GitHub Projects features are available. See:
 
 - **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics, milestone tracking, status summaries
 - **[Organization Support](Organization-Support)** - Full org-level project integration

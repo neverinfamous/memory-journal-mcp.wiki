@@ -242,7 +242,7 @@ Combine and prioritize based on owner type
 
 ## 📊 Context Structure (Organization Support)
 
-### Before Organization Support (v1.2.0 base)
+### Before Organization Support
 
 ```json
 {
@@ -295,7 +295,7 @@ Combine and prioritize based on owner type
 - **Owner type detection**: 1 API call per owner (cached 24hr)
 - **Org project lookup**: 1 API call per org (cached 1hr)
 - **80%+ API reduction** via smart caching
-- **Zero performance degradation** vs base v1.2.0
+- **Zero performance degradation** vs non-org workflows
 
 ### Cache Hit Rates
 
@@ -467,4 +467,4 @@ Organization support is 100% backward compatible. If you don't use organization 
 
 **Estimated Setup Time:** 2 minutes (add org token to env)
 
-**Compatibility:** 100% backward compatible with all v1.2.0 features
+**Compatibility:** 100% backward compatible with all existing features
