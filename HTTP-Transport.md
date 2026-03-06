@@ -98,7 +98,7 @@ Always public (no authentication, no rate limiting):
 
 ```json
 {
-  "status": "ok",
+  "status": "healthy",
   "timestamp": "2026-03-05T07:00:00.000Z"
 }
 ```
@@ -261,13 +261,17 @@ src/transports/http.ts   — HttpTransport class
 
 ## Configuration Reference
 
-| CLI Flag                 | Env Variable      | Default     | Description                             |
-| ------------------------ | ----------------- | ----------- | --------------------------------------- |
-| `--transport http`       | —                 | `stdio`     | Enable HTTP transport                   |
-| `--port <number>`        | `PORT`            | `3000`      | HTTP port                               |
-| `--server-host <host>`   | `MCP_HOST`        | `localhost` | Bind address (`0.0.0.0` for containers) |
-| `--stateless`            | —                 | `false`     | Disable session management              |
-| `--cors-origin <origin>` | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origin                     |
+| CLI Flag                             | Env Variable      | Default     | Description                             |
+| ------------------------------------ | ----------------- | ----------- | --------------------------------------- |
+| `--transport http`                   | —                 | `stdio`     | Enable HTTP transport                   |
+| `--port <number>`                    | `PORT`            | `3000`      | HTTP port                               |
+| `--server-host <host>`               | `MCP_HOST`        | `localhost` | Bind address (`0.0.0.0` for containers) |
+| `--stateless`                        | —                 | `false`     | Disable session management              |
+| `--cors-origin <origin>`             | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origin                     |
+| `--backup-interval <minutes>`        | —                 | `0`         | Automated backup interval (0 = off)     |
+| `--keep-backups <count>`             | —                 | `5`         | Max backups retained during cleanup     |
+| `--vacuum-interval <minutes>`        | —                 | `0`         | Database optimize interval (0 = off)    |
+| `--rebuild-index-interval <minutes>` | —                 | `0`         | Vector index rebuild interval (0 = off) |
 
 ---
 

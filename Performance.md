@@ -573,4 +573,10 @@ PRAGMA integrity_check;
 
 ---
 
+## Automated Maintenance (HTTP Only)
+
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization and index rebuilds on configurable intervals. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+
+---
+
 **Next:** Check [Architecture](Architecture) or [Security](Security).

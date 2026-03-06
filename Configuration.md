@@ -200,6 +200,38 @@ These settings provide:
 
 ---
 
+## Automated Scheduler (HTTP Only)
+
+_Added in v4.5.0_
+
+Long-running HTTP/SSE server processes can run periodic maintenance jobs automatically. All intervals default to `0` (disabled). Stdio transport ignores these options.
+
+| CLI Flag                             | Default | Description                         |
+| ------------------------------------ | ------- | ----------------------------------- |
+| `--backup-interval <minutes>`        | `0`     | Automated backup interval (0=off)   |
+| `--keep-backups <count>`             | `5`     | Max backups retained during cleanup |
+| `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk   |
+| `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
+
+**Example:**
+
+```bash
+memory-journal-mcp --transport http --port 3000 \
+  --backup-interval 60 --keep-backups 10 \
+  --vacuum-interval 360 \
+  --rebuild-index-interval 720
+```
+
+**Jobs:**
+
+- **Backup** — Exports database to a timestamped file, then prunes old backups (keeping `--keep-backups` most recent)
+- **Vacuum** — Runs `PRAGMA optimize` and flushes the in-memory database to disk
+- **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
+
+Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
+
+---
+
 ## Git Integration
 
 ### Auto-Context Capture
