@@ -349,7 +349,7 @@ Then restart the server.
 - [Quick Start](Quick-Start) - Getting started guide
 - [Tools](Tools) - Complete tool reference
 - [Installation](Installation) - Installation and configuration
-- [Changelog](CHANGELOG) - Version history
+- [Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md) - Version history
 
 ---
 

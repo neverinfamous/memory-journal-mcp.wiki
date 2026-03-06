@@ -11,7 +11,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search** - ML-powered similarity included by default
 - **Deterministic Error Handling** - Every tool returns structured `{success, error}` responses — no raw exceptions
-- **[Full Changelog →](CHANGELOG)**
+- **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
 **Installation** (Node.js 24+):
 
@@ -59,7 +59,7 @@ npm install -g memory-journal-mcp
 
 ### Release Notes & Changelog
 
-- **[Changelog](CHANGELOG)** - Complete version history and release notes
+- **[Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)** - Complete version history and release notes
 
 ---
 
@@ -176,7 +176,7 @@ Each page includes code examples, screenshots, and best practices.
 ## 🔗 External Resources
 
 - **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
-- **[📋 Complete Changelog](CHANGELOG)** - Full version history
+- **[📋 Complete Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)** - Full version history
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package

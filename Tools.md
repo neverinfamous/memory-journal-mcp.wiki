@@ -33,7 +33,6 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `workflow_run_id` (optional, integer): GitHub Actions workflow run ID - **v2.1.0**
 - `workflow_name` (optional, string): Workflow name - **v2.1.0**
 - `workflow_status` (optional, string): Workflow status (`queued`, `in_progress`, `completed`) - **v2.1.0**
-- `share_with_team` (optional, boolean): Copy entry to team database (requires `TEAM_DB_PATH`) - **Unreleased**
 
 **Example (Documenting a Technical Decision):**
 

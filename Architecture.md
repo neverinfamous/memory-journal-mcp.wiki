@@ -87,28 +87,62 @@ src/ (TypeScript modules)
 │   ├── icons.ts                  # MCP icon constants
 │   └── server-instructions.md   # Markdown source for instructions
 ├── database/                      # Storage layer
-│   └── SqliteAdapter.ts          # SQLite (sql.js) operations
+│   ├── SqliteAdapter.ts          # SQLite (sql.js) operations
+│   └── schema.ts                 # SQL DDL & CreateEntryInput
 ├── filtering/                     # Tool management
 │   └── ToolFilter.ts             # Tool group filtering
 ├── github/                        # GitHub API integration
 │   └── GitHubIntegration.ts      # REST + GraphQL + caching
 ├── handlers/                      # MCP protocol handlers
-│   ├── tools/index.ts            # 42 MCP tools
-│   ├── resources/index.ts        # 22 MCP resources
-│   └── prompts/index.ts          # 15 MCP prompts
+│   ├── tools/                    # 42 MCP tools (modularized)
+│   │   ├── index.ts             # Barrel: getTools(), callTool()
+│   │   ├── schemas.ts           # Shared Zod output schemas
+│   │   ├── core.ts              # 6 core tools
+│   │   ├── search.ts            # 4 search tools
+│   │   ├── analytics.ts         # 2 analytics tools
+│   │   ├── relationships.ts     # 2 relationship tools
+│   │   ├── export.ts            # 1 export tool
+│   │   ├── admin.ts             # 5 admin tools
+│   │   ├── backup.ts            # 4 backup tools
+│   │   ├── team.ts              # 3 team tools
+│   │   └── github/              # 15 GitHub tools
+│   │       ├── github.ts        # Barrel for GitHub tools
+│   │       ├── schemas.ts       # GitHub output schemas
+│   │       ├── helpers.ts       # resolveOwner, resolveOwnerRepo
+│   │       ├── read-tools.ts    # 5 read tools
+│   │       ├── mutation-tools.ts # 2 issue lifecycle tools
+│   │       ├── kanban-tools.ts  # 2 Kanban tools
+│   │       ├── milestone-tools.ts # 5 milestone tools
+│   │       └── insights-tools.ts # 1 insights tool
+│   ├── resources/                # 22 MCP resources (modularized)
+│   │   ├── index.ts             # Barrel: getResources(), readResource()
+│   │   ├── shared.ts            # Types & helpers
+│   │   ├── core.ts              # 8 core resources
+│   │   ├── graph.ts             # 3 graph resources
+│   │   ├── github.ts            # 4 GitHub resources
+│   │   ├── team.ts              # 2 team resources
+│   │   └── templates.ts         # 6 template resources
+│   └── prompts/                  # 15 MCP prompts (modularized)
+│       ├── index.ts             # Barrel: getPrompts(), getPromptMessages()
+│       ├── workflow.ts          # 9 workflow prompts
+│       └── github.ts            # 6 GitHub prompts
 ├── server/                        # Server infrastructure
-│   ├── McpServer.ts              # MCP server setup + tool/resource/prompt registration
+│   ├── McpServer.ts              # MCP server setup + registration
 │   └── Scheduler.ts              # Auto-backup/maintenance
 ├── transports/                    # HTTP transport layer
 │   └── http.ts                   # Streamable HTTP + Legacy SSE + security
-├── types/                         # TypeScript definitions
-│   ├── index.ts                  # All type definitions
+├── types/                         # TypeScript definitions (modularized)
+│   ├── index.ts                  # Barrel re-exports
+│   ├── entities.ts               # Core entity types
+│   ├── filtering.ts              # Tool filtering types
+│   ├── github.ts                 # GitHub integration types
 │   └── sql.js.d.ts               # sql.js type declarations
 ├── utils/                         # Shared utilities
 │   ├── McpLogger.ts              # MCP logging utility
+│   ├── error-helpers.ts          # formatHandlerError(), formatZodError()
 │   ├── logger.ts                 # General logger
 │   ├── progress-utils.ts         # Progress notifications
-│   └── security-utils.ts         # Input validation
+│   └── security-utils.ts         # Input validation & sanitization
 └── vector/                        # ML/semantic search
     └── VectorSearchManager.ts    # vectra + transformers
 ```
