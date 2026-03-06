@@ -36,8 +36,6 @@ CREATE TABLE memory_journal (
     deleted_at TEXT,
     -- GitHub Projects (v1.2.0)
     project_number INTEGER,
-    project_item_id INTEGER,
-    github_project_url TEXT,
     project_owner TEXT,
     -- GitHub Issues & PRs (v2.0.0)
     issue_number INTEGER,
@@ -54,24 +52,23 @@ CREATE TABLE memory_journal (
 
 **Columns:**
 
-| Column               | Type    | Nullable | Description                                                      |
-| -------------------- | ------- | -------- | ---------------------------------------------------------------- |
-| `id`                 | INTEGER | No       | Primary key (auto-increment)                                     |
-| `entry_type`         | TEXT    | No       | Type of entry (personal_reflection, technical_achievement, etc.) |
-| `content`            | TEXT    | No       | Entry content (max 50KB)                                         |
-| `timestamp`          | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
-| `is_personal`        | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
-| `significance_type`  | TEXT    | Yes      | Significance marker (technical_breakthrough, milestone, etc.)    |
-| `auto_context`       | TEXT    | Yes      | JSON string of Git/GitHub context                                |
-| `deleted_at`         | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
-| `project_number`     | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
-| `project_item_id`    | INTEGER | Yes      | GitHub Project item ID (v1.2.0)                                  |
-| `github_project_url` | TEXT    | Yes      | Full URL to GitHub Project (v1.2.0)                              |
-| `issue_number`       | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
-| `issue_url`          | TEXT    | Yes      | Full URL to GitHub Issue (v2.0.0)                                |
-| `pr_number`          | INTEGER | Yes      | Pull Request number (v2.0.0)                                     |
-| `pr_url`             | TEXT    | Yes      | Full URL to Pull Request (v2.0.0)                                |
-| `pr_status`          | TEXT    | Yes      | PR status: draft/open/merged/closed (v2.0.0)                     |
+| Column              | Type    | Nullable | Description                                                      |
+| ------------------- | ------- | -------- | ---------------------------------------------------------------- |
+| `id`                | INTEGER | No       | Primary key (auto-increment)                                     |
+| `entry_type`        | TEXT    | No       | Type of entry (personal_reflection, technical_achievement, etc.) |
+| `content`           | TEXT    | No       | Entry content (max 50KB)                                         |
+| `timestamp`         | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
+| `is_personal`       | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
+| `significance_type` | TEXT    | Yes      | Significance marker (technical_breakthrough, milestone, etc.)    |
+| `auto_context`      | TEXT    | Yes      | JSON string of Git/GitHub context                                |
+| `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
+| `project_number`    | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
+| `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org) (v1.2.0)                      |
+| `issue_number`      | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
+| `issue_url`         | TEXT    | Yes      | Full URL to GitHub Issue (v2.0.0)                                |
+| `pr_number`         | INTEGER | Yes      | Pull Request number (v2.0.0)                                     |
+| `pr_url`            | TEXT    | Yes      | Full URL to Pull Request (v2.0.0)                                |
+| `pr_status`         | TEXT    | Yes      | PR status: draft/open/merged/closed (v2.0.0)                     |
 
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
@@ -85,8 +82,7 @@ CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 -- GitHub Projects indexes (v1.2.0)
-CREATE INDEX idx_memory_journal_project_number ON memory_journal(project_number);
-CREATE INDEX idx_memory_journal_project_item_id ON memory_journal(project_item_id);
+CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
 -- GitHub Issues & PRs indexes (v2.0.0)
 CREATE INDEX idx_memory_journal_issue_number ON memory_journal(issue_number);
 CREATE INDEX idx_memory_journal_pr_number ON memory_journal(pr_number);

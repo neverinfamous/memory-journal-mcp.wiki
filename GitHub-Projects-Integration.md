@@ -151,8 +151,6 @@ create_entry({
   entry_type: "bug_fix",
   tags: ["bug-fix"],
   project_number: 1,
-  project_item_id: 12345,
-  github_project_url: "https://github.com/users/username/projects/1",
 });
 ```
 
@@ -206,8 +204,6 @@ get_entry_by_id({
   "id": 42,
   "content": "...",
   "project_number": 1,
-  "project_item_id": 12345,
-  "github_project_url": "https://github.com/users/username/projects/1",
   "project_context": {
     "github_projects": {
       "github_projects": [
@@ -270,15 +266,13 @@ GitHub Projects integration adds three new columns to the `memory_journal` table
 ```sql
 -- GitHub Projects integration (v1.2.0)
 project_number INTEGER,        -- GitHub Project number
-project_item_id INTEGER,       -- GitHub Project item ID
-github_project_url TEXT,       -- Full URL to GitHub Project
+project_owner TEXT,            -- GitHub Project owner (user or org)
 ```
 
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_memory_journal_project_number ON memory_journal(project_number);
-CREATE INDEX idx_memory_journal_project_item_id ON memory_journal(project_item_id);
+CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
 ```
 
 **Migration:**
@@ -439,7 +433,6 @@ create_entry({
   content: "Closed issue #42",
   tags: ["bug-fix"],
   project_number: 1,
-  project_item_id: 42,
 });
 ```
 

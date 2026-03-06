@@ -2,8 +2,6 @@
 
 Build a knowledge graph by linking project entries with typed relationships, enabling AI to understand how your work connects and evolves.
 
-**New in v1.1.3!** 🔗
-
 ---
 
 ## Overview

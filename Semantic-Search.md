@@ -550,7 +550,7 @@ semantic_search({
 
 - Inference speed: 50-100ms per entry
 - Memory: ~100MB loaded
-- Disk: ~80MB model file
+- Disk: ~23MB ONNX model (~80MB total with tokenizer)
 
 ---
 

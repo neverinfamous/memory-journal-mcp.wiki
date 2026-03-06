@@ -2,8 +2,6 @@
 
 Generate Mermaid diagrams to visualize knowledge graphs, enabling AI to see how decisions, implementations, and results connect across your project history.
 
-**New in v1.1.3!** 🎨
-
 ---
 
 ## Overview
