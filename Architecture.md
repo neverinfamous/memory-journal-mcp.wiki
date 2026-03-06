@@ -105,8 +105,8 @@ src/ (TypeScript modules)
 │   │   ├── admin.ts             # 5 admin tools
 │   │   ├── backup.ts            # 4 backup tools
 │   │   ├── team.ts              # 3 team tools
+│   │   ├── github.ts            # Barrel for GitHub tools (re-exports from github/)
 │   │   └── github/              # 15 GitHub tools
-│   │       ├── github.ts        # Barrel for GitHub tools
 │   │       ├── schemas.ts       # GitHub output schemas
 │   │       ├── helpers.ts       # resolveOwner, resolveOwnerRepo
 │   │       ├── read-tools.ts    # 5 read tools

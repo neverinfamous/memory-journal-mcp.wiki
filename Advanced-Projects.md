@@ -179,7 +179,7 @@ get_cross_project_insights({
 
 // Deep dive into active project
 // Use prompt: /project-status-summary
-// project_number: 1, time_period: "week", include_items: "true"
+// project_number: 1
 ```
 
 ### Sprint Retrospective
@@ -187,7 +187,7 @@ get_cross_project_insights({
 ```javascript
 // Analyze sprint velocity
 // Use prompt: /project-milestone-tracker
-// project_number: 1, milestone_name: "Sprint 23"
+// project_number: 1
 
 // Review project statistics
 get_statistics({

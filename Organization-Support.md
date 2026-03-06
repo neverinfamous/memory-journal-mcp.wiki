@@ -123,12 +123,12 @@ create_entry({
 ```javascript
 // Explicit org specification
 // Use prompt: /project-status-summary
-// project_number: 5, time_period: "sprint", include_items: "true"
+// project_number: 5
 // Returns: Org project overview, team activity, GitHub items, insights
 
 // Auto-detect from context (recommended)
 // Use prompt: /project-status-summary
-// project_number: 5, time_period: "sprint"
+// project_number: 5
 // Automatically detects owner is "my-company" and type is "org"
 ```
 
