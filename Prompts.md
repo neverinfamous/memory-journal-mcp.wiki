@@ -888,6 +888,35 @@ Please confirm this context to the user in a concise, friendly format.
 
 ---
 
+### `session-summary`
+
+Create a session summary journal entry capturing what was accomplished, pending items, and context for the next session.
+
+**Arguments:** None
+
+**When to Use:**
+
+- When you're done with a coding session and want to save context
+- Before closing a conversation thread
+- When switching between projects
+
+**Example Usage:**
+
+```
+/session-summary
+```
+
+**What It Does:**
+
+1. Fetches 5 most recent journal entries for context
+2. Returns a message guiding the agent to create a `retrospective` entry tagged `session-summary`
+3. The entry captures accomplishments, pending items, and context for the next session
+4. Next session's `memory://briefing` automatically includes the summary
+
+> **Why a prompt instead of automatic?** AI agents can't reliably detect when a session ends. This gives you explicit control over when to capture context.
+
+---
+
 ## Quick Reference
 
 | Prompt                      | Purpose                | Arguments            | Output                    |
@@ -907,6 +936,7 @@ Please confirm this context to the user in a concise, friendly format.
 | `pr-retrospective`          | PR analysis            | pr_number            | Retrospective             |
 | `actions-failure-digest`    | CI/CD failure analysis | _(none)_             | Failure digest            |
 | `confirm-briefing`          | Session acknowledgment | _(none)_             | Formatted context summary |
+| `session-summary`           | Session summary entry  | _(none)_             | Retrospective entry       |
 
 ---
 

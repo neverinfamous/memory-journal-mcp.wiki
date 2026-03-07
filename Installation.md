@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 42 tools, 15 prompts, and 22 resources (15 static + 7 template).
+The server should start in ~2-3 seconds and show 42 tools, 16 prompts, and 22 resources (15 static + 7 template).
 
 ### Docker Configuration Options
 
@@ -403,7 +403,7 @@ You should see: `✅ Minimal entry created #1`
 The server should provide:
 
 - **42 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, team_create_entry, team_get_recent, team_search, etc.
-- **15 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, etc.
+- **16 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, session-summary, etc.
 - **22 Resources** (15 static + 7 template):
   - **Static** (15): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://graph/recent, memory://health, memory://github/status, memory://github/insights, memory://github/milestones, memory://graph/actions, memory://actions/recent, memory://tags, memory://statistics, memory://team/recent, memory://team/statistics
   - **Template** (7, require parameters): memory://projects/{number}/timeline, memory://issues/{issue_number}/entries, memory://prs/{pr_number}/entries, memory://prs/{pr_number}/timeline, memory://kanban/{project_number}, memory://kanban/{project_number}/diagram, memory://milestones/{number}
@@ -467,7 +467,7 @@ In v3.0.0, semantic search is included by default using @xenova/transformers. If
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "At session start, read `memory://briefing` from memory-journal-mcp."
-- **Prompts**: All 15 workflow prompts are accessible via MCP prompts support.
+- **Prompts**: All 16 workflow prompts are accessible via MCP prompts support.
 
 ---
 

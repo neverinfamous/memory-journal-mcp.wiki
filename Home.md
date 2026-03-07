@@ -91,7 +91,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Repository insights** (stars, traffic, referrers)
 - Data export (JSON/Markdown)
 
-**🎯 15 Workflow Prompts**
+**🎯 16 Workflow Prompts**
 
 - Daily standups
 - Sprint retrospectives
