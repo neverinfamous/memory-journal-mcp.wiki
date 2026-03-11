@@ -82,7 +82,7 @@ memory-journal-mcp [options]
 | `--default-project <number>` | (none)                | Default GitHub Project number                       |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
-| `--cors-origin <origin>`     | `*`                   | CORS allowed origin (use specific origins in prod)  |
+| `--cors-origin <origins>`    | `*`                   | CORS allowed origins (comma-separated, wildcard subdomains) |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
 
 ### Transport Examples

@@ -81,7 +81,7 @@ Every HTTP response includes these security headers:
 - `X-Content-Type-Options: nosniff`
 - `X-Frame-Options: DENY`
 - `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'`
-- `Cache-Control: no-store`
+- `Cache-Control: no-store, no-cache, must-revalidate`
 - `Referrer-Policy: no-referrer`
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 
@@ -97,9 +97,16 @@ HTTP endpoints are rate-limited to **100 requests per minute per IP** to prevent
 ### CORS Configuration
 
 ```bash
-# Restrict CORS to specific origin (recommended)
+# Restrict CORS to specific origins (recommended)
 memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
+
+# Multiple origins (comma-separated)
+memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https://app.example.com"
 ```
+
+### HSTS
+
+Opt-in via `--enable-hsts` flag. When enabled, sends `Strict-Transport-Security: max-age=31536000; includeSubDomains` on all responses.
 
 ### Body Size Limit
 

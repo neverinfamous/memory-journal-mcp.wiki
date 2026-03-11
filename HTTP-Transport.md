@@ -114,9 +114,15 @@ Every HTTP response includes the following security headers:
 | `X-Content-Type-Options`  | `nosniff`                                    |
 | `X-Frame-Options`         | `DENY`                                       |
 | `Content-Security-Policy` | `default-src 'none'; frame-ancestors 'none'` |
-| `Cache-Control`           | `no-store`                                   |
+| `Cache-Control`           | `no-store, no-cache, must-revalidate`        |
 | `Referrer-Policy`         | `no-referrer`                                |
 | `Permissions-Policy`      | `camera=(), microphone=(), geolocation=()`   |
+
+Optionally, when `--enable-hsts` is set:
+
+| Header                        | Value                                    |
+| ----------------------------- | ---------------------------------------- |
+| `Strict-Transport-Security`   | `max-age=31536000; includeSubDomains`    |
 
 ### Rate Limiting
 
@@ -126,17 +132,23 @@ Every HTTP response includes the following security headers:
 
 ### CORS
 
-Configurable via CLI or environment variable:
+Configurable via CLI or environment variable. Supports comma-separated multiple origins and wildcard subdomains:
 
 ```bash
-# CLI flag
+# Single origin
 memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
+
+# Multiple origins (comma-separated)
+memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https://app.example.com"
+
+# Wildcard subdomain
+memory-journal-mcp --transport http --cors-origin "*.example.com"
 
 # Environment variable
 MCP_CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 ```
 
-Default: `*` (all origins). Use a specific origin in production.
+Default: `*` (all origins). Use specific origins in production.
 
 ### Body Size Limit
 
@@ -244,17 +256,23 @@ curl -X POST http://localhost:3000/mcp \
 
 ## Architecture
 
-The HTTP transport is implemented as a standalone module:
+The HTTP transport is implemented as a modular directory:
 
 ```
-src/transports/http.ts   — HttpTransport class
+src/transports/http/
+  types.ts      — Configuration, constants, rate limiting types
+  security.ts   — CORS, security headers, rate limiting, client IP
+  handlers.ts   — Health check, root info, auth middleware
+  server.ts     — HttpTransport class
+  index.ts      — Barrel re-export
 ```
 
 **Key design decisions:**
 
 - **Extracted from McpServer.ts** — HTTP logic lives in its own module, keeping `McpServer.ts` focused on tool/resource/prompt registration
 - **Dual-protocol** — Both `StreamableHTTPServerTransport` and `SSEServerTransport` share the same Express app
-- **Per-IP rate limiting** — Sliding window with automatic cleanup (no external dependencies)
+- **Built-in rate limiting** — Zero-dependency sliding window with automatic cleanup
+- **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation** — Each protocol maintains its own session map; cross-protocol access is blocked
 
 ---
@@ -267,7 +285,7 @@ src/transports/http.ts   — HttpTransport class
 | `--port <number>`                    | `PORT`            | `3000`      | HTTP port                               |
 | `--server-host <host>`               | `MCP_HOST`        | `localhost` | Bind address (`0.0.0.0` for containers) |
 | `--stateless`                        | —                 | `false`     | Disable session management              |
-| `--cors-origin <origin>`             | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origin                     |
+| `--cors-origin <origins>`            | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origins (comma-separated)  |
 | `--backup-interval <minutes>`        | —                 | `0`         | Automated backup interval (0 = off)     |
 | `--keep-backups <count>`             | —                 | `5`         | Max backups retained during cleanup     |
 | `--vacuum-interval <minutes>`        | —                 | `0`         | Database optimize interval (0 = off)    |
