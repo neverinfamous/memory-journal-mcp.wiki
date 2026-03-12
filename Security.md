@@ -120,6 +120,60 @@ Request bodies are limited to **1MB** to prevent memory exhaustion.
 
 ---
 
+## 🔐 OAuth 2.1 Authentication
+
+For production HTTP deployments, Memory Journal supports **OAuth 2.1 authentication** (opt-in):
+
+| Component                   | Status | Description                                      |
+| --------------------------- | ------ | ------------------------------------------------ |
+| Protected Resource Metadata | ✅     | RFC 9728 `/.well-known/oauth-protected-resource` |
+| Auth Server Discovery       | ✅     | RFC 8414 metadata discovery with caching         |
+| Token Validation            | ✅     | JWT validation with JWKS support (via `jose`)    |
+| Scope Enforcement           | ✅     | Granular `read`, `write`, `admin` scopes         |
+| HTTP Middleware              | ✅     | Bearer token extraction and validation           |
+
+### Supported Scopes
+
+| Scope   | Tool Groups                                        | Description              |
+| ------- | -------------------------------------------------- | ------------------------ |
+| `read`  | core, search, analytics, relationships, export     | Read-only operations     |
+| `write` | github, team (+ all read groups)                   | Read + write operations  |
+| `admin` | admin, backup, codemode (+ all write/read groups)  | Full administrative access|
+
+### Enabling OAuth
+
+```bash
+# CLI flags
+memory-journal-mcp --transport http --port 3000 \
+  --oauth-enabled \
+  --oauth-issuer https://auth.example.com/realms/mcp \
+  --oauth-audience memory-journal-mcp \
+  --oauth-jwks-uri https://auth.example.com/realms/mcp/protocol/openid-connect/certs
+
+# Or via environment variables
+export OAUTH_ENABLED=true
+export OAUTH_ISSUER=https://auth.example.com/realms/mcp
+export OAUTH_AUDIENCE=memory-journal-mcp
+export OAUTH_JWKS_URI=https://auth.example.com/realms/mcp/protocol/openid-connect/certs
+```
+
+### How It Works
+
+1. Client sends `Authorization: Bearer <token>` header
+2. Server validates JWT signature against JWKS endpoint
+3. Server checks issuer, audience, and expiration claims
+4. Server extracts scopes from token and enforces tool-level access
+5. Invalid/missing tokens receive `401` with `WWW-Authenticate` header
+
+### Fallback Behavior
+
+When OAuth is **not enabled**, authentication falls back to:
+
+1. **Simple token auth** — if `MCP_AUTH_TOKEN` env var is set, requests must include `Authorization: Bearer <token>` matching the configured value
+2. **No auth** — if no auth mechanism is configured, all requests are accepted (suitable for local/development use)
+
+---
+
 ## Docker Security
 
 ### Non-Root Execution
@@ -352,10 +406,11 @@ delete_entry({ entry_id: 42, permanent: true });
 
 ### MCP Client Authentication
 
-Security handled by MCP client:
+Security handled at multiple levels:
 
-- Cursor IDE: Desktop app security
-- Claude Desktop: Desktop app security
+- **OAuth 2.1** (HTTP transport, opt-in) - RFC-compliant JWT validation with scope enforcement
+- **Simple token auth** (HTTP transport, via `MCP_AUTH_TOKEN`) - Basic Bearer token verification
+- **MCP client** (stdio transport) - Desktop app security (Cursor IDE, Claude Desktop)
 - User controls which servers run
 
 ### File System Permissions
@@ -528,6 +583,9 @@ Agents always receive `{ success, error }` — no raw exceptions, no silent fail
 - ✅ CORS configuration (configurable origin)
 - ✅ Session timeout management (30 min)
 - ✅ Token scrubbing in error logs
+- ✅ OAuth 2.1 authentication (RFC 9728/8414, opt-in)
+- ✅ JWT validation with JWKS caching
+- ✅ Scope-based access control (read/write/admin)
 - ✅ No credentials in code
 - ✅ Non-root Docker execution
 - ✅ Minimal base image (Alpine)

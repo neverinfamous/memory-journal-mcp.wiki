@@ -58,15 +58,16 @@ docker run --rm -p 3000:3000 \
 
 ## Endpoint Reference
 
-| Endpoint         | Description                                       | Mode     |
-| ---------------- | ------------------------------------------------- | -------- |
-| `GET /`          | Server info (name, version, protocols, endpoints) | Both     |
-| `POST /mcp`      | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
-| `GET /mcp`       | SSE stream for server-to-client notifications     | Stateful |
-| `DELETE /mcp`    | Session termination                               | Stateful |
-| `GET /sse`       | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
-| `POST /messages` | Legacy SSE message endpoint                       | Stateful |
-| `GET /health`    | Health check (`{ status: "ok", timestamp }`)      | Both     |
+| Endpoint                                   | Description                                       | Mode     |
+| ------------------------------------------ | ------------------------------------------------- | -------- |
+| `GET /`                                    | Server info (name, version, protocols, endpoints) | Both     |
+| `POST /mcp`                                | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
+| `GET /mcp`                                 | SSE stream for server-to-client notifications     | Stateful |
+| `DELETE /mcp`                              | Session termination                               | Stateful |
+| `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
+| `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
+| `GET /health`                              | Health check (`{ status: "ok", timestamp }`)      | Both     |
+| `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata              | Both     |
 
 ### Root Info (`GET /`)
 
@@ -279,17 +280,22 @@ src/transports/http/
 
 ## Configuration Reference
 
-| CLI Flag                             | Env Variable      | Default     | Description                             |
-| ------------------------------------ | ----------------- | ----------- | --------------------------------------- |
-| `--transport http`                   | —                 | `stdio`     | Enable HTTP transport                   |
-| `--port <number>`                    | `PORT`            | `3000`      | HTTP port                               |
-| `--server-host <host>`               | `MCP_HOST`        | `localhost` | Bind address (`0.0.0.0` for containers) |
-| `--stateless`                        | —                 | `false`     | Disable session management              |
-| `--cors-origin <origins>`            | `MCP_CORS_ORIGIN` | `*`         | CORS allowed origins (comma-separated)  |
-| `--backup-interval <minutes>`        | —                 | `0`         | Automated backup interval (0 = off)     |
-| `--keep-backups <count>`             | —                 | `5`         | Max backups retained during cleanup     |
-| `--vacuum-interval <minutes>`        | —                 | `0`         | Database optimize interval (0 = off)    |
-| `--rebuild-index-interval <minutes>` | —                 | `0`         | Vector index rebuild interval (0 = off) |
+| CLI Flag                             | Env Variable       | Default     | Description                                   |
+| ------------------------------------ | ------------------ | ----------- | --------------------------------------------- |
+| `--transport http`                   | —                  | `stdio`     | Enable HTTP transport                         |
+| `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
+| `--server-host <host>`               | `MCP_HOST`         | `localhost` | Bind address (`0.0.0.0` for containers)       |
+| `--stateless`                        | —                  | `false`     | Disable session management                    |
+| `--cors-origin <origins>`            | `MCP_CORS_ORIGIN`  | `*`         | CORS allowed origins (comma-separated)        |
+| `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
+| `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
+| `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
+| `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
+| `--oauth-clock-tolerance <seconds>`  | —                  | `30`        | Clock skew tolerance for JWT validation       |
+| `--backup-interval <minutes>`        | —                  | `0`         | Automated backup interval (0 = off)           |
+| `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
+| `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |
+| `--rebuild-index-interval <minutes>` | —                  | `0`         | Vector index rebuild interval (0 = off)       |
 
 ---
 
