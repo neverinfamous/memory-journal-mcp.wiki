@@ -5,7 +5,7 @@ Complete guide to all 43 MCP tools available in Memory Journal.
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 43 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 44 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -1449,6 +1449,41 @@ get_repo_insights({ sections: "all" });
 
 ---
 
+### `get_copilot_reviews`
+
+Get GitHub Copilot's code review findings for a pull request — review state, file-level comments with file paths and line numbers.
+
+**Parameters:**
+
+- `pr_number` (required, integer): Pull request number
+- `owner` (optional, string): Repository owner — leave empty to auto-detect
+- `repo` (optional, string): Repository name — leave empty to auto-detect
+
+**Example:**
+
+```javascript
+get_copilot_reviews({ pr_number: 42 });
+```
+
+**Output:**
+
+```javascript
+{
+  prNumber: 42,
+  state: "changes_requested",
+  commentCount: 2,
+  comments: [
+    { body: "Consider adding null check here", path: "src/utils.ts", line: 15 },
+    { body: "Missing error handling for async call", path: "src/api.ts", line: 42 }
+  ]
+}
+```
+
+> [!TIP]
+> Create journal entries tagged `copilot-finding` when you discover recurring patterns in Copilot's reviews. This enables pre-emptive checking on future work.
+
+---
+
 ## Team Collaboration Tools (Unreleased)
 
 These tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
@@ -1579,6 +1614,7 @@ create_entry_minimal({
 | `update_github_milestone`        | Update milestone         | Edit/close milestone              |
 | `delete_github_milestone`        | Delete milestone         | Remove milestone                  |
 | `get_repo_insights`              | Repo traffic & analytics | Stars, clones, views, referrers   |
+| `get_copilot_reviews`            | Copilot code review      | Review state, file-level comments |
 | `team_create_entry`              | Team entry creation      | Shared team entries with author   |
 | `team_get_recent`                | Recent team entries      | Browse team activity              |
 | `team_search`                    | Search team entries      | Find team decisions & work        |

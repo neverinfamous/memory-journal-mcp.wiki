@@ -35,6 +35,10 @@ A compact, high-value summary of the project state designed to be read by AI age
 - **AI Agents:** Read this first to ground yourself in the project context.
 - **Users:** Auto-read via "At session start..." rules.
 
+**Configurable via env vars / CLI flags:**
+
+`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown). See [Configuration](Configuration).
+
 ---
 
 ### `memory://instructions`

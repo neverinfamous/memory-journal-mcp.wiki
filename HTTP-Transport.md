@@ -296,6 +296,16 @@ src/transports/http/
 | `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
 | `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |
 | `--rebuild-index-interval <minutes>` | —                  | `0`         | Vector index rebuild interval (0 = off)       |
+| `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
+| `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM` | `false`| Include team DB entries in briefing            |
+| `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`  | `0`   | Issues to list in briefing (0 = count only)    |
+| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`     | `0`   | PRs to list in briefing (0 = count only)       |
+| `--briefing-pr-status`               | `BRIEFING_PR_STATUS`    | `false`| Show PR status breakdown (open/merged/closed) |
+| `--rules-file <path>`                | `RULES_FILE_PATH`       | —      | Path to user rules file for agent awareness   |
+| `--skills-dir <path>`                | `SKILLS_DIR_PATH`       | —      | Path to skills directory for agent awareness  |
+| `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
+| `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
+| `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
 
 ---
 

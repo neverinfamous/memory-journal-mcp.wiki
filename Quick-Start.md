@@ -68,7 +68,7 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 
-- 42 tools
+- 44 tools
 - 16 prompts
 - 22 resources (15 static + 7 template including session briefing, health, team resources, GitHub Actions, Milestones, Insights, and Kanban)
 
@@ -416,7 +416,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Learn More:**
 
-- **[Tools Reference](Tools)** - Complete guide to all 42 tools
+- **[Tools Reference](Tools)** - Complete guide to all 44 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 84%
 - **[Prompts Guide](Prompts)** - All 16 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
