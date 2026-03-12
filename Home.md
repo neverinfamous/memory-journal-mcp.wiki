@@ -11,7 +11,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search** - ML-powered similarity included by default
-- **Deterministic Error Handling** - Every tool returns structured `{success, error}` responses — no raw exceptions
+- **Deterministic Error Handling** - Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses — no raw exceptions
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
 **Installation** (Node.js 24+):
