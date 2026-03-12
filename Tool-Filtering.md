@@ -8,13 +8,16 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **42 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **43 tools** by default. While this is modest compared to some servers, some MCP clients:
 
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
 - Consume more tokens sending tool definitions
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
+
+> [!IMPORTANT]
+> All shortcuts and tool groups include **Code Mode** (`mj_execute_code`) by default for token-efficient operations. To exclude it, add `-codemode` to your filter. See **[Code Mode](Code-Mode)** for details.
 
 ---
 
@@ -113,6 +116,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 | Group           | Tool Count | Tools                                                                                                                                                                                                                                                                                                                                |
 | --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `codemode`      | 1          | mj_execute_code 🌟 **Recommended**                                                                                                                                                                                                                                                                                                   |
 | `core`          | 6          | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, list_tags, test_simple                                                                                                                                                                                                                                      |
 | `search`        | 4          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats                                                                                                                                                                                                                                                        |
 | `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
@@ -123,7 +127,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 | `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
 | `team`          | 3          | team_create_entry, team_get_recent, team_search                                                                                                                                                                                                                                                                                      |
 
-**Total: 42 tools across 9 groups**
+**Total: 43 tools across 10 groups**
 
 ---
 
@@ -131,12 +135,13 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 
 Meta-groups are shortcuts that expand to multiple tool groups at once. Use them as the **first** item in a whitelist-mode filter:
 
-| Meta-Group  | Expands To                                                                                    | Tools |
-| ----------- | --------------------------------------------------------------------------------------------- | ----- |
-| `starter`   | `core`, `search`                                                                              | 10    |
-| `essential` | `core`                                                                                        | 6     |
-| `full`      | `core`, `search`, `analytics`, `relationships`, `export`, `admin`, `github`, `backup`, `team` | 42    |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `export`                                      | 15    |
+| Meta-Group  | Expands To                                                                                                 | Tools |
+| ----------- | ---------------------------------------------------------------------------------------------------------- | ----- |
+| `starter`   | `core`, `search`, `codemode`                                                                               | 11    |
+| `essential` | `core`, `codemode`                                                                                         | 7     |
+| `full`      | `core`, `search`, `analytics`, `relationships`, `export`, `admin`, `github`, `backup`, `team`, `codemode`  | 43    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `export`, `codemode`                                       | 16    |
+| `codemode`  | `codemode`                                                                                                 | 1     |
 
 ### Usage
 
@@ -156,7 +161,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
-> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 42 tools enabled.
+> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 43 tools enabled.
 
 ---
 
@@ -218,7 +223,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 42 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 43 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -312,7 +317,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 42 tools for maximum capability.
+No filtering - use all 43 tools for maximum capability.
 
 ---
 
@@ -346,6 +351,7 @@ Then restart the server.
 
 ## See Also
 
+- [Code Mode](Code-Mode) - Sandboxed code execution for maximum token efficiency
 - [Quick Start](Quick-Start) - Getting started guide
 - [Tools](Tools) - Complete tool reference
 - [Installation](Installation) - Installation and configuration

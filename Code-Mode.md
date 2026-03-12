@@ -1,0 +1,292 @@
+# Code Mode
+
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 43 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+
+Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
+
+- **Static code validation** — blocked patterns include `require()`, `process`, `eval()`, and filesystem access
+- **Rate limiting** — 60 executions per minute per client
+- **Hard timeouts** — configurable execution limit (default 30s)
+- **Full API access** — all 9 tool groups are available via `mj.*` (e.g., `mj.core.createEntry()`, `mj.search.searchEntries()`, `mj.github.getGithubIssues()`)
+
+---
+
+## When to Use
+
+Prefer Code Mode when a task requires:
+
+- **3+ sequential tool calls** — batch them into one execution
+- **Conditional branching** — make decisions based on query results
+- **Data transformation** — process and aggregate across multiple entries
+- **Complex orchestrations** — loops, error handling, and multi-step workflows
+
+---
+
+## Basic Usage
+
+Code Mode is included in all tool filtering presets by default. To use it, call `mj_execute_code` with your JavaScript code:
+
+```javascript
+// Example: Find recent entries and create a summary
+const recent = await mj.core.getRecentEntries({ limit: 10 });
+
+const summary = recent.entries.map((e) => ({
+  id: e.id,
+  type: e.entry_type,
+  tags: e.tags,
+  snippet: e.content.substring(0, 100),
+}));
+
+return { count: summary.length, entries: summary };
+```
+
+---
+
+## Available API
+
+Inside Code Mode, every tool is accessible through the `mj` API using the pattern `mj.{group}.{method}()`.
+
+### API Groups
+
+| Group              | Methods                                                                                        | Example                                                     |
+| ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorStats`                       | `mj.search.searchEntries({ query: "performance" })`         |
+| `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
+| `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ source_id: 1, target_id: 2, relationship_type: "implements" })` |
+| `mj.export`        | `exportEntries`                                                                                | `mj.export.exportEntries({ format: "json" })`               |
+| `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry` | `mj.github.getGithubIssues({ state: "open" })` |
+| `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`                                               | `mj.team.teamCreateEntry({ content: "Update" })`           |
+
+### Naming Convention
+
+Tool names map to API methods by converting snake_case to camelCase and stripping the group prefix where applicable:
+
+```
+create_entry         →  mj.core.createEntry()
+search_entries       →  mj.search.searchEntries()
+get_github_issues    →  mj.github.getGithubIssues()
+team_create_entry    →  mj.team.teamCreateEntry()
+backup_journal       →  mj.backup.backupJournal()
+```
+
+### Method Aliases
+
+Common operations have shorter aliases for convenience:
+
+```javascript
+// Core
+mj.core.create("My note");    // mj.core.createEntry()
+mj.core.get(1);               // mj.core.getEntryById()
+mj.core.recent(5);            // mj.core.getRecentEntries()
+mj.core.quick("Quick note");  // mj.core.createEntryMinimal()
+mj.core.tags();               // mj.core.listTags()
+
+// Search
+mj.search.find("query");      // mj.search.searchEntries()
+mj.search.similar("query");   // mj.search.semanticSearch()
+mj.search.byDate("2026-03-01", "2026-03-11"); // mj.search.searchByDateRange()
+
+// Analytics
+mj.analytics.stats();         // mj.analytics.getStatistics()
+mj.analytics.insights();      // mj.analytics.getCrossProjectInsights()
+
+// Relationships
+mj.relationships.link(1, 2, "implements"); // mj.relationships.linkEntries()
+mj.relationships.graph(1);    // mj.relationships.visualizeRelationships()
+
+// GitHub
+mj.github.issues();           // mj.github.getGithubIssues()
+mj.github.prs();              // mj.github.getGithubPrs()
+mj.github.kanban(1);          // mj.github.getKanbanBoard()
+mj.github.milestones();       // mj.github.getGithubMilestones()
+mj.github.repoInsights();     // mj.github.getRepoInsights()
+
+// Backup
+mj.backup.save();             // mj.backup.backupJournal()
+mj.backup.list();             // mj.backup.listBackups()
+
+// Team
+mj.team.create("Update");     // mj.team.teamCreateEntry()
+mj.team.find("release");      // mj.team.teamSearch()
+```
+
+### Positional Arguments
+
+Methods support positional arguments for the most common parameter:
+
+```javascript
+// These are equivalent:
+mj.core.createEntry({ content: "My note" });
+mj.core.createEntry("My note");
+
+// Multi-positional:
+mj.search.searchByDateRange("2026-03-01", "2026-03-11");
+// → { start_date: "2026-03-01", end_date: "2026-03-11" }
+
+mj.relationships.linkEntries(1, 2, "implements");
+// → { source_id: 1, target_id: 2, relationship_type: "implements" }
+```
+
+### Discovery
+
+Use `mj.help()` to list all available groups and methods:
+
+```javascript
+const api = mj.help(); // Returns {group: methods[]} mapping
+const coreApi = mj.core.help(); // Group-specific methods, examples, and aliases
+```
+
+---
+
+## Security Constraints
+
+Code Mode enforces strict security:
+
+### Blocked Operations
+
+- `require()` - No module imports
+- `process` - No process access
+- `eval()` - No dynamic code execution
+- Filesystem access - No file operations
+- Network requests - No external HTTP calls
+
+### Rate Limiting
+
+- **60 executions/minute** per client
+- Code validation enforced before execution
+- Result size limits to prevent memory abuse
+
+---
+
+## Massive Token Savings
+
+Code Mode replaces multiple sequential tool calls with a single execution:
+
+| Approach         | Tool Calls  | Typical Tokens |
+| ---------------- | ----------- | -------------- |
+| Individual tools | 5-10+ calls | ~5,000-15,000  |
+| Code Mode        | 1 call      | ~500-1,500     |
+
+> [!TIP]
+> **Maximize Token Savings:** Instruct your AI agent to prefer Code Mode over individual tool calls:
+>
+> _"When using memory-journal-mcp, prefer `mj_execute_code` (Code Mode) for multi-step journal operations to minimize token usage."_
+>
+> For maximum savings, use `--tool-filter codemode` to run with Code Mode as your only tool. See the section below for configuration.
+
+> [!NOTE]
+> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. However, AntiGravity does not currently support MCP server instructions. For optimal Code Mode usage in AntiGravity, manually provide the contents of [`ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts) to the agent in your prompt or user rules.
+
+---
+
+## Included by Default
+
+Code Mode (`codemode` group) is **automatically included in all tool filtering presets**. You never need to add it manually — it's available in `starter`, `essential`, `full`, `readonly`, and every other shortcut.
+
+---
+
+## ⚡ Code Mode Only (Maximum Token Savings)
+
+Run with **only Code Mode enabled** — a single tool that provides access to all 43 tools' worth of capability through the `mj.*` API:
+
+```json
+{
+  "mcpServers": {
+    "memory-journal-mcp": {
+      "command": "memory-journal-mcp",
+      "args": ["--tool-filter", "codemode"]
+    }
+  }
+}
+```
+
+This exposes just `mj_execute_code`. The agent writes JavaScript against the typed `mj.*` SDK — composing operations across all 9 tool groups and returning exactly the data it needs — in one execution. This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/) pioneered by Cloudflare for their entire API: fixed token cost regardless of how many capabilities exist.
+
+---
+
+## Disabling Code Mode
+
+If you prefer individual tool calls, exclude codemode:
+
+```json
+{
+  "args": ["--tool-filter", "starter,-codemode"]
+}
+```
+
+---
+
+## AntiGravity Users
+
+> **Important:** AntiGravity does not currently support automatic MCP server instructions.
+
+For optimal Code Mode usage in AntiGravity, manually provide the contents of [`src/constants/ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts) to the agent in your prompt or user rules.
+
+This ensures the AI understands the full `mj.{group}.{method}()` API, response structures, and tool-specific gotchas available in Code Mode.
+
+---
+
+## Example: Multi-Step Analysis
+
+```javascript
+// Analyze journal activity and create a summary entry
+const stats = await mj.analytics.getStatistics({ group_by: "week" });
+const recent = await mj.core.getRecentEntries({ limit: 20 });
+
+const typeBreakdown = {};
+for (const entry of recent.entries) {
+  typeBreakdown[entry.entry_type] = (typeBreakdown[entry.entry_type] || 0) + 1;
+}
+
+const topTags = recent.entries
+  .flatMap((e) => e.tags || [])
+  .reduce((acc, tag) => {
+    acc[tag] = (acc[tag] || 0) + 1;
+    return acc;
+  }, {});
+
+return {
+  totalEntries: stats.total_entries,
+  recentActivity: typeBreakdown,
+  topTags: Object.entries(topTags)
+    .sort(([, a], [, b]) => b - a)
+    .slice(0, 5),
+};
+```
+
+---
+
+## Example: GitHub Integration
+
+```javascript
+// Get open issues and check for linked journal entries
+const issues = await mj.github.getGithubIssues({ state: "open" });
+const results = [];
+
+for (const issue of issues.issues.slice(0, 5)) {
+  const entries = await mj.search.searchEntries({
+    query: `issue #${issue.number}`,
+    limit: 3,
+  });
+  results.push({
+    issue: `#${issue.number}: ${issue.title}`,
+    linkedEntries: entries.entries.length,
+  });
+}
+
+return {
+  openIssues: issues.issues.length,
+  coverage: results,
+};
+```
+
+---
+
+## See Also
+
+- **[Tool-Filtering](Tool-Filtering)** — Presets and custom tool filtering
+- **[Tools](Tools)** — Complete tool reference
+- **[Quick-Start](Quick-Start)** — Installation and first steps

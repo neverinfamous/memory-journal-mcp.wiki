@@ -9,6 +9,7 @@
 ### Core Features
 
 - [Tools Reference](Tools)
+- [Code Mode](Code-Mode) 🌟
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
 - [Data Export](Export)
