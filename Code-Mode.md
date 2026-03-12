@@ -161,6 +161,40 @@ Code Mode enforces strict security:
 
 ---
 
+## Technical Architecture
+
+Code Mode uses a **worker-thread sandbox** with RPC-bridge isolation:
+
+```
+Main Thread                          Worker Thread (V8 Isolate)
+───────────                          ──────────────────────────
+mj_execute_code handler              workerData: { code, methodList,
+  │                                    timeoutMs, rpcPort }
+  ├─ Security validation               │
+  ├─ Build API bindings                 ├─ Build mj.* proxy from methodList
+  ├─ Serialize method names             ├─ vm.createContext (secondary sandbox)
+  ├─ Spawn Worker ──transferList──►     ├─ Execute: (async () => { code })()
+  │                                     │
+  ├─ hostPort.on('message')  ◄──RPC──  ├─ rpcPort.postMessage(RpcRequest)
+  │    └─ dispatch tool handler         │    └─ await RpcResponse
+  │    └─ hostPort.postMessage(result)  │
+  │                                     ├─ rpcPort.close()
+  └─ worker.on('message') ◄──result──  └─ parentPort.postMessage(result)
+```
+
+### Key Implementation Details
+
+- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the Worker constructor — a `MessagePort` can only be transferred **once**
+- **Two message channels**: `hostPort.on('message')` handles RPC requests only; `worker.on('message')` receives completion results sent via `parentPort`
+- **Sandbox context**: `vm.createContext` inside the worker provides a secondary isolation layer. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
+- **Worker cleanup**: Before sending results, the worker calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
+- **Resource limits**: `maxOldGenerationSizeMb` (128MB default) and hard timeout via `worker.terminate()` from the main thread
+
+> [!WARNING]
+> Do NOT use `microtaskMode: 'afterEvaluate'` on the worker-thread's `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
+
+---
+
 ## Massive Token Savings
 
 Code Mode replaces multiple sequential tool calls with a single execution:
