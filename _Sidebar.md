@@ -22,6 +22,7 @@
 ### GitHub Integration
 
 - [Git Integration](Git-Integration)
+- [Copilot Integration](Copilot-Integration)
 - [GitHub Projects](GitHub-Projects-Integration)
 - [Advanced Projects](Advanced-Projects)
 - [Organization Support](Organization-Support)
