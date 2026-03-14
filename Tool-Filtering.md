@@ -90,11 +90,14 @@ docker run -i --rm \
 
 ## Filter Syntax
 
-| Syntax   | Description                          | Example                                    |
-| -------- | ------------------------------------ | ------------------------------------------ |
-| `-group` | Disable all tools in a group         | `-analytics` disables 2 analytics tools    |
-| `-tool`  | Disable a specific tool              | `-delete_entry` disables only delete_entry |
-| `+tool`  | Re-enable a tool after group disable | `+update_entry` re-enables update          |
+| Syntax           | Description                          | Example                                    |
+| ---------------- | ------------------------------------ | ------------------------------------------ |
+| `shortcut`       | Use a predefined bundle (whitelist)  | `starter` enables core + search + codemode |
+| `group`          | Enable a specific group (whitelist)  | `core,search` enables only those groups    |
+| `tool_name`      | Enable a specific tool (whitelist)   | `create_entry,search_entries` enables only those tools |
+| `-group`         | Disable all tools in a group         | `-analytics` disables 2 analytics tools    |
+| `-tool`          | Disable a specific tool              | `-delete_entry` disables only delete_entry |
+| `+tool`          | Re-enable a tool after group disable | `+update_entry` re-enables update          |
 
 **Rules are processed left-to-right**, so order matters.
 
@@ -109,6 +112,23 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
+
+### Custom Tool Selection
+
+You can list individual tool names (without `+` prefix) to create a fully custom whitelist — only the tools you specify will be enabled:
+
+```bash
+# Enable exactly 3 tools (whitelist mode)
+MEMORY_JOURNAL_MCP_TOOL_FILTER="create_entry,search_entries,semantic_search"
+
+# Mix tools from different groups
+MEMORY_JOURNAL_MCP_TOOL_FILTER="create_entry,get_github_issues,backup_journal"
+
+# Combine with a shortcut and subtract
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter,+export_entries"
+```
+
+This is useful for scripted or automated clients that need a minimal, precise set of capabilities.
 
 ---
 
