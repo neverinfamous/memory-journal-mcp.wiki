@@ -4,7 +4,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 ### Key Highlights
 
-- **Complete TypeScript Rewrite** - Pure JS stack with zero native dependencies
+- **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **44 MCP Tools** in 10 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
@@ -185,7 +185,7 @@ Each page includes code examples, screenshots, and best practices.
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package
 - **[MCP Registry](https://registry.modelcontextprotocol.io/)** - Official listing
-- **[AI Documentation Search](https://search.adamic.tech)** - Search all 284 tools across all MCP servers
+- **[AI Documentation Search](https://search.adamic.tech)** - Search all tools across all MCP servers
 - **[Issues & Support](https://github.com/neverinfamous/memory-journal-mcp/issues)** - Bug reports
 
 ---

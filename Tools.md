@@ -146,7 +146,7 @@ Tags: ci, dependencies, testing
 
 ### `update_entry`
 
-Update an existing journal entry.
+Update an existing journal entry. *(Admin group — disabled when `admin` group is filtered out)*
 
 **Parameters:**
 
@@ -178,7 +178,7 @@ Updated fields: content, tags
 
 ### `delete_entry`
 
-Delete a journal entry (soft or permanent).
+Delete a journal entry (soft or permanent). *(Admin group — disabled when `admin` group is filtered out)*
 
 **Parameters:**
 

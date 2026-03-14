@@ -19,7 +19,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 **Architecture Highlight:**
 
-- **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with pure JavaScript stack, zero native dependencies
+- **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with native SQLite via better-sqlite3
 
 ---
 
@@ -35,7 +35,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 ┌─────────────────────────────────────────────────────────────┐
 │              Memory Journal Server (v4.x)                    │
 │  ┌────────────────────────────────────────────────────┐     │
-│  │      Transport Layer (cli.ts / transports/http.ts)    │     │
+│  │    Transport Layer (cli.ts / transports/http/)        │     │
 │  │  • stdio: StdioServerTransport                     │     │
 │  │  • HTTP: StreamableHTTPServerTransport             │     │
 │  │  • Legacy SSE: SSEServerTransport                  │     │
@@ -54,7 +54,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │            │                                                 │
 │  ┌─────────▼───────────┐  ┌─────────────┐  ┌───────────┐  │
 │  │ Database Layer     │  │   GitHub    │  │  Vector   │  │
-│  │  • SqliteAdapter    │  │ Integration │  │  Search   │  │
+│  │  • sqlite-adapter   │  │ Integration │  │  Search   │  │
 │  │  • better-sqlite3  │  │  • API      │  │  Manager  │  │
 │  │  • FTS5 search     │  │  • Cache    │  │• sqlite-vec│  │
 │  └─────────┬───────────┘  └──────┬──────┘  └─────┬─────┘  │
@@ -80,71 +80,143 @@ Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular archit
 
 ```
 src/ (TypeScript modules)
-├── cli.ts                         # CLI entry point
-├── index.ts                       # Module exports
-├── constants/                     # Configuration & constants
-│   ├── server-instructions.ts    # AI agent instructions
-│   ├── icons.ts                  # MCP icon constants
-│   └── server-instructions.md   # Markdown source for instructions
-├── database/                      # Storage layer
-│   ├── SqliteAdapter.ts          # SQLite (better-sqlite3) operations
-│   └── schema.ts                 # SQL DDL & CreateEntryInput
-├── filtering/                     # Tool management
-│   └── ToolFilter.ts             # Tool group filtering
-├── github/                        # GitHub API integration
-│   └── GitHubIntegration.ts      # REST + GraphQL + caching
-├── handlers/                      # MCP protocol handlers
-│   ├── tools/                    # 44 MCP tools (modularized)
-│   │   ├── index.ts             # Barrel: getTools(), callTool()
-│   │   ├── schemas.ts           # Shared Zod output schemas
-│   │   ├── core.ts              # 6 core tools
-│   │   ├── search.ts            # 4 search tools
-│   │   ├── analytics.ts         # 2 analytics tools
-│   │   ├── relationships.ts     # 2 relationship tools
-│   │   ├── export.ts            # 1 export tool
-│   │   ├── admin.ts             # 5 admin tools
-│   │   ├── backup.ts            # 4 backup tools
-│   │   ├── team.ts              # 3 team tools
-│   │   ├── github.ts            # Barrel for GitHub tools (re-exports from github/)
-│   │   └── github/              # 15 GitHub tools
-│   │       ├── schemas.ts       # GitHub output schemas
-│   │       ├── helpers.ts       # resolveOwner, resolveOwnerRepo
-│   │       ├── read-tools.ts    # 5 read tools
+├── cli.ts                          # CLI entry point
+├── index.ts                        # Module exports
+├── auth/                           # OAuth 2.1 authentication
+│   ├── index.ts                   # Barrel re-export
+│   ├── types.ts                   # Auth config & token types
+│   ├── auth-context.ts            # Request-scoped auth context
+│   ├── scopes.ts                  # Scope definitions & enforcement
+│   ├── scope-map.ts               # Tool → scope mapping
+│   ├── middleware.ts              # Bearer token extraction
+│   ├── token-validator.ts         # JWT/JWKS validation (jose)
+│   ├── oauth-resource-server.ts   # RFC 9728 metadata endpoint
+│   ├── authorization-server-discovery.ts  # RFC 8414 discovery
+│   ├── transport-agnostic.ts      # Auth for stdio/HTTP
+│   └── errors.ts                  # Auth-specific error classes
+├── codemode/                       # Code Mode sandbox
+│   ├── index.ts                   # Barrel re-export
+│   ├── types.ts                   # Sandbox types & config
+│   ├── api-constants.ts           # Method registry & aliases
+│   ├── api.ts                     # mj.* API builder
+│   ├── security.ts                # Static code validation
+│   ├── sandbox-factory.ts         # VM vs Worker selection
+│   ├── sandbox.ts                 # VM sandbox (dev/test)
+│   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
+│   └── worker-script.ts           # Worker entry point
+├── constants/                      # Configuration & constants
+│   ├── server-instructions.ts     # AI agent instructions
+│   ├── server-instructions.md     # Markdown source for instructions
+│   └── icons.ts                   # MCP icon constants
+├── database/                       # Storage layer
+│   ├── adapter-factory.ts         # Database adapter factory
+│   ├── core/                      # Core database interfaces
+│   │   ├── interfaces.ts         # DatabaseAdapter interface
+│   │   ├── schema.ts             # SQL DDL & migrations
+│   │   └── entry-columns.ts      # Column definitions
+│   └── sqlite-adapter/            # Native SQLite implementation
+│       ├── index.ts               # SqliteAdapter class
+│       ├── native-connection.ts   # better-sqlite3 connection mgmt
+│       ├── backup.ts              # Backup/restore operations
+│       ├── tags.ts                # Tag CRUD & batch linking
+│       ├── relationships.ts       # Relationship queries
+│       └── entries/               # Entry operations
+│           ├── index.ts           # Entry manager barrel
+│           ├── crud.ts            # Create/read/update/delete
+│           ├── search.ts          # FTS5 & date range search
+│           ├── statistics.ts      # Analytics queries
+│           ├── importance.ts      # Significance scoring
+│           └── shared.ts          # Shared query helpers
+├── filtering/                      # Tool management
+│   └── tool-filter.ts             # Tool group filtering
+├── github/                         # GitHub API integration
+│   └── github-integration/        # REST + GraphQL + caching
+│       ├── index.ts               # GitHubIntegration class
+│       ├── types.ts               # GitHub response types
+│       ├── client.ts              # HTTP client & auth
+│       ├── issues.ts              # Issue operations
+│       ├── pull-requests.ts       # PR operations
+│       ├── projects.ts            # Projects v2 (GraphQL)
+│       ├── milestones.ts          # Milestone CRUD
+│       ├── insights.ts            # Repo traffic/insights
+│       └── repository.ts          # Repo metadata
+├── handlers/                       # MCP protocol handlers
+│   ├── tools/                     # 44 MCP tools (modularized)
+│   │   ├── index.ts              # Barrel: getTools(), callTool()
+│   │   ├── schemas.ts            # Shared Zod output schemas
+│   │   ├── error-response-fields.ts  # Output schema error fields
+│   │   ├── core.ts               # 6 core tools
+│   │   ├── search.ts             # 4 search tools
+│   │   ├── analytics.ts          # 2 analytics tools
+│   │   ├── relationships.ts      # 2 relationship tools
+│   │   ├── export.ts             # 1 export tool
+│   │   ├── admin.ts              # 5 admin tools
+│   │   ├── backup.ts             # 4 backup tools
+│   │   ├── team.ts               # 3 team tools
+│   │   ├── codemode.ts           # 1 Code Mode tool
+│   │   ├── github.ts             # Barrel (re-exports from github/)
+│   │   └── github/               # 16 GitHub tools
+│   │       ├── schemas.ts        # GitHub output schemas
+│   │       ├── helpers.ts        # resolveOwner, resolveOwnerRepo
+│   │       ├── read-tools.ts     # 5 read tools
 │   │       ├── mutation-tools.ts # 2 issue lifecycle tools
-│   │       ├── kanban-tools.ts  # 2 Kanban tools
+│   │       ├── kanban-tools.ts   # 2 Kanban tools
 │   │       ├── milestone-tools.ts # 5 milestone tools
-│   │       └── insights-tools.ts # 1 insights tool
-│   ├── resources/                # 22 MCP resources (modularized)
-│   │   ├── index.ts             # Barrel: getResources(), readResource()
-│   │   ├── shared.ts            # Types & helpers
-│   │   ├── core.ts              # 8 core resources
-│   │   ├── graph.ts             # 3 graph resources
-│   │   ├── github.ts            # 4 GitHub resources
-│   │   ├── team.ts              # 2 team resources
-│   │   └── templates.ts         # 6 template resources
-│   └── prompts/                  # 16 MCP prompts (modularized)
-│       ├── index.ts             # Barrel: getPrompts(), getPromptMessages()
-│       ├── workflow.ts          # 9 workflow prompts
-│       └── github.ts            # 6 GitHub prompts
-├── server/                        # Server infrastructure
-│   ├── McpServer.ts              # MCP server setup + registration
-│   └── Scheduler.ts              # Auto-backup/maintenance
-├── transports/                    # HTTP transport layer
-│   └── http.ts                   # Streamable HTTP + Legacy SSE + security
-├── types/                         # TypeScript definitions (modularized)
-│   ├── index.ts                  # Barrel re-exports
-│   ├── entities.ts               # Core entity types
-│   ├── filtering.ts              # Tool filtering types
-│   ├── github.ts                 # GitHub integration types
-│   └── config.ts                 # Server configuration types
-├── utils/                         # Shared utilities
-│   ├── McpLogger.ts              # MCP logging utility
-│   ├── error-helpers.ts          # formatHandlerErrorResponse(), formatZodError()
-│   ├── logger.ts                 # General logger
-│   ├── progress-utils.ts         # Progress notifications
-│   └── security-utils.ts         # Input validation & sanitization
-└── vector/                        # ML/semantic search
-    └── VectorSearchManager.ts    # sqlite-vec + transformers
+│   │       ├── insights-tools.ts # 1 insights tool
+│   │       └── copilot-tools.ts  # 1 Copilot reviews tool
+│   ├── resources/                 # 22 MCP resources (modularized)
+│   │   ├── index.ts              # Barrel: getResources(), readResource()
+│   │   ├── shared.ts             # Types & helpers
+│   │   ├── core/                 # Core resources
+│   │   │   ├── index.ts         # 8 core resources
+│   │   │   ├── health.ts        # Health check resource
+│   │   │   ├── instructions.ts  # Server instructions resource
+│   │   │   ├── utilities.ts     # Shared resource utilities
+│   │   │   └── briefing/        # Briefing resource (modularized)
+│   │   │       ├── index.ts     # Briefing builder
+│   │   │       ├── context-section.ts   # Context section
+│   │   │       ├── github-section.ts    # GitHub section
+│   │   │       └── user-message.ts      # User rules/skills section
+│   │   ├── graph.ts              # 2 graph resources
+│   │   ├── github.ts             # 4 GitHub resources
+│   │   ├── team.ts               # 2 team resources
+│   │   └── templates.ts          # 7 template resources
+│   └── prompts/                   # 16 MCP prompts (modularized)
+│       ├── index.ts              # Barrel: getPrompts(), getPromptMessages()
+│       ├── workflow.ts           # 10 workflow prompts
+│       └── github.ts             # 6 GitHub prompts
+├── server/                         # Server infrastructure
+│   ├── mcp-server.ts              # MCP server setup
+│   ├── registration.ts            # Tool/resource/prompt registration
+│   └── scheduler.ts               # Auto-backup/maintenance (HTTP only)
+├── transports/                     # HTTP transport layer
+│   └── http/                      # Modularized HTTP transport
+│       ├── index.ts               # Barrel re-export
+│       ├── types.ts               # Config, constants, rate limiting types
+│       ├── security.ts            # CORS, security headers, rate limiting
+│       ├── handlers.ts            # Health, root info, auth middleware
+│       └── server/                # HTTP server implementations
+│           ├── index.ts           # HttpTransport class
+│           ├── stateful.ts        # Streamable HTTP (session mgmt)
+│           ├── stateless.ts       # Stateless HTTP (serverless)
+│           └── legacy-sse.ts      # SSE transport (MCP 2024-11-05)
+├── types/                          # TypeScript definitions (modularized)
+│   ├── index.ts                   # Barrel re-exports
+│   ├── entities.ts                # Core entity types
+│   ├── error-types.ts             # Typed error classes
+│   ├── errors.ts                  # Error utilities
+│   ├── filtering.ts               # Tool filtering types
+│   └── github.ts                  # GitHub integration types
+├── utils/                          # Shared utilities
+│   ├── mcp-logger.ts              # MCP logging utility
+│   ├── logger.ts                  # General logger
+│   ├── error-helpers.ts           # formatHandlerErrorResponse()
+│   ├── github-helpers.ts          # GitHub utility functions
+│   ├── progress-utils.ts          # Progress notifications
+│   ├── security-utils.ts          # Input validation & sanitization
+│   └── vector-index-helpers.ts    # Vector index rebuild helpers
+└── vector/                         # ML/semantic search
+    └── vector-search-manager.ts   # sqlite-vec + transformers
 ```
 
 ### Benefits
@@ -191,7 +263,7 @@ This creates a navigable project history that semantic search can traverse.
 
 ### 1. MCP Server Layer
 
-**File:** `src/server/McpServer.ts`
+**File:** `src/server/mcp-server.ts` + `src/server/registration.ts`
 
 **Responsibilities:**
 
@@ -261,7 +333,7 @@ export async function initializeManagers(): Promise<void> {
 
 ### 2. Database Layer
 
-**File:** `src/database/SqliteAdapter.ts`
+**File:** `src/database/sqlite-adapter/`
 
 **Class:** `SqliteAdapter`
 
@@ -341,7 +413,7 @@ export async function getProjectContext(): Promise<ProjectContext> {
 
 ### 3. Vector Search Layer
 
-**File:** `src/vector/VectorSearchManager.ts`
+**File:** `src/vector/vector-search-manager.ts`
 
 **Class:** `VectorSearchManager`
 
@@ -402,7 +474,7 @@ export class VectorSearchManager {
 
 ### 4. GitHub Integration Layer
 
-**File:** `src/github/GitHubIntegration.ts`
+**File:** `src/github/github-integration/`
 
 **Class:** `GitHubProjectsIntegration`
 
@@ -872,7 +944,7 @@ Volume Mount: ./data ──► /app/data
 
 **After (v3.0.0 TypeScript):**
 
-- Pure JavaScript stack - no native compilation
+- Native SQLite via better-sqlite3, zero WASM dependencies
 - better-sqlite3 (native SQLite), sqlite-vec (vector search), @huggingface/transformers (embeddings)
 - Cross-platform compatibility (Windows, macOS, Linux)
 - npm distribution with zero build-time dependencies

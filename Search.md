@@ -289,7 +289,7 @@ semantic_search({
 | **Precision**    | High      | High        | Variable    |
 | **Use Case**     | Keywords  | Time-based  | Concepts    |
 | **Highlighting** | Yes       | No          | No          |
-| **Dependencies** | None      | None        | Optional ML |
+| **Dependencies** | None      | None        | Built-in ML |
 | **Filters**      | Personal  | All filters | Personal    |
 
 ---

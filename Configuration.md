@@ -83,7 +83,16 @@ memory-journal-mcp [options]
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
 | `--cors-origin <origins>`    | `*`                   | CORS allowed origins (comma-separated, wildcard subdomains) |
+| `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
+| `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
+| `--sandbox-mode <mode>`      | `worker`              | Code Mode sandbox: `worker` (prod) or `vm` (dev)    |
+| `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses                  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
+| `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication                     |
+| `--oauth-issuer <url>`       | (none)                | OAuth issuer URL                                    |
+| `--oauth-audience <aud>`     | (none)                | Expected JWT audience claim                         |
+| `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification                |
+| `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds)   |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only)          |
@@ -236,7 +245,7 @@ memory-journal-mcp --transport http --port 3000 \
 **Jobs:**
 
 - **Backup** — Exports database to a timestamped file, then prunes old backups (keeping `--keep-backups` most recent)
-- **Vacuum** — Runs `PRAGMA optimize` and flushes the in-memory database to disk
+- **Vacuum** — Runs `PRAGMA optimize` and flushes WAL to disk
 - **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
 
 Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
@@ -364,11 +373,18 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
+- `GITHUB_REPO_PATH` - Path to the git repository for auto-detecting owner/repo (GitHub tools use this to resolve `owner` and `repo` automatically)
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
+- `INSTRUCTION_LEVEL` - Briefing depth: `essential`, `standard`, `full` (default: `standard`)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)
+- `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
+- `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
+- `OAUTH_AUDIENCE` - Expected JWT audience claim
+- `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing
 - `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = count only (default: `0`)

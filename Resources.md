@@ -5,7 +5,7 @@ Complete guide to all 22 MCP resources available in Memory Journal.
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
 > [!NOTE]
-> **Resource Annotations**: Resources support MCP 2025-11-25 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
+> **Resource Annotations**: Resources support MCP 2025-03-26 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
 
 ---
 

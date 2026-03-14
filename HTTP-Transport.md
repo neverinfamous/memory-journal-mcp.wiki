@@ -264,13 +264,17 @@ src/transports/http/
   types.ts      — Configuration, constants, rate limiting types
   security.ts   — CORS, security headers, rate limiting, client IP
   handlers.ts   — Health check, root info, auth middleware
-  server.ts     — HttpTransport class
+  server/       — HTTP server implementations
+    index.ts    — HttpTransport class
+    stateful.ts — Streamable HTTP (session management)
+    stateless.ts — Stateless HTTP (serverless)
+    legacy-sse.ts — SSE transport (MCP 2024-11-05)
   index.ts      — Barrel re-export
 ```
 
 **Key design decisions:**
 
-- **Extracted from McpServer.ts** — HTTP logic lives in its own module, keeping `McpServer.ts` focused on tool/resource/prompt registration
+- **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
 - **Dual-protocol** — Both `StreamableHTTPServerTransport` and `SSEServerTransport` share the same Express app
 - **Built-in rate limiting** — Zero-dependency sliding window with automatic cleanup
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
@@ -291,7 +295,7 @@ src/transports/http/
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
 | `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
-| `--oauth-clock-tolerance <seconds>`  | —                  | `30`        | Clock skew tolerance for JWT validation       |
+| `--oauth-clock-tolerance <seconds>`  | —                  | `60`        | Clock skew tolerance for JWT validation       |
 | `--backup-interval <minutes>`        | —                  | `0`         | Automated backup interval (0 = off)           |
 | `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
 | `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |

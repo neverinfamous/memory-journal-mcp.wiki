@@ -56,7 +56,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ source_id: 1, target_id: 2, relationship_type: "implements" })` |
 | `mj.export`        | `exportEntries`                                                                                | `mj.export.exportEntries({ format: "json" })`               |
 | `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
-| `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry` | `mj.github.getGithubIssues({ state: "open" })` |
+| `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
 | `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`                                               | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
@@ -81,6 +81,7 @@ Common operations have shorter aliases for convenience:
 mj.core.create("My note");    // mj.core.createEntry()
 mj.core.get(1);               // mj.core.getEntryById()
 mj.core.recent(5);            // mj.core.getRecentEntries()
+mj.core.getRecent(5);         // mj.core.getRecentEntries()
 mj.core.quick("Quick note");  // mj.core.createEntryMinimal()
 mj.core.tags();               // mj.core.listTags()
 
