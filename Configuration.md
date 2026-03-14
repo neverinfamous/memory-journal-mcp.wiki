@@ -82,7 +82,7 @@ memory-journal-mcp [options]
 | `--default-project <number>` | (none)                | Default GitHub Project number                       |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
-| `--cors-origin <origins>`    | `*`                   | CORS allowed origins (comma-separated, wildcard subdomains) |
+| `--cors-origin <origins>`    | `*`                   | CORS allowed origins (comma-separated, exact-match only) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
 | `--sandbox-mode <mode>`      | `worker`              | Code Mode sandbox: `worker` (prod) or `vm` (dev)    |

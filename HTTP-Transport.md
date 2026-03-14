@@ -133,7 +133,7 @@ Optionally, when `--enable-hsts` is set:
 
 ### CORS
 
-Configurable via CLI or environment variable. Supports comma-separated multiple origins and wildcard subdomains:
+Configurable via CLI or environment variable. Supports comma-separated multiple origins (exact-match only):
 
 ```bash
 # Single origin
@@ -141,9 +141,6 @@ memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
 
 # Multiple origins (comma-separated)
 memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https://app.example.com"
-
-# Wildcard subdomain
-memory-journal-mcp --transport http --cors-origin "*.example.com"
 
 # Environment variable
 MCP_CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
