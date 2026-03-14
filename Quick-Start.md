@@ -87,7 +87,7 @@ This provides:
 - GitHub status (if configured)
 - Quick access links to other resources
 
-**Token-efficient**: ~300 tokens vs ~1500 for full instructions.
+**Token-efficient**: ~300 tokens vs ~6.7K for full instructions.
 
 ### Step 5: Create Your First Entry (1 minute)
 

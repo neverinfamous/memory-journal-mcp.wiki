@@ -32,7 +32,7 @@ npm install -g memory-journal-mcp
 
 - **[Tools Reference](Tools)** - Complete guide to all 44 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
-- **[Prompts Guide](Prompts)** - 15 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
+- **[Prompts Guide](Prompts)** - 16 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
 - **[Resources Guide](Resources)** - 22 MCP resources (15 static + 7 template, including team resources, health, GitHub status, Insights, Milestones, Kanban & GitHub Actions)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - Full-text, date range, and semantic search
@@ -125,9 +125,9 @@ Memory Journal is a **project context management system** designed to solve the 
 
 **🔍 Triple Search System**
 
-1. **Full-text** - SQLite LIKE-based search with highlighting
+1. **Full-text** - SQLite FTS5 search with BM25 ranking and highlighting
 2. **Date range** - Time-based filtering with tags
-3. **Semantic** - @xenova/transformers vector similarity (included by default)
+3. **Semantic** - @huggingface/transformers vector similarity (included by default)
 
 ---
 

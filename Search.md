@@ -62,9 +62,9 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 
 ### How It Works
 
-**SQLite LIKE-Based Search:**
+**SQLite FTS5 Search:**
 
-- Content search via parameterized LIKE queries
+- Content search via FTS5 MATCH with BM25 relevance ranking
 - Special character escaping for safe queries
 - Stop word filtering
 - Rank-ordered results
@@ -73,12 +73,14 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 **How Multi-Keyword Matching Works:**
 
 - Query is split on whitespace into individual terms
-- Each term is matched independently via `LIKE '%term%'` (case-insensitive)
+- FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
+- Phrase matching with quotes and prefix matching with `*` are supported
 - Matched terms are highlighted in result snippets
+- Queries containing unsafe FTS5 characters fall back to LIKE matching
 
 > [!NOTE]
-> This is LIKE-based search, not FTS5. Boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and wildcards (`optim*`) are **not** supported. Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`) are **not** supported directly, but phrase search (`"exact phrase"`) and prefix matching (`optim*`) **are** supported. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -188,7 +190,7 @@ search_by_date_range({
 
 Find conceptually similar entries using ML embeddings.
 
-**Included by default in v3.0.0!** No additional installation required - uses @xenova/transformers in pure JavaScript.
+**Included by default in v3.0.0!** No additional installation required - uses @huggingface/transformers in pure JavaScript.
 
 **Basic Usage:**
 
@@ -229,9 +231,9 @@ Content: Researching lazy initialization patterns...
 
 **Vector Embeddings:**
 
-- Model: `all-MiniLM-L6-v2` (via @xenova/transformers)
+- Model: `all-MiniLM-L6-v2` (via @huggingface/transformers)
 - Dimensions: 384
-- Storage: SQLite BLOB + vectra index
+- Storage: SQLite BLOB + sqlite-vec index
 - Similarity: Cosine similarity
 
 **First Use:**
@@ -347,7 +349,7 @@ semantic_search({ query: "optimization techniques" });
 ## Search Limitations
 
 > [!NOTE]
-> Full-text search uses SQL `LIKE` pattern matching (case-insensitive substring match). Boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and wildcard syntax (`optim*`) are **not supported**.
+> Full-text search uses FTS5 with BM25 relevance ranking. Phrase search (`"exact phrase"`) and prefix matching (`optim*`) are supported. Boolean operators (`AND`/`OR`/`NOT`) are **not supported**. Queries with special FTS5 characters fall back to LIKE matching.
 
 **For advanced matching needs**, use `semantic_search` which finds conceptually related content using ML embeddings:
 
@@ -451,7 +453,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 ### Search Speed
 
-**Full-Text (LIKE-based):**
+**Full-Text (FTS5):**
 
 - Small DB (<1000 entries): <10ms
 - Medium DB (1000-10000): <50ms

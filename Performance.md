@@ -29,7 +29,7 @@ Memory Journal achieves:
 
 **Solution:**
 
-- Lazy initialization of ML model (`@xenova/transformers`)
+- Lazy initialization of ML model (`@huggingface/transformers`)
 - Model loads only on first semantic search
 - Startup: 2-3 seconds
 
@@ -83,17 +83,18 @@ private async ensureInitialized(): Promise<void> {
 Memory Journal uses optimal SQLite settings:
 
 ```sql
--- sql.js uses an in-memory WASM database
--- Disk-based PRAGMAs (journal_mode, synchronous, mmap_size) do not apply
+-- better-sqlite3 uses native file-based database with WAL mode
+PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
+PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 **Benefits:**
 
-- In-memory WASM: All data in memory for fast access
-- Database loaded from disk on startup, saved on changes
-- No I/O overhead for queries
+- WAL mode: Concurrent readers with single writer
+- Native file-based: Direct disk access for reliable persistence
+- Efficient I/O for queries
 
 ---
 
@@ -139,9 +140,10 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 **Optimization:**
 
-- LIKE-based queries with parameterized inputs
+- FTS5 queries with BM25 ranking
 - Query term escaping for safe search
 - Result limits (default 10)
+- Fallback to LIKE for queries with special characters
 
 ---
 
@@ -210,12 +212,12 @@ const result = db.exec(
 
 ## Search Performance
 
-### Full-Text Search (LIKE-based)
+### Full-Text Search (FTS5)
 
 **Fastest option:**
 
-- sql.js in-memory WASM
-- LIKE-based queries
+- better-sqlite3 native file-based database
+- FTS5 with BM25 ranking
 - No external dependencies
 
 **Best practices:**
@@ -268,14 +270,14 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| vectra search             | 10-50ms      |
+| sqlite-vec search          | 10-50ms      |
 | Fetch entries             | 10-50ms      |
 | **Total (subsequent)**    | **70-200ms** |
 
 **Optimization:**
 
 - Model cached after first load
-- vectra index in memory
+- sqlite-vec index in SQLite database
 - Batch entry fetching
 
 **Best practices:**
@@ -333,7 +335,7 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 - Server: 20-30 MB
 - SQLite cache: 64 MB
 - Model: 80-100 MB
-- vectra index: 1-10 MB (depends on entries)
+- sqlite-vec index: 1-10 MB (depends on entries)
 - **Total: ~200 MB**
 
 ---
@@ -393,7 +395,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full 42-tool set (~6,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full 44-tool set (~6,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Benefits:**
 
@@ -487,7 +489,7 @@ visualize_relationships({
 Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite to maintain these baseline guarantees:
 
 - **Database Reads**: Operations execute in fractions of a millisecond. `calculateImportance` is ~42x faster than retrieving 50 recent entries.
-- **Vector Search Engine**: Semantic searches via `vectra` perform significantly faster than parallel entry indexing (>131x faster locally).
+- **Vector Search Engine**: Semantic searches via `sqlite-vec` perform significantly faster than parallel entry indexing (>131x faster locally).
 - **Core MCP Routines**: Tool dispatch via `callTool` uses cached O(1) lookup. `create_entry` and `search_entries` execute at >730 ops/sec through the MCP layer.
 
 To run the benchmarking suite locally:
@@ -523,7 +525,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 42 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 44 `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |

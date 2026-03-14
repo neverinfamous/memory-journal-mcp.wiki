@@ -186,17 +186,18 @@ find ./backups -name "journal-*.db" -mtime +30 -delete
 The server automatically configures SQLite for optimal performance:
 
 ```sql
--- sql.js uses an in-memory WASM database
--- Disk-based PRAGMAs (journal_mode, synchronous, mmap_size) do not apply
+-- better-sqlite3 uses native file-based database with WAL mode
+PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
+PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
 
 These settings provide:
 
-- **In-memory WASM** - All data in memory for fast access
-- **Automatic persistence** - Database saved to disk on changes
-- **Performance** - Large caches and memory-mapped I/O
+- **WAL mode** - Concurrent readers with single writer
+- **Native file-based** - Direct disk access for reliable persistence
+- **Performance** - Large caches and efficient I/O
 
 ### Startup Performance
 
@@ -303,7 +304,7 @@ gh auth login
 
 **Included by default in v3.0.0!**
 
-Uses @xenova/transformers (pure JS) instead of Python ML stack.
+Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **Features:**
 

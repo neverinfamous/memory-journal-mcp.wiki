@@ -212,7 +212,7 @@ Code Mode replaces multiple sequential tool calls with a single execution:
 > For maximum savings, use `--tool-filter codemode` to run with Code Mode as your only tool. See the section below for configuration.
 
 > [!NOTE]
-> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. However, AntiGravity does not currently support MCP server instructions. For optimal Code Mode usage in AntiGravity, manually provide the contents of [`ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts) to the agent in your prompt or user rules.
+> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. However, AntiGravity does not currently support MCP server instructions. For optimal Code Mode usage in AntiGravity, manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) to the agent in your prompt or user rules.
 
 ---
 
@@ -257,7 +257,7 @@ If you prefer individual tool calls, exclude codemode:
 
 > **Important:** AntiGravity does not currently support automatic MCP server instructions.
 
-For optimal Code Mode usage in AntiGravity, manually provide the contents of [`src/constants/ServerInstructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/ServerInstructions.ts) to the agent in your prompt or user rules.
+For optimal Code Mode usage in AntiGravity, manually provide the contents of [`src/constants/server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) to the agent in your prompt or user rules.
 
 This ensures the AI understands the full `mj.{group}.{method}()` API, response structures, and tool-specific gotchas available in Code Mode.
 

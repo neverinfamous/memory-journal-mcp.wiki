@@ -12,10 +12,10 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 - **MCP Server** - stdio and HTTP/SSE transport for AI client integration
 - **TypeScript Modules** - Clean modular architecture with strict type safety
-- **SQLite Database** - Persistent storage with full-text search (via sql.js WASM)
+- **SQLite Database** - Persistent storage with FTS5 full-text search (via better-sqlite3)
 - **Knowledge Graph** - Entry relationships tracking decision evolution
 - **Git/GitHub Integration** - Automatic context capture from version control
-- **Semantic Search** - ML-powered similarity via vectra + @xenova/transformers
+- **Semantic Search** - ML-powered similarity via sqlite-vec + @huggingface/transformers
 
 **Architecture Highlight:**
 
@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │Resources│  │  Tools  │  │     Prompts      │   │    │
-│  │  │ (list,  │  │ (42     │  │    (15 workflow  │   │    │
+│  │  │ (list,  │  │ (44     │  │    (16 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -55,8 +55,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  ┌─────────▼───────────┐  ┌─────────────┐  ┌───────────┐  │
 │  │ Database Layer     │  │   GitHub    │  │  Vector   │  │
 │  │  • SqliteAdapter    │  │ Integration │  │  Search   │  │
-│  │  • sql.js          │  │  • API      │  │  Manager  │  │
-│  │  • LIKE search     │  │  • Cache    │  │  • vectra │  │
+│  │  • better-sqlite3  │  │  • API      │  │  Manager  │  │
+│  │  • FTS5 search     │  │  • Cache    │  │• sqlite-vec│  │
 │  └─────────┬───────────┘  └──────┬──────┘  └─────┬─────┘  │
 │            │                      │                │         │
 └────────────┼──────────────────────┼────────────────┼─────────┘
@@ -64,8 +64,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
              ▼                      ▼                ▼
     ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
     │SQLite Database  │   │ GitHub API   │  │  ML Models   │
-    │ • In-memory WASM │   │ • GraphQL v2 │  │• Transformers│
-    │ • LIKE search    │   │ • gh CLI     │  │• vectra      │
+    │ • Native file DB │   │ • GraphQL v2 │  │• Transformers│
+    │ • FTS5 search    │   │ • gh CLI     │  │• sqlite-vec  │
     │ • Relationships │   │ • Kanban     │  │(lazy loaded) │
     └─────────────────┘   └──────────────┘  └──────────────┘
 ```
@@ -83,18 +83,18 @@ src/ (TypeScript modules)
 ├── cli.ts                         # CLI entry point
 ├── index.ts                       # Module exports
 ├── constants/                     # Configuration & constants
-│   ├── ServerInstructions.ts     # AI agent instructions
+│   ├── server-instructions.ts    # AI agent instructions
 │   ├── icons.ts                  # MCP icon constants
 │   └── server-instructions.md   # Markdown source for instructions
 ├── database/                      # Storage layer
-│   ├── SqliteAdapter.ts          # SQLite (sql.js) operations
+│   ├── SqliteAdapter.ts          # SQLite (better-sqlite3) operations
 │   └── schema.ts                 # SQL DDL & CreateEntryInput
 ├── filtering/                     # Tool management
 │   └── ToolFilter.ts             # Tool group filtering
 ├── github/                        # GitHub API integration
 │   └── GitHubIntegration.ts      # REST + GraphQL + caching
 ├── handlers/                      # MCP protocol handlers
-│   ├── tools/                    # 42 MCP tools (modularized)
+│   ├── tools/                    # 44 MCP tools (modularized)
 │   │   ├── index.ts             # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts           # Shared Zod output schemas
 │   │   ├── core.ts              # 6 core tools
@@ -122,7 +122,7 @@ src/ (TypeScript modules)
 │   │   ├── github.ts            # 4 GitHub resources
 │   │   ├── team.ts              # 2 team resources
 │   │   └── templates.ts         # 6 template resources
-│   └── prompts/                  # 15 MCP prompts (modularized)
+│   └── prompts/                  # 16 MCP prompts (modularized)
 │       ├── index.ts             # Barrel: getPrompts(), getPromptMessages()
 │       ├── workflow.ts          # 9 workflow prompts
 │       └── github.ts            # 6 GitHub prompts
@@ -136,15 +136,15 @@ src/ (TypeScript modules)
 │   ├── entities.ts               # Core entity types
 │   ├── filtering.ts              # Tool filtering types
 │   ├── github.ts                 # GitHub integration types
-│   └── sql.js.d.ts               # sql.js type declarations
+│   └── config.ts                 # Server configuration types
 ├── utils/                         # Shared utilities
 │   ├── McpLogger.ts              # MCP logging utility
-│   ├── error-helpers.ts          # formatHandlerError(), formatZodError()
+│   ├── error-helpers.ts          # formatHandlerErrorResponse(), formatZodError()
 │   ├── logger.ts                 # General logger
 │   ├── progress-utils.ts         # Progress notifications
 │   └── security-utils.ts         # Input validation & sanitization
 └── vector/                        # ML/semantic search
-    └── VectorSearchManager.ts    # vectra + transformers
+    └── VectorSearchManager.ts    # sqlite-vec + transformers
 ```
 
 ### Benefits
@@ -158,7 +158,7 @@ src/ (TypeScript modules)
 
 ### Dynamic Server Instructions
 
-The server delivers **behavioral guidance** to AI agents during MCP initialization via `ServerInstructions.ts`. This enables **Dynamic Context Management** - AI agents automatically know:
+The server delivers **behavioral guidance** to AI agents during MCP initialization via `server-instructions.ts`. This enables **Dynamic Context Management** - AI agents automatically know:
 
 **When to Query Project Context:**
 
@@ -244,11 +244,11 @@ let githubManager: GitHubManager | null = null;
 export async function initializeManagers(): Promise<void> {
   const dbPath = getDbPath();
 
-  // Database manager (sql.js)
+  // Database manager (better-sqlite3)
   dbManager = new DatabaseManager(dbPath);
   await dbManager.initialize();
 
-  // Vector search manager (vectra + transformers)
+  // Vector search manager (sqlite-vec + transformers)
   vectorManager = new VectorSearchManager(dbPath);
   // Note: ML model loaded lazily on first search
 
@@ -267,7 +267,7 @@ export async function initializeManagers(): Promise<void> {
 
 **Responsibilities:**
 
-- Database initialization & schema setup (using sql.js)
+- Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
 - Schema migrations (v1.0 → v1.1 → v1.2 → v3.0)
 - Input validation via Zod schemas
@@ -284,30 +284,23 @@ export class SqliteAdapter {
     this.dbPath = dbPath;
   }
 
-  async initialize(): Promise<void> {
-    const SQL = await initSqlJs();
-    // Load existing or create new database
-    if (existsSync(this.dbPath)) {
-      const buffer = readFileSync(this.dbPath);
-      this.db = new SQL.Database(buffer);
-    } else {
-      this.db = new SQL.Database();
-    }
+  initialize(): void {
+    // better-sqlite3 opens file directly (native, not WASM)
+    this.db = new Database(this.dbPath);
+    // Enable WAL mode for concurrent readers
+    this.db.pragma('journal_mode = WAL');
+    this.db.pragma('foreign_keys = ON');
     this.runMigrations();
   }
 
   createEntry(params: CreateEntryParams): number {
     // Validated via Zod schema
     const stmt = this.db!.prepare(`INSERT INTO memory_journal ...`);
-    stmt.run([...]);
-    return this.db!.exec('SELECT last_insert_rowid()')[0].values[0][0] as number;
+    const result = stmt.run(...);
+    return Number(result.lastInsertRowid);
   }
 
-  save(): void {
-    // Persist to disk
-    const data = this.db!.export();
-    writeFileSync(this.dbPath, Buffer.from(data));
-  }
+  // No manual save() needed — better-sqlite3 writes to disk automatically
 }
 ```
 
@@ -340,7 +333,7 @@ export async function getProjectContext(): Promise<ProjectContext> {
 **Connection Management:**
 
 - Context manager for transactions
-- sql.js in-memory WASM database
+- better-sqlite3 native file-based database with WAL mode
 - Single connection per operation
 - Automatic rollback on error
 
@@ -355,18 +348,16 @@ export async function getProjectContext(): Promise<ProjectContext> {
 **Responsibilities:**
 
 - Lazy ML model loading
-- Generate embeddings via @xenova/transformers
-- vectra index management
+- Generate embeddings via @huggingface/transformers
+- sqlite-vec index management
 - Semantic similarity search
 
 **Lazy Loading Pattern:**
 
 ```typescript
-import { LocalIndex } from "vectra";
-import { pipeline, type FeatureExtractionPipeline } from "@xenova/transformers";
+import { pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
 
 export class VectorSearchManager {
-  private index: LocalIndex | null = null;
   private embedder: FeatureExtractionPipeline | null = null;
   private initialized = false;
 
@@ -379,11 +370,8 @@ export class VectorSearchManager {
       "Xenova/all-MiniLM-L6-v2",
     );
 
-    // Initialize vectra index
-    this.index = new LocalIndex(this.indexPath);
-    if (!(await this.index.isIndexCreated())) {
-      await this.index.createIndex();
-    }
+    // sqlite-vec extension loaded via better-sqlite3
+    this.db.loadExtension('vec0');
 
     this.initialized = true;
   }
@@ -391,7 +379,14 @@ export class VectorSearchManager {
   async semanticSearch(query: string, limit: number): Promise<SearchResult[]> {
     await this.ensureInitialized();
     const embedding = await this.generateEmbedding(query);
-    const results = await this.index!.queryItems(embedding, limit);
+    // sqlite-vec KNN query
+    const results = this.db.prepare(`
+      SELECT entry_id, distance
+      FROM vec_entries
+      WHERE embedding MATCH ?
+      ORDER BY distance
+      LIMIT ?
+    `).all(embedding, limit);
     return results;
   }
 }
@@ -523,7 +518,7 @@ Link Entry-Tags
 Generate Embedding (if enabled)
     │
     ▼
-Store in vectra + SQLite
+Store in sqlite-vec
     │
     ▼
 Commit Transaction
@@ -550,7 +545,7 @@ Check VectorSearchManager
 Generate Query Embedding
     │
     ▼
-vectra Similarity Search
+sqlite-vec Similarity Search
     │
     ▼
 Retrieve Top-K Entry IDs
@@ -664,18 +659,21 @@ CREATE TABLE embeddings (
 
 ### Full-Text Search
 
-**Full-text search (LIKE-based):**
+**Full-text search (FTS5):**
 
 > [!NOTE]
-> The TypeScript codebase uses parameterized `LIKE` queries for full-text search. The FTS5 virtual table and triggers shown below are **legacy artifacts from the Python era** and are automatically dropped by `migrateSchema()` on startup (sql.js WASM does not include the FTS5 module).
+> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`memory_journal_fts`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete.
 
 ```sql
--- Legacy schema (dropped by migrateSchema):
--- CREATE VIRTUAL TABLE memory_journal_fts USING fts5(...)
+-- FTS5 virtual table (managed by migrateSchema):
+CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
+  content, tokenize='porter unicode61'
+);
 -- Triggers: memory_journal_ai, memory_journal_au, memory_journal_ad
 --
--- Current implementation uses LIKE queries:
--- SELECT ... FROM memory_journal WHERE content LIKE '%search_term%'
+-- Search uses FTS5 MATCH with BM25 ranking:
+-- SELECT ... FROM memory_journal_fts WHERE memory_journal_fts MATCH ?
+-- With fallback to LIKE for queries containing unsafe FTS5 characters
 ```
 
 ---
@@ -685,9 +683,9 @@ CREATE TABLE embeddings (
 ### SQLite Configuration
 
 ```sql
--- sql.js uses an in-memory WASM database
--- PRAGMAs like journal_mode, synchronous, mmap_size do not apply
--- The database is loaded from disk on startup and saved on changes
+-- better-sqlite3 uses native file-based database
+PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
+PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
@@ -724,17 +722,17 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ## Concurrency Model
 
-### sql.js In-Memory Model
+### better-sqlite3 Native Model
 
-- sql.js operates as an in-memory WASM database
-- Database loaded from file on startup, saved on changes
+- better-sqlite3 operates as a native file-based database
+- WAL mode enables concurrent read access
 - Single-threaded within Node.js event loop
-- No WAL mode (WAL is a disk-based SQLite feature)
+- Synchronous API eliminates callback complexity
 
 ### Transaction Safety
 
 ```typescript
-// sql.js uses synchronous operations within the same database instance
+// better-sqlite3 uses synchronous operations within the same database instance
 const db = this.db!;
 db.run("BEGIN TRANSACTION");
 try {
@@ -756,18 +754,18 @@ try {
 
 ### Deterministic Structured Responses
 
-Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerError()` to guarantee a deterministic response shape. Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
+Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerErrorResponse()` to guarantee a deterministic response shape. Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
 
 ```typescript
-import { formatHandlerError } from "../utils/error-helpers.js";
+import { formatHandlerErrorResponse } from "../utils/error-helpers.js";
 
 export async function handleCreateEntry(args: Record<string, unknown>) {
   try {
     // ... business logic ...
     return { success: true, entryId: id /* ... */ };
   } catch (error) {
-    return formatHandlerError(error, "create_entry");
-    // → { success: false, error: "create_entry failed: <message>" }
+    return formatHandlerErrorResponse(error, "create_entry");
+    // → { success: false, error: "create_entry failed: <message>", code: "...", category: "...", suggestion: "...", recoverable: true/false }
   }
 }
 ```
@@ -820,7 +818,7 @@ db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
 
 ### Output Schema Compatibility
 
-Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerError()` error shape always passes output validation:
+Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerErrorResponse()` error shape always passes output validation:
 
 ```typescript
 const backupOutputSchema = z.object({
@@ -875,7 +873,7 @@ Volume Mount: ./data ──► /app/data
 **After (v3.0.0 TypeScript):**
 
 - Pure JavaScript stack - no native compilation
-- sql.js (SQLite in JS), vectra (vector search), @xenova/transformers (embeddings)
+- better-sqlite3 (native SQLite), sqlite-vec (vector search), @huggingface/transformers (embeddings)
 - Cross-platform compatibility (Windows, macOS, Linux)
 - npm distribution with zero build-time dependencies
 

@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 15 interactive workflow prompts available in Memory Journal.
+Complete guide to all 16 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -427,7 +427,7 @@ Track progress on goals and milestones from journal entries.
   Full feature set with Git integration
 
 - ✅ Sep 15: Semantic search implementation (technical_breakthrough)
-  vectra vector similarity search
+  sqlite-vec vector similarity search
 
 **Overall Progress:**
 - Technical Breakthroughs: 5

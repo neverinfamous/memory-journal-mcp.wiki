@@ -275,12 +275,14 @@ docker pull writenotenow/memory-journal-mcp:latest
 
 ## Database Security
 
-### sql.js In-Memory Model
+### better-sqlite3 Native Model
 
-sql.js operates as an in-memory WASM database. The database is loaded from a file on startup and saved back on changes.
+better-sqlite3 operates as a native file-based database with WAL mode for concurrent read access.
 
 ```sql
--- sql.js does not use disk-based PRAGMAs like WAL mode
+-- better-sqlite3 uses native file-based database
+PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
+PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 ```
@@ -289,7 +291,8 @@ PRAGMA busy_timeout = 30000;         -- 30s wait for locks
 
 - Data integrity via atomic transactions
 - Referential integrity via foreign keys
-- No filesystem I/O during queries (in-memory)
+- WAL mode for concurrent read access
+- Native file-based persistence
 
 ### Foreign Key Constraints
 
@@ -523,17 +526,17 @@ db.run("SELECT * FROM memory_journal WHERE id = ?", [entryId]);
 
 **3. Deterministic error handling:**
 
-Every tool handler uses `formatHandlerError()` to guarantee structured responses:
+Every tool handler uses `formatHandlerErrorResponse()` to guarantee structured responses:
 
 ```typescript
-import { formatHandlerError } from "../utils/error-helpers.js";
+import { formatHandlerErrorResponse } from "../utils/error-helpers.js";
 
 try {
   // Operation
   return { success: true /* ... */ };
 } catch (error) {
-  return formatHandlerError(error, "tool_name");
-  // → { success: false, error: "tool_name failed: <message>" }
+  return formatHandlerErrorResponse(error, "tool_name");
+  // → { success: false, error: "tool_name failed: <message>", code: "...", category: "...", suggestion: "...", recoverable: true/false }
 }
 ```
 
@@ -591,7 +594,7 @@ Agents always receive `{ success, error }` — no raw exceptions, no silent fail
 - ✅ Minimal base image (Alpine)
 - ✅ Local-only data storage
 - ✅ Transaction safety (ACID)
-- ✅ Error handling (deterministic `{success, error}` on every tool via `formatHandlerError`)
+- ✅ Error handling (deterministic `{success, error, code, category, suggestion, recoverable}` on every tool via `formatHandlerErrorResponse`)
 - ✅ Soft delete option
 
 ---

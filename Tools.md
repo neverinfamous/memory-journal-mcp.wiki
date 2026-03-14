@@ -1,6 +1,6 @@
 # Tools Reference
 
-Complete guide to all 43 MCP tools available in Memory Journal.
+Complete guide to all 44 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
@@ -271,7 +271,7 @@ The response includes a computed `importance` score (0.0-1.0):
 
 ### `search_entries`
 
-Full-text search with LIKE-based matching and result highlighting.
+Full-text search with FTS5 ranking and result highlighting.
 
 **Parameters:**
 
@@ -332,10 +332,12 @@ Snippet: Researching **lazy** initialization patterns for **performance** **opti
 
 **Features:**
 
-- SQLite LIKE-based full-text search
+- SQLite FTS5 full-text search with BM25 ranking
 - Automatic query term highlighting
 - Rank-ordered results
 - Stop word filtering
+- Phrase queries and prefix matching (via FTS5)
+- Fallback to LIKE for queries with special characters
 
 ---
 
@@ -413,7 +415,7 @@ Type: research | Personal: False | 2025-10-03 14:20:15
 Content: Researching lazy initialization patterns...
 ```
 
-**Note:** Semantic search is included by default in v3.0.0 using @xenova/transformers.
+**Note:** Semantic search is included by default in v3.0.0 using @huggingface/transformers.
 
 **Model:** `all-MiniLM-L6-v2` (384-dimensional embeddings)
 

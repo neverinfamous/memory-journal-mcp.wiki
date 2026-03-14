@@ -438,7 +438,7 @@ This shouldn't happen in v3.0.0! ML models are lazy-loaded. If it does:
 
 ### Semantic Search Not Working
 
-In v3.0.0, semantic search is included by default using @xenova/transformers. If issues occur:
+In v3.0.0, semantic search is included by default using @huggingface/transformers. If issues occur:
 
 - Check server logs for "Vector search capabilities available"
 - First search may be slower (model loading)

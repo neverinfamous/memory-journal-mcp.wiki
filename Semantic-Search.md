@@ -27,7 +27,7 @@ The system uses machine learning embeddings to understand concepts in your entri
 
 ### v3.0.0 - Included by Default!
 
-**No installation needed!** Semantic search is included by default in v3.0.0 using @xenova/transformers (pure JavaScript).
+**No installation needed!** Semantic search is included by default in v3.0.0 using @huggingface/transformers (pure JavaScript).
 
 ```bash
 npm install -g memory-journal-mcp
@@ -96,7 +96,7 @@ semantic_search({
 
 ### Vector Embeddings
 
-**Model:** `all-MiniLM-L6-v2` (@xenova/transformers)
+**Model:** `all-MiniLM-L6-v2` (via @huggingface/transformers)
 
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
@@ -106,9 +106,9 @@ semantic_search({
 **Process:**
 
 1. Entry content → Embedding (384D vector)
-2. Store in SQLite (BLOB) + vectra index
+2. Store in SQLite (BLOB) + sqlite-vec index
 3. Query → Query embedding
-4. vectra finds nearest neighbors
+4. sqlite-vec finds nearest neighbors
 5. Fetch and rank results
 
 ---
@@ -142,7 +142,7 @@ semantic_search({ query: "..." })
 
 - Load ML model: ~5 seconds
 - Generate query embedding: ~100ms
-- Search vectra index: ~50ms
+- Search sqlite-vec index: ~50ms
 - Fetch results: ~50ms
 - **Total: ~5 seconds** (first time only)
 
@@ -158,7 +158,7 @@ semantic_search({ query: "..." })
 
 - Model already loaded: 0ms
 - Generate query embedding: ~100ms
-- Search vectra index: ~50ms
+- Search sqlite-vec index: ~50ms
 - Fetch results: ~50ms
 - **Total: ~200ms**
 
@@ -359,20 +359,20 @@ CREATE TABLE embeddings (
 
 ---
 
-### vectra Index
+### sqlite-vec Index
 
-**vectra (Pure JavaScript Vector Search):**
+**sqlite-vec (SQLite-native Vector Search):**
 
-- In-memory index
-- Fast nearest neighbor search
+- SQLite-integrated vector index
+- Fast nearest neighbor search via KNN queries
 - Automatically updated when entries added
-- No native dependencies
+- No external dependencies (loaded as SQLite extension)
 
 **Index characteristics:**
 
-- Uses flat index for fast exact search
+- Uses vector index for fast approximate search
 - Efficient for typical journal sizes (<50,000 entries)
-- Persistent storage in JSON format
+- Persistent storage in SQLite BLOB columns
 
 ### Auto-Rebuild on Startup
 
@@ -580,11 +580,14 @@ async function semanticSearch(
   // Generate query embedding
   const queryEmbedding = await generateEmbedding(query);
 
-  // vectra nearest neighbor search
-  const results = await this.index.queryItems(queryEmbedding, limit);
+  // sqlite-vec nearest neighbor search
+  const results = this.db.prepare(`
+    SELECT entry_id, distance FROM vec_entries
+    WHERE embedding MATCH ? ORDER BY distance LIMIT ?
+  `).all(queryEmbedding, limit);
 
-  // Filter by threshold (vectra returns score 0-1)
-  return results.filter((r) => r.score >= threshold);
+  // Filter by threshold (sqlite-vec returns distance, lower = closer)
+  return results.filter((r) => r.distance <= (1 - threshold));
 }
 ```
 

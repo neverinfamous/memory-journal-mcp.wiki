@@ -8,10 +8,10 @@ Complete reference for Memory Journal's SQLite database schema - the persistent 
 
 ## Overview
 
-Memory Journal uses SQLite via sql.js (in-memory WASM):
+Memory Journal uses SQLite via better-sqlite3 (native):
 
-- In-memory database loaded from file on startup
-- LIKE-based full-text search
+- Native file-based database with WAL mode
+- FTS5 full-text search with BM25 ranking
 - Foreign key constraints
 - Comprehensive indexes
 - Automatic schema migrations
@@ -276,29 +276,36 @@ CREATE TABLE embeddings (
 
 ## Full-Text Search
 
-### LIKE-Based Search
+### FTS5 Full-Text Search
 
-The TypeScript codebase uses parameterized `LIKE` queries for full-text search. This approach works universally with sql.js WASM.
+The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching.
 
 > [!NOTE]
-> The Python-era codebase used an FTS5 virtual table (`memory_journal_fts`) with INSERT/UPDATE/DELETE triggers for index synchronization. These are **legacy artifacts** — `migrateSchema()` automatically drops any leftover FTS5 triggers on startup because sql.js WASM does not include the FTS5 module.
+> An FTS5 virtual table (`memory_journal_fts`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching.
 
 **Current implementation:**
 
 ```sql
--- Full-text search uses LIKE queries with special character escaping
-SELECT * FROM memory_journal
-WHERE content LIKE '%search_term%' AND deleted_at IS NULL
-ORDER BY timestamp DESC
+-- FTS5 virtual table (managed by migrateSchema):
+CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
+  content, tokenize='porter unicode61'
+);
+-- Triggers: memory_journal_ai, memory_journal_au, memory_journal_ad
+
+-- Full-text search uses FTS5 MATCH with BM25 ranking:
+SELECT mj.* FROM memory_journal mj
+JOIN memory_journal_fts fts ON mj.rowid = fts.rowid
+WHERE memory_journal_fts MATCH ? AND mj.deleted_at IS NULL
+ORDER BY bm25(memory_journal_fts)
 LIMIT ?;
 ```
 
 **Features:**
 
-- Case-insensitive matching
-- Special character escaping for safe queries
-- Result highlighting via post-processing
-- Compatible with all sql.js builds
+- BM25 relevance ranking
+- Phrase search and prefix matching
+- Porter stemming via unicode61 tokenizer
+- Automatic fallback to LIKE for unsafe queries
 
 ---
 
@@ -507,7 +514,7 @@ cleanup_backups({ keep_count: 5 });
 ```
 
 > [!NOTE]
-> sql.js operates in-memory, so raw SQLite commands like `VACUUM INTO` are not available. The MCP backup tools handle serialization to/from disk.
+> better-sqlite3 uses a native file-based database with WAL mode. Use the MCP backup tools for managed backup and restore operations.
 
 ---
 
