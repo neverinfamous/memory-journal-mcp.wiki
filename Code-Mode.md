@@ -1,6 +1,6 @@
 # Code Mode
 
-**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 44 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 56 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
@@ -58,7 +58,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`                                               | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamMergeTags`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamBackup`, `teamListBackups` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 ### Naming Convention
 
@@ -112,6 +112,18 @@ mj.backup.list();             // mj.backup.listBackups()
 // Team
 mj.team.create("Update");     // mj.team.teamCreateEntry()
 mj.team.find("release");      // mj.team.teamSearch()
+mj.team.get(1);               // mj.team.teamGetEntryById()
+mj.team.tags();               // mj.team.teamListTags()
+mj.team.byDate("2026-01-01", "2026-03-31"); // mj.team.teamSearchByDateRange()
+mj.team.update(1, "new content"); // mj.team.teamUpdateEntry()
+mj.team.remove(1);            // mj.team.teamDeleteEntry()
+mj.team.merge("old", "new");  // mj.team.teamMergeTags()
+mj.team.stats();              // mj.team.teamGetStatistics()
+mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
+mj.team.graph(1);             // mj.team.teamVisualizeRelationships()
+mj.team.export("json");       // mj.team.teamExportEntries()
+mj.team.save();               // mj.team.teamBackup()
+mj.team.backups();            // mj.team.teamListBackups()
 ```
 
 ### Positional Arguments
@@ -225,7 +237,7 @@ Code Mode (`codemode` group) is **automatically included in all tool filtering p
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to all 44 tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool that provides access to all 56 tools' worth of capability through the `mj.*` API:
 
 ```json
 {

@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 3 tools specifically for team operations (`team_create_entry`, `team_get_recent`, `team_search`)
+- **Dedicated tools** — 15 tools across 7 sub-categories for team operations
 - **Team resources** — 2 read-only resources for browsing team data
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -52,11 +52,13 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 3 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 15 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (3)
+## 🛠️ Tools (15)
 
-### team_create_entry
+### Core (4)
+
+#### team_create_entry
 
 Create an entry in the team database with author attribution.
 
@@ -110,7 +112,7 @@ team_create_entry({
 }
 ```
 
-### team_get_recent
+#### team_get_recent
 
 Retrieve recent entries from the team database.
 
@@ -144,7 +146,45 @@ team_get_recent({ limit: 5 });
 }
 ```
 
-### team_search
+#### team_get_entry_by_id
+
+Retrieve a specific team entry with relationships and importance scoring.
+
+**Parameters:**
+
+| Parameter                | Type    | Required | Description                                  |
+| ------------------------ | ------- | -------- | -------------------------------------------- |
+| `entry_id`               | number  | ✅       | ID of the team entry                         |
+| `include_relationships`  | boolean | ❌       | Include linked entries (default: `true`)     |
+
+**Example:**
+
+```javascript
+team_get_entry_by_id({ entry_id: 15 });
+```
+
+#### team_list_tags
+
+List all tags used in the team database with usage counts.
+
+**Parameters:** None
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "tags": [
+    { "name": "architecture", "count": 12 },
+    { "name": "decisions", "count": 8 }
+  ],
+  "count": 2
+}
+```
+
+### Search (2)
+
+#### team_search
 
 Search team entries by text, tags, or both.
 
@@ -170,6 +210,214 @@ team_search({ tags: ["architecture", "security"] });
 // Combined
 team_search({ query: "JWT", tags: ["authentication"], limit: 5 });
 ```
+
+#### team_search_by_date_range
+
+Search team entries within a date range with optional filters.
+
+**Parameters:**
+
+| Parameter    | Type     | Required | Description                    |
+| ------------ | -------- | -------- | ------------------------------ |
+| `start_date` | string   | ✅       | Start date (YYYY-MM-DD)        |
+| `end_date`   | string   | ✅       | End date (YYYY-MM-DD)          |
+| `entry_type` | string   | ❌       | Filter by entry type           |
+| `tags`       | string[] | ❌       | Filter by tags                 |
+| `limit`      | number   | ❌       | Max results (default: 50)      |
+
+**Example:**
+
+```javascript
+team_search_by_date_range({
+  start_date: "2026-03-01",
+  end_date: "2026-03-31",
+  tags: ["architecture"],
+});
+```
+
+### Admin (3)
+
+#### team_update_entry
+
+Update an existing team entry.
+
+**Parameters:**
+
+| Parameter    | Type     | Required | Description                |
+| ------------ | -------- | -------- | -------------------------- |
+| `entry_id`   | number   | ✅       | ID of entry to update      |
+| `content`    | string   | ❌       | New content                |
+| `entry_type` | string   | ❌       | New entry type             |
+| `tags`       | string[] | ❌       | Replace tags (not additive)|
+
+**Example:**
+
+```javascript
+team_update_entry({
+  entry_id: 15,
+  content: "Updated: Using RabbitMQ with 5-retry policy",
+  tags: ["architecture", "decisions", "verified"],
+});
+```
+
+#### team_delete_entry
+
+Permanently delete a team entry.
+
+**Parameters:**
+
+| Parameter  | Type   | Required | Description           |
+| ---------- | ------ | -------- | --------------------- |
+| `entry_id` | number | ✅       | ID of entry to delete |
+
+#### team_merge_tags
+
+Merge a source tag into a target tag across all team entries.
+
+**Parameters:**
+
+| Parameter    | Type   | Required | Description                    |
+| ------------ | ------ | -------- | ------------------------------ |
+| `source_tag` | string | ✅       | Tag to merge from (deleted)    |
+| `target_tag` | string | ✅       | Tag to merge into (kept)       |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "message": "Merged tag 'arch' into 'architecture'",
+  "entriesUpdated": 5,
+  "sourceDeleted": true
+}
+```
+
+### Analytics (1)
+
+#### team_get_statistics
+
+Get team database statistics including entry counts, type breakdown, top tags, and author activity.
+
+**Parameters:**
+
+| Parameter  | Type   | Required | Description                                   |
+| ---------- | ------ | -------- | --------------------------------------------- |
+| `group_by` | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "totalEntries": 42,
+  "periodEntries": 12,
+  "entryTypes": { "project_decision": 15, "technical_achievement": 12 },
+  "topTags": [{ "name": "architecture", "count": 20 }],
+  "authors": [
+    { "author": "Alice", "count": 20 },
+    { "author": "Bob", "count": 15 }
+  ]
+}
+```
+
+### Relationships (2)
+
+#### team_link_entries
+
+Create a typed relationship between two team entries.
+
+**Parameters:**
+
+| Parameter           | Type   | Required | Description                                         |
+| ------------------- | ------ | -------- | --------------------------------------------------- |
+| `from_entry_id`     | number | ✅       | Source entry ID                                     |
+| `to_entry_id`       | number | ✅       | Target entry ID                                     |
+| `relationship_type` | string | ❌       | Type: `references`, `implements`, `clarifies`, etc. (default: `references`) |
+| `description`       | string | ❌       | Description of the relationship                     |
+
+#### team_visualize_relationships
+
+Generate a Mermaid diagram of team entry relationships.
+
+**Parameters:**
+
+| Parameter  | Type   | Required | Description                              |
+| ---------- | ------ | -------- | ---------------------------------------- |
+| `entry_id` | number | ❌       | Root entry for visualization             |
+| `tag`      | string | ❌       | Filter entries by tag                    |
+| `depth`    | number | ❌       | Traversal depth 1–5 (default: 2)         |
+
+### Export (1)
+
+#### team_export_entries
+
+Export team entries to JSON or Markdown.
+
+**Parameters:**
+
+| Parameter    | Type     | Required | Description                                  |
+| ------------ | -------- | -------- | -------------------------------------------- |
+| `format`     | string   | ❌       | `json` or `markdown` (default: `json`)       |
+| `start_date` | string   | ❌       | Start date (YYYY-MM-DD)                      |
+| `end_date`   | string   | ❌       | End date (YYYY-MM-DD)                        |
+| `entry_type` | string   | ❌       | Filter by entry type                         |
+| `tags`       | string[] | ❌       | Filter by tags                               |
+| `limit`      | number   | ❌       | Max entries (default: 100, max: 5000)        |
+
+**Example:**
+
+```javascript
+team_export_entries({
+  format: "markdown",
+  start_date: "2026-03-01",
+  end_date: "2026-03-31",
+  tags: ["architecture"],
+});
+```
+
+### Backup (2)
+
+#### team_backup
+
+Create a timestamped backup of the team database.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                  |
+| --------- | ------ | -------- | -------------------------------------------- |
+| `name`    | string | ❌       | Custom backup name (default: auto-timestamp) |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "filename": "team-backup-2026-03-20.db",
+  "path": "/data/backups/team-backup-2026-03-20.db",
+  "sizeBytes": 524288
+}
+```
+
+#### team_list_backups
+
+List all available team database backup files.
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "backups": [
+    {
+      "filename": "team-backup-2026-03-20.db",
+      "path": "/data/backups/team-backup-2026-03-20.db",
+      "sizeBytes": 524288,
+      "createdAt": "2026-03-20T10:30:00Z"
+    }
+  ],
+  "total": 1,
+  "backupsDirectory": "/data/backups"
+}
 
 ## 📡 Resources (2)
 

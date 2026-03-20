@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 44 MCP tools available in Memory Journal.
+Complete guide to all 56 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 44 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 56 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -1486,48 +1486,143 @@ get_copilot_reviews({ pr_number: 42 });
 
 ---
 
-## Team Collaboration Tools (Unreleased)
+## Team Collaboration Tools
 
-These tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+These 15 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
 
 See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
 
-### `team_create_entry`
+### Core
+
+#### `team_create_entry`
 
 Create an entry in the team database with author attribution.
 
-**Parameters:**
-
-- `content` (required, string): Entry content (1–50,000 chars)
-- `author` (optional, string): Override author (default: auto-detected from `TEAM_AUTHOR` env or `git config user.name`)
-- `entry_type` (optional, string): Entry type (default: `personal_reflection`)
-- `tags` (optional, array): Tags to attach
-- `significance_type` (optional, string): Significance marker
-- `issue_number` (optional, integer): Link to GitHub issue
-- `pr_number` (optional, integer): Link to GitHub PR
-- `project_number` (optional, integer): Link to GitHub Project
+**Parameters:** `content` (required), `author`, `entry_type`, `tags`, `significance_type`, `issue_number`, `pr_number`, `project_number`
 
 ---
 
-### `team_get_recent`
+#### `team_get_recent`
 
 Retrieve recent entries from the team database.
 
-**Parameters:**
-
-- `limit` (optional, integer): Max entries to return (default: 10)
+**Parameters:** `limit` (default: 10)
 
 ---
 
-### `team_search`
+#### `team_get_entry_by_id`
+
+Retrieve a specific team entry with relationships and importance scoring.
+
+**Parameters:** `entry_id` (required), `include_relationships` (default: true)
+
+---
+
+#### `team_list_tags`
+
+List all tags in the team database with usage counts.
+
+**Parameters:** None
+
+---
+
+### Search
+
+#### `team_search`
 
 Search team entries by text, tags, or both.
 
-**Parameters:**
+**Parameters:** `query`, `tags`, `limit` (default: 10)
 
-- `query` (optional, string): Full-text search query
-- `tags` (optional, array): Filter by tags
-- `limit` (optional, integer): Max results (default: 10)
+---
+
+#### `team_search_by_date_range`
+
+Search team entries within a date range.
+
+**Parameters:** `start_date` (required), `end_date` (required), `entry_type`, `tags`, `limit` (default: 50)
+
+---
+
+### Admin
+
+#### `team_update_entry`
+
+Update an existing team entry.
+
+**Parameters:** `entry_id` (required), `content`, `entry_type`, `tags`
+
+---
+
+#### `team_delete_entry`
+
+Permanently delete a team entry.
+
+**Parameters:** `entry_id` (required)
+
+---
+
+#### `team_merge_tags`
+
+Merge a source tag into a target tag across team entries.
+
+**Parameters:** `source_tag` (required), `target_tag` (required)
+
+---
+
+### Analytics
+
+#### `team_get_statistics`
+
+Get team database statistics including author breakdown.
+
+**Parameters:** `group_by` (`day`/`week`/`month`, default: `week`)
+
+---
+
+### Relationships
+
+#### `team_link_entries`
+
+Create a typed relationship between two team entries.
+
+**Parameters:** `from_entry_id` (required), `to_entry_id` (required), `relationship_type` (default: `references`), `description`
+
+---
+
+#### `team_visualize_relationships`
+
+Generate a Mermaid diagram of team entry relationships.
+
+**Parameters:** `entry_id`, `tag`, `depth` (1–5, default: 2)
+
+---
+
+### Export
+
+#### `team_export_entries`
+
+Export team entries to JSON or Markdown.
+
+**Parameters:** `format` (`json`/`markdown`), `start_date`, `end_date`, `entry_type`, `tags`, `limit` (default: 100)
+
+---
+
+### Backup
+
+#### `team_backup`
+
+Create a timestamped backup of the team database.
+
+**Parameters:** `name` (optional custom name)
+
+---
+
+#### `team_list_backups`
+
+List all available team database backup files.
+
+**Parameters:** None
 
 ---
 
@@ -1620,6 +1715,18 @@ create_entry_minimal({
 | `team_create_entry`              | Team entry creation      | Shared team entries with author   |
 | `team_get_recent`                | Recent team entries      | Browse team activity              |
 | `team_search`                    | Search team entries      | Find team decisions & work        |
+| `team_get_entry_by_id`           | Team entry detail        | View entry + relationships        |
+| `team_list_tags`                 | Team tag list            | Browse team tags                  |
+| `team_search_by_date_range`      | Team date search         | Sprint-scoped team queries        |
+| `team_update_entry`              | Update team entry        | Edit team content                 |
+| `team_delete_entry`              | Delete team entry        | Remove team entry                 |
+| `team_merge_tags`                | Merge team tags          | Consolidate team tags             |
+| `team_get_statistics`            | Team analytics           | Author breakdown & activity       |
+| `team_link_entries`              | Link team entries        | Build team knowledge graph        |
+| `team_visualize_relationships`   | Team relationship graph  | Mermaid diagrams for team         |
+| `team_export_entries`            | Export team data         | JSON/Markdown team export         |
+| `team_backup`                    | Backup team DB           | Team data protection              |
+| `team_list_backups`              | List team backups        | View team backup files            |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 
