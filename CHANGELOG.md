@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-20 (3)
+
+### Fixed
+
+- **Architecture**: Corrected prompt handler split — `workflow.ts` 10 → 13 prompts, `github.ts` 6 → 2 prompts, `index.ts` noted as containing `confirm-briefing` (1 prompt)
+- **Team-Collaboration**: Fixed sub-category count from 9 → 8
+- **Tool-Filtering**: Renamed misleading "Read-Only Mode" section to "No Admin Mode" (the `-admin` filter still allows creates); added tip pointing to actual `readonly` preset
+
+---
+
 ## 2026-03-20 (2)
 
 ### Changed

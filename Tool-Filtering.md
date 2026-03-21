@@ -197,15 +197,18 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 
 This reduces from 61 to 56 tools.
 
-### Read-Only Mode
+### No Admin Mode
 
-Prevent any modifications to existing entries:
+Prevent modifications to existing entries (update, delete, merge tags, vector index management):
 
 ```bash
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-Users can create new entries but cannot update or delete existing ones.
+Users can still create new entries and link entries but cannot update or delete existing ones.
+
+> [!TIP]
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~16 tools).
 
 ### Core Only (Minimal Footprint)
 

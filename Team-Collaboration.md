@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 20 tools across 9 sub-categories for team operations
+- **Dedicated tools** — 20 tools across 8 sub-categories for team operations
 - **Team resources** — 2 read-only resources for browsing team data
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 

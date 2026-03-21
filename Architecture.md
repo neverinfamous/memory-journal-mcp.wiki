@@ -192,9 +192,9 @@ src/ (TypeScript modules)
 │   │   ├── team.ts               # 2 team resources
 │   │   └── templates.ts          # 7 template resources
 │   └── prompts/                   # 16 MCP prompts (modularized)
-│       ├── index.ts              # Barrel: getPrompts(), getPromptMessages()
-│       ├── workflow.ts           # 10 workflow prompts
-│       └── github.ts             # 6 GitHub prompts
+│       ├── index.ts              # Barrel + confirm-briefing (1 prompt)
+│       ├── workflow.ts           # 13 workflow prompts
+│       └── github.ts             # 2 GitHub prompts
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
 │   ├── registration.ts            # Tool/resource/prompt registration
