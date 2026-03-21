@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-21 (3)
+
+### Fixed
+
+- **Home**: Fixed resource categorization count 20 → 19 static, 7 → 8 template (`memory://help/{group}` is a template resource)
+- **Quick-Start**: Fixed resource categorization count 20 → 19 static, 7 → 8 template
+- **Installation**: Fixed resource categorization count 20 → 19 static, 7 → 8 template; expanded incomplete resource enumerations from 15 → 19 static (added `rules`, `workflows`, `skills`, `help`) and 7 → 8 template (added `help/{group}`)
+
+---
+
 ## 2026-03-21 (2)
 
 ### Added
