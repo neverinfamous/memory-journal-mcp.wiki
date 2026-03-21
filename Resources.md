@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 25 MCP resources available in Memory Journal.
+Complete guide to all 27 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -326,6 +326,46 @@ Provides team database statistics including author breakdown.
 
 - Monitor team participation and activity patterns.
 - Track the distribution of work across team members.
+
+---
+
+## Help Resources
+
+Dynamic, pull-based references generated at runtime from live tool definitions — always in sync with the server's current configuration.
+
+### `memory://help`
+
+**Tool Group Index**
+
+Lists all registered tool groups with descriptions and tool counts.
+
+**Contains:**
+
+- `totalTools`: Total number of enabled tools
+- `groups[]`: Array of `{ group, description, toolCount }` objects
+
+**Usage:**
+
+- Discover server capabilities without reading `tools/list`.
+- Filtered by `--tool-filter` — only enabled groups appear.
+
+---
+
+### `memory://help/{group}`
+
+**Per-Group Tool Reference**
+
+Detailed reference for a specific tool group.
+
+**Contains:**
+
+- `group`: Group name
+- `tools[]`: Array of `{ name, description, parameters[], annotations }` objects
+
+**Usage:**
+
+- Deep-dive into a group's capabilities.
+- Example: `memory://help/github`
 
 ---
 

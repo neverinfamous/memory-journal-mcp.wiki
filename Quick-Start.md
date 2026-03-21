@@ -70,7 +70,7 @@ The server should show green/connected with:
 
 - 61 tools
 - 16 prompts
-- 22 resources (15 static + 7 template including session briefing, health, team resources, GitHub Actions, Milestones, Insights, and Kanban)
+- 27 resources (20 static + 7 template including session briefing, health, team resources, GitHub Actions, Milestones, Insights, Kanban, and help)
 
 ### Step 4: Initialize Session Context (NEW in v4.0.0)
 

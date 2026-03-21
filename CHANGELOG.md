@@ -6,6 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-21 (2)
+
+### Added
+
+- **Resources**: Added new "Help Resources" section documenting `memory://help` and `memory://help/{group}`; updated resource count from 25 → 27 (18 static → 20 static)
+- **Architecture**: Added `help.ts` and `resource-annotations.ts` to directory tree; updated resource count 22 → 27
+
+### Fixed
+
+- **Quick-Start**: Updated stale resource count from 22 → 27 (15 → 20 static)
+- **Installation**: Updated stale resource count from 22 → 27 (15 → 20 static) in 2 locations
+- **Home**: Updated Resources Guide link count from 25 → 27 (18 → 20 static), added "help" to feature list
+
+---
+
 ## 2026-03-21
 
 ### Added

@@ -174,7 +174,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 22 MCP resources (modularized)
+│   ├── resources/                 # 27 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -190,6 +190,7 @@ src/ (TypeScript modules)
 │   │   ├── graph.ts              # 2 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
 │   │   ├── team.ts               # 2 team resources
+│   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   └── templates.ts          # 7 template resources
 │   └── prompts/                   # 16 MCP prompts (modularized)
 │       ├── index.ts              # Barrel + confirm-briefing (1 prompt)
@@ -223,6 +224,7 @@ src/ (TypeScript modules)
 │   ├── error-helpers.ts           # formatHandlerErrorResponse()
 │   ├── github-helpers.ts          # GitHub utility functions
 │   ├── progress-utils.ts          # Progress notifications
+│   ├── resource-annotations.ts   # Resource annotation presets (HIGH/MEDIUM/LOW_PRIORITY, ASSISTANT_FOCUSED)
 │   ├── security-utils.ts          # Input validation & sanitization
 │   └── vector-index-helpers.ts    # Vector index rebuild helpers
 └── vector/                         # ML/semantic search
