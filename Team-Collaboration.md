@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 15 tools across 7 sub-categories for team operations
+- **Dedicated tools** — 20 tools across 9 sub-categories for team operations
 - **Team resources** — 2 read-only resources for browsing team data
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -52,9 +52,9 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 15 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 20 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (15)
+## 🛠️ Tools (20)
 
 ### Core (4)
 
@@ -292,7 +292,7 @@ Merge a source tag into a target tag across all team entries.
 }
 ```
 
-### Analytics (1)
+### Analytics (2)
 
 #### team_get_statistics
 
@@ -317,6 +317,142 @@ Get team database statistics including entry counts, type breakdown, top tags, a
     { "author": "Alice", "count": 20 },
     { "author": "Bob", "count": 15 }
   ]
+}
+```
+
+#### team_get_cross_project_insights
+
+Analyze patterns across GitHub Projects tracked in the team database.
+
+**Parameters:**
+
+| Parameter     | Type    | Required | Description                                               |
+| ------------- | ------- | -------- | --------------------------------------------------------- |
+| `start_date`  | string  | ❌       | Start date (YYYY-MM-DD)                                   |
+| `end_date`    | string  | ❌       | End date (YYYY-MM-DD)                                     |
+| `min_entries` | integer | ❌       | Minimum entries to include a project (default: 3)         |
+
+**Example:**
+
+```javascript
+team_get_cross_project_insights({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31",
+  min_entries: 1,
+});
+```
+
+**Response:**
+
+```json
+{
+  "project_count": 3,
+  "total_entries": 28,
+  "projects": [
+    {
+      "project_number": 2,
+      "entry_count": 15,
+      "entry_types": { "project_decision": 8, "technical_achievement": 7 },
+      "date_range": { "first": "2026-01-05", "last": "2026-03-18" }
+    }
+  ]
+}
+```
+
+### Vector Search (4)
+
+#### team_semantic_search
+
+Search team entries using ML-powered semantic similarity.
+
+**Parameters:**
+
+| Parameter              | Type    | Required | Description                                       |
+| ---------------------- | ------- | -------- | ------------------------------------------------- |
+| `query`                | string  | ✅       | Search query                                      |
+| `limit`                | integer | ❌       | Max results (default: 10)                         |
+| `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
+| `is_personal`          | boolean | ❌       | Filter by personal vs project                     |
+
+**Example:**
+
+```javascript
+team_semantic_search({
+  query: "authentication architecture decisions",
+  limit: 5,
+  similarity_threshold: 0.4,
+});
+```
+
+**Response:**
+
+```json
+{
+  "query": "authentication architecture decisions",
+  "entries": [
+    {
+      "id": 15,
+      "content": "Decision: Switched to event-driven architecture...",
+      "entry_type": "project_decision",
+      "timestamp": "2026-03-05T19:00:00.000Z",
+      "tags": ["architecture"],
+      "author": "Alice",
+      "similarity": 0.687
+    }
+  ],
+  "count": 1
+}
+```
+
+#### team_get_vector_index_stats
+
+Get statistics about the team vector index including entry counts and model information.
+
+**Parameters:** None
+
+**Response:**
+
+```json
+{
+  "available": true,
+  "itemCount": 42,
+  "modelName": "all-MiniLM-L6-v2",
+  "dimensions": 384,
+  "success": true
+}
+```
+
+#### team_rebuild_vector_index
+
+Rebuild the team's semantic search vector index from all entries.
+
+**Parameters:** None
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entriesIndexed": 42
+}
+```
+
+#### team_add_to_vector_index
+
+Add or re-index a specific team entry in the vector index.
+
+**Parameters:**
+
+| Parameter  | Type    | Required | Description                    |
+| ---------- | ------- | -------- | ------------------------------ |
+| `entry_id` | integer | ✅       | ID of team entry to index      |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entryId": 15
 }
 ```
 

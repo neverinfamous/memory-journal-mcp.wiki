@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 56 MCP tools available in Memory Journal.
+Complete guide to all 61 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 56 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 61 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -1488,7 +1488,7 @@ get_copilot_reviews({ pr_number: 42 });
 
 ## Team Collaboration Tools
 
-These 15 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+These 20 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
 
 See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
 
@@ -1626,6 +1626,111 @@ List all available team database backup files.
 
 ---
 
+### Vector Search
+
+#### `team_semantic_search`
+
+Search team entries using ML-powered semantic similarity.
+
+**Parameters:**
+
+- `query` (required, string): Search query
+- `limit` (optional, integer): Max results (default: 10)
+- `similarity_threshold` (optional, float): Min similarity 0.0–1.0 (default: 0.25)
+- `is_personal` (optional, boolean): Filter by personal vs project
+
+**Example:**
+
+```javascript
+team_semantic_search({
+  query: "authentication architecture decisions",
+  limit: 5,
+  similarity_threshold: 0.4,
+});
+```
+
+---
+
+#### `team_get_vector_index_stats`
+
+Get statistics about the team vector index including entry counts and model information.
+
+**Parameters:** None
+
+**Response:**
+
+```json
+{
+  "available": true,
+  "itemCount": 42,
+  "modelName": "all-MiniLM-L6-v2",
+  "dimensions": 384,
+  "success": true
+}
+```
+
+---
+
+#### `team_rebuild_vector_index`
+
+Rebuild the team's semantic search vector index from all entries.
+
+**Parameters:** None
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entriesIndexed": 42
+}
+```
+
+---
+
+#### `team_add_to_vector_index`
+
+Add or re-index a specific team entry in the vector index.
+
+**Parameters:**
+
+- `entry_id` (required, integer): ID of team entry to index
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entryId": 15
+}
+```
+
+---
+
+### Analytics
+
+#### `team_get_cross_project_insights`
+
+Analyze patterns across GitHub Projects tracked in the team database.
+
+**Parameters:**
+
+- `start_date` (optional, string): Start date (YYYY-MM-DD)
+- `end_date` (optional, string): End date (YYYY-MM-DD)
+- `min_entries` (optional, integer): Minimum entries to include a project (default: 3)
+
+**Example:**
+
+```javascript
+team_get_cross_project_insights({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31",
+  min_entries: 1,
+});
+```
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1727,6 +1832,11 @@ create_entry_minimal({
 | `team_export_entries`            | Export team data         | JSON/Markdown team export         |
 | `team_backup`                    | Backup team DB           | Team data protection              |
 | `team_list_backups`              | List team backups        | View team backup files            |
+| `team_semantic_search`           | Team semantic search     | ML-powered team entry similarity  |
+| `team_get_vector_index_stats`    | Team vector stats        | Vector index health & counts      |
+| `team_rebuild_vector_index`      | Rebuild team index       | Re-index all team entries         |
+| `team_add_to_vector_index`       | Add team to index        | Index individual team entry       |
+| `team_get_cross_project_insights`| Team project insights    | Cross-project analytics           |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 

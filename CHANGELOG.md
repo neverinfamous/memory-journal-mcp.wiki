@@ -6,6 +6,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-20 (2)
+
+### Changed
+
+- **Tool counts**: Updated all references from 56 → 61 tools across 9 pages (`Home`, `Quick-Start`, `Performance`, `Installation`, `Architecture`, `Code-Mode`, `Tool-Filtering`, `Team-Collaboration`, `Tools`)
+- **Team-Collaboration**: Expanded from 15 → 20 tools — added Vector Search (4) and Analytics (1 → 2) subsections with full parameter tables, examples, and response JSON
+- **Tools**: Added 5 new team tool docs (team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights) and 5 Quick Reference rows
+- **Tool-Filtering**: Updated team group row (15 → 20 tools), recalculated filter math (e.g., `-admin` = 56, `-github` = 45, `full` preset = 61)
+- **Code-Mode**: Expanded `mj.team` API row to 20 methods, added 5 new aliases (semanticSearch, vectorStats, rebuildIndex, addToIndex, insights)
+- **Architecture**: Updated directory tree — team tools 15 → 20, analytics 1 → 2, added `vector-tools.ts`
+
+---
+
 ## 2026-03-20
 
 ### Changed

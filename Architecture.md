@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │Resources│  │  Tools  │  │     Prompts      │   │    │
-│  │  │ (list,  │  │ (56     │  │    (16 workflow  │   │    │
+│  │  │ (list,  │  │ (61     │  │    (16 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -141,7 +141,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 56 MCP tools (modularized)
+│   ├── tools/                     # 61 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-response-fields.ts  # Output schema error fields
@@ -152,16 +152,17 @@ src/ (TypeScript modules)
 │   │   ├── export.ts             # 1 export tool
 │   │   ├── admin.ts              # 5 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 15 team tools
+│   │   ├── team/                 # 20 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
 │   │   │   ├── search-tools.ts   # 2 search tools (search, search_by_date_range)
 │   │   │   ├── admin-tools.ts    # 3 admin tools (update, delete, merge_tags)
-│   │   │   ├── analytics-tools.ts # 1 analytics tool (get_statistics)
+│   │   │   ├── analytics-tools.ts # 2 analytics tools (get_statistics, get_cross_project_insights)
 │   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
-│   │   │   └── backup-tools.ts   # 2 backup tools (backup, list_backups)
+│   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
+│   │   │   └── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 16 GitHub tools
@@ -990,7 +991,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 56 tools total
+  // ... 61 tools total
 ]);
 
 export async function handleToolCall(
