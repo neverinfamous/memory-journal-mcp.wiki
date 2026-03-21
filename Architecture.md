@@ -105,8 +105,8 @@ src/ (TypeScript modules)
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
-│   ├── server-instructions.ts     # AI agent instructions
-│   ├── server-instructions.md     # Markdown source for instructions
+│   ├── server-instructions.ts     # Behavioral guidance + GOTCHAS_CONTENT export + generateInstructions()
+│   ├── server-instructions.md     # Source markdown for behavioral instruction levels
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
@@ -174,7 +174,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 27 MCP resources (modularized)
+│   ├── resources/                 # 28 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -190,7 +190,7 @@ src/ (TypeScript modules)
 │   │   ├── graph.ts              # 2 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
 │   │   ├── team.ts               # 2 team resources
-│   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
+│   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
 │   │   └── templates.ts          # 7 template resources
 │   └── prompts/                   # 16 MCP prompts (modularized)
 │       ├── index.ts              # Barrel + confirm-briefing (1 prompt)

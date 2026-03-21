@@ -6,6 +6,21 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-21 (4)
+
+### Added
+
+- **Resources**: Added `memory://help/gotchas` section documenting field notes, edge cases, and critical usage patterns; updated resource count 27 → 28 (19 → 20 static)
+- **Architecture**: Updated `server-instructions.ts`/`.md` descriptions (behavioral guidance + `GOTCHAS_CONTENT`), `help.ts` description (2 → 3 help resources), resource count 27 → 28
+
+### Fixed
+
+- **Home**: Resource count 27 → 28 (19 → 20 static), added `gotchas` to feature list
+- **Quick-Start**: Resource count 27 → 28 (19 → 20 static)
+- **Installation**: Resource count 27 → 28 (19 → 20 static) in 3 locations; added `memory://help/gotchas` to static resource enumeration
+
+---
+
 ## 2026-03-21 (3)
 
 ### Fixed

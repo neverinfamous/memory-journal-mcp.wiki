@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 27 MCP resources available in Memory Journal.
+Complete guide to all 28 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -366,6 +366,31 @@ Detailed reference for a specific tool group.
 
 - Deep-dive into a group's capabilities.
 - Example: `memory://help/github`
+
+---
+
+### `memory://help/gotchas`
+
+**Field Notes & Gotchas**
+
+Critical usage patterns, edge cases, and gotchas that agents should know when working with the server. Content is served from the `GOTCHAS_CONTENT` export in `server-instructions.ts`.
+
+**Contains:**
+
+- Critical patterns (`autoContext`, `memory://tags` vs `list_tags`, tag naming, `prStatus`, `restore_backup`)
+- Semantic search thresholds and quality gates
+- FTS5 query syntax (phrase, prefix, boolean, stemmer behavior)
+- Relationship types and causal analysis
+- Enhanced analytics fields (`decisionDensity`, `activityTrend`, `causalMetrics`)
+- Importance scoring breakdown (significance 30%, relationships 35%, causal 20%, recency 15%)
+- GitHub metadata in entries (10 fields)
+- Team cross-database search and vector search behavior
+- Team tools behavior without `TEAM_DB_PATH`
+
+**Usage:**
+
+- Pull-based reference — agents read when they encounter edge cases.
+- Keeps instruction text lean while making gotchas available on demand.
 
 ---
 
