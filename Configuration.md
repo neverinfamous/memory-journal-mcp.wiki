@@ -100,6 +100,7 @@ memory-journal-mcp [options]
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed)        |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness          |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness         |
+| `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource   |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
@@ -392,6 +393,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_PR_STATUS` - Set to `true` to show PR status breakdown (open/merged/closed) in briefing
 - `RULES_FILE_PATH` - Path to user rules file for agent awareness in briefing (CLI: `--rules-file`)
 - `SKILLS_DIR_PATH` - Path to skills directory for agent awareness in briefing (CLI: `--skills-dir`)
+- `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing

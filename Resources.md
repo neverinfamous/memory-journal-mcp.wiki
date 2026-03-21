@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 22 MCP resources available in Memory Journal.
+Complete guide to all 25 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -37,7 +37,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Configurable via env vars / CLI flags:**
 
-`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown). See [Configuration](Configuration).
+`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
 
 ---
 
@@ -120,6 +120,67 @@ Comprehensive metrics about the journal.
 - Breakdown by entry type
 - Breakdown by tag
 - Activity by week/month
+
+---
+
+## Agent Awareness Resources
+
+These resources surface configuration-provided context for AI agents. They return `{ configured: false }` when the corresponding env var is not set.
+
+### `memory://rules`
+
+**User Rules File**
+
+Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rules-file`) as `text/markdown`.
+
+**Use for:**
+
+- AI agents checking active coding standards and project rules.
+- Verifying which rules file is in effect for the current session.
+
+**When not configured:** Returns `{ configured: false, message: "..." }`.
+
+---
+
+### `memory://workflows`
+
+**Agent Workflows Summary**
+
+Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (CLI: `--workflow-summary`). Designed to surface available slash-command workflows (e.g., `/bump-deploy`, `/security-audit`) to AI agents as a quick reference.
+
+**Contains:**
+
+- `configured`: `true` when the env var is set
+- `summary`: Free-text workflow summary string
+
+**Example config:**
+
+```
+MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /security-audit: security scan
+```
+
+**When not configured:** Returns `{ configured: false, message: "..." }`.
+
+---
+
+### `memory://skills`
+
+**Agent Skills Index**
+
+Scans the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files and returns a structured index of available agent skills.
+
+**Contains:**
+
+- `configured`: `true` when the directory is found
+- `skillCount`: Number of skills discovered
+- `skills[]`: Array of `{ name, path, excerpt }` objects
+
+**Use for:**
+
+- AI agents discovering what skills are available for the current project.
+- Showing agents which specialised skill sets to load.
+
+**When not configured:** Returns `{ configured: false, message: "..." }`.
 
 ---
 

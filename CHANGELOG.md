@@ -6,6 +6,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-21
+
+### Added
+
+- **Resources**: Added new "Agent Awareness Resources" section documenting `memory://rules`, `memory://workflows`, and `memory://skills`; updated resource count from 22 → 25 (15 static → 18 static)
+- **Configuration**: Added `--workflow-summary` CLI flag row to options table; added `MEMORY_JOURNAL_WORKFLOW_SUMMARY` to environment variables list
+- **Home**: Updated Resources Guide link count from 22 → 25 (18 static + 7 template)
+
+---
+
 ## 2026-03-20 (3)
 
 ### Fixed
