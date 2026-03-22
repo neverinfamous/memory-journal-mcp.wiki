@@ -105,8 +105,8 @@ src/ (TypeScript modules)
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
-│   ├── server-instructions.ts     # Behavioral guidance + GOTCHAS_CONTENT export + generateInstructions()
-│   ├── server-instructions.md     # Source markdown for behavioral instruction levels
+│   ├── server-instructions.ts     # Filter-aware composable segments + GOTCHAS_CONTENT + generateInstructions(enabledTools, prompts, entry, level, enabledGroups?)
+│   ├── server-instructions.md     # Source markdown (6 sections: CORE, COPILOT, CODE_MODE, GITHUB, HELP_POINTERS, SERVER_ACCESS)
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
@@ -128,7 +128,7 @@ src/ (TypeScript modules)
 │           ├── importance.ts      # Significance scoring
 │           └── shared.ts          # Shared query helpers
 ├── filtering/                      # Tool management
-│   └── tool-filter.ts             # Tool group filtering
+│   └── tool-filter.ts             # Tool group filtering + getEnabledGroups() for instruction section gating
 ├── github/                         # GitHub API integration
 │   └── github-integration/        # REST + GraphQL + caching
 │       ├── index.ts               # GitHubIntegration class

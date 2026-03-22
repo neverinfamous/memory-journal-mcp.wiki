@@ -6,6 +6,18 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-21 (5)
+
+### Added
+
+- **Architecture**: Updated `server-instructions.ts` description to reflect filter-aware composable segment architecture and `generateInstructions(enabledTools, prompts, entry, level, enabledGroups?)` signature; updated `.md` description to list 6 sections (`CORE`, `COPILOT`, `CODE_MODE`, `GITHUB`, `HELP_POINTERS`, `SERVER_ACCESS`); updated `tool-filter.ts` entry to mention `getEnabledGroups()` helper
+
+### Changed
+
+- **Architecture**: `generateInstructions()` now conditionally includes instruction sections based on enabled tool groups — Code Mode section only when `codemode` enabled; Copilot Review Patterns only when `github` enabled; GitHub Integration (standard+) only when `github` enabled; `semantic_search` Quick Access row only when `search` enabled. Reduces irrelevant instruction tokens for filtered configs.
+
+---
+
 ## 2026-03-21 (4)
 
 ### Added
