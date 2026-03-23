@@ -125,7 +125,7 @@ Comprehensive metrics about the journal.
 
 ## Agent Awareness Resources
 
-These resources surface configuration-provided context for AI agents. They return `{ configured: false }` when the corresponding env var is not set.
+These resources surface configuration-provided context for AI agents. They generally return `{ configured: false }` when the corresponding env var is not set (with the exception of `memory://skills` which can surface shipped skills without configuration).
 
 ### `memory://rules`
 
@@ -167,20 +167,22 @@ MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /securi
 
 **Agent Skills Index**
 
-Scans the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files and returns a structured index of available agent skills.
+Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH`) override shipped skills with the same name.
 
 **Contains:**
 
 - `configured`: `true` when the directory is found
-- `skillCount`: Number of skills discovered
-- `skills[]`: Array of `{ name, path, excerpt }` objects
+- `count`: Number of skills discovered
+- `skills[]`: Array of `{ name, path, excerpt, source }` objects (`source` is `'shipped'` or `'user'`)
+- `skillsDir`: Path to user skills directory (if configured)
+- `shippedSkillsDir`: Path to shipped skills directory (if found)
 
 **Use for:**
 
 - AI agents discovering what skills are available for the current project.
 - Showing agents which specialised skill sets to load.
 
-**When not configured:** Returns `{ configured: false, message: "..." }`.
+**When not configured:** Returns `{ configured: false, message: "..." }` only if neither shipped nor user skills are available.
 
 ---
 

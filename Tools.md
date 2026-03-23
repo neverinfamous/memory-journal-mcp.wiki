@@ -788,7 +788,7 @@ Restore your journal from a backup file.
 **Parameters:**
 
 - `filename` (required, string): Backup file to restore from
-- `confirm` (required, boolean): Must be `true` to confirm (safety check)
+- `confirm` (optional, boolean): Must be `true` to confirm (safety check); omitting returns a structured error
 
 **Safety Features:**
 
