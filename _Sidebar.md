@@ -12,6 +12,7 @@
 - [Code Mode](Code-Mode) 🌟
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
+- [Agent Skills](Skills)
 - [Data Export](Export)
 
 ### Knowledge Graph

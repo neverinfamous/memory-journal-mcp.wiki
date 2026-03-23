@@ -9,6 +9,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
+- **GitHub Commander** - Shipped workflow skills for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search** - ML-powered similarity included by default
 - **Deterministic Error Handling** - Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses — no raw exceptions
@@ -95,6 +96,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Repository insights** (stars, traffic, referrers)
 - Data export (JSON/Markdown)
 - **Team Collaboration** (20 tools — team CRUD, admin, analytics, vector, insights, relationships, export, backup)
+- **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
 
 **🎯 16 Workflow Prompts**
 
