@@ -334,12 +334,12 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 ### Docker Environment Variables
 
-**DEBUG mode:**
+**Log level:**
 
 ```json
 {
   "args": [
-    "-e", "DEBUG=true",
+    "-e", "LOG_LEVEL=debug",
     ...
   ]
 }
@@ -369,7 +369,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **All environment variables:**
 
-- `DEBUG` - Enable debug logging (default: false)
+- `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`). Also set via `--log-level` CLI flag.
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
@@ -646,7 +646,7 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
       "args": ["/path/to/memory-journal-mcp/dist/cli.js"],
       "cwd": "/path/to/memory-journal-mcp",
       "env": {
-        "DEBUG": "true",
+        "LOG_LEVEL": "debug",
         "DB_PATH": "/path/to/test.db",
         "GITHUB_TOKEN": "your_token_here",
         "DEFAULT_PROJECT_NUMBER": "1",
