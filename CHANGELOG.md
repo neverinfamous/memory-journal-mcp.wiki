@@ -11,6 +11,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ### Fixed
 
 - **Code-Mode**: Corrected `mj.relationships.linkEntries` parameter names from `source_id`/`target_id` to `from_entry_id`/`to_entry_id` — aligns with actual implementation
+- **Architecture**: Fixed `error-response-fields.ts` → `error-fields-mixin.ts` (stub re-export); fixed `mutation-tools.ts` description (backward-compat barrel) and added missing `issue-tools.ts`; corrected prompt counts (`workflow.ts` 10, `github.ts` 6)
 
 ---
 

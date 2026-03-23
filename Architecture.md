@@ -144,7 +144,7 @@ src/ (TypeScript modules)
 │   ├── tools/                     # 61 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
-│   │   ├── error-response-fields.ts  # Output schema error fields
+│   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
 │   │   ├── core.ts               # 6 core tools
 │   │   ├── search.ts             # 4 search tools
 │   │   ├── analytics.ts          # 2 analytics tools
@@ -169,7 +169,8 @@ src/ (TypeScript modules)
 │   │       ├── schemas.ts        # GitHub output schemas
 │   │       ├── helpers.ts        # resolveOwner, resolveOwnerRepo
 │   │       ├── read-tools.ts     # 5 read tools
-│   │       ├── mutation-tools.ts # 2 issue lifecycle tools
+│   │       ├── mutation-tools.ts # Backward-compat barrel (re-exports kanban + issue tools)
+│   │       ├── issue-tools.ts   # 2 issue lifecycle tools (create/close with entry)
 │   │       ├── kanban-tools.ts   # 2 Kanban tools
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
@@ -194,8 +195,8 @@ src/ (TypeScript modules)
 │   │   └── templates.ts          # 7 template resources
 │   └── prompts/                   # 16 MCP prompts (modularized)
 │       ├── index.ts              # Barrel + confirm-briefing (1 prompt)
-│       ├── workflow.ts           # 13 workflow prompts
-│       └── github.ts             # 2 GitHub prompts
+│       ├── workflow.ts           # 10 workflow prompts
+│       └── github.ts             # 6 GitHub prompts
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
 │   ├── registration.ts            # Tool/resource/prompt registration
