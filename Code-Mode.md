@@ -53,7 +53,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorStats`                       | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
-| `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ source_id: 1, target_id: 2, relationship_type: "implements" })` |
+| `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.export`        | `exportEntries`                                                                                | `mj.export.exportEntries({ format: "json" })`               |
 | `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
@@ -145,7 +145,7 @@ mj.search.searchByDateRange("2026-03-01", "2026-03-11");
 // → { start_date: "2026-03-01", end_date: "2026-03-11" }
 
 mj.relationships.linkEntries(1, 2, "implements");
-// → { source_id: 1, target_id: 2, relationship_type: "implements" }
+// → { from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" }
 ```
 
 ### Discovery

@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-03-23
+
+### Fixed
+
+- **Code-Mode**: Corrected `mj.relationships.linkEntries` parameter names from `source_id`/`target_id` to `from_entry_id`/`to_entry_id` — aligns with actual implementation
+
+---
+
 ## 2026-03-21 (5)
 
 ### Added
