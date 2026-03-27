@@ -8,6 +8,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+---
+
+## 2026-03-27
+
 ### Fixed
 
 - **Home**, **Installation**, **Quick-Start**, **Resources**: Updated stale resource metric counts (`29` → `33`) and template counts (`9` → `13`) representing explicit `{repo}` parameter variants. Updated global prompt counts from `16` → `17`.
