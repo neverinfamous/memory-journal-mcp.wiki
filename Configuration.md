@@ -399,6 +399,17 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing
 
+**Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`** and omit `GITHUB_REPO_PATH`.
+
+#### Dynamic Context Resolution & Auto-Detection
+
+When executing GitHub tools (issues, PRs, context, etc.), the server resolves repository context in this order:
+
+1. **Dynamic Project Routing**: If the agent passes a `repo` string that matches a key in your `PROJECT_REGISTRY`, the server dynamically mounts the physical directory mapped to that project. It executes git commands locally and automatically infers the `owner`.
+2. **Explicit Override**: If the agent provides both `owner` and `repo` explicitly, those values override auto-detection for API calls.
+3. **Single-Repo Fallback**: If no parameters are passed, the server attempts to auto-detect the owner and repo from the default IDE root or `GITHUB_REPO_PATH`.
+4. **Missing Context**: Without `GITHUB_REPO_PATH` or explicit parameters, the server blocks execution and returns `{requiresUserInput: true}` to prompt the agent.
+
 ---
 
 ## Security Configuration

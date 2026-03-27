@@ -11,6 +11,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 
 - **Configuration**: Added `PROJECT_REGISTRY` environment variable to support dynamic, multi-project workspace routing. Replaces single-project `GITHUB_REPO_PATH` tracking.
+- **Configuration**: Added "Dynamic Context Resolution & Auto-Detection" section detailing the multi-project routing fallback behavior
+- **Tools**: Documented that `get_github_context` now accepts `owner` and `repo` arguments, enabling dynamic physical directory mounting via `PROJECT_REGISTRY`
 
 ---
 

@@ -969,7 +969,12 @@ Get detailed information about a specific GitHub pull request.
 
 Get the current repository context including branch, commit, and a count of open issues and PRs.
 
-**Parameters:** None
+**Parameters:**
+
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+- `repo` (optional, string): Repository name - leave empty to auto-detect
+
+**Multi-Project Routing:** Passing `repo` (if it exists in your `PROJECT_REGISTRY`) will dynamically mount the corresponding local physical directory and execute `git` commands from that location.
 
 ---
 
