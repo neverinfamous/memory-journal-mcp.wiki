@@ -684,6 +684,19 @@ team_create_entry({
 });
 ```
 
+### Session Handoffs
+
+```javascript
+// Triggered seamlessly via the `/team-session-summary` prompt
+team_create_entry({
+  content:
+    "Session summary: Integrated payment gateway. Pending: Add tests for webhook retries. Next up: Verify Stripe dashboard events.",
+  entry_type: "retrospective",
+  tags: ["session-summary", "payments"],
+  significance_type: "milestone",
+});
+```
+
 ## 🔒 Security & Privacy
 
 ### Separation Model

@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 16 interactive workflow prompts available in Memory Journal.
+Complete guide to all 17 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -917,6 +917,33 @@ Create a session summary journal entry capturing what was accomplished, pending 
 
 ---
 
+### `team-session-summary`
+
+Create a retrospective team session summary entry securely isolated to the team database, capturing accomplishments and context for the team.
+
+**Arguments:** None
+
+**When to Use:**
+
+- When you're done with a collaborative coding session
+- To document shared progress and blocker resolution
+- When handing off context to another team member
+
+**Example Usage:**
+
+```
+/team-session-summary
+```
+
+**What It Does:**
+
+1. Fetches 5 most recent entries from the team database for context
+2. Returns a message guiding the agent to create a `retrospective` entry in the team database
+3. The entry captures shared accomplishments, pending items, and context for the team
+4. Requires `TEAM_DB_PATH` to be configured
+
+---
+
 ## Quick Reference
 
 | Prompt                      | Purpose                | Arguments            | Output                    |
@@ -937,6 +964,7 @@ Create a session summary journal entry capturing what was accomplished, pending 
 | `actions-failure-digest`    | CI/CD failure analysis | _(none)_             | Failure digest            |
 | `confirm-briefing`          | Session acknowledgment | _(none)_             | Formatted context summary |
 | `session-summary`           | Session summary entry  | _(none)_             | Retrospective entry       |
+| `team-session-summary`      | Team session summary   | _(none)_             | Retrospective team entry  |
 
 ---
 

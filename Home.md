@@ -99,7 +99,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Team Collaboration** (20 tools — team CRUD, admin, analytics, vector, insights, relationships, export, backup)
 - **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
 
-**🎯 16 Workflow Prompts**
+**🎯 17 Workflow Prompts**
 
 - Daily standups
 - Sprint retrospectives
@@ -112,6 +112,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - PR summary with journal activity
 - Code review preparation
 - PR retrospective analysis
+- Team session summary
 
 **🔗 Entry Relationships**
 
