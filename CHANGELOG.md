@@ -14,6 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **Configuration**: Added "Dynamic Context Resolution & Auto-Detection" section detailing the multi-project routing behavior
 - **Tools**: Documented that `get_github_context` now accepts `owner` and `repo` arguments, enabling dynamic physical directory mounting via `PROJECT_REGISTRY`
 - **Resources**: Created dynamic version of the session briefing resource (`memory://briefing/{repo}`) allowing agents to explicitly fetch repo context.
+- **Prompts**: Documented the new `team-session-summary` prompt in `Prompts.md`, updated prompt counts to 17 in `Home.md`, and added a "Session Handoffs" use case to `Team-Collaboration.md`.
 
 ---
 
