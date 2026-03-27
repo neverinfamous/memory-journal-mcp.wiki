@@ -221,7 +221,7 @@ Returns a Mermaid diagram visualizing the "narrative" of recent CI/CD activity.
 
 ## GitHub Resources
 
-### `memory://github/status`
+### `memory://github/status` / `memory://github/status/{repo}`
 
 **GitHub Status Overview**
 
@@ -238,7 +238,7 @@ A compact summary of the GitHub repository status.
 
 ---
 
-### `memory://github/insights`
+### `memory://github/insights` / `memory://github/insights/{repo}`
 
 **Repository Insights Summary**
 
@@ -464,7 +464,7 @@ These resources require parameters in the URI.
 
 ## Milestone Resources
 
-### `memory://github/milestones`
+### `memory://github/milestones` / `memory://github/milestones/{repo}`
 
 **Open Milestones**
 
@@ -486,7 +486,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 ---
 
-### `memory://milestones/{number}`
+### `memory://milestones/{number}` / `memory://milestones/{repo}/{number}`
 
 **Milestone Detail**
 

@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Home**, **Installation**, **Quick-Start**, **Resources**: Updated stale resource metric counts (`29` → `33`) and template counts (`9` → `13`) representing explicit `{repo}` parameter variants. Updated global prompt counts from `16` → `17`.
+- **Architecture**: Synchronized diagram and reference string prompt counts (`16` → `17`).
+
 ### Added
 
 - **Configuration**: Added `PROJECT_REGISTRY` environment variable to support dynamic, multi-project workspace routing. Replaces single-project `GITHUB_REPO_PATH` tracking.
