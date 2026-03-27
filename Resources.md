@@ -410,7 +410,7 @@ These resources require parameters in the URI.
 **Usage:**
 
 - Use when explicitly switching contexts in a multi-project setup via `PROJECT_REGISTRY`.
-- Bypasses the auto-detection and fallback routing logic, ensuring you get the exact CI and issue context for the requested project.
+- Bypasses any auto-detection routing logic, ensuring you get the exact CI and issue context for the requested project.
 
 ### `memory://projects/{number}/timeline`
 

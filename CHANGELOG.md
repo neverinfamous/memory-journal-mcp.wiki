@@ -11,10 +11,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 ### Added
 
 - **Configuration**: Added `PROJECT_REGISTRY` environment variable to support dynamic, multi-project workspace routing. Replaces single-project `GITHUB_REPO_PATH` tracking.
-- **Configuration**: Added "Dynamic Context Resolution & Auto-Detection" section detailing the multi-project routing fallback behavior
+- **Configuration**: Added "Dynamic Context Resolution & Auto-Detection" section detailing the multi-project routing behavior
 - **Tools**: Documented that `get_github_context` now accepts `owner` and `repo` arguments, enabling dynamic physical directory mounting via `PROJECT_REGISTRY`
 - **Resources**: Created dynamic version of the session briefing resource (`memory://briefing/{repo}`) allowing agents to explicitly fetch repo context.
-- **Resources**: Added automatic fallback to `defaultProjectNumber` (or the first registered workspace) for `memory://briefing` GitHub integrations when no global `cwd` is detected.
 
 ---
 
