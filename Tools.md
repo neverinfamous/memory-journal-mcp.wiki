@@ -988,7 +988,8 @@ View a GitHub Project v2 as a Kanban board with items grouped by Status columns.
 
 **Parameters:**
 
-- `project_number` (required, integer): GitHub Project number (from the project URL)
+- `project_number` (optional, integer): GitHub Project number — auto-resolved from `PROJECT_REGISTRY` if repo is registered, otherwise required.
+- `repo` (optional, string): Repository name — used to look up the project number from the registry.
 - `owner` (optional, string): Repository owner - leave empty to auto-detect from git
 
 **Example:**
@@ -1038,7 +1039,8 @@ Move a project item to a different Status column.
 
 **Parameters:**
 
-- `project_number` (required, integer): GitHub Project number
+- `project_number` (optional, integer): GitHub Project number — auto-resolved from `PROJECT_REGISTRY` if repo is registered, otherwise required.
+- `repo` (optional, string): Repository name — used to look up the project number from the registry.
 - `item_id` (required, string): Project item node ID (from `get_kanban_board`)
 - `target_status` (required, string): Target status name (e.g., "Done", "In Progress")
 - `owner` (optional, string): Repository owner - leave empty to auto-detect

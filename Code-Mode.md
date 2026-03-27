@@ -40,6 +40,12 @@ const summary = recent.entries.map((e) => ({
 return { count: summary.length, entries: summary };
 ```
 
+> [!TIP]
+> **GitHub Context Injection (Multi-Workspace):** If you are running with `PROJECT_REGISTRY`, you can bind a specific repo as the default context for all GitHub/Kanban calls in execution, eliminating the need to pass `repo` and `owner` to individual methods:
+> ```javascript
+> mj_execute_code({ code: "...", repo: "memory-journal-mcp" })
+> ```
+
 ---
 
 ## Available API
