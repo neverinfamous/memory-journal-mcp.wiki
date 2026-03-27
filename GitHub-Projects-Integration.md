@@ -71,7 +71,7 @@ Set the `GITHUB_TOKEN` environment variable:
 
 ```bash
 export GITHUB_TOKEN="ghp_your_token_here"
-export DEFAULT_PROJECT_NUMBER="1"  # Optional: Auto-add created issues to this project
+export PROJECT_REGISTRY='{"my-repo":{"path":"/app/repo","project_number":1}}'  # Optional: Auto-routes issues and Kanban boards
 ```
 
 **Windows PowerShell:**

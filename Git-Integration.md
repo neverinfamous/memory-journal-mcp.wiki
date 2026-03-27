@@ -178,7 +178,7 @@ create_github_issue_with_entry({
   title: "Add OAuth support",
   body: "Description...",
   tags: ["oauth", "security"],
-  project_number: 5,       // Optional if DEFAULT_PROJECT_NUMBER is set
+  project_number: 5,       // Optional if repo exists in PROJECT_REGISTRY or DEFAULT_PROJECT_NUMBER is set
   milestone_number: 2      // Optional: assign to milestone
 })
 

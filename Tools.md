@@ -1082,7 +1082,7 @@ Create a GitHub issue AND automatically create a linked journal entry documentin
 - `labels` (optional, array): Labels to apply
 - `assignees` (optional, array): Users to assign
 - `milestone_number` (optional, integer): Milestone number to assign this issue to - **NEW in v4.2.0**
-- `project_number` (optional, integer): Project to add issue to (defaults to configured `DEFAULT_PROJECT_NUMBER`)
+- `project_number` (optional, integer): Project to add issue to (auto-resolves from `PROJECT_REGISTRY` based on repo, then falls back to `DEFAULT_PROJECT_NUMBER`)
 - `initial_status` (optional, string): Initial status column (e.g., "Backlog", "Ready")
 - `owner` (optional, string): Repository owner - leave empty to auto-detect
 - `repo` (optional, string): Repository name - leave empty to auto-detect
@@ -1130,7 +1130,7 @@ Close a GitHub issue AND create a journal entry documenting the resolution.
 - `repo` (optional, string): Repository name - leave empty to auto-detect
 - `tags` (optional, array): Journal entry tags
 - `move_to_done` (optional, boolean): Move Kanban item to "Done" column when closing (default: `false`) - **NEW in v4.1.0**
-- `project_number` (optional, integer): GitHub Project number (required if `move_to_done` is true, or uses `DEFAULT_PROJECT_NUMBER`) - **NEW in v4.1.0**
+- `project_number` (optional, integer): GitHub Project number (auto-resolves from `PROJECT_REGISTRY` based on repo; required if `move_to_done` is true, or uses `DEFAULT_PROJECT_NUMBER`) - **NEW in v4.1.0**
 
 **Example:**
 

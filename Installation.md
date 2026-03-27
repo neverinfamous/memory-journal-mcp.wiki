@@ -190,7 +190,7 @@ The server should start in ~2-3 seconds and show 61 tools, 16 prompts, and 28 re
     "-e",
     "DB_PATH=/app/data/custom.db",
     "-e",
-    "DEFAULT_PROJECT_NUMBER=1",
+    "PROJECT_REGISTRY={\"my-repo\":{\"path\":\"/app/repo\",\"project_number\":1}}",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }
@@ -209,7 +209,7 @@ The server should start in ~2-3 seconds and show 61 tools, 16 prompts, and 28 re
     "-e",
     "DEBUG=true",
     "-e",
-    "DEFAULT_PROJECT_NUMBER=1",
+    "PROJECT_REGISTRY={\"my-repo\":{\"path\":\"/app/repo\",\"project_number\":1}}",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }

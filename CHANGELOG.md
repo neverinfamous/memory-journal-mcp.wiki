@@ -6,6 +6,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Configuration**: Added `PROJECT_REGISTRY` environment variable to support dynamic, multi-project workspace routing. Replaces single-project `GITHUB_REPO_PATH` tracking.
+
+---
+
 ## 2026-03-23
 
 ### Fixed

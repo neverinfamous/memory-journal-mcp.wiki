@@ -374,8 +374,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
-- `GITHUB_REPO_PATH` - Path to the git repository for auto-detecting owner/repo (GitHub tools use this to resolve `owner` and `repo` automatically)
-- `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number for auto-assignment when creating issues
+- `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
+- `GITHUB_REPO_PATH` - *(Legacy)* Path to the git repository for auto-detecting owner/repo 
+- `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
@@ -649,7 +650,7 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
         "LOG_LEVEL": "debug",
         "DB_PATH": "/path/to/test.db",
         "GITHUB_TOKEN": "your_token_here",
-        "DEFAULT_PROJECT_NUMBER": "1",
+        "PROJECT_REGISTRY": "{\"my-repo\":{\"path\":\"/path/to/repo\",\"project_number\":1}}",
         "AUTO_REBUILD_INDEX": "true"
       }
     }
