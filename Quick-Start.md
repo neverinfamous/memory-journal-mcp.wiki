@@ -70,14 +70,14 @@ The server should show green/connected with:
 
 - 61 tools
 - 16 prompts
-- 28 resources (20 static + 8 template including session briefing, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, and gotchas)
+- 29 resources (20 static + 9 template including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, and gotchas)
 
 ### Step 4: Initialize Session Context (NEW in v4.0.0)
 
 For AI clients that don't auto-inject server instructions (or where injection is truncated), read the briefing resource at session start:
 
 ```
-Read memory://briefing for project context.
+Read memory://briefing (or memory://briefing/{repo_name} inferring repo_name from your workspace) for project context.
 ```
 
 This provides:

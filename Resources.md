@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 28 MCP resources available in Memory Journal.
+Complete guide to all 29 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -399,6 +399,18 @@ Critical usage patterns, edge cases, and gotchas that agents should know when wo
 ## Template Resources
 
 These resources require parameters in the URI.
+
+### `memory://briefing/{repo}`
+
+**Dynamic Project Briefing**
+
+- A targeted version of the session briefing for a specific registered repository.
+- Example: `memory://briefing/my-repo`
+
+**Usage:**
+
+- Use when explicitly switching contexts in a multi-project setup via `PROJECT_REGISTRY`.
+- Bypasses the auto-detection and fallback routing logic, ensuring you get the exact CI and issue context for the requested project.
 
 ### `memory://projects/{number}/timeline`
 
