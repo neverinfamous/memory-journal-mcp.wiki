@@ -377,6 +377,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
  
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
+- `GITHUB_REPO_PATH` - Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
@@ -398,6 +399,21 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing
+- `PROJECT_LINT_CMD` - Project lint command for GitHub Commander validation gates (default: `npm run lint`)
+- `PROJECT_TYPECHECK_CMD` - Project typecheck command (default: `npm run typecheck`; empty = skip)
+- `PROJECT_BUILD_CMD` - Project build command (default: `npm run build`; empty = skip)
+- `PROJECT_TEST_CMD` - Project test command (default: `npm run test`)
+- `PROJECT_E2E_CMD` - Project E2E test command (default: empty = skip)
+- `PROJECT_PACKAGE_MANAGER` - Package manager override: `npm`, `yarn`, `pnpm`, `bun` (default: auto-detect from lockfile)
+- `PROJECT_HAS_DOCKERFILE` - Enable Docker audit steps (default: auto-detect)
+- `COMMANDER_HITL_FILE_THRESHOLD` - Human-in-the-loop checkpoint if changes touch > N files (default: `10`)
+- `COMMANDER_SECURITY_TOOLS` - Override security tool auto-detection (comma-separated; default: auto-detect)
+- `COMMANDER_BRANCH_PREFIX` - Branch naming prefix for PRs (default: `fix`)
+- `AUDIT_LOG_PATH` - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
+- `AUDIT_REDACT` - Set to `true` to omit tool arguments from audit log entries for privacy (default: `false`)
+- `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
+- `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
+- `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 

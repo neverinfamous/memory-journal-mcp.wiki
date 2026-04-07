@@ -11,11 +11,12 @@ Memory Journal provides three complementary search methods designed to help AI f
 1. **Full-Text Search** - Find exact keywords (e.g., "Redis caching decision")
 2. **Date Range Search** - Find context from specific time periods (e.g., "what did we decide in Q3?")
 3. **Semantic Search** - Find conceptually similar work (e.g., find "authentication" when searching for "user login")
+4. **Hybrid Search (RRF)** - Combines Full-Text and Semantic using Reciprocal Rank Fusion for high-precision discovery.
 
-**Why This Matters for AI:** Different types of questions need different search approaches. Combined, these three methods ensure AI can always find relevant context, regardless of how you phrase the query.
+**Why This Matters for AI:** Different types of questions need different search approaches. Combined, these methods ensure AI can always find relevant context, regardless of how you phrase the query. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
-> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker, so you get results from both your personal journal and the team database in a single query.
+> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, searches automatically merge team results with a `source` marker, giving you results from both your personal journal and the team database in a single seamless query.
 
 ---
 
@@ -33,6 +34,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 search_entries({
   query: "PostgreSQL decision", // Find that database architecture decision
   limit: 10,
+  mode: "hybrid" // "auto" (default), "fts", "semantic", or "hybrid"
 });
 ```
 
@@ -61,6 +63,14 @@ Snippet: Researching **lazy** initialization patterns for **performance**...
 ```
 
 ### How It Works
+
+**Search Modes & Hybrid RRF:**
+
+The `search_entries` tool supports a `mode` parameter with four strategies:
+- `fts` - Standard FTS5 keyword matching with BM25.
+- `semantic` - Vector similarity search (diverting the query to ML embeddings).
+- `hybrid` - Executes both FTS and Semantic searches concurrently, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
+- `auto` (Default) - Uses a smart heuristic to analyze your query. It checks word length, lack of stop words, or specific formatting (like issue numbers, exact quotes) to automatically pick `fts` or `semantic`. 
 
 **SQLite FTS5 Search:**
 

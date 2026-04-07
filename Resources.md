@@ -288,6 +288,66 @@ Diagnostic information about the server instance.
 
 ---
 
+### `memory://audit`
+
+**Audit Log Trailer**
+
+Provides a streaming read of the most recent write/admin tool calls. Only available if `AUDIT_LOG_PATH` is configured.
+
+**Contains:**
+
+- Formatted text representation of recent tool invocations.
+- `timestamp`, `tool`, `operation`, `user`, and `durationMs`.
+- Redacted payloads if `AUDIT_REDACT` is enabled.
+
+---
+
+### `memory://metrics/summary`
+
+**Metrics Summary**
+
+Aggregate tool call metrics since server start.
+
+**Contains:**
+
+- Total calls and error rates
+- Running duration averages
+- Total estimated input/output tokens
+
+---
+
+### `memory://metrics/tokens`
+
+**Token Breakdown**
+
+Per-tool token usage breakdown.
+
+**Contains:**
+
+- Calls, input tokens, output tokens, and average output tokens for each tool used.
+
+---
+
+### `memory://metrics/system`
+
+**System Metrics**
+
+Process-level system metrics.
+
+**Contains:**
+
+- Process RAM, Node.js version, uptime seconds, platform.
+
+---
+
+### `memory://metrics/users`
+
+**Users Metrics**
+
+Per-user call counts (populated via OAuth/request metadata).
+
+---
+
 ## Team Resources
 
 These resources are available when `TEAM_DB_PATH` is configured. If team collaboration is not configured, they return structured error messages.

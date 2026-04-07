@@ -84,10 +84,14 @@ semantic_search({
 
 **Parameters:**
 
-- `query` (required): Natural language query
+- `query` (optional if using `entry_id`): Natural language query
+- `entry_id` (optional): Find entries semantically related to this specific existing entry
 - `limit` (optional): Max results, default 10
 - `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
 - `is_personal` (optional): Filter by personal vs project
+- `tags` (optional): Filter results to include only these tags (array)
+- `entry_type` (optional): Filter results to a specific entry type
+- `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
 
 ---
