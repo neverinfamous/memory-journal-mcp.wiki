@@ -32,7 +32,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Usage:**
 
-- **AI Agents:** Read this first to ground yourself in the project context.
+- **AI Agents:** Read this first to ground yourself in the project context. If no specific workspace context is available, this resource safely falls back to the first entry in your `PROJECT_REGISTRY`.
 - **Users:** Auto-read via "At session start..." rules.
 
 **Configurable via env vars / CLI flags:**
@@ -406,6 +406,7 @@ These resources require parameters in the URI.
 
 - A targeted version of the session briefing for a specific registered repository.
 - Example: `memory://briefing/my-repo`
+- **Fallback**: If the provided `{repo}` string does not match any entry in the `PROJECT_REGISTRY`, this resource will securely fall back to the first registered project natively.
 
 **Usage:**
 

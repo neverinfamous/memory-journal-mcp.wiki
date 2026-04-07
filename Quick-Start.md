@@ -77,7 +77,7 @@ The server should show green/connected with:
 For AI clients that don't auto-inject server instructions (or where injection is truncated), read the briefing resource at session start:
 
 ```
-Read memory://briefing (or memory://briefing/{repo_name} inferring repo_name from your workspace) for project context.
+Read `memory://briefing/{repo_name}` (or fallback natively to `memory://briefing` if no specific target can be inferred) for project context.
 ```
 
 This provides:

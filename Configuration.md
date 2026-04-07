@@ -375,7 +375,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
-- `GITHUB_REPO_PATH` - *(Legacy)* Path to the git repository for auto-detecting owner/repo 
+ 
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
@@ -399,7 +399,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing
 
-**Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`** and omit `GITHUB_REPO_PATH`.
+**Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 
 #### Dynamic Context Resolution & Auto-Detection
 
