@@ -46,8 +46,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  ┌──────────▼──────────────────────────────────────────┐    │
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
-│  │  │Resources│  │  Tools  │  │     Prompts      │   │    │
-│  │  │ (list,  │  │ (61     │  │    (17 workflow  │   │    │
+│  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
+│  │  │ (list,  │  │ (65     │  │    (17 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -141,7 +141,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 61 MCP tools (modularized)
+│   ├── tools/                     # 65 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -149,10 +149,10 @@ src/ (TypeScript modules)
 │   │   ├── search.ts             # 4 search tools
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
-│   │   ├── export.ts             # 1 export tool
+│   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
 │   │   ├── admin.ts              # 5 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 20 team tools
+│   │   ├── team/                 # 22 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
@@ -161,6 +161,7 @@ src/ (TypeScript modules)
 │   │   │   ├── analytics-tools.ts # 2 analytics tools (get_statistics, get_cross_project_insights)
 │   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
+│   │   │   ├── io-tools.ts       # 2 IO tools (export_markdown, import_markdown)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   └── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   ├── codemode.ts           # 1 Code Mode tool

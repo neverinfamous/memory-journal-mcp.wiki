@@ -394,23 +394,74 @@ type ExportData = JournalEntry[];
 
 ---
 
-## Import (Future)
+## Markdown File Export (`export_markdown`)
 
-Planned import functionality:
+Export journal entries as individual `.md` files with YAML frontmatter — ideal for archival, documentation systems, and Obsidian/Notion imports.
+
+**Parameters:**
+
+- `output_dir` (required, string): Directory path to write `.md` files into
+- `start_date` (optional, string): Start date filter (YYYY-MM-DD)
+- `end_date` (optional, string): End date filter (YYYY-MM-DD)
+- `tags` (optional, array): Filter by tags
+- `entry_types` (optional, array): Filter by entry types
+- `limit` (optional, integer): Maximum entries to export (default: 100)
+
+**Example:**
 
 ```javascript
-// Future feature
-import_entries({
-  source: "./exports/backup.json",
-  merge_strategy: "skip_duplicates",
+export_markdown({
+  output_dir: "/path/to/vault/journal",
+  start_date: "2026-01-01",
+  tags: ["milestone"],
 });
 ```
 
-**Merge strategies:**
+**Output per file** (`1-implemented-lazy-loading.md`):
 
-- `skip_duplicates` - Skip existing IDs
-- `update_existing` - Update if ID exists
-- `create_new` - Always create new entries
+```markdown
+---
+mj_id: 1
+entry_type: technical_achievement
+timestamp: 2026-04-08T12:00:00Z
+source: memory-journal-mcp
+tags:
+  - milestone
+  - performance
+---
+
+Implemented lazy loading for ML dependencies...
+```
+
+> [!NOTE]
+> Filenames are deterministic (`{id}-{slug}.md`) — re-exporting the same entries overwrites existing files without duplication.
+
+---
+
+## Markdown File Import (`import_markdown`)
+
+Import `.md` files with YAML frontmatter back into the journal — enabling full round-trip interoperability.
+
+**Parameters:**
+
+- `input_dir` (required, string): Directory containing `.md` files to import
+- `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
+- `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
+
+**Example:**
+
+```javascript
+import_markdown({
+  input_dir: "/path/to/vault/journal",
+  dry_run: true, // Preview first
+});
+```
+
+**Import rules:**
+
+- Files without `mj_id` frontmatter are created as new entries
+- Files with `mj_id` are matched to existing entries; skipped unless `overwrite: true`
+- Malformed frontmatter causes the file to be skipped (reported in `skipped` count)
 
 ---
 
@@ -659,30 +710,24 @@ console.log(typeCounts);
 
 Planned features:
 
-1. **Direct file output**
+1. **Direct file output (in-response)**
 
    ```javascript
    export_entries({ output_file: "./export.md" });
    ```
 
-2. **Import functionality**
-
-   ```javascript
-   import_entries({ source: "./backup.json" });
-   ```
-
-3. **Custom templates**
+2. **Custom templates**
 
    ```javascript
    export_entries({ template: "sprint-retro" });
    ```
 
-4. **Multiple formats**
+3. **Multiple formats**
    - HTML
    - PDF
    - CSV
 
-5. **Scheduled exports**
+4. **Scheduled exports**
    - Automatic weekly backups
    - Email reports
 
