@@ -86,6 +86,7 @@ memory-journal-mcp [options]
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
 | `--sandbox-mode <mode>`      | `worker`              | Code Mode sandbox: `worker` (prod) or `vm` (dev)    |
+| `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses                  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
 | `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication                     |
@@ -96,6 +97,7 @@ memory-journal-mcp [options]
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
+| `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide)            |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only)          |
 | `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only)             |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed)        |
@@ -392,6 +394,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
+- `BRIEFING_MILESTONE_COUNT` - Number of milestones to list in briefing; `0` = hide (default: `3`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing
 - `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = count only (default: `0`)
 - `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = count only (default: `0`)

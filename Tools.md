@@ -937,6 +937,8 @@ Get detailed information about a specific GitHub issue.
 - `issue_number` (required, integer): The issue number
 - `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
 - `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+- `truncate_body` (optional, integer, default: 800): Truncate body at N chars; set to 0 for full body
+- `include_comments` (optional, boolean, default: false): Include issue comments in the response
 
 ---
 
@@ -962,6 +964,7 @@ Get detailed information about a specific GitHub pull request.
 - `pr_number` (required, integer): The pull request number
 - `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
 - `repo` (optional, string): Repository name (leave empty to auto-detect from git)
+- `truncate_body` (optional, integer, default: 800): Truncate PR body at N chars; set to 0 for full body
 
 ---
 
@@ -991,6 +994,8 @@ View a GitHub Project v2 as a Kanban board with items grouped by Status columns.
 - `project_number` (optional, integer): GitHub Project number — auto-resolved from `PROJECT_REGISTRY` if repo is registered, otherwise required.
 - `repo` (optional, string): Repository name — used to look up the project number from the registry.
 - `owner` (optional, string): Repository owner - leave empty to auto-detect from git
+- `summary_only` (optional, boolean): Return column counts without item details
+- `item_limit` (optional, integer, default: 25, max: 100): Max items per column; set to 0 for summary-only behavior
 
 **Example:**
 

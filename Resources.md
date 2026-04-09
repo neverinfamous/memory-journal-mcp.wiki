@@ -37,7 +37,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Configurable via env vars / CLI flags:**
 
-`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
+`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
 
 ---
 
