@@ -12,6 +12,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## 2026-04-08
 
+### Added
+
+- **Skills**: Documented the `Roadmap Kickoff` and `Update Dependencies` GitHub Commander workflows.
+
 ### Changed
 
 - **Tool counts**: Updated all references from 65 → 67 tools and 16 GitHub tools → 18 GitHub tools across 5 pages (`Architecture`, `Code-Mode`, `Home`, `Tool-Filtering`, `Tools`) to reflect the new Kanban lifecycle operations (`add_kanban_item`, `delete_kanban_item`).
