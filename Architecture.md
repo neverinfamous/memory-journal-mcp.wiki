@@ -129,6 +129,22 @@ src/ (TypeScript modules)
 │           └── shared.ts          # Shared query helpers
 ├── filtering/                      # Tool management
 │   └── tool-filter.ts             # Tool group filtering + getEnabledGroups() for instruction section gating
+├── audit/                          # Audit logging & resource
+│   ├── index.ts
+│   ├── types.ts
+│   ├── audit-logger.ts
+│   ├── audit-resource.ts           # memory://audit resource
+│   └── interceptor.ts
+├── markdown/                       # Markdown import/export
+│   ├── index.ts
+│   ├── exporter.ts
+│   ├── frontmatter.ts
+│   └── importer.ts
+├── observability/                  # Metrics & token tracking
+│   ├── index.ts
+│   ├── interceptor.ts
+│   ├── metrics.ts
+│   └── token-estimator.ts          # Powers memory://metrics/* resources
 ├── github/                         # GitHub API integration
 │   └── github-integration/        # REST + GraphQL + caching
 │       ├── index.ts               # GitHubIntegration class

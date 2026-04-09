@@ -21,6 +21,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 - Project name and recent activity summary
 - Latest journal entry snapshots
+- Latest session summary snapshot (`latestSessionSummary`)
 - Active issues and PRs summary
 - **Behavioral Guidance** (condensed)
 - Links to other key resources

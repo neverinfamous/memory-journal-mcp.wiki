@@ -435,7 +435,7 @@ Retrieve most recent journal entries.
 
 **Parameters:**
 
-- `limit` (optional, integer): Number of entries (default: 5)
+- `limit` (optional, integer): Number of entries (default: 5, max: 500)
 - `is_personal` (optional, boolean): Filter by personal vs project
 
 **Example:**
@@ -924,7 +924,7 @@ List open or closed issues from a GitHub repository.
 - `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
 - `repo` (optional, string): Repository name (leave empty to auto-detect from git)
 - `state` (optional, string): Issue state (`open`, `closed`, `all`, default: `open`)
-- `limit` (optional, integer): Maximum issues to return (default: 20)
+- `limit` (optional, integer): Maximum issues to return (default: 20, max: 500)
 
 ---
 
@@ -940,6 +940,11 @@ Get detailed information about a specific GitHub issue.
 - `truncate_body` (optional, integer, default: 800): Truncate body at N chars; set to 0 for full body
 - `include_comments` (optional, boolean, default: false): Include issue comments in the response
 
+**Response Metadata (`_meta` when `truncate_body` is active):**
+
+- `bodyTruncated` (boolean): `true` if the issue body was truncated
+- `bodyFullLength` (integer): Total character length of the original unfiltered body
+
 ---
 
 ### `get_github_prs`
@@ -951,7 +956,7 @@ List open or closed pull requests from a GitHub repository.
 - `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
 - `repo` (optional, string): Repository name (leave empty to auto-detect from git)
 - `state` (optional, string): PR state (`open`, `closed`, `all`, default: `open`)
-- `limit` (optional, integer): Maximum PRs to return (default: 20)
+- `limit` (optional, integer): Maximum PRs to return (default: 20, max: 500)
 
 ---
 
@@ -965,6 +970,11 @@ Get detailed information about a specific GitHub pull request.
 - `owner` (optional, string): Repository owner (leave empty to auto-detect from git)
 - `repo` (optional, string): Repository name (leave empty to auto-detect from git)
 - `truncate_body` (optional, integer, default: 800): Truncate PR body at N chars; set to 0 for full body
+
+**Response Metadata (`_meta` when `truncate_body` is active):**
+
+- `bodyTruncated` (boolean): `true` if the PR body was truncated
+- `bodyFullLength` (integer): Total character length of the original unfiltered body
 
 ---
 
