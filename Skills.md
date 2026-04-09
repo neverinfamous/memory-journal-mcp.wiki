@@ -6,9 +6,11 @@ Memory Journal MCP Server includes **shipped agent skills** that can be auto-dis
 
 Bundled natively into the server distribution, these foundational meta-cognitive capabilities set immediate boundaries on agent code generation and architectural execution:
 
+- **`autonomous-dev`** — Harness for deterministic software engineering, alignment gates, adversarial agents, Git workflows, and CI/CD pipelines.
 - **`bun`** — Native APIs, test runners, and strict runtime limits.
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
-- **`mastering-typescript`** — Enterprise-grade TypeScript development with Zod validation and modern tooling.
+- **`gitlab`** — Specialized assistant skill for managing repositories, code search, and CI/CD in GitLab.
+- **`typescript`** — Enterprise-grade TypeScript development with Zod validation and modern tooling.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
 - **`playwright-standard`** — Opinionated validation standards for UI/API lifecycle testing.
 - **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
