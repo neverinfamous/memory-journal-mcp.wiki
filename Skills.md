@@ -9,6 +9,7 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 - **`bun`** — Native APIs, test runners, and strict runtime limits.
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
+- **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
 - **`rust`** — Meta-cognition framework for borrow checking and ownership design.
 - **`shadcn-ui`** — Component composition and CLI integration patterns.
 - **`sqlite`** — Production configurations for concurrency (WAL), typing (STRICT), and data integrity.
