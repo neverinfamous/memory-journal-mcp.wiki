@@ -94,6 +94,7 @@ memory-journal-mcp [options]
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification                |
 | `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds)   |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
+| `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only)          |
 | `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only)             |
@@ -388,7 +389,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
+- `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
+- `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing
 - `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = count only (default: `0`)
 - `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = count only (default: `0`)
