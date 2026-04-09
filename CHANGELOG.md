@@ -10,6 +10,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-04-08
+
+### Changed
+
+- **Tool counts**: Updated all references from 65 → 67 tools and 16 GitHub tools → 18 GitHub tools across 5 pages (`Architecture`, `Code-Mode`, `Home`, `Tool-Filtering`, `Tools`) to reflect the new Kanban lifecycle operations (`add_kanban_item`, `delete_kanban_item`).
+- **Tool-Filtering**: Updated `export` to `io` for the tool group name and updated filter examples to use `-io` instead of `-export`.
+- **Navigation**: Renamed `Export.md` to `IO.md` and updated existing internal links tracking to point to `IO` across `Home.md`, `_Sidebar.md`, and `Semantic-Search.md` to perfectly match the `io` internal tool group structure.
+
+---
+
 ## 2026-03-27
 
 ### Fixed

@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (65     │  │    (17 workflow  │   │    │
+│  │  │ (list,  │  │ (67     │  │    (17 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -141,7 +141,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 65 MCP tools (modularized)
+│   ├── tools/                     # 67 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -166,7 +166,7 @@ src/ (TypeScript modules)
 │   │   │   └── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
-│   │   └── github/               # 16 GitHub tools
+│   │   └── github/               # 18 GitHub tools
 │   │       ├── schemas.ts        # GitHub output schemas
 │   │       ├── helpers.ts        # resolveOwner, resolveOwnerRepo
 │   │       ├── read-tools.ts     # 5 read tools

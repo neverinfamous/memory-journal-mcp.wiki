@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **65 MCP Tools** in 10 groups with configurable filtering
+- **67 MCP Tools** in 10 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
@@ -32,7 +32,7 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 65 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 67 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
 - **[Prompts Guide](Prompts)** - 17 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
 - **[Resources Guide](Resources)** - 33 MCP resources (20 static + 13 template, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, gotchas)
@@ -61,7 +61,7 @@ npm install -g memory-journal-mcp
 - **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
 - **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
 - **[Entry Relationships](Relationships)** - Building knowledge graphs
-- **[Data Export](Export)** - JSON and Markdown formats
+- **[Data Export & IO](IO)** - JSON and Markdown formats
 
 ### Release Notes & Changelog
 
@@ -83,7 +83,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 65 MCP Tools**
+**🛠️ 67 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)

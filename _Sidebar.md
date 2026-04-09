@@ -13,7 +13,7 @@
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
 - [Agent Skills](Skills)
-- [JSON Export](Export)
+- [JSON Export & IO](IO)
 - [Markdown Interoperability](Markdown-Interoperability)
 
 ### Knowledge Graph
