@@ -1074,6 +1074,72 @@ move_kanban_item({
 
 ---
 
+### `add_kanban_item`
+
+Add an issue or pull request to a GitHub Project Kanban board.
+
+**Parameters:**
+
+- `project_number` (optional, integer): GitHub Project number — auto-resolved from `PROJECT_REGISTRY` if repo is registered, otherwise required.
+- `repo` (optional, string): Repository name — used to look up the project number from the registry.
+- `content_id` (required, string): Global Node ID of the Issue or PR (e.g. `PR_kwDO...` or `I_kwDO...`).
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+add_kanban_item({
+  project_number: 5,
+  content_id: "I_kwDOCJFEGs4...",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  itemId: "PVTI_lADOA...",
+  projectNumber: 5,
+  message: "Successfully added item"
+}
+```
+
+---
+
+### `delete_kanban_item`
+
+Delete an item from a GitHub Project Kanban board.
+
+**Parameters:**
+
+- `project_number` (optional, integer): GitHub Project number — auto-resolved from `PROJECT_REGISTRY` if repo is registered, otherwise required.
+- `repo` (optional, string): Repository name — used to look up the project number from the registry.
+- `item_id` (required, string): Project item node ID (from `get_kanban_board`)
+- `owner` (optional, string): Repository owner - leave empty to auto-detect
+
+**Example:**
+
+```javascript
+delete_kanban_item({
+  project_number: 5,
+  item_id: "PVTI_lADOA...",
+});
+```
+
+**Output:**
+
+```javascript
+{
+  success: true,
+  itemId: "PVTI_lADOA...",
+  projectNumber: 5,
+  message: "Successfully deleted item"
+}
+```
+
+---
+
 ## GitHub Issue Lifecycle Tools (v4.1.0+)
 
 These tools combine GitHub API operations with automatic journal entry creation, providing a complete audit trail.
@@ -1810,6 +1876,8 @@ create_entry_minimal({
 | `cleanup_backups`                | Delete old backups       | Storage management                |
 | `get_kanban_board`               | View Kanban board        | GitHub Projects v2                |
 | `move_kanban_item`               | Move Kanban item         | Change item status                |
+| `add_kanban_item`                | Add Kanban item          | Add Issue/PR to board             |
+| `delete_kanban_item`             | Delete Kanban item       | Remove item from board            |
 | `get_github_context`             | GitHub context           | Repo/branch/CI status             |
 | `get_github_issues`              | List issues              | Issue tracking                    |
 | `get_github_issue`               | Issue details            | Single issue lookup               |
