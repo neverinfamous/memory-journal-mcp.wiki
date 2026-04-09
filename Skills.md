@@ -10,10 +10,12 @@ Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of rob
 
 - **Issue Triage** — Analyze incoming issues, assign labels, link to related journal entries, and add them to Kanban boards.
 - **PR Review** — Comprehensive PR review including code analysis, test coverage checks, and mapping to architectural decisions in the journal.
+- **Roadmap Kickoff** — Translate an approved epic implementation plan into an agent-actionable GitHub Kanban structure via Milestones and tracked Issues.
 - **Sprint Milestones** — Plan and track sprints by correlating GitHub Milestones with journal activity.
 - **Security Audit** — Review dependencies and data flow for vulnerabilities.
 - **Code Quality Audit** — Multi-step codebase audit checking against project standards and logging results.
 - **Performance Audit** — Check runtime performance and bundle sizes, documenting regressions.
+- **Update Dependencies** — Run a structured dependency update with validation gates and journal audit trail.
 
 ### Discovery
 
