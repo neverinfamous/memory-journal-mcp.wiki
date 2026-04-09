@@ -391,6 +391,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
+- `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)

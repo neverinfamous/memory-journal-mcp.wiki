@@ -176,11 +176,11 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 28 MCP resources (modularized)
+│   ├── resources/                 # 34 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
-│   │   │   ├── index.ts         # 8 core resources
+│   │   │   ├── index.ts         # 15 core resources
 │   │   │   ├── health.ts        # Health check resource
 │   │   │   ├── instructions.ts  # Server instructions resource
 │   │   │   ├── utilities.ts     # Shared resource utilities
@@ -189,11 +189,11 @@ src/ (TypeScript modules)
 │   │   │       ├── context-section.ts   # Context section
 │   │   │       ├── github-section.ts    # GitHub section
 │   │   │       └── user-message.ts      # User rules/skills section
-│   │   ├── graph.ts              # 2 graph resources
+│   │   ├── graph.ts              # 3 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
 │   │   ├── team.ts               # 2 team resources
 │   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
-│   │   └── templates.ts          # 7 template resources
+│   │   └── templates.ts          # 6 template resources
 │   └── prompts/                   # 17 MCP prompts (modularized)
 │       ├── index.ts              # Barrel + confirm-briefing (1 prompt)
 │       ├── workflow.ts           # 10 workflow prompts
