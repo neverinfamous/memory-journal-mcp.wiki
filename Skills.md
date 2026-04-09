@@ -12,6 +12,7 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 - **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
 - **`rust`** — Meta-cognition framework for borrow checking and ownership design.
 - **`shadcn-ui`** — Component composition and CLI integration patterns.
+- **`skill-builder`** — Guide for creating, evaluating, and refining AI agent instructions.
 - **`sqlite`** — Production configurations for concurrency (WAL), typing (STRICT), and data integrity.
 
 ## GitHub Commander Skills
