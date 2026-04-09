@@ -34,7 +34,7 @@ Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of rob
 While these skills ship directly embedded within the `memory-journal-mcp` server, you can also inject them into standalone workspace repositories independently using our internal NPM package. This ensures your AI agent environments always have synchronized guidelines regardless of the active MCP context:
 
 ```bash
-npx @neverinfamous/agent-skills@latest
+npx neverinfamous-agent-skills@latest
 ```
 This utility command will automatically download and hydrate the latest `SKILL.md` rulesets directly into your `./.agents/skills/` directory.
 
