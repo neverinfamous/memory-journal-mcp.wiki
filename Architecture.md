@@ -172,7 +172,7 @@ src/ (TypeScript modules)
 │   │       ├── read-tools.ts     # 5 read tools
 │   │       ├── mutation-tools.ts # Backward-compat barrel (re-exports kanban + issue tools)
 │   │       ├── issue-tools.ts   # 2 issue lifecycle tools (create/close with entry)
-│   │       ├── kanban-tools.ts   # 2 Kanban tools
+│   │       ├── kanban-tools.ts   # 4 Kanban tools
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
@@ -195,8 +195,8 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
 │   │   └── templates.ts          # 6 template resources
 │   └── prompts/                   # 17 MCP prompts (modularized)
-│       ├── index.ts              # Barrel + confirm-briefing (1 prompt)
-│       ├── workflow.ts           # 10 workflow prompts
+│       ├── index.ts              # Barrel re-export only
+│       ├── workflow.ts           # 11 workflow prompts
 │       └── github.ts             # 6 GitHub prompts
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
