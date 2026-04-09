@@ -1011,7 +1011,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 61 tools total
+  // ... 67 tools total
 ]);
 
 export async function handleToolCall(
