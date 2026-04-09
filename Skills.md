@@ -1,10 +1,19 @@
 # Agent Skills
 
-Memory Journal MCP Server includes **shipped agent skills** that can be auto-discovered by AI agents (like GitHub Copilot, Cursor, or Windsurf) to power advanced structured workflows.
+Memory Journal MCP Server includes **shipped agent skills** that can be auto-discovered by AI agents (like GitHub Copilot, Cursor, or Windsurf) to power advanced structured workflows and establish permanent AI behavior paradigms.
+
+## Native Agent Skills
+
+Bundled natively into the server distribution, these foundational meta-cognitive capabilities set immediate boundaries on agent code generation and architectural execution:
+
+- **`bun`** — Native APIs, test runners, and strict runtime limits.
+- **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
+- **`rust`** — Meta-cognition framework for borrow checking and ownership design.
+- **`shadcn-ui`** — Component composition and CLI integration patterns.
 
 ## GitHub Commander Skills
 
-Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of robust workflows that coordinate GitHub integration tools, journal entries, and Code Mode evaluation. These skills ensure that all AI agent actions leave a proper audit trail in your project history.
+Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of robust pipeline workflows that coordinate GitHub integration tools, journal entries, and Code Mode evaluation. These skills ensure that all AI agent actions leave a proper audit trail in your project history.
 
 ### Available Workflows
 

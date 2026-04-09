@@ -12,7 +12,7 @@
 - [Code Mode](Code-Mode) 🌟
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
-- [Agent Skills](Skills)
+- [Agent Skills & Workflows](Skills)
 - [JSON Export & IO](IO)
 - [Markdown Interoperability](Markdown-Interoperability)
 

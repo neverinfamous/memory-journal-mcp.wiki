@@ -10,6 +10,19 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ---
 
+## 2026-04-09
+
+### Added
+
+- **Skills**: Documented the native foundational agent skills (`bun`, `golang`, `rust`, `shadcn-ui`) that are bundled out-of-the-box in the server distribution.
+
+### Changed
+
+- **Navigation**: Renamed `Agent Skills` to `Agent Skills & Workflows` in `_Sidebar.md` to indicate the page handles both native behavior guidelines and pipeline orchestrations.
+- **Skills**: Restructured `Skills.md` to split capabilities into "Native Agent Skills" and "GitHub Commander Skills".
+
+---
+
 ## 2026-04-08
 
 ### Added
