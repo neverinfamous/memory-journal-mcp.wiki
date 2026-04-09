@@ -14,7 +14,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
-- **Skills**: Documented the native foundational agent skills (`bun`, `github-commander`, `golang`, `mysql`, `playwright-standard`, `postgres`, `rust`, `shadcn-ui`, `skill-builder`, `sqlite`, `vitest-standard`) that are bundled out-of-the-box in the server distribution.
+- **Skills**: Documented the native foundational agent skills (`bun`, `github-commander`, `golang`, `mastering-typescript`, `mysql`, `playwright-standard`, `postgres`, `react-best-practices`, `rust`, `shadcn-ui`, `skill-builder`, `sqlite`, `vitest-standard`) that are bundled out-of-the-box in the server distribution.
 - **Skills**: Documented the `neverinfamous-agent-skills` package for standalone NPM installation and synchronization via `npx`.
 
 ### Changed

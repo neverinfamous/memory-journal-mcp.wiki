@@ -8,9 +8,11 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 
 - **`bun`** — Native APIs, test runners, and strict runtime limits.
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
+- **`mastering-typescript`** — Enterprise-grade TypeScript development with Zod validation and modern tooling.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
 - **`playwright-standard`** — Opinionated validation standards for UI/API lifecycle testing.
 - **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
+- **`react-best-practices`** — Vercel engineering guidelines for React/Next.js performance and bundle optimization.
 - **`rust`** — Meta-cognition framework for borrow checking and ownership design.
 - **`shadcn-ui`** — Component composition and CLI integration patterns.
 - **`skill-builder`** — Guide for creating, evaluating, and refining AI agent instructions.
