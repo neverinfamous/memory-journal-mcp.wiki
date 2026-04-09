@@ -1031,12 +1031,15 @@ get_kanban_board({ project_number: 5 });
     {
       status: "In progress",
       statusOptionId: "...",
+      itemCount: 1,
+      truncated: false,
       items: [
         { id: "PVTI_...", title: "Implement Kanban support", type: "ISSUE", number: 42 }
       ]
     }
   ],
-  totalItems: 15
+  totalItems: 15,
+  summaryOnly: false
 }
 ```
 

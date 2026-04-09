@@ -181,7 +181,7 @@ Code Mode enforces strict security:
 
 - **60 executions/minute** per client
 - Code validation enforced before execution
-- Result size limits to prevent memory abuse
+- Result size limit (default: 100 KB / 102400 bytes) — configurable via `CODE_MODE_MAX_RESULT_SIZE` env var or `--codemode-max-result-size` (bytes) CLI flag. If your Code Mode scripts return large datasets, increase this limit.
 
 ---
 
