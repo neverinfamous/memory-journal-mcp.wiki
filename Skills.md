@@ -10,6 +10,7 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
 - **`rust`** — Meta-cognition framework for borrow checking and ownership design.
 - **`shadcn-ui`** — Component composition and CLI integration patterns.
+- **`sqlite`** — Production configurations for concurrency (WAL), typing (STRICT), and data integrity.
 
 ## GitHub Commander Skills
 
