@@ -14,6 +14,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **Search**: Added `Sort by` row to the Search Comparison table showing all three methods support importance sorting.
 - **Tools**: Added `sort_by` parameter documentation to `search_entries`, `search_by_date_range`, and `get_recent_entries` in `Tools.md`.
 - **Team-Collaboration**: Added `sort_by` parameter to `team_get_recent`, `team_search`, and `team_search_by_date_range` parameter tables.
+- **Prompts**: Added complete documentation for the `load-project-kanban` prompt with usage parameters and outputs in `Prompts.md`.
+
+### Changed
+
+- **Prompt counts**: Updated all references to total prompt counts from 17 → 18 and GitHub prompts from 6 → 7 across 4 core pages (`Architecture.md`, `Home.md`, `Quick-Start.md`, `Installation.md`) to reflect the new `load-project-kanban` workflow.
 
 ---
 
