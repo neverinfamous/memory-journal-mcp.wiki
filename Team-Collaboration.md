@@ -121,6 +121,7 @@ Retrieve recent entries from the team database.
 | Parameter | Type   | Required | Description                         |
 | --------- | ------ | -------- | ----------------------------------- |
 | `limit`   | number | ❌       | Max entries to return (default: 10) |
+| `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
 
 **Example:**
 
@@ -195,6 +196,7 @@ Search team entries by text, tags, or both.
 | `query`   | string   | ❌       | Full-text search query    |
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
+| `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
 
 If neither `query` nor `tags` is provided, falls back to returning recent entries.
 
@@ -224,6 +226,7 @@ Search team entries within a date range with optional filters.
 | `entry_type` | string   | ❌       | Filter by entry type           |
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
+| `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
 
 **Example:**
 

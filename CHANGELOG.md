@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+
+- **Search**: Added "Importance-Sorted Search" section to `Search.md` documenting the `sort_by` parameter, scoring formula, response format, and usage examples across `search_entries`, `search_by_date_range`, and `get_recent_entries`.
+- **Search**: Added `Sort by` row to the Search Comparison table showing all three methods support importance sorting.
+- **Tools**: Added `sort_by` parameter documentation to `search_entries`, `search_by_date_range`, and `get_recent_entries` in `Tools.md`.
+- **Team-Collaboration**: Added `sort_by` parameter to `team_get_recent`, `team_search`, and `team_search_by_date_range` parameter tables.
+
 ---
 
 ## 2026-04-09

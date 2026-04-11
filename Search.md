@@ -291,6 +291,76 @@ semantic_search({
 
 ---
 
+## Importance-Sorted Search
+
+All three search tools (`search_entries`, `search_by_date_range`, `get_recent_entries`) support a `sort_by` parameter that switches result ordering from chronological to importance-ranked.
+
+### Usage
+
+```javascript
+// Search by importance instead of recency
+search_entries({
+  query: "authentication",
+  sort_by: "importance",  // default: "timestamp"
+  limit: 10,
+});
+
+// Recent entries ranked by importance
+get_recent_entries({
+  limit: 10,
+  sort_by: "importance",
+});
+
+// Date range sorted by importance
+search_by_date_range({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31",
+  sort_by: "importance",
+});
+```
+
+### How It Works
+
+When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (0.0–1.0) based on four factors:
+
+| Factor               | Weight | Calculation                       |
+| -------------------- | ------ | --------------------------------- |
+| Significance Type    | 30%    | 1.0 if `significanceType` is set  |
+| Relationship Count   | 35%    | min(relationshipCount / 5, 1.0)   |
+| Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
+| Recency              | 15%    | max(0, 1 − daysOld / 90)         |
+
+The score is computed **inline via SQL** for FTS and date-range queries (zero N+1 overhead). For semantic and hybrid search modes, scores are computed post-fetch.
+
+### Response Format
+
+When `sort_by: "importance"` is active, each entry includes the computed score:
+
+```json
+{
+  "entries": [
+    {
+      "id": 42,
+      "content": "Architecture decision...",
+      "importanceScore": 0.72,
+      "significanceType": "decision"
+    },
+    {
+      "id": 38,
+      "content": "Research notes...",
+      "importanceScore": 0.45
+    }
+  ]
+}
+```
+
+When `sort_by` is omitted or set to `"timestamp"` (default), no `importanceScore` field appears and there is zero computational overhead.
+
+> [!TIP]
+> **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.
+
+---
+
 ## Search Comparison
 
 | Feature          | Full-Text | Date Range  | Semantic    |
@@ -301,6 +371,7 @@ semantic_search({
 | **Highlighting** | Yes       | No          | No          |
 | **Dependencies** | None      | None        | Built-in ML |
 | **Filters**      | Personal  | All filters | Personal    |
+| **Sort by**      | Timestamp, Importance | Timestamp, Importance | Timestamp, Importance |
 
 ---
 

@@ -283,6 +283,7 @@ Full-text search with FTS5 ranking and result highlighting.
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `pr_status` (optional, string): Filter by PR status (draft/open/merged/closed) - **v2.0.0**
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
+- `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
 
 **Example:**
 
@@ -356,6 +357,7 @@ Search entries within a specific date range.
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
+- `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
 
 **Example:**
 
@@ -437,6 +439,7 @@ Retrieve most recent journal entries.
 
 - `limit` (optional, integer): Number of entries (default: 5, max: 500)
 - `is_personal` (optional, boolean): Filter by personal vs project
+- `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
 
 **Example:**
 
