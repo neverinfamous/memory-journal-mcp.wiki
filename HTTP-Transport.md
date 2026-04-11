@@ -297,6 +297,7 @@ src/transports/http/
 | `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
 | `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |
 | `--rebuild-index-interval <minutes>` | —                  | `0`         | Vector index rebuild interval (0 = off)       |
+| `--digest-interval <minutes>`        | —                  | `0`         | Proactive analytics computation interval (0 = off) |
 | `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`| `1`    | Session summaries in briefing                 |
 | `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM` | `false`| Include team DB entries in briefing            |

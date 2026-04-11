@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 20 tools across 8 sub-categories for team operations
+- **Dedicated tools** — 23 tools across 8 sub-categories for team operations
 - **Team resources** — 2 read-only resources for browsing team data
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -52,9 +52,9 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 20 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 23 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (20)
+## 🛠️ Tools (23)
 
 ### Core (4)
 
@@ -295,7 +295,7 @@ Merge a source tag into a target tag across all team entries.
 }
 ```
 
-### Analytics (2)
+### Analytics (3)
 
 #### team_get_statistics
 
@@ -359,6 +359,39 @@ team_get_cross_project_insights({
       "date_range": { "first": "2026-01-05", "last": "2026-03-18" }
     }
   ]
+}
+```
+
+#### team_get_collaboration_matrix
+
+Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data.
+
+**Parameters:**
+
+| Parameter     | Type    | Required | Description                                               |
+| ------------- | ------- | -------- | --------------------------------------------------------- |
+| `start_date`  | string  | ❌       | Start date (YYYY-MM-DD)                                   |
+| `end_date`    | string  | ❌       | End date (YYYY-MM-DD)                                     |
+
+**Example:**
+
+```javascript
+team_get_collaboration_matrix({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31"
+});
+```
+
+**Response:**
+
+```json
+{
+  "matrix": {
+    "Alice": { "Bob": 2, "Carol": 1 },
+    "Bob": { "Alice": 1 }
+  },
+  "density": 0.35,
+  "healthAssessment": "Strong cross-collaboration between Alice and Bob."
 }
 ```
 

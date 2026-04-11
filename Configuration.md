@@ -236,6 +236,7 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 | `--keep-backups <count>`             | `5`     | Max backups retained during cleanup |
 | `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk   |
 | `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
+| `--digest-interval <minutes>`        | `0`     | Proactive analytics computation     |
 
 **Example:**
 
@@ -243,7 +244,8 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 memory-journal-mcp --transport http --port 3000 \
   --backup-interval 60 --keep-backups 10 \
   --vacuum-interval 360 \
-  --rebuild-index-interval 720
+  --rebuild-index-interval 720 \
+  --digest-interval 60
 ```
 
 **Jobs:**
@@ -251,6 +253,7 @@ memory-journal-mcp --transport http --port 3000 \
 - **Backup** — Exports database to a timestamped file, then prunes old backups (keeping `--keep-backups` most recent)
 - **Vacuum** — Runs `PRAGMA optimize` and flushes WAL to disk
 - **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
+- **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` and `team-collaboration` resources, ensuring fast retrieval without delaying client connections.
 
 Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
 

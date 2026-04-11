@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 34 MCP resources available in Memory Journal.
+Complete guide to all 36 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -121,6 +121,21 @@ Comprehensive metrics about the journal.
 - Breakdown by entry type
 - Breakdown by tag
 - Activity by week/month
+
+---
+
+### `memory://insights/digest`
+
+**Proactive Analytics Snapshot**
+
+Returns the latest pre-computed analytics and repository traffic digest. This avoids real-time computation overhead, surfacing data generated silently in the background by the proactive scheduler.
+
+**Contains:**
+
+- Top tags and entry type distributions
+- Team collaboration densities
+- Traffic statistics
+- Snapshot timestamp
 
 ---
 
@@ -389,6 +404,19 @@ Provides team database statistics including author breakdown.
 
 - Monitor team participation and activity patterns.
 - Track the distribution of work across team members.
+
+---
+
+### `memory://insights/team-collaboration`
+
+**Team Collaboration Matrix Sandbox**
+
+Returns the pre-computed team relationship density matrix, surfacing cross-author interactions to help analyze team health without invoking computationally expensive relational queries.
+
+**Contains:**
+
+- `matrix`: Cross-author interaction counts
+- `density`: Team inter-connectivity score
 
 ---
 

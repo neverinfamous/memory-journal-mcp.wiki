@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 67 MCP tools available in Memory Journal.
+Complete guide to all 68 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 67 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 68 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -1825,6 +1825,26 @@ team_get_cross_project_insights({
 
 ---
 
+#### `team_get_collaboration_matrix`
+
+Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data.
+
+**Parameters:**
+
+- `start_date` (optional, string): Start date (YYYY-MM-DD)
+- `end_date` (optional, string): End date (YYYY-MM-DD)
+
+**Example:**
+
+```javascript
+team_get_collaboration_matrix({
+  start_date: "2026-01-01",
+  end_date: "2026-03-31"
+});
+```
+
+---
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1933,6 +1953,7 @@ create_entry_minimal({
 | `team_rebuild_vector_index`      | Rebuild team index       | Re-index all team entries         |
 | `team_add_to_vector_index`       | Add team to index        | Index individual team entry       |
 | `team_get_cross_project_insights`| Team project insights    | Cross-project analytics           |
+| `team_get_collaboration_matrix`  | Team activity matrix     | Evaluate team health interactions |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 
