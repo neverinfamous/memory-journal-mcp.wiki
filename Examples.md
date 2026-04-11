@@ -24,6 +24,32 @@ Real-world usage patterns for managing project context in AI-assisted developmen
 
 ---
 
+## ⚡ Advanced Agent Workflows (v7.3.0+)
+
+Modern AI agents can perform profound operations using `memory-journal-mcp` natively:
+
+**1. Semantic Memory Retrieval:**
+```
+"Why did the team decide to migrate from Postgres to SQLite last month? Check the architectural decisions in the journal."
+```
+
+**2. Team Collaboration Discovery:**
+```
+"Who has been working on the authentication module recently? What does the team collaboration density look like?"
+```
+
+**3. GitHub Commander Integration:**
+```
+"Run the `/issue-triage` workflow on the top priority ticket in our Kanban board and document the fix."
+```
+
+**4. Cross-Project Context:**
+```
+"Check the kanban board for 'repo2', find the blocking issue, and link it to the recent CI failure in 'repo1'."
+```
+
+---
+
 ## Daily Development Workflow
 
 ### Morning: Resume Context (After Thread Breaks)

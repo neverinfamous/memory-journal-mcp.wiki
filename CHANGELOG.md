@@ -21,6 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **Skills**: Documented `docker`, `github-actions`, `python`, and `tailwind-css` native agent skills.
 - **Code-Mode**: Documented the legacy `mj.export.*` API group for sequence backward compatibility.
 - **Resources**: Added `Analytics metrics` to the `memory://briefing` payload definition.
+- **Examples**: Added the v7.3.0 `Advanced Agent Workflows` section featuring Semantic Search, Team Analytics, and GitHub Commander workflows.
 
 ---
 
