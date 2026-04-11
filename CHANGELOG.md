@@ -18,6 +18,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 - **Search**: Added `Sort by` row to the Search Comparison table showing all three methods support importance sorting.
 - **Tools**: Added `sort_by` parameter documentation to `search_entries`, `search_by_date_range`, and `get_recent_entries` in `Tools.md`.
 - **Team-Collaboration**: Added `sort_by` parameter to `team_get_recent`, `team_search`, and `team_search_by_date_range` parameter tables.
+- **Skills**: Documented `docker`, `github-actions`, `python`, and `tailwind-css` native agent skills.
+- **Code-Mode**: Documented the legacy `mj.export.*` API group for sequence backward compatibility.
+- **Resources**: Added `Analytics metrics` to the `memory://briefing` payload definition.
 
 ---
 

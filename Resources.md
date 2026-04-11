@@ -23,6 +23,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Latest journal entry snapshots
 - Latest session summary snapshot (`latestSessionSummary`)
 - Active issues and PRs summary
+- Analytics metrics (repo health and team context)
 - **Behavioral Guidance** (condensed)
 - Links to other key resources
 

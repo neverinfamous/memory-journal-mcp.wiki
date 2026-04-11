@@ -8,17 +8,21 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 
 - **`autonomous-dev`** — Harness for deterministic software engineering, alignment gates, adversarial agents, Git workflows, and CI/CD pipelines.
 - **`bun`** — Native APIs, test runners, and strict runtime limits.
-- **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
+- **`docker`** — Production-grade Docker and container best practices.
+- **`github-actions`** — Master GitHub Actions CI/CD workflows with production-grade security and performance patterns.
 - **`gitlab`** — Specialized assistant skill for managing repositories, code search, and CI/CD in GitLab.
-- **`typescript`** — Enterprise-grade TypeScript development with Zod validation and modern tooling.
+- **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
 - **`playwright-standard`** — Opinionated validation standards for UI/API lifecycle testing.
 - **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
+- **`python`** — Master modern Python development with production-grade tooling and idioms.
 - **`react-best-practices`** — Vercel engineering guidelines for React/Next.js performance and bundle optimization.
 - **`rust`** — Meta-cognition framework for borrow checking and ownership design.
 - **`shadcn-ui`** — Component composition and CLI integration patterns.
 - **`skill-builder`** — Guide for creating, evaluating, and refining AI agent instructions.
 - **`sqlite`** — Production configurations for concurrency (WAL), typing (STRICT), and data integrity.
+- **`tailwind-css`** — Master Tailwind CSS v4 with its CSS-first configuration paradigm.
+- **`typescript`** — Enterprise-grade TypeScript development with Zod validation and modern tooling.
 - **`vitest-standard`** — Comprehensive unit testing architecture and deep mocking strategies.
 
 ## GitHub Commander Skills

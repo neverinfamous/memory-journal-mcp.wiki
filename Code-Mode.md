@@ -61,6 +61,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`                                                    | `mj.io.exportEntries({ format: "json" })`               |
+| `mj.export`        | `exportEntries` (legacy alias)                                                                 | `mj.export.exportEntries({ format: "json" })`               |
 | `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
@@ -114,6 +115,9 @@ mj.github.repoInsights();     // mj.github.getRepoInsights()
 // Backup
 mj.backup.save();             // mj.backup.backupJournal()
 mj.backup.list();             // mj.backup.listBackups()
+
+// Export (Legacy Alias)
+mj.export.save("json");       // mj.export.exportEntries()
 
 // Team
 mj.team.create("Update");     // mj.team.teamCreateEntry()
