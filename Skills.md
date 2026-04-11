@@ -10,6 +10,7 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 - **`bun`** — Native APIs, test runners, and strict runtime limits.
 - **`docker`** — Production-grade Docker and container best practices.
 - **`github-actions`** — Master GitHub Actions CI/CD workflows with production-grade security and performance patterns.
+- **`github-copilot-cli`** — Integration instructions for standardizing adversarial Copilot evaluations.
 - **`gitlab`** — Specialized assistant skill for managing repositories, code search, and CI/CD in GitLab.
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
@@ -33,6 +34,7 @@ Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of rob
 
 - **Issue Triage** — Analyze incoming issues, assign labels, link to related journal entries, and add them to Kanban boards.
 - **PR Review** — Comprehensive PR review including code analysis, test coverage checks, and mapping to architectural decisions in the journal.
+- **Copilot Audit** — Pre-push adversarial reviews powered by the GitHub Copilot CLI.
 - **Roadmap Kickoff** — Translate an approved epic implementation plan into an agent-actionable GitHub Kanban structure via Milestones and tracked Issues.
 - **Sprint Milestones** — Plan and track sprints by correlating GitHub Milestones with journal activity.
 - **Security Audit** — Review dependencies and data flow for vulnerabilities.

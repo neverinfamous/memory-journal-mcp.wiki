@@ -10,6 +10,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Skills**: Documented the `github-copilot-cli` native agent skill and the `Copilot Audit` GitHub Commander workflow across `Skills.md` and `Copilot-Integration.md`.
 - **Analytics**: Documented the new `team_get_collaboration_matrix` tool in `Team-Collaboration.md` and `Tools.md`.
 - **Resources**: Documented the two new background computed snapshot resources `memory://insights/digest` and `memory://insights/team-collaboration` in `Resources.md`.
 - **Configuration**: Documented the new `--digest-interval` HTTP/Docker flag in `Configuration.md` and `HTTP-Transport.md`.
