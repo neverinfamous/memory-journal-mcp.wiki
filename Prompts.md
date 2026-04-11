@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 18 interactive workflow prompts available in Memory Journal.
+Complete guide to all 17 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -540,32 +540,6 @@ Current: On pace for completion
 
 ---
 
-### `load-project-kanban`
-
-Load a dynamic Mermaid representation and detailed item list of a GitHub Project Kanban board directly into the AI's context.
-
-**Arguments:**
-
-- `project_number` (required): GitHub Project number
-
-**When to Use:**
-
-- Sprint planning and prioritization
-- Visualizing current project state
-- Reviewing backlogs with AI
-
-**Example Usage:**
-
-```
-/load-project-kanban project_number:5
-```
-
-**What It Does:**
-
-Fetches the GitHub project columns and items, generates a visual Mermaid Kanban board, and lists individual issue details to give the AI full situational awareness.
-
----
-
 ## Pull Request Workflow Prompts
 
 ### `pr-summary`
@@ -984,7 +958,6 @@ Create a retrospective team session summary entry securely isolated to the team 
 | `goal-tracker`              | Milestone tracking     | _(none)_             | Progress report           |
 | `project-status-summary`    | Project status         | project_number       | Status report             |
 | `project-milestone-tracker` | Milestone progress     | project_number       | Progress chart            |
-| `load-project-kanban`       | Load Project Kanban    | project_number       | Kanban board + Context    |
 | `pr-summary`                | PR activity            | pr_number            | PR summary                |
 | `code-review-prep`          | Review prep            | pr_number            | Review guide              |
 | `pr-retrospective`          | PR analysis            | pr_number            | Retrospective             |
