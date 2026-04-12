@@ -10,8 +10,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 23 tools across 8 sub-categories for team operations
-- **Team resources** — 2 read-only resources for browsing team data
+- **Dedicated tools** — 25 tools across 9 sub-categories for team operations
+- **Team resources** — 4 read-only resources for browsing team data and flag status
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
 ## 🔧 Configuration
@@ -52,9 +52,9 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 23 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 25 team tools and 4 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (23)
+## 🛠️ Tools (25)
 
 ### Core (4)
 
@@ -591,7 +591,88 @@ List all available team database backup files.
   "backupsDirectory": "/data/backups"
 }
 
-## 📡 Resources (2)
+### Flags — Hush Protocol (2)
+
+#### pass_team_flag
+
+Signal a team communication flag (blocker, needs_review, help_requested, fyi).
+
+**Parameters:**
+
+| Parameter       | Type   | Required | Description                                                       |
+| --------------- | ------ | -------- | ----------------------------------------------------------------- |
+| `flag_type`     | string | ✅       | Flag vocabulary term (e.g., `blocker`, `needs_review`)            |
+| `message`       | string | ✅       | Description of the flag (1–50,000 chars)                          |
+| `author`        | string | ❌       | Override author (default: auto-detected)                          |
+| `tags`          | string[] | ❌     | Tags to attach                                                    |
+| `project_number`| number | ❌       | Link to GitHub Project                                            |
+| `issue_number`  | number | ❌       | Link to GitHub Issue                                              |
+
+**Example:**
+
+```javascript
+pass_team_flag({
+  flag_type: "blocker",
+  message: "DB migration blocks deploy — schema conflict on users table",
+  tags: ["deploy", "database"],
+  issue_number: 42
+});
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entry": {
+    "id": 58,
+    "content": "⚠️ [BLOCKER] DB migration blocks deploy \u2014 schema conflict on users table",
+    "entry_type": "flag",
+    "timestamp": "2026-04-12T17:00:00.000Z",
+    "tags": ["deploy", "database"],
+    "author": "Alice"
+  },
+  "flagType": "blocker",
+  "author": "Alice"
+}
+```
+
+#### resolve_team_flag
+
+Mark an active flag as resolved. Idempotent — resolving an already-resolved flag returns success.
+
+**Parameters:**
+
+| Parameter    | Type   | Required | Description                                     |
+| ------------ | ------ | -------- | ----------------------------------------------- |
+| `entry_id`   | number | ✅       | ID of the flag entry to resolve                 |
+| `comment`    | string | ❌       | Resolution comment (appended to entry content)  |
+| `author`     | string | ❌       | Override author (default: auto-detected)        |
+
+**Example:**
+
+```javascript
+resolve_team_flag({
+  entry_id: 58,
+  comment: "Resolved via PR #88 — migration reordered"
+});
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "entryId": 58,
+  "resolved": true,
+  "resolvedBy": "Alice",
+  "resolvedAt": "2026-04-12T18:00:00.000Z"
+}
+```
+
+**Vocabulary:** Configurable via `FLAG_VOCABULARY` env var (CLI: `--flag-vocabulary`). Default: `blocker`, `needs_review`, `help_requested`, `fyi`.
+
+## 📡 Resources (4)
 
 ### memory://team/recent
 
@@ -641,6 +722,40 @@ Provides team database statistics including author breakdown.
 }
 ```
 
+### memory://flags
+
+Active (unresolved) team flags dashboard. Returns all flags where `auto_context.resolved` is `false`.
+
+**Response:**
+
+```json
+{
+  "activeFlags": [
+    {
+      "id": 58,
+      "flagType": "blocker",
+      "message": "DB migration blocks deploy",
+      "author": "Alice",
+      "createdAt": "2026-04-12T17:00:00.000Z"
+    }
+  ],
+  "count": 1
+}
+```
+
+### memory://flags/vocabulary
+
+Returns the configured flag vocabulary terms.
+
+**Response:**
+
+```json
+{
+  "vocabulary": ["blocker", "needs_review", "help_requested", "fyi"],
+  "source": "default"
+}
+```
+
 ## 🔍 Cross-Database Search
 
 When `TEAM_DB_PATH` is configured, the standard search tools automatically merge results from both databases:
@@ -679,7 +794,7 @@ Team data is surfaced in several existing resources:
 
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
-| `memory://briefing` | Includes "Team DB" row with team entry count in the session table        |
+| `memory://briefing` | Includes "Team DB" row with team entry count and active flags in the session table |
 | `memory://health`   | Includes `teamDatabase` block with `configured`, `entryCount`, `authors` |
 
 ## 🎨 Use Cases

@@ -421,6 +421,44 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
 
 ---
 
+## Flag Resources
+
+### `memory://flags`
+
+**Active Flags Dashboard**
+
+Returns all unresolved team flags (Hush Protocol). Requires `TEAM_DB_PATH`.
+
+**Contains:**
+
+- `activeFlags[]`: Array of `{ id, flagType, message, author, createdAt }` objects
+- `count`: Number of active flags
+
+**Usage:**
+
+- Check for blockers or review requests at session start.
+- Surfaced automatically in the `memory://briefing` payload.
+
+---
+
+### `memory://flags/vocabulary`
+
+**Flag Vocabulary Reference**
+
+Returns the configured flag vocabulary terms. Static resource.
+
+**Contains:**
+
+- `vocabulary[]`: Array of allowed flag type strings
+- `source`: `"default"` or `"custom"` depending on configuration
+
+**Configurable via:**
+
+- CLI: `--flag-vocabulary blocker,needs_review,help_requested,fyi,urgent`
+- Env: `FLAG_VOCABULARY=blocker,needs_review,help_requested,fyi,urgent`
+
+---
+
 ## Help Resources
 
 Dynamic, pull-based references generated at runtime from live tool definitions — always in sync with the server's current configuration.

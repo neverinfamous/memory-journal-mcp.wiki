@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (68     │  │    (17 workflow  │   │    │
+│  │  │ (list,  │  │ (70     │  │    (17 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -157,7 +157,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 68 MCP tools (modularized)
+│   ├── tools/                     # 70 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -168,7 +168,7 @@ src/ (TypeScript modules)
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
 │   │   ├── admin.ts              # 5 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 23 team tools
+│   │   ├── team/                 # 25 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
@@ -179,7 +179,8 @@ src/ (TypeScript modules)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
 │   │   │   ├── io-tools.ts       # 2 IO tools (export_markdown, import_markdown)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
-│   │   │   └── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
+│   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
+│   │   │   └── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 18 GitHub tools
@@ -192,7 +193,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 34 MCP resources (modularized)
+│   ├── resources/                 # 36 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -1011,7 +1012,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 68 tools total
+  // ... 70 tools total
 ]);
 
 export async function handleToolCall(

@@ -107,6 +107,7 @@ memory-journal-mcp [options]
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
+| `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 
 ### Transport Examples
 
@@ -424,6 +425,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
+- `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 

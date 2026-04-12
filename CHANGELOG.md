@@ -10,11 +10,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Hush Protocol**: Documented `pass_team_flag` and `resolve_team_flag` tools in `Team-Collaboration.md` and `Tools.md` Quick Reference.
+- **Hush Protocol**: Documented `memory://flags` (active flags dashboard) and `memory://flags/vocabulary` (flag vocabulary) resources in `Resources.md` and `Team-Collaboration.md`.
+- **Configuration**: Added `--flag-vocabulary` CLI option and `FLAG_VOCABULARY` env var to `Configuration.md`.
+- **Code-Mode**: Added `passTeamFlag`, `resolveTeamFlag`, `flag()`, and `resolveFlag()` aliases to `mj.team` API table.
+- **Tools**: Added `flag` entry type to the Entry Types reference list.
+- **Global**: Updated all internal references from 68 → 70 tools, 23 → 25 team tools, and 34 → 36 resources (25 → 27 static) across `Architecture.md`, `Code-Mode.md`, `Home.md`, `Installation.md`, `Quick-Start.md`, `Tool-Filtering.md`, `Tools.md`, `Resources.md`, and `Team-Collaboration.md`.
 - **Skills**: Documented the `github-copilot-cli` native agent skill and the `Copilot Audit` GitHub Commander workflow across `Skills.md` and `Copilot-Integration.md`.
 - **Analytics**: Documented the new `team_get_collaboration_matrix` tool in `Team-Collaboration.md` and `Tools.md`.
 - **Resources**: Documented the two new background computed snapshot resources `memory://insights/digest` and `memory://insights/team-collaboration` in `Resources.md`.
 - **Configuration**: Documented the new `--digest-interval` HTTP/Docker flag in `Configuration.md` and `HTTP-Transport.md`.
-- **Global**: Updated all internal references from 67 → 68 tools and 22 → 23 team tools across `Architecture.md`, `Code-Mode.md`, `Home.md`, `Installation.md`, `Quick-Start.md`, `Tool-Filtering.md`, and `Tools.md`.
 - **Search**: Added "Importance-Sorted Search" section to `Search.md` documenting the `sort_by` parameter, scoring formula, response format, and usage examples across `search_entries`, `search_by_date_range`, and `get_recent_entries`.
 - **Search**: Added `Sort by` row to the Search Comparison table showing all three methods support importance sorting.
 - **Tools**: Added `sort_by` parameter documentation to `search_entries`, `search_by_date_range`, and `get_recent_entries` in `Tools.md`.
