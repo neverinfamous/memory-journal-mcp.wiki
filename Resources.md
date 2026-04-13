@@ -25,6 +25,8 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Active issues and PRs summary
 - Analytics metrics (repo health and team context)
 - **Behavioral Guidance** (condensed)
+- Local time (timestamp for chronological grounding)
+- Active flags summary (Hush Protocol)
 - Links to other key resources
 
 **New in v4.0.0:**
@@ -431,7 +433,7 @@ Returns all unresolved team flags (Hush Protocol). Requires `TEAM_DB_PATH`.
 
 **Contains:**
 
-- `activeFlags[]`: Array of `{ id, flagType, message, author, createdAt }` objects
+- `activeFlags[]`: Array of `{ id, flag_type, target_user, link, author, timestamp, preview, tags, projectNumber }` objects
 - `count`: Number of active flags
 
 **Usage:**
@@ -454,8 +456,8 @@ Returns the configured flag vocabulary terms. Static resource.
 
 **Configurable via:**
 
-- CLI: `--flag-vocabulary blocker,needs_review,help_requested,fyi,urgent`
-- Env: `FLAG_VOCABULARY=blocker,needs_review,help_requested,fyi,urgent`
+- CLI: `--flag-vocabulary blocker,needs_review,help_requested,fyi`
+- Env: `FLAG_VOCABULARY=blocker,needs_review,help_requested,fyi`
 
 ---
 

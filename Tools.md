@@ -1846,6 +1846,52 @@ team_get_collaboration_matrix({
 
 ---
 
+---
+
+#### `team_pass_flag`
+
+Create a machine-actionable flag in the team database. Flags replace communication noise with structured, searchable signals (Hush Protocol).
+
+**Parameters:**
+
+- `flag_type` (required, string): Type of flag (e.g., `blocker`, `needs_review`, `help_requested`, `fyi`). Defined by vocabulary.
+- `message` (required, string): Details about the flag.
+- `target_user` (optional, string): GitHub username of the person this flag is directed at (with or without @).
+- `link` (optional, string): Relevant URL (e.g., PR link, issue link).
+- `project_number` (optional, integer): Associate with a GitHub project.
+- `issue_number` (optional, integer): Associate with a GitHub issue.
+
+**Example:**
+
+```javascript
+team_pass_flag({
+  flag_type: "needs_review",
+  message: "I finished the implementation, can you take a look?",
+  target_user: "neverinfamous",
+  link: "https://github.com/neverinfamous/memory-journal-mcp/pull/42",
+});
+```
+
+---
+
+#### `team_resolve_flag`
+
+Mark a team flag as resolved with an optional resolution comment. Idempotent — resolving an already-resolved flag returns success with the existing state.
+
+**Parameters:**
+
+- `flag_id` (required, integer): The ID of the flag entry to resolve.
+- `resolution` (optional, string): Explanation of how the flag was resolved.
+
+**Example:**
+
+```javascript
+team_resolve_flag({
+  flag_id: 1234,
+  resolution: "Reviewed and approved.",
+});
+```
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -1955,8 +2001,8 @@ create_entry_minimal({
 | `team_add_to_vector_index`       | Add team to index        | Index individual team entry       |
 | `team_get_cross_project_insights`| Team project insights    | Cross-project analytics           |
 | `team_get_collaboration_matrix`  | Team activity matrix     | Evaluate team health interactions |
-| `pass_team_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
-| `resolve_team_flag`              | Resolve team flag        | Mark flag as resolved             |
+| `team_pass_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
+| `team_resolve_flag`              | Resolve team flag        | Mark flag as resolved             |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 
