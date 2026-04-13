@@ -1848,7 +1848,7 @@ team_get_collaboration_matrix({
 
 ---
 
-#### `team_pass_flag`
+#### `pass_team_flag`
 
 Create a machine-actionable flag in the team database. Flags replace communication noise with structured, searchable signals (Hush Protocol).
 
@@ -1864,7 +1864,7 @@ Create a machine-actionable flag in the team database. Flags replace communicati
 **Example:**
 
 ```javascript
-team_pass_flag({
+pass_team_flag({
   flag_type: "needs_review",
   message: "I finished the implementation, can you take a look?",
   target_user: "neverinfamous",
@@ -1874,7 +1874,7 @@ team_pass_flag({
 
 ---
 
-#### `team_resolve_flag`
+#### `resolve_team_flag`
 
 Mark a team flag as resolved with an optional resolution comment. Idempotent — resolving an already-resolved flag returns success with the existing state.
 
@@ -1886,7 +1886,7 @@ Mark a team flag as resolved with an optional resolution comment. Idempotent —
 **Example:**
 
 ```javascript
-team_resolve_flag({
+resolve_team_flag({
   flag_id: 1234,
   resolution: "Reviewed and approved.",
 });
@@ -2001,8 +2001,8 @@ create_entry_minimal({
 | `team_add_to_vector_index`       | Add team to index        | Index individual team entry       |
 | `team_get_cross_project_insights`| Team project insights    | Cross-project analytics           |
 | `team_get_collaboration_matrix`  | Team activity matrix     | Evaluate team health interactions |
-| `team_pass_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
-| `team_resolve_flag`              | Resolve team flag        | Mark flag as resolved             |
+| `pass_team_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
+| `resolve_team_flag`              | Resolve team flag        | Mark flag as resolved             |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 

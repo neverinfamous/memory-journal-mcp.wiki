@@ -35,7 +35,7 @@ npm install -g memory-journal-mcp
 - **[Tools Reference](Tools)** - Complete guide to all 70 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
 - **[Prompts Guide](Prompts)** - 17 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
-- **[Resources Guide](Resources)** - 36 MCP resources (27 static + 9 template, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, gotchas, flags)
+- **[Resources Guide](Resources)** - 38 MCP resources (29 static + 9 template, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, gotchas, flags)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - Full-text, date range, and semantic search
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns

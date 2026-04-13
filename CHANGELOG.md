@@ -8,6 +8,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Wiki Drift**: Corrected Hush Protocol tool names (`team_pass_flag` → `pass_team_flag`) and schema metadata payload boundaries (`target_user`, `link`, `flag_type`) across `Tools.md`, `Team-Collaboration.md`, `Resources.md`, and `Home.md` per automated drift report.
+- **Wiki Drift**: Updated resource counts in `Home.md` and `Resources.md` to accurately reflect the 38 total MCP resources (29 static).
+
 ### Added
 
 - **Hush Protocol**: Documented `pass_team_flag` and `resolve_team_flag` tools in `Team-Collaboration.md` and `Tools.md` Quick Reference.

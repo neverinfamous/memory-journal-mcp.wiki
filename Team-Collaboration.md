@@ -602,9 +602,10 @@ Signal a team communication flag (blocker, needs_review, help_requested, fyi).
 | Parameter       | Type   | Required | Description                                                       |
 | --------------- | ------ | -------- | ----------------------------------------------------------------- |
 | `flag_type`     | string | ✅       | Flag vocabulary term (e.g., `blocker`, `needs_review`)            |
-| `message`       | string | ✅       | Description of the flag (1–50,000 chars)                          |
+| `message`       | string | ✅       | Description of the flag (1–49,000 chars)                          |
+| `target_user`   | string | ❌       | Target user or team (with or without @)                           |
+| `link`          | string | ❌       | Relatable URL or reference link                                   |
 | `author`        | string | ❌       | Override author (default: auto-detected)                          |
-| `tags`          | string[] | ❌     | Tags to attach                                                    |
 | `project_number`| number | ❌       | Link to GitHub Project                                            |
 | `issue_number`  | number | ❌       | Link to GitHub Issue                                              |
 
@@ -632,7 +633,7 @@ pass_team_flag({
     "tags": ["deploy", "database"],
     "author": "Alice"
   },
-  "flagType": "blocker",
+  "flag_type": "blocker",
   "author": "Alice"
 }
 ```
@@ -645,16 +646,15 @@ Mark an active flag as resolved. Idempotent — resolving an already-resolved fl
 
 | Parameter    | Type   | Required | Description                                     |
 | ------------ | ------ | -------- | ----------------------------------------------- |
-| `entry_id`   | number | ✅       | ID of the flag entry to resolve                 |
-| `comment`    | string | ❌       | Resolution comment (appended to entry content)  |
-| `author`     | string | ❌       | Override author (default: auto-detected)        |
+| `flag_id`    | number | ✅       | ID of the flag entry to resolve                 |
+| `resolution` | string | ❌       | Resolution explanation                          |
 
 **Example:**
 
 ```javascript
 resolve_team_flag({
-  entry_id: 58,
-  comment: "Resolved via PR #88 — migration reordered"
+  flag_id: 58,
+  resolution: "Resolved via PR #88 — migration reordered"
 });
 ```
 
@@ -663,10 +663,17 @@ resolve_team_flag({
 ```json
 {
   "success": true,
-  "entryId": 58,
+  "entry": {
+    "id": 58,
+    "content": "⚠️ [BLOCKER] DB migration blocks deploy \u2014 schema conflict on users table",
+    "entry_type": "flag",
+    "timestamp": "2026-04-12T17:00:00.000Z",
+    "tags": ["deploy", "database"],
+    "author": "Alice"
+  },
+  "flag_type": "blocker",
   "resolved": true,
-  "resolvedBy": "Alice",
-  "resolvedAt": "2026-04-12T18:00:00.000Z"
+  "resolution": "Resolved via PR #88 — migration reordered"
 }
 ```
 
@@ -733,7 +740,7 @@ Active (unresolved) team flags dashboard. Returns all flags where `auto_context.
   "activeFlags": [
     {
       "id": 58,
-      "flagType": "blocker",
+      "flag_type": "blocker",
       "message": "DB migration blocks deploy",
       "author": "Alice",
       "createdAt": "2026-04-12T17:00:00.000Z"
