@@ -47,3 +47,4 @@
 - [Schema](Schema)
 - [Resources](Resources)
 - [Team Collaboration](Team-Collaboration)
+- [Hush Protocol](Hush-Protocol) 🤫
