@@ -82,7 +82,7 @@ memory-journal-mcp [options]
 | `--default-project <number>` | (none)                | Default GitHub Project number                       |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
-| `--cors-origin <origins>`    | `*`                   | CORS allowed origins (comma-separated, exact-match only) |
+| `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
 | `--sandbox-mode <mode>`      | `worker`              | Code Mode sandbox: `worker` (prod) or `vm` (dev)    |
@@ -386,7 +386,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed in v7.0.0 — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
-- `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: `*`). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `MCP_CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `INSTRUCTION_LEVEL` - Briefing depth: `essential`, `standard`, `full` (default: `standard`)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)

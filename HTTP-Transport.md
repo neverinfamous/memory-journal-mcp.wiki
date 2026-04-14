@@ -146,7 +146,7 @@ memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https:/
 MCP_CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 ```
 
-Default: `*` (all origins). Use specific origins in production.
+Default: `blank` (strict opt-in). Use specific origins to enable CORS access.
 
 ### Body Size Limit
 
@@ -287,7 +287,7 @@ src/transports/http/
 | `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
 | `--server-host <host>`               | `MCP_HOST`         | `localhost` | Bind address (`0.0.0.0` for containers)       |
 | `--stateless`                        | —                  | `false`     | Disable session management                    |
-| `--cors-origin <origins>`            | `MCP_CORS_ORIGIN`  | `*`         | CORS allowed origins (comma-separated)        |
+| `--cors-origin <origins>`            | `MCP_CORS_ORIGIN`  | (blank)     | CORS allowed origins (comma-separated)        |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
