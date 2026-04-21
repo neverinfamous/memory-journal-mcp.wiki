@@ -382,7 +382,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
- 
+- `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and export tools (default: none / fail-closed)
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed in v7.0.0 — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
@@ -689,6 +689,7 @@ See [Tool Filtering](Tool-Filtering) for all configurations and token savings.
         "DB_PATH": "/path/to/test.db",
         "GITHUB_TOKEN": "your_token_here",
         "PROJECT_REGISTRY": "{\"my-repo\":{\"path\":\"/path/to/repo\",\"project_number\":1}}",
+        "ALLOWED_IO_ROOTS": "/path/to/repo",
         "AUTO_REBUILD_INDEX": "true"
       }
     }

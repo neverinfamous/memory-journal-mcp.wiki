@@ -191,6 +191,8 @@ The server should start in ~2-3 seconds and show 70 tools, 17 prompts, and 37 re
     "DB_PATH=/app/data/custom.db",
     "-e",
     "PROJECT_REGISTRY={\"my-repo\":{\"path\":\"/app/repo\",\"project_number\":1}}",
+    "-e",
+    "ALLOWED_IO_ROOTS=/app/repo",
     "writenotenow/memory-journal-mcp:latest"
   ]
 }

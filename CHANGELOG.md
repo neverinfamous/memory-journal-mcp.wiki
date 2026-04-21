@@ -15,6 +15,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/).
 
 ### Added
 
+- **Configuration**: Added `ALLOWED_IO_ROOTS` to the `Configuration.md` environment variables list and `Development (Source + Debug)` template.
+- **Installation**: Added `ALLOWED_IO_ROOTS` to the custom database path Docker configuration example in `Installation.md`.
 - **Hush Protocol**: Created dedicated `Hush-Protocol.md` documentation guide framing the strategy, sequence diagrams, and configuration workflows for the protocol. Integrated the page into the central navigation sidebar.
 - **Hush Protocol**: Documented `pass_team_flag` and `resolve_team_flag` tools in `Team-Collaboration.md` and `Tools.md` Quick Reference.
 - **Hush Protocol**: Documented `memory://flags` (active flags dashboard) and `memory://flags/vocabulary` (flag vocabulary) resources in `Resources.md` and `Team-Collaboration.md`.
