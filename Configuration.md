@@ -85,7 +85,7 @@ memory-journal-mcp [options]
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
-| `--sandbox-mode <mode>`      | `worker`              | Code Mode sandbox: `worker` (prod) or `vm` (dev)    |
+
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses                  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
@@ -421,11 +421,12 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `COMMANDER_SECURITY_TOOLS` - Override security tool auto-detection (comma-separated; default: auto-detect)
 - `COMMANDER_BRANCH_PREFIX` - Branch naming prefix for PRs (default: `fix`)
 - `AUDIT_LOG_PATH` - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
-- `AUDIT_REDACT` - Set to `true` to omit tool arguments from audit log entries for privacy (default: `false`)
+- `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
 - `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
+- `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 

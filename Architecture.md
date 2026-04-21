@@ -33,7 +33,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
                   │ stdio (default) or HTTP/SSE
                   ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              Memory Journal Server (v4.x)                    │
+│              Memory Journal Server (v7.x)                    │
 │  ┌────────────────────────────────────────────────────┐     │
 │  │    Transport Layer (cli.ts / transports/http/)        │     │
 │  │  • stdio: StdioServerTransport                     │     │
@@ -100,8 +100,7 @@ src/ (TypeScript modules)
 │   ├── api-constants.ts           # Method registry & aliases
 │   ├── api.ts                     # mj.* API builder
 │   ├── security.ts                # Static code validation
-│   ├── sandbox-factory.ts         # VM vs Worker selection
-│   ├── sandbox.ts                 # VM sandbox (dev/test)
+│   ├── sandbox-factory.ts         # Worker sandbox initialization
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
