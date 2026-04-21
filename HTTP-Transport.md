@@ -178,7 +178,8 @@ This prevents session confusion when both protocols are active simultaneously.
 ### Stateful Mode (Default)
 
 - UUID-based session IDs via `crypto.randomUUID()`
-- **30-minute timeout** with automatic cleanup
+- **30-minute idle timeout** with automatic cleanup
+- **24-hour absolute TTL** limit for streamable HTTP sessions
 - **5-minute sweep interval** for expired sessions
 
 **Streamable HTTP sessions:**

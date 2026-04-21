@@ -23,6 +23,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | `TEAM_DB_PATH` | Absolute path to the team database file | _(none — team disabled)_ |
 | `TEAM_AUTHOR`  | Override author name for team entries   | `git config user.name`   |
 
+> ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
+
 ### MCP Client Configuration
 
 ```json

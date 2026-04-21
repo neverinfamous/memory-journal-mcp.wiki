@@ -400,7 +400,7 @@ Export journal entries as individual `.md` files with YAML frontmatter — ideal
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into
+- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
@@ -444,7 +444,7 @@ Import `.md` files with YAML frontmatter back into the journal — enabling full
 
 **Parameters:**
 
-- `input_dir` (required, string): Directory containing `.md` files to import
+- `input_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
 

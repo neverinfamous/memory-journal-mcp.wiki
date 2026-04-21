@@ -68,6 +68,18 @@ Backup and restore filenames are validated against path traversal attacks:
 assertNoPathTraversal(filename); // Throws PathTraversalError
 ```
 
+### Filesystem IO Boundaries
+
+Filesystem operations via Code Mode (`mj_execute_code`) and data export tools are **hard-blocked by default** to prevent unauthorized access.
+Administrators must explicitly configure the `ALLOWED_IO_ROOTS` environment variable with absolute paths to grant access.
+
+```bash
+# Critical Security Boundary: Comma-separated absolute paths granting filesystem access
+export ALLOWED_IO_ROOTS="/path/to/your/git/repo,/path/to/shared/data"
+```
+
+**Security Warning:** Never use generic directories like `/` or `/usr` for `ALLOWED_IO_ROOTS`.
+
 ---
 
 ## 🌐 HTTP Transport Security
@@ -430,6 +442,17 @@ chmod 600 ~/.memory-journal/memory_journal.db
 ```bash
 # Volume mount with appropriate permissions
 mkdir -m 755 data
+```
+
+### Team Database Security
+
+If using team collaboration, the `TEAM_DB_PATH` dictates where the shared database is located.
+
+**Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
+
+```bash
+# Set secure permissions on the team database directory
+chmod 700 /shared/team-data
 ```
 
 ---

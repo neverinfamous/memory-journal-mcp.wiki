@@ -181,7 +181,7 @@ Code Mode enforces strict security:
 - `require()` - No module imports
 - `process` - No process access
 - `eval()` - No dynamic code execution
-- Filesystem access - No file operations
+- Filesystem access - No direct file operations (indirect filesystem access via `mj.io.*` export tools is tightly controlled by `ALLOWED_IO_ROOTS`)
 - Network requests - No external HTTP calls
 
 ### Rate Limiting
