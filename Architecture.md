@@ -192,7 +192,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 36 MCP resources (modularized)
+│   ├── resources/                 # 38 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -207,7 +207,8 @@ src/ (TypeScript modules)
 │   │   │       └── user-message.ts      # User rules/skills section
 │   │   ├── graph.ts              # 3 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
-│   │   ├── team.ts               # 2 team resources
+│   │   ├── insights.ts           # 2 insights resources
+│   │   ├── team.ts               # 4 team resources
 │   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
 │   │   └── templates.ts          # 6 template resources
 │   └── prompts/                   # 17 MCP prompts (modularized)
