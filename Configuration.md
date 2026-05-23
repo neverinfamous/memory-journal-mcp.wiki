@@ -87,13 +87,22 @@ memory-journal-mcp [options]
 | `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
 
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
-| `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses                  |
+| `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
+| `--allowed-io-roots <paths>` | (none)                | Comma-separated absolute paths for filesystem jailing (env: `ALLOWED_IO_ROOTS`) |
+| `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
+| `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
 | `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication                     |
 | `--oauth-issuer <url>`       | (none)                | OAuth issuer URL                                    |
 | `--oauth-audience <aud>`     | (none)                | Expected JWT audience claim                         |
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification                |
 | `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds)   |
+| `--oauth-allow-plaintext-loopback` | `false`         | Allow plaintext loopback OAuth issuer (dev only)    |
+| `--backup-interval <minutes>` | `0`                  | Automated backup interval, HTTP only (0 = disabled) |
+| `--keep-backups <count>`     | `5`                   | Max backups to retain during automated cleanup      |
+| `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) |
+| `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
+| `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
@@ -111,6 +120,10 @@ memory-journal-mcp [options]
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
 | `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`)                   |
+| `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
+| `--no-audit-redact`          | redact=true           | Disable redaction of tool arguments in audit entries |
+| `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin |
+| `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation    |
 
 ### Transport Examples
 
@@ -433,6 +446,12 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
+- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (env: `--public-origin`)
+- `ALLOWED_IO_ROOTS` - Comma-separated absolute paths granting filesystem access to Code Mode and export tools. Fail-closed by default (empty = no filesystem access)
+- `MCP_HOST` - Server bind host for HTTP transport (default: `localhost`; use `0.0.0.0` for containers)
+- `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
+- `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
+- `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 
@@ -542,6 +561,37 @@ docker build -t my-memory-journal .
   ]
 }
 ```
+
+### Auto-Prune (Garbage Collection)
+
+The server can automatically soft-delete old, low-importance entries on startup. This helps keep your journal focused by removing trivial entries that have aged out of relevance.
+
+**How it works:**
+
+1. Creates a **safety backup** of the database before any deletions
+2. Identifies entries older than the configured threshold (days)
+3. Filters to entries with an importance score **below** the configured threshold
+4. Soft-deletes matching entries (recoverable via `restore_backup`)
+5. Cleans up associated vector index data
+
+**Importance scores** (0.0–1.0) are computed by the analytics engine based on relationship density, tag richness, significance markers, and recency. Higher scores indicate structurally important entries.
+
+**Configuration:**
+
+| Env Var | CLI Flag | Default | Description |
+|---------|----------|---------|-------------|
+| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled) | Minimum age in days before an entry is eligible |
+| `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
+
+**Tuning presets:**
+
+| Preset | Days | Threshold | Behavior |
+|--------|------|-----------|----------|
+| Conservative | `90` | `0.10` | Only truly trivial entries after 3 months |
+| Moderate | `30` | `0.15` | Default threshold, monthly cleanup |
+| Aggressive | `14` | `0.30` | Frequent cleanup, keeps only meaningful entries |
+
+> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_backup` to recover if needed.
 
 ---
 

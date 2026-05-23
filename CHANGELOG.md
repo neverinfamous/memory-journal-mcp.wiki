@@ -1,5 +1,12 @@
 # Wiki Changelog
 
+## 2026-05-23: Doc-Audit Completeness Pass
+
+### Configuration
+- Added 13 missing CLI flags to the flags table: scheduler intervals (`--backup-interval`, `--keep-backups`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`), audit logging (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`), security (`--allowed-io-roots`, `--trust-proxy`, `--public-origin`, `--oauth-allow-plaintext-loopback`)
+- Added 6 missing environment variables to the env vars list: `ALLOWED_IO_ROOTS`, `PUBLIC_ORIGIN`, `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`, `MCP_HOST`, `MCP_RATE_LIMIT_MAX`, `MCP_ENABLE_HSTS`
+- Added Auto-Prune (Garbage Collection) section under Advanced Configuration with importance score explanation, tuning presets, and safety notes
+
 ## 2026-05-23: Feature Documentation Parity
 
 ### Configuration
