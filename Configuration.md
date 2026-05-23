@@ -108,6 +108,9 @@ memory-journal-mcp [options]
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
+| `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
+| `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
+| `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`)                   |
 
 ### Transport Examples
 
@@ -426,6 +429,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
 - `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
+- `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
+- `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
+- `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.

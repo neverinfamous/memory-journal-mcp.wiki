@@ -104,8 +104,16 @@ src/ (TypeScript modules)
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
-│   ├── server-instructions.ts     # Filter-aware composable segments + GOTCHAS_CONTENT + generateInstructions(enabledTools, prompts, entry, level, enabledGroups?)
-│   ├── server-instructions.md     # Source markdown (6 sections: CORE, COPILOT, CODE_MODE, GITHUB, HELP_POINTERS, SERVER_ACCESS)
+│   ├── server-instructions.ts     # ⚠️ AUTO-GENERATED — HELP_CONTENT map + generateInstructions() + composable segments
+│   ├── server-instructions/       # Source markdown files for behavioral instructions (directory-per-group)
+│   │   ├── overview.md           # Core behaviors, entry types, tag taxonomy, relationship patterns
+│   │   ├── codemode.md           # Code Mode namespace table, sandbox rules, readonly mode
+│   │   ├── github.md             # GitHub integration patterns, Copilot review workflow
+│   │   ├── gotchas.md            # Field notes, edge cases, critical usage patterns
+│   │   ├── hush-protocol.md      # Team flag protocol, flag types, resolution workflow
+│   │   ├── server-access.md      # Server access, maintenance mode, admin patterns
+│   │   ├── skills.md             # Agent skills index, SKILLS_DIR_PATH, skill-builder
+│   │   └── README.md             # Developer guide for the instruction system
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
@@ -217,6 +225,7 @@ src/ (TypeScript modules)
 │       └── github.ts             # 6 GitHub prompts
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
+│   ├── auto-prune.ts              # Importance-based garbage collection on startup
 │   ├── registration.ts            # Tool/resource/prompt registration
 │   └── scheduler.ts               # Auto-backup/maintenance (HTTP only)
 ├── transports/                     # HTTP transport layer

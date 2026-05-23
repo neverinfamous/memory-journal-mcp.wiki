@@ -277,6 +277,29 @@ Code Mode replaces multiple sequential tool calls with a single execution:
 
 Code Mode (`codemode` group) is **automatically included in all tool filtering presets**. You never need to add it manually — it's available in `starter`, `essential`, `full`, `readonly`, and every other shortcut.
 
+### Internal Full Access
+
+By default, Code Mode respects your `--tool-filter` setting. If you run `--tool-filter starter`, only `core`, `search`, and `codemode` tools are available inside the `mj.*` API — calls to other groups (e.g., `mj.admin.*`) return structured errors.
+
+Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`) to bypass this restriction inside the sandbox. This is useful when you want a minimal tool listing (e.g., `codemode` only) for token savings while still granting the agent access to all 10 tool groups via `mj.*`:
+
+```json
+{
+  "mcpServers": {
+    "memory-journal-mcp": {
+      "command": "memory-journal-mcp",
+      "args": ["--tool-filter", "codemode"],
+      "env": {
+        "CODEMODE_INTERNAL_FULL_ACCESS": "true"
+      }
+    }
+  }
+}
+```
+
+> [!NOTE]
+> This does **not** weaken the sandbox security model — all static validation, frozen prototypes, rate limiting, and egress controls remain active. It only controls which tool groups the RPC bridge will dispatch to.
+
 ---
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
