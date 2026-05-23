@@ -829,7 +829,7 @@ team_create_entry({
     "Decision: Using microservices for the payment system. Rationale: Better scalability, independent deployment.",
   entry_type: "project_decision",
   tags: ["architecture", "microservices", "payments"],
-  significance_type: "technical_breakthrough",
+  significance_type: "breakthrough",
 });
 ```
 

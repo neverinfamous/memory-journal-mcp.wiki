@@ -273,7 +273,7 @@ create_entry({
     "Implemented visualize_relationships tool. Supports entry-centric, tag-based, and recent activity modes. Uses recursive CTE for depth traversal.",
   entry_type: "technical_achievement",
   tags: ["visualization", "implementation", "sql"],
-  significance_type: "technical_breakthrough",
+  significance_type: "breakthrough",
   is_personal: false,
 });
 // Entry #52
@@ -869,9 +869,10 @@ link_entries({ from_entry_id: 105, to_entry_id: 104, ... })
 Mark important entries:
 
 ```javascript
-significance_type: "technical_breakthrough"; // Major win
+significance_type: "breakthrough"; // Technical or conceptual breakthrough
 significance_type: "milestone"; // Project milestone
-significance_type: "breakthrough"; // Career milestone
+significance_type: "architecture"; // Architecture decision
+significance_type: "security"; // Security hardening
 ```
 
 ### Regular Visualization

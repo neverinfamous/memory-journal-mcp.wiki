@@ -416,7 +416,7 @@ Track progress on goals and milestones from journal entries.
 **Project:** memory-journal
 
 **October 2025**
-- ✅ Oct 4: Lazy loading implementation (technical_breakthrough)
+- ✅ Oct 4: Lazy loading implementation (breakthrough)
   Reduced startup time from 14s to 2-3s
 
 - ✅ Oct 4: Relationship visualization (milestone)
@@ -426,7 +426,7 @@ Track progress on goals and milestones from journal entries.
 - ✅ Sep 20: Version 1.0 release (milestone)
   Full feature set with Git integration
 
-- ✅ Sep 15: Semantic search implementation (technical_breakthrough)
+- ✅ Sep 15: Semantic search implementation (breakthrough)
   sqlite-vec vector similarity search
 
 **Overall Progress:**

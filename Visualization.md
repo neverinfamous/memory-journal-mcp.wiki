@@ -312,7 +312,7 @@ create_entry({
     "Implemented lazy loading for ML dependencies. Achieved 2-3s startup time!",
   entry_type: "technical_achievement",
   tags: ["performance", "ml", "optimization"],
-  significance_type: "technical_breakthrough",
+  significance_type: "breakthrough",
   is_personal: false,
 });
 // Returns: Entry #42

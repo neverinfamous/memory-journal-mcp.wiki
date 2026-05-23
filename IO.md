@@ -42,7 +42,7 @@ export_entries({
     "timestamp": "2025-10-04 16:45:30",
     "is_personal": false,
     "tags": ["performance", "optimization", "ml"],
-    "significance_type": "technical_breakthrough",
+    "significance_type": "breakthrough",
     "auto_context": {
       "repo_name": "memory-journal-mcp",
       "branch": "main",
@@ -78,7 +78,7 @@ Total Entries: 54
 **Type:** technical_achievement  
 **Personal:** False  
 **Tags:** performance, optimization, ml  
-**Significance:** technical_breakthrough
+**Significance:** breakthrough
 
 Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!
 

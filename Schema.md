@@ -59,7 +59,7 @@ CREATE TABLE memory_journal (
 | `content`           | TEXT    | No       | Entry content (max 50KB)                                         |
 | `timestamp`         | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
 | `is_personal`       | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
-| `significance_type` | TEXT    | Yes      | Significance marker (technical_breakthrough, milestone, etc.)    |
+| `significance_type` | TEXT    | Yes      | Significance marker (milestone, breakthrough, architecture, etc.) |
 | `auto_context`      | TEXT    | Yes      | JSON string of Git/GitHub context                                |
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
 | `project_number`    | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
@@ -110,11 +110,12 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 
 - `milestone`
 - `breakthrough`
-- `technical_breakthrough`
 - `decision`
+- `architecture`
 - `lesson_learned`
 - `blocker_resolved`
 - `release`
+- `security`
 
 ---
 

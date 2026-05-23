@@ -72,7 +72,7 @@ Returns the 10 most recent journal entries in reverse chronological order.
 
 **Significant Milestones**
 
-Returns entries marked with significance types (e.g., `technical_breakthrough`, `milestone`, `release`), sorted by computed importance score.
+Returns entries marked with significance types (e.g., `breakthrough`, `milestone`, `release`), sorted by computed importance score.
 
 **Contains:**
 

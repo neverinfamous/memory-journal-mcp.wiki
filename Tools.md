@@ -136,12 +136,13 @@ Tags: ci, dependencies, testing
 **Significance Types:**
 
 - `milestone` - Important project milestone
-- `breakthrough` - Significant breakthrough
-- `technical_breakthrough` - Major technical achievement
-- `decision` - Architectural or team decision
+- `breakthrough` - Significant technical or conceptual breakthrough
+- `decision` - Technology or process decision
+- `architecture` - Architecture decisions, pattern adoptions, structural changes
 - `lesson_learned` - Key insight or lesson
 - `blocker_resolved` - Blocker removed
 - `release` - Version release
+- `security` - Security audit completions, vulnerability remediations
 
 ---
 
@@ -577,7 +578,7 @@ get_statistics({
   ...
 
 **Significant Entries:**
-  • technical_breakthrough: 5
+  • breakthrough: 5
   • milestone: 8
   ...
 
