@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased](https://github.com/neverinfamous/memory-journal-mcp/compare/v7.5.0...HEAD)
 
+### Security
+
+- **Code Mode**: Added frozen built-in prototypes inside the vm sandbox context — prevents dynamic constructor chain escapes (e.g., `Error().constructor.constructor('return process')()`)
+- **Code Mode**: Nullified `Proxy` constructor in sandbox globals (`Proxy: undefined`) — prevents meta-object protocol abuse
+- **Code Mode**: Added `Reflect.*` blocked pattern (full API coverage, upgraded from `Reflect.construct`-only)
+- **Code Mode**: Added `Symbol.*` blocked pattern — prevents `hasInstance`, `toPrimitive`, and other well-known symbol overrides
+- **Code Mode**: Added `new Proxy(` blocked pattern — defense-in-depth alongside Proxy nullification
+
 ## [7.5.0](https://github.com/neverinfamous/memory-journal-mcp/releases/tag/v7.5.0) - 2026-04-13
 
 ### Added

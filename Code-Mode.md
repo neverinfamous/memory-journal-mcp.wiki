@@ -4,9 +4,14 @@
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
-- **Static code validation** — blocked patterns include `require()`, `process`, `eval()`, and filesystem access
+- **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
+- **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
+- **Static code validation** — 18 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
+- **Proxy constructor nullified** — `Proxy: undefined` in the sandbox prevents meta-object protocol abuse
+- **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Rate limiting** — 60 executions per minute per client
 - **Hard timeouts** — configurable execution limit (default 30s)
+- **Egress boundary enforcement** — result serialization aborted mid-flight when exceeding configurable limit (default 100KB)
 - **Full API access** — all 10 tool groups are available via `mj.*` (e.g., `mj.core.createEntry()`, `mj.search.searchEntries()`, `mj.github.getGithubIssues()`)
 
 ---
@@ -178,11 +183,29 @@ Code Mode enforces strict security:
 
 ### Blocked Operations
 
-- `require()` - No module imports
-- `process` - No process access
-- `eval()` - No dynamic code execution
-- Filesystem access - No direct file operations (indirect filesystem access via `mj.io.*` export tools is tightly controlled by `ALLOWED_IO_ROOTS`)
-- Network requests - No external HTTP calls
+Code Mode enforces **18 static validation rules** before execution:
+
+| Pattern | Purpose |
+| --- | --- |
+| `require()` | No module imports |
+| `import()` | No dynamic imports |
+| `process.*` | No process access |
+| `global.*` / `globalThis.*` | No global scope access |
+| `eval()` | No dynamic code execution |
+| `Function()` | No Function constructor |
+| `__proto__` | No prototype pollution |
+| `constructor.constructor` | No constructor chaining |
+| `['constructor']` | No bracket-notation constructor access |
+| `Reflect.*` | No Reflect API (getPrototypeOf, ownKeys, construct, etc.) |
+| `Symbol.*` | No Symbol access (hasInstance, toPrimitive, etc.) |
+| `new Proxy()` | No Proxy construction |
+| `child_process` | No child processes |
+| `fs.*` | No filesystem (indirect via `mj.io.*` is controlled by `ALLOWED_IO_ROOTS`) |
+| `net.*` | No networking |
+| `http.*` / `https.*` | No HTTP |
+
+> [!NOTE]
+> These static rules are **defense-in-depth** — the V8 engine-level `codeGeneration` restrictions and frozen prototypes provide the primary containment. The regex rules catch patterns before code enters the sandbox.
 
 ### Rate Limiting
 
@@ -217,9 +240,12 @@ mj_execute_code handler              workerData: { code, methodList,
 
 - **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the Worker constructor — a `MessagePort` can only be transferred **once**
 - **Two message channels**: `hostPort.on('message')` handles RPC requests only; `worker.on('message')` receives completion results sent via `parentPort`
-- **Sandbox context**: `vm.createContext` inside the worker provides a secondary isolation layer. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
+- **Sandbox context**: `vm.createContext` inside the worker provides a secondary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
+- **Frozen prototypes**: All built-in prototypes are frozen inside the vm context via `Object.freeze()` to prevent dynamic constructor chain escapes like `Error()['constructor']['constructor']('return process')()`
+- **Proxy nullified**: `Proxy: undefined` in the sandbox globals prevents meta-object protocol abuse
 - **Worker cleanup**: Before sending results, the worker calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
-- **Resource limits**: `maxOldGenerationSizeMb` (128MB default) and hard timeout via `worker.terminate()` from the main thread
+- **Resource limits**: `maxOldGenerationSizeMb` (128MB default), `maxYoungGenerationSizeMb` (`max(8, memoryLimitMb/8)`), and hard timeout via `worker.terminate()` from the main thread
+- **Egress boundary**: Streaming `JSON.stringify` replacer aborts serialization mid-flight when byte count exceeds `CODE_MODE_MAX_RESULT_SIZE` (default 100KB), preventing OOM from oversized results
 
 > [!WARNING]
 > Do NOT use `microtaskMode: 'afterEvaluate'` on the worker-thread's `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.

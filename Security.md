@@ -186,6 +186,33 @@ When OAuth is **not enabled**, authentication falls back to:
 
 ---
 
+## 🔒 Code Mode Sandbox Security
+
+Code Mode (`mj_execute_code`) executes user-provided JavaScript in a hardened `worker_threads` + `vm.createContext` sandbox with multiple layers of defense:
+
+### Engine-Level Restrictions
+
+- **V8 code generation disabled** — `codeGeneration: { strings: false, wasm: false }` prevents `eval()` and `Function()` construction from strings at the V8 engine level
+- **Separate V8 isolate** — each worker thread runs in its own V8 instance with enforced heap limits (`maxOldGenerationSizeMb`, `maxYoungGenerationSizeMb`)
+- **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, Map, Set, Promise, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes like `Error()['constructor']['constructor']('return process')()`
+- **Proxy constructor nullified** — `Proxy: undefined` in the sandbox context prevents meta-object protocol abuse
+
+### Static Code Validation
+
+- **18 blocked patterns** — regex rules blocking `require()`, `import()`, `process.*`, `global.*`, `eval()`, `Function()`, `__proto__`, `constructor.constructor`, `['constructor']`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `child_process`, `fs.*`, `net.*`, `http.*`, `https.*`
+- **50KB code size limit** — prevents payload-based resource exhaustion
+
+### Runtime Protection
+
+- **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
+- **Rate limiting** — 60 executions per minute per client
+- **Hard timeouts** — configurable execution limit (default 30s) with forced worker termination
+- **Egress boundary enforcement** — streaming `JSON.stringify` replacer aborts serialization mid-flight when exceeding `CODE_MODE_MAX_RESULT_SIZE` (default 100KB), preventing OOM from oversized payloads
+- **Readonly Proxy traps** — when `readonly: true`, stripped mutation methods throw clear error messages listing available methods
+- **Audit logging** — all executions logged with code preview, metrics, and readonly mode
+
+---
+
 ## Docker Security
 
 ### Non-Root Execution
@@ -612,6 +639,14 @@ Agents always receive `{ success, error }` — no raw exceptions, no silent fail
 - ✅ OAuth 2.1 authentication (RFC 9728/8414, opt-in)
 - ✅ JWT validation with JWKS caching
 - ✅ Scope-based access control (read/write/admin)
+- ✅ Code Mode sandbox isolation (worker_threads V8 isolate + vm.createContext)
+- ✅ Code Mode V8 codeGeneration restrictions (eval/Function disabled at engine level)
+- ✅ Code Mode frozen built-in prototypes (constructor chain escape prevention)
+- ✅ Code Mode blocked patterns (18 static regex rules)
+- ✅ Code Mode Proxy constructor nullified in sandbox context
+- ✅ Code Mode RPC allowlist validation (host-side method authorization)
+- ✅ Code Mode readonly Proxy traps (structured errors for stripped methods)
+- ✅ Code Mode streaming egress boundary (abort serialization on oversized results)
 - ✅ No credentials in code
 - ✅ Non-root Docker execution
 - ✅ Minimal base image (Alpine)
