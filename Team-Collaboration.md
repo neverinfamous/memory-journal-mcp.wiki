@@ -248,12 +248,23 @@ Update an existing team entry.
 
 **Parameters:**
 
-| Parameter    | Type     | Required | Description                |
-| ------------ | -------- | -------- | -------------------------- |
-| `entry_id`   | number   | ✅       | ID of entry to update      |
-| `content`    | string   | ❌       | New content                |
-| `entry_type` | string   | ❌       | New entry type             |
-| `tags`       | string[] | ❌       | Replace tags (not additive)|
+| Parameter          | Type     | Required | Description                                          |
+| ------------------ | -------- | -------- | ---------------------------------------------------- |
+| `entry_id`         | number   | ✅       | ID of entry to update                                |
+| `content`          | string   | ❌       | New content                                          |
+| `entry_type`       | string   | ❌       | New entry type                                       |
+| `tags`             | string[] | ❌       | Replace tags (not additive)                          |
+| `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
+| `project_number`   | number   | ❌       | Update linked GitHub Project (nullable to clear)     |
+| `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
+| `issue_number`     | number   | ❌       | Update linked GitHub Issue (nullable to clear)       |
+| `issue_url`        | string   | ❌       | Update GitHub Issue URL (nullable to clear)          |
+| `pr_number`        | number   | ❌       | Update linked Pull Request (nullable to clear)       |
+| `pr_url`           | string   | ❌       | Update PR URL (nullable to clear)                    |
+| `pr_status`        | string   | ❌       | Update PR status: draft/open/merged/closed (nullable)|
+| `workflow_run_id`  | number   | ❌       | Update GitHub Actions run ID (nullable to clear)     |
+| `workflow_name`    | string   | ❌       | Update workflow name (nullable to clear)             |
+| `workflow_status`  | string   | ❌       | Update workflow status: queued/in_progress/completed (nullable) |
 
 **Example:**
 
@@ -262,6 +273,8 @@ team_update_entry({
   entry_id: 15,
   content: "Updated: Using RabbitMQ with 5-retry policy",
   tags: ["architecture", "decisions", "verified"],
+  project_number: 5,
+  significance_type: "decision",
 });
 ```
 

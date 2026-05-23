@@ -156,6 +156,19 @@ Update an existing journal entry. *(Admin group — disabled when `admin` group 
 - `entry_type` (optional, string): New entry type
 - `tags` (optional, array): Replace tags (not additive)
 - `is_personal` (optional, boolean): Update personal flag
+- `significance_type` (optional, string|null): Update significance marker (pass `null` to clear)
+- `project_number` (optional, integer|null): Update linked GitHub Project number
+- `project_owner` (optional, string|null): Update GitHub project owner
+- `issue_number` (optional, integer|null): Update linked GitHub Issue
+- `issue_url` (optional, string|null): Update GitHub Issue URL
+- `pr_number` (optional, integer|null): Update linked Pull Request
+- `pr_url` (optional, string|null): Update PR URL
+- `pr_status` (optional, string|null): Update PR status (draft/open/merged/closed)
+- `workflow_run_id` (optional, integer|null): Update GitHub Actions workflow run ID
+- `workflow_name` (optional, string|null): Update workflow name
+- `workflow_status` (optional, string|null): Update workflow status (queued/in_progress/completed)
+
+> **Null Clearing:** Pass `null` for any metadata field to clear its value in the database. Omitting a field leaves it unchanged.
 
 **Example:**
 
@@ -165,6 +178,8 @@ update_entry({
   content:
     "Updated: Lazy loading improved startup from 14s to 2-3s consistently",
   tags: ["performance", "optimization", "ml", "verified"],
+  project_number: 5,
+  significance_type: "milestone",
 });
 ```
 
@@ -172,7 +187,7 @@ update_entry({
 
 ```
 ✅ Updated entry #42
-Updated fields: content, tags
+Updated fields: content, tags, project_number, significance_type
 ```
 
 ---
@@ -1645,7 +1660,7 @@ Search team entries within a date range.
 
 Update an existing team entry.
 
-**Parameters:** `entry_id` (required), `content`, `entry_type`, `tags`
+**Parameters:** `entry_id` (required), `content`, `entry_type`, `tags`, `significance_type`, `project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`. Nullable fields accept `null` to clear.
 
 ---
 
