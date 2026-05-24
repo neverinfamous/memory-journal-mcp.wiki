@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-05-24: Briefing Graph Integration
+
+### Configuration
+- Added documentation for the new opt-in relationship graph in briefings via `--briefing-include-graph` flag and `BRIEFING_INCLUDE_GRAPH` environment variable.
+
 ## 2026-05-24: Tool Count Correction
 
 ### Tool-Filtering
