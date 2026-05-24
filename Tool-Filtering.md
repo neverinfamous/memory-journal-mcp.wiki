@@ -160,7 +160,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | `starter`   | `core`, `search`, `codemode`                                                                               | 11    |
 | `essential` | `core`, `codemode`                                                                                         | 7     |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`  | 70    |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 18    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 17    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
 ### Usage
@@ -208,7 +208,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries but cannot update or delete existing ones.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~16 tools).
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~17 tools).
 
 ### Core Only (Minimal Footprint)
 

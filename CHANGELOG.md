@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-05-24: Tool Count Correction
+
+### Tool-Filtering
+- Corrected the listed tool count for the `readonly` group from 18 to 17 tools to reflect the actual group composition.
+
 ## 2026-05-23: Doc-Audit Completeness Pass
 
 ### Configuration
