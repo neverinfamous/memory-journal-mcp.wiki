@@ -3,7 +3,8 @@
 ## 2026-05-25: Upgraded Session Briefing Documentation
 
 ### Resources
-- Updated `memory://briefing` description with new data points: server version, surface area counts, test health, unreleased changes, local Git tree status, explicit CI workflow outcomes
+- Synchronized documentation to reflect the final resource count of 46 (28 static + 18 template) across all references
+- Rewrote the `memory://briefing` capability summary to holistically describe its new adaptive contextual features (live CI health, Git status, path routing, unreleased changes)
 
 ### Architecture
 - Corrected the listed analytics tool count in the team module directory tree from 2 to 3 to accurately reflect `team_get_collaboration_matrix`.
