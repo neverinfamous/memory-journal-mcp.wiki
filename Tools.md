@@ -27,6 +27,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 - `tags` (optional, array): List of tag names
 - `significance_type` (optional, string): Mark as significant
 - `auto_context` (optional, boolean): Capture Git context (default: `true`)
+- `source` (optional, string): Source of the entry (`personal` | `team`)
 
 - `issue_number` (optional, integer): Link to GitHub Issue number - **v2.0.0**
 - `issue_url` (optional, string): GitHub Issue URL - **v2.0.0**
@@ -130,6 +131,16 @@ Tags: ci, dependencies, testing
 - `planning` - Planning sessions and roadmaps
 - `retrospective` - Sprint and project retrospectives
 - `standup` - Daily standup notes
+- `technical_note` - Technical notes
+- `development_note` - Development notes
+- `enhancement` - Enhancements and improvements
+- `milestone` - Milestones
+- `system_integration_test` - System integration testing
+- `test_entry` - Test entry
+- `plan_draft` - Plan draft
+- `adversarial_review` - Adversarial review
+- `plan_refinement` - Plan refinement
+- `copilot_validation` - Copilot validation
 - `other` - Miscellaneous
 - `flag` - Team communication flag (Hush Protocol)
 
@@ -457,6 +468,9 @@ Retrieve most recent journal entries.
 - `limit` (optional, integer): Number of entries (default: 5, max: 500)
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
+
+**Output Details:**
+The response schema also includes `searchMode` and `degraded` boolean flags to indicate if a fallback query execution method was used due to infrastructure issues.
 
 **Example:**
 

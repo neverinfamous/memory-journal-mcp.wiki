@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-05-25: Source Schema & Validation Alignment
+
+### Tools
+- Synchronized `ENTRY_TYPES` enumeration to explicitly list all 24 schema types (including `milestone`, `technical_note`, `plan_draft`, etc.)
+- Added missing `source` field documentation to the `create_entry` tool parameter list
+- Documented `searchMode` and `degraded` fallback flags in the `get_recent_entries` output details
+
+### Code-Mode
+- Corrected the static validation documentation to accurately state 16 block rules instead of 18
+
 ## 2026-05-25: Upgraded Session Briefing Documentation
 
 ### Resources

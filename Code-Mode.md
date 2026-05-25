@@ -6,7 +6,7 @@ Instead of spending thousands of tokens on back-and-forth tool calls, AI agents 
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
-- **Static code validation** — 18 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
+- **Static code validation** — 16 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
 - **Proxy constructor nullified** — `Proxy: undefined` in the sandbox prevents meta-object protocol abuse
 - **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Rate limiting** — 60 executions per minute per client
@@ -183,7 +183,7 @@ Code Mode enforces strict security:
 
 ### Blocked Operations
 
-Code Mode enforces **18 static validation rules** before execution:
+Code Mode enforces **16 static validation rules** before execution:
 
 | Pattern | Purpose |
 | --- | --- |
