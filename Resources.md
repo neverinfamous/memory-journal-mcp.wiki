@@ -19,11 +19,14 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Contains:**
 
+- Server version and surface area (tool/resource/prompt counts)
 - Project name and recent activity summary
 - Latest journal entry snapshots
 - Latest session summary snapshot (`latestSessionSummary`)
 - Active issues and PRs summary
-- Analytics metrics (repo health and team context)
+- Test health indicators (unit, E2E, coverage from README badges)
+- Unreleased change summary (from `UNRELEASED.md`)
+- Analytics metrics (repo health, relationship density, and team context)
 - **Behavioral Guidance** (condensed)
 - Local time (timestamp for chronological grounding)
 - Active flags summary (Hush Protocol)

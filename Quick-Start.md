@@ -82,12 +82,14 @@ Read `memory://briefing/{repo_name}` (or fallback natively to `memory://briefing
 
 This provides:
 
+- Server version and surface area (tools, resources, prompts)
 - Behavioral guidance (when to create/search entries)
 - Latest 3 entries preview
+- Test health and unreleased changes
 - GitHub status (if configured)
 - Quick access links to other resources
 
-**Token-efficient**: ~300 tokens vs ~6.7K for full instructions.
+**Token-efficient**: ~350 tokens vs ~6.7K for full instructions.
 
 ### Step 5: Create Your First Entry (1 minute)
 

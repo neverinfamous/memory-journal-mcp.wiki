@@ -1,5 +1,13 @@
 # Wiki Changelog
 
+## 2026-05-25: Upgraded Session Briefing Documentation
+
+### Resources
+- Updated `memory://briefing` description with new data points: server version, surface area counts, test health, unreleased changes
+
+### Quick-Start
+- Updated briefing contents list and token estimate (~300 → ~350 tokens)
+
 ## 2026-05-24: Team Maintenance Tools
 
 ### Database
