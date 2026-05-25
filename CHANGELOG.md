@@ -5,6 +5,9 @@
 ### Resources
 - Updated `memory://briefing` description with new data points: server version, surface area counts, test health, unreleased changes
 
+### Architecture
+- Corrected the listed analytics tool count in the team module directory tree from 2 to 3 to accurately reflect `team_get_collaboration_matrix`.
+
 ### Quick-Start
 - Updated briefing contents list and token estimate (~300 → ~350 tokens)
 
