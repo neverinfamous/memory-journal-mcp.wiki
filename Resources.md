@@ -24,6 +24,8 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Latest journal entry snapshots
 - Latest session summary snapshot (`latestSessionSummary`)
 - Active issues and PRs summary
+- Local Git tree status (clean, modified, untracked)
+- Explicit CI workflow outcomes
 - Test health indicators (unit, E2E, coverage from README badges)
 - Unreleased change summary (from `UNRELEASED.md`)
 - Analytics metrics (repo health, relationship density, and team context)

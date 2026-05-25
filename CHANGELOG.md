@@ -3,7 +3,7 @@
 ## 2026-05-25: Upgraded Session Briefing Documentation
 
 ### Resources
-- Updated `memory://briefing` description with new data points: server version, surface area counts, test health, unreleased changes
+- Updated `memory://briefing` description with new data points: server version, surface area counts, test health, unreleased changes, local Git tree status, explicit CI workflow outcomes
 
 ### Architecture
 - Corrected the listed analytics tool count in the team module directory tree from 2 to 3 to accurately reflect `team_get_collaboration_matrix`.
