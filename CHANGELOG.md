@@ -1,10 +1,9 @@
 # Wiki Changelog
 
-## 2026-05-24: Briefing Graph Integration
+## 2026-05-24: Team Maintenance Tools
 
-### Configuration
-- Added documentation for the new opt-in relationship graph in briefings via `--briefing-include-graph` flag and `BRIEFING_INCLUDE_GRAPH` environment variable.
-
+### Database
+- Added `team_vacuum_database` tool for optimizing the team database explicitly.
 ## 2026-05-24: Tool Count Correction
 
 ### Tool-Filtering

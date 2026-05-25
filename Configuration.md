@@ -115,7 +115,6 @@ memory-journal-mcp [options]
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource   |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
-| `--briefing-include-graph`   | `false`               | Include the recent relationship graph Mermaid diagram|
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
@@ -426,7 +425,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
-- `BRIEFING_INCLUDE_GRAPH` - Set to `true` to include the recent relationship graph Mermaid diagram in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing
 - `PROJECT_LINT_CMD` - Project lint command for GitHub Commander validation gates (default: `npm run lint`)
 - `PROJECT_TYPECHECK_CMD` - Project typecheck command (default: `npm run typecheck`; empty = skip)
