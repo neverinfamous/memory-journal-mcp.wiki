@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 70 tools, 17 prompts, and 46 resources (28 static + 18 template).
+The server should start in ~2-3 seconds and show 70 tools, 18 prompts, and 46 resources (28 static + 18 template).
 
 ### Docker Configuration Options
 
@@ -405,7 +405,7 @@ You should see: `✅ Minimal entry created #1`
 The server should provide:
 
 - **70 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, get_copilot_reviews, team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, pass_team_flag, resolve_team_flag, etc.
-- **17 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, session-summary, etc.
+- **18 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, session-summary, adversarial-plan-review, etc.
 - **46 Resources** (28 static + 18 template):
   - **Static** (24): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://tags, memory://statistics, memory://rules, memory://workflows, memory://skills, memory://graph/recent, memory://graph/actions, memory://github/status, memory://github/insights, memory://github/milestones, memory://actions/recent, memory://health, memory://help, memory://help/gotchas, memory://team/recent, memory://team/statistics, memory://insights/digest, memory://insights/team-collaboration, memory://flags, memory://flags/vocabulary
   - **Template** (13, require parameters): `memory://briefing/{repo}`, `memory://help/{group}`, `memory://projects/{number}/timeline`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, `memory://prs/{pr_number}/timeline`, `memory://kanban/{project_number}`, `memory://kanban/{project_number}/diagram`, `memory://github/status/{repo}`, `memory://github/insights/{repo}`, `memory://github/milestones/{repo}`, `memory://milestones/{repo}/{number}`, `memory://milestones/{number}`

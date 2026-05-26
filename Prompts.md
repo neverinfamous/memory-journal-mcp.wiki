@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 17 interactive workflow prompts available in Memory Journal.
+Complete guide to all 18 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -944,27 +944,81 @@ Create a retrospective team session summary entry securely isolated to the team 
 
 ---
 
+## Adversarial Planning Prompts
+
+### `adversarial-plan-review`
+
+Bootstrap a multi-pass adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context from the journal.
+
+**Arguments:**
+
+- `topic` (required): The feature, change, or system being planned (used to search for prior plans)
+- `depth` (optional, default: `standard`): Review depth — `light` (correctness + security only), `standard` (all 5 dimensions), or `deep` (extended analysis with backward compatibility and migration path evaluation)
+
+**When to Use:**
+
+- Creating implementation plans for complex features
+- Designing architecture or system changes
+- Planning roadmaps or milestones
+- When the user says "plan this", "review my plan", "adversarial review", or "multi-pass plan"
+
+**How It Works:**
+
+1. **Pre-fetches context** — Searches the journal for prior `plan_draft`, `adversarial_review`, and `plan_refinement` entries related to your topic
+2. **Phase 1 (Agent A — Planner)** — Drafts a structured plan with scope, context, proposed changes, task ordering, risk assessment, and open questions
+3. **Phase 2 (Agent B — Reviewer)** — Switches to a skeptical reviewer mindset and scores each dimension 1–5
+4. **Phase 3 (Agent A — Refinement)** — Addresses every finding with Accept/Reject/Modify dispositions
+5. **Phase 4 (Present)** — Presents the refined plan to the user for approval
+
+**Review Dimensions (Standard Depth):**
+
+| Dimension | Weight | Focus Areas |
+| --- | --- | --- |
+| **Correctness** | 3 | Logic errors, edge cases, race conditions, error handling gaps |
+| **Security** | 3 | Injection vectors, auth/authz gaps, input sanitization |
+| **Performance** | 2 | Algorithmic complexity, N+1 queries, caching opportunities |
+| **Maintainability** | 2 | Coupling, cohesion, naming clarity, testability |
+| **Completeness** | 1 | Missing tests, docs, migration gaps, rollback strategy |
+
+**Example Usage:**
+
+```
+/adversarial-plan-review topic:"OAuth 2.1 implementation" depth:deep
+```
+
+**Journal Integration:**
+
+Each phase creates a journal entry with appropriate tags for future reference:
+- Plan drafts: `entry_type: "plan_draft"`, tags: `["adversarial-planner", "plan-draft"]`
+- Reviews: `entry_type: "adversarial_review"`, tags: `["adversarial-planner", "review"]`
+- Refinements: `entry_type: "plan_refinement"`, tags: `["adversarial-planner", "refinement"]`
+
+Entries are linked using relationships: Review → Draft (`references`), Refinement → Review (`evolves_from`), Implementation → Refinement (`implements`).
+
+---
+
 ## Quick Reference
 
-| Prompt                      | Purpose                | Arguments            | Output                    |
-| --------------------------- | ---------------------- | -------------------- | ------------------------- |
-| `get-context-bundle`        | Project context JSON   | _(none)_             | JSON context              |
-| `get-recent-entries`        | Recent entries         | limit                | Formatted list            |
-| `find-related`              | Related entries        | query                | Related entries           |
-| `analyze-period`            | Period analysis        | start_date, end_date | Insights                  |
-| `prepare-standup`           | Daily standup          | _(none)_             | Standup format            |
-| `prepare-retro`             | Sprint retro           | days                 | Retrospective             |
-| `weekly-digest`             | Weekly summary         | _(none)_             | Day-by-day                |
-| `goal-tracker`              | Milestone tracking     | _(none)_             | Progress report           |
-| `project-status-summary`    | Project status         | project_number       | Status report             |
-| `project-milestone-tracker` | Milestone progress     | project_number       | Progress chart            |
-| `pr-summary`                | PR activity            | pr_number            | PR summary                |
-| `code-review-prep`          | Review prep            | pr_number            | Review guide              |
-| `pr-retrospective`          | PR analysis            | pr_number            | Retrospective             |
-| `actions-failure-digest`    | CI/CD failure analysis | _(none)_             | Failure digest            |
-| `confirm-briefing`          | Session acknowledgment | _(none)_             | Formatted context summary |
-| `session-summary`           | Session summary entry  | _(none)_             | Retrospective entry       |
-| `team-session-summary`      | Team session summary   | _(none)_             | Retrospective team entry  |
+| Prompt                      | Purpose                       | Arguments            | Output                    |
+| --------------------------- | ----------------------------- | -------------------- | ------------------------- |
+| `get-context-bundle`        | Project context JSON          | _(none)_             | JSON context              |
+| `get-recent-entries`        | Recent entries                | limit                | Formatted list            |
+| `find-related`              | Related entries               | query                | Related entries           |
+| `analyze-period`            | Period analysis               | start_date, end_date | Insights                  |
+| `prepare-standup`           | Daily standup                 | _(none)_             | Standup format            |
+| `prepare-retro`             | Sprint retro                  | days                 | Retrospective             |
+| `weekly-digest`             | Weekly summary                | _(none)_             | Day-by-day                |
+| `goal-tracker`              | Milestone tracking            | _(none)_             | Progress report           |
+| `project-status-summary`    | Project status                | project_number       | Status report             |
+| `project-milestone-tracker` | Milestone progress            | project_number       | Progress chart            |
+| `pr-summary`                | PR activity                   | pr_number            | PR summary                |
+| `code-review-prep`          | Review prep                   | pr_number            | Review guide              |
+| `pr-retrospective`          | PR analysis                   | pr_number            | Retrospective             |
+| `actions-failure-digest`    | CI/CD failure analysis        | _(none)_             | Failure digest            |
+| `confirm-briefing`          | Session acknowledgment        | _(none)_             | Formatted context summary |
+| `session-summary`           | Session summary entry         | _(none)_             | Retrospective entry       |
+| `team-session-summary`      | Team session summary          | _(none)_             | Retrospective team entry  |
+| `adversarial-plan-review`   | Adversarial plan review       | topic, depth         | Multi-pass plan + review  |
 
 ---
 
