@@ -129,3 +129,34 @@ return { success: true, message: "All checks clear." };
 ```
 
 For closing flags, the `mj.team.resolveFlag({ flag_id })` method works identically.
+
+---
+
+## 🚩 Triage Dashboard
+
+Use the `/flag-dashboard` prompt for a guided triage of all active flags. It automatically:
+
+1. **Groups by severity** — `blocker` → `needs_review` → `help_requested` → `fyi` — so the most critical flags surface first.
+2. **Detects staleness** — Flags unresolved for more than 24 hours are highlighted with a ⚠️ STALE marker and their age.
+3. **Shows recently resolved** — Flags resolved in the last 48 hours are listed for context, preventing duplicate work.
+4. **Provides triage actions** — Structured guidance on what to address next.
+
+```
+/flag-dashboard
+```
+
+---
+
+## 🔔 Standup & Retro Integration
+
+Active flags are automatically injected as **contextual signals** into the `prepare-standup` and `prepare-retro` prompts. This means your daily standups and sprint retrospectives always surface outstanding blockers and review requests — no extra steps needed.
+
+When flags exist, the standup output will include a section like:
+
+```
+⚠️ Active Team Flags:
+- 🔴 blocker from @alice (36h ago): "Production DB migration stuck"
+- 🟡 needs_review from @bob: "PR #89 ready for final review"
+```
+
+This closes the loop between flag creation and team awareness, ensuring nothing slips through the cracks during routine workflows.

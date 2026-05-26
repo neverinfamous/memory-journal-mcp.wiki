@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to all 18 interactive workflow prompts available in Memory Journal.
+Complete guide to all 19 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. Use them to provide AI with historical decisions, current state, and accumulated knowledge.
 
@@ -997,6 +997,68 @@ Entries are linked using relationships: Review → Draft (`references`), Refinem
 
 ---
 
+## Team Prompts
+
+### `flag-dashboard`
+
+Triage active Hush Protocol flags with severity grouping, staleness detection, and resolution guidance.
+
+**Arguments:** None
+
+**When to Use:**
+
+- Reviewing outstanding team blockers and review requests
+- During standup or retro preparation to assess flag health
+- When you want a prioritized view of what needs attention across the team
+- Periodically checking for stale flags that may have been forgotten
+
+**How It Works:**
+
+1. Queries the team database for all flag-type entries
+2. Partitions flags into **active** (unresolved) and **recently resolved** (within 48 hours)
+3. Groups active flags by severity priority: `blocker` → `needs_review` → `help_requested` → `fyi`
+4. Marks flags older than 24 hours as **stale** and highlights them for attention
+5. Provides structured triage instructions for each severity group
+
+**Example Usage:**
+
+```
+/flag-dashboard
+```
+
+**Sample Output:**
+
+```
+🚩 Flag Triage Dashboard
+
+## Active Flags (3)
+
+### 🔴 Blockers (1)
+- Flag #58 (⚠️ STALE - 36h) from @alice: "Production DB migration stuck on step 3"
+  → Target: @devops | Link: https://github.com/...
+
+### 🟡 Needs Review (2)
+- Flag #61 from @bob: "PR #89 ready for final review"
+- Flag #63 from @carol: "Architecture RFC needs team input"
+
+## Recently Resolved (1, last 48h)
+- Flag #55 resolved by @dave: "Fixed locally — config mismatch"
+
+## Triage Actions
+1. Address the stale blocker immediately — it has been unresolved for over 24 hours
+2. Review the 2 pending review requests
+3. No FYI flags require attention
+```
+
+**Requirements:**
+
+- `TEAM_DB_PATH` must be configured
+- Works best when team members actively use `pass_team_flag` and `resolve_team_flag`
+
+> **Tip**: Active flags also surface automatically as contextual signals in the `prepare-standup` and `prepare-retro` prompts, so your daily workflows always stay flag-aware.
+
+---
+
 ## Quick Reference
 
 | Prompt                      | Purpose                       | Arguments            | Output                    |
@@ -1019,6 +1081,7 @@ Entries are linked using relationships: Review → Draft (`references`), Refinem
 | `session-summary`           | Session summary entry         | _(none)_             | Retrospective entry       |
 | `team-session-summary`      | Team session summary          | _(none)_             | Retrospective team entry  |
 | `adversarial-plan-review`   | Adversarial plan review       | topic, depth         | Multi-pass plan + review  |
+| `flag-dashboard`            | Flag triage dashboard         | _(none)_             | Severity-grouped triage   |
 
 ---
 

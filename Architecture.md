@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (70     │  │    (17 workflow  │   │    │
+│  │  │ (list,  │  │ (70     │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -219,10 +219,11 @@ src/ (TypeScript modules)
 │   │   ├── team.ts               # 4 team resources
 │   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
 │   │   └── templates.ts          # 6 template resources
-│   └── prompts/                   # 17 MCP prompts (modularized)
+│   └── prompts/                   # 19 MCP prompts (modularized)
 │       ├── index.ts              # Barrel re-export only
 │       ├── workflow.ts           # 11 workflow prompts
-│       └── github.ts             # 6 GitHub prompts
+│       ├── github.ts             # 6 GitHub prompts
+│       └── team.ts               # 1 team prompt (flag-dashboard)
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup

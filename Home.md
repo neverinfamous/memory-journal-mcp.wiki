@@ -34,7 +34,7 @@ npm install -g memory-journal-mcp
 
 - **[Tools Reference](Tools)** - Complete guide to all 70 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
-- **[Prompts Guide](Prompts)** - 17 interactive workflow prompts (including PR workflows, CI/CD failure analysis, and session acknowledgment)
+- **[Prompts Guide](Prompts)** - 19 interactive workflow prompts (including PR workflows, CI/CD failure analysis, flag triage, and session acknowledgment)
 - **[Resources Guide](Resources)** - 46 MCP resources (28 static + 18 template, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, gotchas, flags)
 - **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
 - **[Search Guide](Search)** - Full-text, date range, and semantic search
@@ -99,7 +99,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Team Collaboration** (25 tools — team CRUD, admin, analytics, vector, insights, relationships, IO (Markdown import/export), backup, Hush Protocol flags)
 - **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
 
-**🎯 17 Workflow Prompts**
+**🎯 19 Workflow Prompts**
 
 - Daily standups
 - Sprint retrospectives
@@ -113,6 +113,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Code review preparation
 - PR retrospective analysis
 - Team session summary
+- Flag triage dashboard
 
 **🔗 Entry Relationships**
 

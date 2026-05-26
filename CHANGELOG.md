@@ -1,5 +1,22 @@
 # Wiki Changelog
 
+## 2026-05-26: Flag Dashboard Prompt & Hush Protocol Enhancements
+
+### Prompts
+- Added `flag-dashboard` prompt documentation with severity grouping, staleness detection, sample output, and requirements
+- Added `flag-dashboard` to Quick Reference table
+- Updated prompt count from 18 → 19 across all pages (header, Installation, Quick-Start)
+
+### Hush-Protocol
+- Added **Triage Dashboard** section documenting the `/flag-dashboard` prompt for guided flag prioritization
+- Added **Standup & Retro Integration** section documenting automatic flag signal injection into `prepare-standup` and `prepare-retro`
+
+### Installation
+- Fixed stale "17 workflow prompts" reference in AntiGravity IDE section → 19
+
+### Quick-Start
+- Fixed stale "17 workflow prompts" reference in Next Steps → 19
+
 ## 2026-05-25: Source Schema & Validation Alignment
 
 ### Tools
