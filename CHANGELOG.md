@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-05-27: Doc-Audit Verification Pass
+
+- Executed complete doc-audit workflow against memory-journal-mcp and memory-journal-mcp.wiki.
+- Verified file size constraints (DOCKER_README.md) and configuration consistency (OAUTH_CLOCK_TOLERANCE).
+- No wiki files required modification during this pass.
+
 ## 2026-05-27: Prompt Documentation Corrections
 
 ### Prompts
