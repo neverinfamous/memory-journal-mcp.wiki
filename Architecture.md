@@ -223,6 +223,7 @@ src/ (TypeScript modules)
 │       ├── index.ts              # Barrel re-export only
 │       ├── workflow.ts           # 11 workflow prompts
 │       ├── github.ts             # 6 GitHub prompts
+│       ├── adversarial.ts        # 1 adversarial prompt (adversarial-plan-review)
 │       └── team.ts               # 1 team prompt (flag-dashboard)
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup

@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-05-27: Prompt Documentation Corrections
+
+### Prompts
+- Fixed `flag-dashboard` documentation to include the optional `flag_type` argument (was incorrectly listed as no arguments)
+- Updated Quick Reference table to show `flag_type` for `flag-dashboard`
+
+### Architecture
+- Added missing `adversarial.ts` module to the prompts directory tree (contains `adversarial-plan-review`)
+- Prompt module breakdown now correctly sums to 19 (11 workflow + 6 GitHub + 1 adversarial + 1 team)
+
 ## 2026-05-26: Flag Dashboard Prompt & Hush Protocol Enhancements
 
 ### Prompts

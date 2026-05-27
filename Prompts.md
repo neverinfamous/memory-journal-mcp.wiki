@@ -1003,7 +1003,9 @@ Entries are linked using relationships: Review → Draft (`references`), Refinem
 
 Triage active Hush Protocol flags with severity grouping, staleness detection, and resolution guidance.
 
-**Arguments:** None
+**Arguments:**
+
+- `flag_type` (optional): Filter to a specific flag type — `blocker`, `needs_review`, `help_requested`, or `fyi`. When omitted, all active flags are shown.
 
 **When to Use:**
 
@@ -1081,7 +1083,7 @@ Triage active Hush Protocol flags with severity grouping, staleness detection, a
 | `session-summary`           | Session summary entry         | _(none)_             | Retrospective entry       |
 | `team-session-summary`      | Team session summary          | _(none)_             | Retrospective team entry  |
 | `adversarial-plan-review`   | Adversarial plan review       | topic, depth         | Multi-pass plan + review  |
-| `flag-dashboard`            | Flag triage dashboard         | _(none)_             | Severity-grouped triage   |
+| `flag-dashboard`            | Flag triage dashboard         | flag_type            | Severity-grouped triage   |
 
 ---
 
