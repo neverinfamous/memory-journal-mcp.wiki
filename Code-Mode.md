@@ -55,7 +55,7 @@ return { count: summary.length, entries: summary };
 
 ## Available API
 
-Inside Code Mode, every tool is accessible through the `mj` API using the pattern `mj.{group}.{method}()`.
+Inside Code Mode, every tool is accessible through the `mj` API using the pattern `mj.{group}.{method}()`. Tools are also exposed as **bare globals** directly in the execution context (e.g., `createEntry()`) alongside legacy object aliases (`journal`, `db`, `memory`, `sqlite`, `postgres`, `mysql`).
 
 ### API Groups
 
@@ -147,6 +147,22 @@ mj.team.insights();           // mj.team.teamGetCrossProjectInsights()
 mj.team.collaborationMatrix(); // mj.team.teamGetCollaborationMatrix()
 mj.team.flag("blocker", "DB migration blocks deploy"); // mj.team.passTeamFlag()
 mj.team.resolveFlag(42, "Resolved via PR #88"); // mj.team.resolveTeamFlag()
+```
+
+### Bare Globals & Legacy Aliases
+
+For maximum brevity, tools can be called directly as bare globals without any prefix:
+
+```javascript
+// Bare global calls (no prefix required)
+createEntry("My note");
+const entries = await find("query");
+const stats = await getStatistics();
+
+// Legacy aliases are also supported and map exactly to `mj`
+journal.core.createEntry("My note");
+db.search.searchEntries("query");
+memory.analytics.getStatistics();
 ```
 
 ### Positional Arguments
