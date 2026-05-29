@@ -276,6 +276,124 @@ Scheduler status is reported in the `memory://health` resource under the `schedu
 
 ---
 
+## Session Briefing Customization
+
+The `memory://briefing` resource is the primary entry point for AI agents at session start. It is **dynamically assembled** from live project state — not static content. Every aspect of its output can be customized to match your workflow.
+
+### How It Works
+
+When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
+
+- Server version, surface area (tools/resources/prompts), and test health
+- Recent journal entries and session summaries
+- Git status (branch, clean/dirty) and unreleased changes
+- GitHub state (issues, PRs, milestones, CI runs, Copilot reviews)
+- Active Hush Protocol flags
+- Analytics and relationship density metrics
+- Local time and configuration mode
+
+### Customization Dimensions
+
+#### 1. Instruction Depth
+
+Control how much behavioral guidance the briefing includes for the agent.
+
+| Level | Description |
+|-------|-------------|
+| `essential` | Minimal instructions — just core context |
+| `standard` (default) | Balanced guidance with operational context |
+| `full` | Comprehensive instructions including edge cases |
+
+Set via `INSTRUCTION_LEVEL` env var or `--instruction-level` CLI flag.
+
+#### 2. Journal Content
+
+Control how many journal entries appear in the briefing.
+
+| Variable | CLI Flag | Default | Description |
+|----------|----------|---------|-------------|
+| `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
+| `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
+| `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` | `false` | Include entries from the team database |
+
+> 💡 **Tip:** Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
+
+#### 3. GitHub Enrichment
+
+Control how much GitHub state is surfaced in the briefing.
+
+| Variable | CLI Flag | Default | Description |
+|----------|----------|---------|-------------|
+| `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = count only) |
+| `BRIEFING_PR_COUNT` | `--briefing-prs` | `0` | PRs to list with titles (`0` = count only) |
+| `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
+| `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
+| `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
+| `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` | `false` | Show workflow status breakdown |
+| `BRIEFING_COPILOT_REVIEWS` | `--briefing-copilot` | `false` | Aggregate Copilot review state |
+
+### Context Injections
+
+Surface additional agent context as companion resources alongside the briefing:
+
+| Variable | CLI Flag | Resource | Description |
+|----------|----------|----------|-------------|
+| `RULES_FILE_PATH` | `--rules-file` | `memory://rules` | User rules file for agent behavioral awareness |
+| `SKILLS_DIR_PATH` | `--skills-dir` | `memory://skills` | Skills directory index with names and excerpts |
+| `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | `--workflow-summary` | `memory://workflows` | Free-text workflow summary |
+
+### Repo-Scoped Briefings
+
+In multi-repo setups using `PROJECT_REGISTRY`, agents can request a briefing scoped to a specific repository:
+
+```
+memory://briefing/{repo}
+```
+
+This resolves the repository via `PROJECT_REGISTRY`, runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
+
+### Preset Recipes
+
+**Minimal (fast sessions):**
+
+```json
+{
+  "BRIEFING_ENTRY_COUNT": "1",
+  "BRIEFING_SUMMARY_COUNT": "0",
+  "INSTRUCTION_LEVEL": "essential"
+}
+```
+
+**Full Context (onboarding agents):**
+
+```json
+{
+  "BRIEFING_ENTRY_COUNT": "5",
+  "BRIEFING_SUMMARY_COUNT": "3",
+  "BRIEFING_INCLUDE_TEAM": "true",
+  "BRIEFING_ISSUE_COUNT": "5",
+  "BRIEFING_PR_COUNT": "3",
+  "BRIEFING_PR_STATUS": "true",
+  "BRIEFING_COPILOT_REVIEWS": "true",
+  "INSTRUCTION_LEVEL": "full"
+}
+```
+
+**DevOps-Heavy (CI/CD workflows):**
+
+```json
+{
+  "BRIEFING_WORKFLOW_COUNT": "5",
+  "BRIEFING_WORKFLOW_STATUS": "true",
+  "BRIEFING_ISSUE_COUNT": "3",
+  "BRIEFING_PR_COUNT": "3",
+  "BRIEFING_PR_STATUS": "true",
+  "BRIEFING_COPILOT_REVIEWS": "true"
+}
+```
+
+---
+
 ## Git Integration
 
 ### Auto-Context Capture
