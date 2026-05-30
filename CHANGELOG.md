@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-05-30: Session Briefing Documentation Enhancements
+
+### Configuration
+- Updated the "Customizing the Session Briefing" section to reflect the latest ambient context additions: workspace paths, prioritized gatekeeper CI runs, exact code-map availability paths, capability statuses, and `memory://metrics/summary` breadcrumbs.
+- Note: Main repository `README.md` and `DOCKER_README.md` were also synchronized to include these unreleased capabilities.
+
 ## 2026-05-27: Doc-Audit Verification Pass
 
 - Executed complete doc-audit workflow against memory-journal-mcp and memory-journal-mcp.wiki.

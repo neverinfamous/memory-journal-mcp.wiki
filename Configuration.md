@@ -284,13 +284,13 @@ The `memory://briefing` resource is the primary entry point for AI agents at ses
 
 When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
 
-- Server version, surface area (tools/resources/prompts), and test health
+- Server version, capability statuses, surface area (tools/resources/prompts), and test health
 - Recent journal entries and session summaries
-- Git status (branch, clean/dirty) and unreleased changes
-- GitHub state (issues, PRs, milestones, CI runs, Copilot reviews)
+- Git status (branch, clean/dirty), exact code-map paths, and unreleased changes
+- GitHub state (issues, PRs, active milestones, prioritized gatekeeper CI runs, Copilot reviews)
+- Active workspace paths, local time, and configuration mode
 - Active Hush Protocol flags
-- Analytics and relationship density metrics
-- Local time and configuration mode
+- Analytics, relationship density metrics, and `memory://metrics/summary` breadcrumbs
 
 ### Customization Dimensions
 
