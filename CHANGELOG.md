@@ -1,5 +1,14 @@
 # Wiki Changelog
 
+## 2026-05-30: Wiki Documentation Audit and Remediation
+
+### Resources
+- Updated the total resource count from 38 to 46 in the introduction to accurately reflect the 46 available resources (28 static + 18 template) documented throughout the file.
+
+### Tools
+- Added missing IO Markdown tools (`export_markdown`, `import_markdown`) to the body under "Analytics & Export Tools" and to the quick reference table.
+- Corrected the Team Collaboration tools intro paragraph to specify "25 tools" instead of "20 tools".
+
 ## 2026-05-30: Session Briefing Documentation Enhancements
 
 ### Configuration

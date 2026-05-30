@@ -707,6 +707,51 @@ Implemented lazy loading for ML dependencies...
 
 ---
 
+### `export_markdown`
+
+Export journal entries as individual `.md` files with YAML frontmatter.
+
+**Parameters:**
+
+- `output_dir` (required, string): Directory path to write `.md` files into
+- `start_date` (optional, string): Start date filter (YYYY-MM-DD)
+- `end_date` (optional, string): End date filter (YYYY-MM-DD)
+- `tags` (optional, array): Filter by tags
+- `entry_types` (optional, array): Filter by entry types
+- `limit` (optional, integer): Maximum entries to export (default: 100)
+
+**Example:**
+
+```javascript
+export_markdown({
+  output_dir: "/path/to/vault/journal",
+  start_date: "2026-01-01"
+});
+```
+
+---
+
+### `import_markdown`
+
+Import `.md` files with YAML frontmatter back into the journal.
+
+**Parameters:**
+
+- `input_dir` (required, string): Directory containing `.md` files to import
+- `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
+- `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
+
+**Example:**
+
+```javascript
+import_markdown({
+  input_dir: "/path/to/vault/journal",
+  dry_run: true
+});
+```
+
+---
+
 ### `visualize_relationships`
 
 Generate a Mermaid diagram visualization of entry relationships.
@@ -1613,7 +1658,7 @@ get_copilot_reviews({ pr_number: 42 });
 
 ## Team Collaboration Tools
 
-These 20 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+These 25 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
 
 See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
 
@@ -1983,6 +2028,8 @@ create_entry_minimal({
 | `get_statistics`                 | Analytics                | Track progress                    |
 | `get_cross_project_insights`     | Cross-project analytics  | Multi-project patterns            |
 | `export_entries`                 | Data export              | Backups, reports                  |
+| `export_markdown`                | Export to markdown       | Export as individual `.md` files  |
+| `import_markdown`                | Import from markdown     | Import `.md` files into journal   |
 | `visualize_relationships`        | Visual graphs            | See connections                   |
 | `merge_tags`                     | Consolidate tags         | Tag cleanup                       |
 | `rebuild_vector_index`           | Rebuild embeddings       | Index maintenance                 |
