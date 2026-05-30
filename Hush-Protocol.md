@@ -63,7 +63,8 @@ Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
 - `message` (required, string): Descriptive payload (up to 49,000 chars).
 - `target_user` (optional, string): Who the flag is directed to (e.g. `bob` or `@bob`).
 - `link` (optional, string): An accompanying reference URL.
-- `project_number`, `issue_number` (optional, integer): Bind explicitly to GitHub context.
+- `project_number` (required, integer): Bind explicitly to GitHub context.
+- `issue_number` (optional, integer): Bind explicitly to a GitHub issue.
 
 ### `resolve_team_flag`
 Marks an active flag as resolved, clearing it from the `memory://flags` active dashboard. It is globally idempotent.

@@ -1,5 +1,14 @@
 # Wiki Changelog
 
+## 2026-05-30: Project Number Schema Enforcement Documentation
+
+### Tools
+- Updated `create_entry` documentation to explicitly list `project_number` as a required parameter.
+- Updated `team_pass_flag` parameter list to correctly identify `project_number` as strictly required rather than optional.
+
+### Hush-Protocol
+- Corrected the `team_pass_flag` parameter documentation, marking `project_number` as strictly required to bind flags to a specific GitHub project context.
+
 ## 2026-05-30: Wiki Documentation Audit and Remediation
 
 ### Resources

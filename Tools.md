@@ -22,6 +22,7 @@ Create a new project context entry with automatic Git/GitHub state capture.
 **Parameters:**
 
 - `content` (required, string): Entry content (max 50KB)
+- `project_number` (required, integer): Associate with a GitHub Project number
 - `entry_type` (optional, string): Type of entry (default: `personal_reflection`)
 - `is_personal` (optional, boolean): Personal vs project entry (default: `true`)
 - `tags` (optional, array): List of tag names
@@ -1933,7 +1934,7 @@ Create a machine-actionable flag in the team database. Flags replace communicati
 - `message` (required, string): Details about the flag.
 - `target_user` (optional, string): GitHub username of the person this flag is directed at (with or without @).
 - `link` (optional, string): Relevant URL (e.g., PR link, issue link).
-- `project_number` (optional, integer): Associate with a GitHub project.
+- `project_number` (required, integer): Associate with a GitHub project.
 - `issue_number` (optional, integer): Associate with a GitHub issue.
 
 **Example:**
