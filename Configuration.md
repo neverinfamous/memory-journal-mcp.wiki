@@ -565,12 +565,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
 - `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (env: `--public-origin`)
-- `ALLOWED_IO_ROOTS` - Comma-separated absolute paths granting filesystem access to Code Mode and export tools. Fail-closed by default (empty = no filesystem access)
-- `MCP_HOST` - Server bind host for HTTP transport (default: `localhost`; use `0.0.0.0` for containers)
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
-
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
 
 #### Dynamic Context Resolution & Auto-Detection

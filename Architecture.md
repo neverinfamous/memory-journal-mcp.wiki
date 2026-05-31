@@ -86,10 +86,12 @@ src/ (TypeScript modules)
 │   ├── index.ts                   # Barrel re-export
 │   ├── types.ts                   # Auth config & token types
 │   ├── auth-context.ts            # Request-scoped auth context
+│   ├── context.ts                 # Base context interface
 │   ├── scopes.ts                  # Scope definitions & enforcement
 │   ├── scope-map.ts               # Tool → scope mapping
 │   ├── middleware.ts              # Bearer token extraction
 │   ├── token-validator.ts         # JWT/JWKS validation (jose)
+│   ├── validation.ts              # OAuth token validation utilities
 │   ├── oauth-resource-server.ts   # RFC 9728 metadata endpoint
 │   ├── authorization-server-discovery.ts  # RFC 8414 discovery
 │   ├── transport-agnostic.ts      # Auth for stdio/HTTP
@@ -99,7 +101,9 @@ src/ (TypeScript modules)
 │   ├── types.ts                   # Sandbox types & config
 │   ├── api-constants.ts           # Method registry & aliases
 │   ├── api.ts                     # mj.* API builder
+│   ├── auto-return.ts             # Auto-return logic
 │   ├── security.ts                # Static code validation
+│   ├── type-generator.ts          # TypeScript declaration generator
 │   ├── sandbox-factory.ts         # Worker sandbox initialization
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
@@ -109,6 +113,7 @@ src/ (TypeScript modules)
 │   │   ├── overview.md           # Core behaviors, entry types, tag taxonomy, relationship patterns
 │   │   ├── github.md             # GitHub integration patterns, Copilot review workflow
 │   │   ├── hush-protocol.md      # Team flag protocol, flag types, resolution workflow
+│   │   ├── gotchas.md            # Common pitfalls and edge cases
 │   │   ├── skills.md             # Agent skills index, SKILLS_DIR_PATH, skill-builder
 │   │   └── README.md             # Developer guide for the instruction system
 │   └── icons.ts                   # MCP icon constants
@@ -130,6 +135,7 @@ src/ (TypeScript modules)
 │           ├── search.ts          # FTS5 & date range search
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
+│           ├── digest.ts          # Digest generation
 │           └── shared.ts          # Shared query helpers
 ├── filtering/                      # Tool management
 │   └── tool-filter.ts             # Tool group filtering + getEnabledGroups() for instruction section gating
@@ -166,7 +172,12 @@ src/ (TypeScript modules)
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
 │   │   ├── core.ts               # 6 core tools
-│   │   ├── search.ts             # 4 search tools
+│   │   ├── search/               # 4 search tools
+│   │   │   ├── index.ts          # Barrel
+│   │   │   ├── fts.ts            # FTS5 search
+│   │   │   ├── hybrid.ts         # Hybrid search
+│   │   │   ├── auto.ts           # Auto search
+│   │   │   └── helpers.ts        # Search helpers
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
@@ -185,7 +196,8 @@ src/ (TypeScript modules)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
-│   │   │   └── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
+│   │   │   ├── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
+│   │   │   └── helpers.ts        # Team tool helpers
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 18 GitHub tools
@@ -205,11 +217,14 @@ src/ (TypeScript modules)
 │   │   │   ├── index.ts         # 15 core resources
 │   │   │   ├── health.ts        # Health check resource
 │   │   │   ├── instructions.ts  # Server instructions resource
+│   │   │   ├── metrics-resource.ts # Metrics resource
 │   │   │   ├── utilities.ts     # Shared resource utilities
 │   │   │   └── briefing/        # Briefing resource (modularized)
 │   │   │       ├── index.ts     # Briefing builder
 │   │   │       ├── context-section.ts   # Context section
 │   │   │       ├── github-section.ts    # GitHub section
+│   │   │       ├── insights-section.ts  # Insights section
+│   │   │       ├── system-section.ts    # System section
 │   │   │       └── user-message.ts      # User rules/skills section
 │   │   ├── graph.ts              # 3 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
@@ -249,12 +264,18 @@ src/ (TypeScript modules)
 ├── utils/                          # Shared utilities
 │   ├── mcp-logger.ts              # MCP logging utility
 │   ├── logger.ts                  # General logger
+│   ├── maintenance-lock.ts        # Background maintenance lock
+│   ├── query-helpers.ts           # Shared query helpers
+│   ├── request-context.ts         # Request context storage
 │   ├── error-helpers.ts           # formatHandlerErrorResponse()
 │   ├── github-helpers.ts          # GitHub utility functions
 │   ├── progress-utils.ts          # Progress notifications
 │   ├── resource-annotations.ts   # Resource annotation presets (HIGH/MEDIUM/LOW_PRIORITY, ASSISTANT_FOCUSED)
 │   ├── security-utils.ts          # Input validation & sanitization
-│   └── vector-index-helpers.ts    # Vector index rebuild helpers
+│   ├── vector-index-helpers.ts    # Vector index rebuild helpers
+│   └── errors/                    # Error-specific utilities
+│       ├── error-response-fields.ts # Formatted error fields
+│       └── suggestions.ts         # Error suggestions
 └── vector/                         # ML/semantic search
     └── vector-search-manager.ts   # sqlite-vec + transformers
 ```

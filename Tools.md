@@ -1795,6 +1795,22 @@ Export team entries to JSON or Markdown.
 
 ---
 
+#### `team_export_markdown`
+
+Export team journal to a structured directory of Markdown files.
+
+**Parameters:** `output_dir`, `start_date`, `end_date`, `tags`, `entry_types`, `limit`
+
+---
+
+#### `team_import_markdown`
+
+Import team entries from a structured directory of Markdown files.
+
+**Parameters:** `input_dir`, `dry_run`, `overwrite`
+
+---
+
 ### Backup
 
 #### `team_backup`
@@ -1940,7 +1956,7 @@ team_get_collaboration_matrix({
 
 ---
 
-#### `pass_team_flag`
+#### `team_pass_flag`
 
 Create a machine-actionable flag in the team database. Flags replace communication noise with structured, searchable signals (Hush Protocol).
 
@@ -1956,7 +1972,7 @@ Create a machine-actionable flag in the team database. Flags replace communicati
 **Example:**
 
 ```javascript
-pass_team_flag({
+team_pass_flag({
   flag_type: "needs_review",
   message: "I finished the implementation, can you take a look?",
   target_user: "neverinfamous",
@@ -1966,7 +1982,7 @@ pass_team_flag({
 
 ---
 
-#### `resolve_team_flag`
+#### `team_resolve_flag`
 
 Mark a team flag as resolved with an optional resolution comment. Idempotent — resolving an already-resolved flag returns success with the existing state.
 
@@ -1978,11 +1994,35 @@ Mark a team flag as resolved with an optional resolution comment. Idempotent —
 **Example:**
 
 ```javascript
-resolve_team_flag({
+team_resolve_flag({
   flag_id: 1234,
   resolution: "Reviewed and approved.",
 });
 ```
+
+---
+
+#### `team_list_flags`
+
+List and filter flags with structured metadata. Filter by status, flag_type, target_user, or author.
+
+**Parameters:** `status` (`active`/`resolved`/`all`), `flag_type`, `target_user`, `author`, `sort_by` (`priority`/`timestamp`)
+
+---
+
+#### `team_update_flag`
+
+Update a flag's metadata without resolving it. Escalate severity, reassign target_user, edit message, add link, or reopen.
+
+**Parameters:** `flag_id`, `flag_type`, `message`, `target_user`, `link`, `status`
+
+---
+
+#### `team_get_flag_analytics`
+
+Aggregate flag analytics: resolution velocity, type distribution, per-user workload, and period-over-period trend comparison.
+
+**Parameters:** `group_by` (`day`/`week`/`month`)
 
 ## Diagnostic Tools
 
@@ -2087,6 +2127,8 @@ create_entry_minimal({
 | `team_link_entries`              | Link team entries        | Build team knowledge graph        |
 | `team_visualize_relationships`   | Team relationship graph  | Mermaid diagrams for team         |
 | `team_export_entries`            | Export team data         | JSON/Markdown team export         |
+| `team_export_markdown`           | Team MD export           | Export as individual `.md` files  |
+| `team_import_markdown`           | Team MD import           | Import `.md` files into team DB   |
 | `team_backup`                    | Backup team DB           | Team data protection              |
 | `team_list_backups`              | List team backups        | View team backup files            |
 | `team_semantic_search`           | Team semantic search     | ML-powered team entry similarity  |
@@ -2095,8 +2137,11 @@ create_entry_minimal({
 | `team_add_to_vector_index`       | Add team to index        | Index individual team entry       |
 | `team_get_cross_project_insights`| Team project insights    | Cross-project analytics           |
 | `team_get_collaboration_matrix`  | Team activity matrix     | Evaluate team health interactions |
-| `pass_team_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
-| `resolve_team_flag`              | Resolve team flag        | Mark flag as resolved             |
+| `team_pass_flag`                 | Pass team flag           | Signal blockers, reviews, FYIs    |
+| `team_resolve_flag`              | Resolve team flag        | Mark flag as resolved             |
+| `team_list_flags`                | List team flags          | Filter and sort team flags        |
+| `team_update_flag`               | Update team flag         | Reassign or escalate flags        |
+| `team_get_flag_analytics`        | Team flag analytics      | Velocity and workload metrics     |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 

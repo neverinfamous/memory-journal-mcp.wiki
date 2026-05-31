@@ -62,7 +62,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
-| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorStats`                       | `mj.search.searchEntries({ query: "performance" })`         |
+| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`                       | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`                                                    | `mj.io.exportEntries({ format: "json" })`               |
@@ -70,7 +70,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamMergeTags`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `passTeamFlag`, `resolveTeamFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamMergeTags`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 ### Naming Convention
 
@@ -145,8 +145,8 @@ mj.team.rebuildIndex();       // mj.team.teamRebuildVectorIndex()
 mj.team.addToIndex(1);        // mj.team.teamAddToVectorIndex()
 mj.team.insights();           // mj.team.teamGetCrossProjectInsights()
 mj.team.collaborationMatrix(); // mj.team.teamGetCollaborationMatrix()
-mj.team.flag("blocker", "DB migration blocks deploy"); // mj.team.passTeamFlag()
-mj.team.resolveFlag(42, "Resolved via PR #88"); // mj.team.resolveTeamFlag()
+mj.team.flag("blocker", "DB migration blocks deploy"); // mj.team.teamPassFlag()
+mj.team.resolveFlag(42, "Resolved via PR #88"); // mj.team.teamResolveFlag()
 mj.team.listFlags("active");    // mj.team.teamListFlags()
 mj.team.updateFlag(58, { flag_type: "blocker" }); // mj.team.teamUpdateFlag()
 mj.team.flagAnalytics("week");  // mj.team.teamGetFlagAnalytics()

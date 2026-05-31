@@ -46,7 +46,9 @@ CREATE TABLE memory_journal (
     -- GitHub Actions (v2.1.0)
     workflow_run_id INTEGER,
     workflow_name TEXT,
-    workflow_status TEXT
+    workflow_status TEXT,
+    -- Team databases only
+    author TEXT
 );
 ```
 
@@ -73,6 +75,7 @@ CREATE TABLE memory_journal (
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed (v2.1.0) |
+| `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
 **Indexes:**
 
@@ -253,9 +256,9 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 ---
 
-### `embeddings`
+### `embeddings` (Legacy)
 
-Vector embeddings for semantic search (optional).
+Legacy vector embeddings for semantic search (active embeddings use sqlite-vec `vec0` virtual table).
 
 ```sql
 CREATE TABLE embeddings (
@@ -286,6 +289,36 @@ CREATE TABLE embeddings (
 
 ---
 
+### `analytics_snapshots`
+
+Persisted digest and analytics data across server restarts.
+
+```sql
+CREATE TABLE analytics_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    snapshot_type TEXT NOT NULL DEFAULT 'digest',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    data TEXT NOT NULL
+);
+```
+
+**Columns:**
+
+| Column          | Type    | Nullable | Description                                      |
+| --------------- | ------- | -------- | ------------------------------------------------ |
+| `id`            | INTEGER | No       | Primary key (auto-increment)                     |
+| `snapshot_type` | TEXT    | No       | Type of snapshot (e.g., 'digest')                |
+| `created_at`    | TEXT    | No       | ISO 8601 timestamp (auto-set)                    |
+| `data`          | TEXT    | No       | JSON string containing the analytics payload     |
+
+**Indexes:**
+
+```sql
+CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC);
+```
+
+---
+
 ## Full-Text Search
 
 ### FTS5 Full-Text Search
@@ -293,22 +326,26 @@ CREATE TABLE embeddings (
 The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching.
 
 > [!NOTE]
-> An FTS5 virtual table (`memory_journal_fts`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching.
+> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching.
 
 **Current implementation:**
 
 ```sql
--- FTS5 virtual table (managed by migrateSchema):
-CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
-  content, tokenize='porter unicode61'
+-- FTS5 virtual table (content-sync: reads from source table, no duplicate storage)
+CREATE VIRTUAL TABLE fts_content USING fts5(
+    content,
+    content=memory_journal,
+    content_rowid=id,
+    tokenize='porter unicode61'
 );
--- Triggers: memory_journal_ai, memory_journal_au, memory_journal_ad
+
+-- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 
 -- Full-text search uses FTS5 MATCH with BM25 ranking:
 SELECT mj.* FROM memory_journal mj
-JOIN memory_journal_fts fts ON mj.rowid = fts.rowid
-WHERE memory_journal_fts MATCH ? AND mj.deleted_at IS NULL
-ORDER BY bm25(memory_journal_fts)
+JOIN fts_content fts ON mj.rowid = fts.rowid
+WHERE fts_content MATCH ? AND mj.deleted_at IS NULL
+ORDER BY bm25(fts_content)
 LIMIT ?;
 ```
 

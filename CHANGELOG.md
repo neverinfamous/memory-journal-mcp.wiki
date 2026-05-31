@@ -1,5 +1,22 @@
 # Wiki Changelog
 
+## 2026-05-31: Exhaustive Documentation Parity Audit Completion
+
+### Code-Mode
+- Corrected method canonical names in the examples table (`getVectorIndexStats`, `teamPassFlag`, `teamResolveFlag`) to match their actual implementation in `api-constants.ts`.
+
+### Schema
+- Updated FTS5 virtual table documentation to use the correct table name `fts_content` (instead of `memory_journal_fts`) and detailed its content-sync triggers.
+- Documented the `analytics_snapshots` table which persists digest and analytics data.
+- Updated `embeddings` table documentation to mark it as legacy, noting active embeddings use the sqlite-vec `vec0` virtual table.
+- Added the `author` column to the `memory_journal` schema for Team databases.
+
+### Tools
+- Added missing Team Collaboration tools: `team_export_markdown`, `team_import_markdown`.
+- Added missing Team Flag tools: `team_list_flags`, `team_update_flag`, `team_get_flag_analytics`.
+- Renamed flag tools to match MCP naming conventions: `pass_team_flag` -> `team_pass_flag` and `resolve_team_flag` -> `team_resolve_flag`.
+- Updated the Quick Reference table to include the missing team tools and reflect the corrected flag tool names.
+
 ## 2026-05-31: Wiki Documentation Parity Sync (Tools & Architecture)
 
 ### Tools
