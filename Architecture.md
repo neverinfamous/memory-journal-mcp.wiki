@@ -107,11 +107,8 @@ src/ (TypeScript modules)
 │   ├── server-instructions.ts     # ⚠️ AUTO-GENERATED — HELP_CONTENT map + generateInstructions() + composable segments
 │   ├── server-instructions/       # Source markdown files for behavioral instructions (directory-per-group)
 │   │   ├── overview.md           # Core behaviors, entry types, tag taxonomy, relationship patterns
-│   │   ├── codemode.md           # Code Mode namespace table, sandbox rules, readonly mode
 │   │   ├── github.md             # GitHub integration patterns, Copilot review workflow
-│   │   ├── gotchas.md            # Field notes, edge cases, critical usage patterns
 │   │   ├── hush-protocol.md      # Team flag protocol, flag types, resolution workflow
-│   │   ├── server-access.md      # Server access, maintenance mode, admin patterns
 │   │   ├── skills.md             # Agent skills index, SKILLS_DIR_PATH, skill-builder
 │   │   └── README.md             # Developer guide for the instruction system
 │   └── icons.ts                   # MCP icon constants
@@ -218,7 +215,7 @@ src/ (TypeScript modules)
 │   │   ├── github.ts             # 4 GitHub resources
 │   │   ├── insights.ts           # 2 insights resources
 │   │   ├── team.ts               # 5 team resources
-│   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
+│   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   └── templates.ts          # 6 template resources
 │   └── prompts/                   # 19 MCP prompts (modularized)
 │       ├── index.ts              # Barrel re-export only

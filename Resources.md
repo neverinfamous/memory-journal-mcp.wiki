@@ -525,28 +525,6 @@ Detailed reference for a specific tool group.
 
 ---
 
-### `memory://help/gotchas`
-
-**Field Notes & Gotchas**
-
-Critical usage patterns, edge cases, and gotchas that agents should know when working with the server. Content is served from the `GOTCHAS_CONTENT` export in `server-instructions.ts`.
-
-**Contains:**
-
-- Critical patterns (`autoContext`, `memory://tags` vs `list_tags`, tag naming, `prStatus`, `restore_backup`)
-- Semantic search thresholds and quality gates
-- FTS5 query syntax (phrase, prefix, boolean, stemmer behavior)
-- Relationship types and causal analysis
-- Enhanced analytics fields (`decisionDensity`, `activityTrend`, `causalMetrics`)
-- Importance scoring breakdown (significance 30%, relationships 35%, causal 20%, recency 15%)
-- GitHub metadata in entries (10 fields)
-- Team cross-database search and vector search behavior
-- Team tools behavior without `TEAM_DB_PATH`
-
-**Usage:**
-
-- Pull-based reference — agents read when they encounter edge cases.
-- Keeps instruction text lean while making gotchas available on demand.
 
 ---
 

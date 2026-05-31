@@ -1,5 +1,23 @@
 # Wiki Changelog
 
+## 2026-05-31: Deprecated Help Resources and Audit Sync
+
+### Architecture
+- Removed references to deprecated static help files (`codemode.md`, `gotchas.md`, `server-access.md`) from module directory tree
+- Updated help resource count from 3 to 2
+
+### Home
+- Removed `gotchas` from the resources guide capability list
+
+### Installation
+- Removed `memory://help/gotchas` from the static resources enumeration
+
+### Quick-Start
+- Updated total resource count from 38 to 47 to match the current capability set
+- Removed `gotchas` from the resources list
+
+### Resources
+- Removed the deprecated `memory://help/gotchas` resource documentation section
 ## 2026-05-30: Hush Protocol Flag Extension Tools
 
 ### Team-Collaboration
