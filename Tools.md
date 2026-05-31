@@ -1659,7 +1659,7 @@ get_copilot_reviews({ pr_number: 42 });
 
 ## Team Collaboration Tools
 
-These 25 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+These 28 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
 
 See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
 
