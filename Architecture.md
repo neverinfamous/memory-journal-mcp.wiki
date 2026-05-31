@@ -82,6 +82,7 @@ Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular archit
 src/ (TypeScript modules)
 ├── cli.ts                          # CLI entry point
 ├── index.ts                        # Module exports
+├── version.ts                      # Current package version
 ├── auth/                           # OAuth 2.1 authentication
 │   ├── index.ts                   # Barrel re-export
 │   ├── types.ts                   # Auth config & token types
