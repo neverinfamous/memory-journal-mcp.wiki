@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 46 MCP resources available in Memory Journal.
+Complete guide to all 47 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -463,6 +463,25 @@ Returns the configured flag vocabulary terms. Static resource.
 
 - CLI: `--flag-vocabulary blocker,needs_review,help_requested,fyi`
 - Env: `FLAG_VOCABULARY=blocker,needs_review,help_requested,fyi`
+
+---
+
+### `memory://flags/history`
+
+**Flag Resolution History**
+
+Returns recently resolved flags (last 7 days) with resolution details and average time-to-resolution. Requires `TEAM_DB_PATH`.
+
+**Contains:**
+
+- `resolvedFlags[]`: Array of `{ id, flag_type, target_user, author, timestamp, resolvedAt, resolution, resolutionTimeHours }` objects
+- `count`: Number of recently resolved flags
+- `avgResolutionHours`: Average resolution time across all flags in the window
+
+**Usage:**
+
+- Track resolution velocity and team responsiveness.
+- Review recently closed flags for context.
 
 ---
 

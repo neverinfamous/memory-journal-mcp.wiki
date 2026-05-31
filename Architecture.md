@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (70     │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (73     │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -164,7 +164,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 70 MCP tools (modularized)
+│   ├── tools/                     # 73 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -187,7 +187,8 @@ src/ (TypeScript modules)
 │   │   │   ├── io-tools.ts       # 2 IO tools (export_markdown, import_markdown)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
-│   │   │   └── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
+│   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
+│   │   │   └── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 18 GitHub tools
@@ -216,7 +217,7 @@ src/ (TypeScript modules)
 │   │   ├── graph.ts              # 3 graph resources
 │   │   ├── github.ts             # 4 GitHub resources
 │   │   ├── insights.ts           # 2 insights resources
-│   │   ├── team.ts               # 4 team resources
+│   │   ├── team.ts               # 5 team resources
 │   │   ├── help.ts               # 3 help resources (memory://help, memory://help/{group}, memory://help/gotchas)
 │   │   └── templates.ts          # 6 template resources
 │   └── prompts/                   # 19 MCP prompts (modularized)
@@ -1023,7 +1024,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 70 tools total
+  // ... 73 tools total
 ]);
 
 export async function handleToolCall(

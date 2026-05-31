@@ -1,5 +1,52 @@
 # Wiki Changelog
 
+## 2026-05-30: Hush Protocol Flag Extension Tools
+
+### Team-Collaboration
+- Added `team_list_flags`, `team_update_flag`, `team_get_flag_analytics` tool documentation with parameter tables and response examples
+- Updated tool count from 25 → 28, sub-category count from 9 → 10, flag sub-category from 2 → 5
+- Updated resource count from 4 → 5
+- Added `memory://flags/history` resource documentation
+
+### Hush-Protocol
+- Added three new tool sections (`team_list_flags`, `team_update_flag`, `team_get_flag_analytics`)
+- Updated toolset description from "two operations" to "five tools"
+- Added `memory://flags/history` resource section
+- Updated Code Mode API listing with full lifecycle methods
+
+### Tools
+- Updated tool count from 70 → 73 in header and Code Mode reference
+
+### Code-Mode
+- Updated tool count from 70 → 73 across all references
+- Added `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics` to `mj.team` API table
+- Added `listFlags()`, `updateFlag()`, `flagAnalytics()` method aliases
+
+### Tool-Filtering
+- Updated tool count from 70 → 73 across all references and token savings calculations
+- Updated team group from 25 → 28 tools with new tool names
+- Updated `full` preset from 70 → 73
+
+### Resources
+- Updated resource count from 46 → 47
+- Added `memory://flags/history` resource documentation
+
+### Home
+- Updated tool count from 70 → 73, resource count from 46 → 47, team tools from 25 → 28
+
+### Architecture
+- Updated tool count from 70 → 73 in architecture diagram and module tree
+- Updated team tools from 25 → 28 and flag tools from 2 → 5
+- Added `flag-extension-tools.ts` to module directory tree
+
+### Installation
+- Updated tool count from 70 → 73, resource count from 46 → 47 (28 → 29 static)
+- Added `memory://flags/history` to static resource list
+- Added `team_list_flags`, `team_update_flag`, `team_get_flag_analytics` to tool enumeration
+
+### Quick-Start
+- Updated tool count from 70 → 73, resource count from 37 → 38 (24 → 25 static)
+
 ## 2026-05-30: Project Number Schema Enforcement Documentation
 
 ### Tools

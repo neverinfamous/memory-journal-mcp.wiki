@@ -10,8 +10,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 25 tools across 9 sub-categories for team operations
-- **Team resources** — 4 read-only resources for browsing team data and flag status
+- **Dedicated tools** — 28 tools across 10 sub-categories for team operations
+- **Team resources** — 5 read-only resources for browsing team data and flag status
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
 ## 🔧 Configuration
@@ -54,9 +54,9 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 25 team tools and 4 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 28 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (25)
+## 🛠️ Tools (28)
 
 ### Core (4)
 
@@ -606,7 +606,7 @@ List all available team database backup files.
   "backupsDirectory": "/data/backups"
 }
 
-### Flags — Hush Protocol (2)
+### Flags — Hush Protocol (5)
 
 #### pass_team_flag
 
@@ -694,7 +694,137 @@ resolve_team_flag({
 
 **Vocabulary:** Configurable via `FLAG_VOCABULARY` env var (CLI: `--flag-vocabulary`). Default: `blocker`, `needs_review`, `help_requested`, `fyi`.
 
-## 📡 Resources (4)
+#### team_list_flags
+
+Query and filter Hush Protocol flags with structured metadata.
+
+**Parameters:**
+
+| Parameter     | Type   | Required | Description                                                  |
+| ------------- | ------ | -------- | ------------------------------------------------------------ |
+| `status`      | string | ❌       | Filter: `"active"` (default), `"resolved"`, or `"all"`       |
+| `flag_type`   | string | ❌       | Filter by flag type (e.g., `blocker`)                        |
+| `target_user` | string | ❌       | Filter by target user (with or without @)                    |
+| `author`      | string | ❌       | Filter by flag author                                        |
+| `sort_by`     | string | ❌       | `"timestamp"` (default) or `"priority"` (severity-first)     |
+| `limit`       | number | ❌       | Max flags to return (default: 50)                            |
+
+**Example:**
+
+```javascript
+team_list_flags({
+  status: "active",
+  sort_by: "priority"
+});
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "flags": [
+    {
+      "id": 58,
+      "flag_type": "blocker",
+      "target_user": "bob",
+      "author": "Alice",
+      "message": "DB migration blocks deploy",
+      "resolved": false,
+      "age_hours": 36.2,
+      "is_stale": true
+    }
+  ],
+  "count": 1,
+  "active_count": 1,
+  "resolved_count": 0
+}
+```
+
+#### team_update_flag
+
+Update a flag's metadata without resolving it. Escalate severity, reassign, edit, add links, or reopen resolved flags.
+
+**Parameters:**
+
+| Parameter     | Type        | Required | Description                                           |
+| ------------- | ----------- | -------- | ----------------------------------------------------- |
+| `flag_id`     | number      | ✅       | ID of the flag entry                                  |
+| `flag_type`   | string      | ❌       | New flag type (validated against vocabulary)           |
+| `target_user` | string\|null | ❌       | New target user (null to clear)                       |
+| `message`     | string      | ❌       | Updated message body                                  |
+| `link`        | string\|null | ❌       | Updated reference URL (null to clear)                 |
+| `reopen`      | boolean     | ❌       | Set `true` to reopen a resolved flag                  |
+
+**Example:**
+
+```javascript
+team_update_flag({
+  flag_id: 58,
+  flag_type: "blocker",
+  target_user: "devops",
+  link: "https://github.com/org/repo/issues/99"
+});
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "flag_type": "blocker",
+  "target_user": "devops",
+  "resolved": false,
+  "changes": ["target_user: bob \u2192 devops", "link: updated"]
+}
+```
+
+#### team_get_flag_analytics
+
+Get aggregate Hush Protocol flag analytics.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                              |
+| --------- | ------ | -------- | -------------------------------------------------------- |
+| `period`  | string | ❌       | Trend period: `"day"`, `"week"` (default), or `"month"`  |
+
+**Example:**
+
+```javascript
+team_get_flag_analytics({ period: "week" });
+```
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "summary": {
+    "total_flags": 24,
+    "active_flags": 3,
+    "resolved_flags": 21,
+    "avg_resolution_hours": 4.2,
+    "median_resolution_hours": 2.8,
+    "stale_count": 1
+  },
+  "by_type": {
+    "blocker": { "total": 8, "active": 1, "avg_resolution_hours": 2.1 },
+    "needs_review": { "total": 10, "active": 2, "avg_resolution_hours": 5.6 }
+  },
+  "by_target": [
+    { "user": "bob", "received": 8, "active": 1 },
+    { "user": "alice", "received": 6, "active": 0 }
+  ],
+  "trend": {
+    "current_period": 5,
+    "previous_period": 8,
+    "change_pct": -37
+  }
+}
+```
+
+## 📡 Resources (5)
 
 ### memory://team/recent
 
@@ -775,6 +905,29 @@ Returns the configured flag vocabulary terms.
 {
   "vocabulary": ["blocker", "needs_review", "help_requested", "fyi"],
   "source": "default"
+}
+```
+
+### memory://flags/history
+
+Recently resolved flags with resolution details and average time-to-resolution (7-day window). Requires `TEAM_DB_PATH`.
+
+**Response:**
+
+```json
+{
+  "resolvedFlags": [
+    {
+      "id": 55,
+      "flag_type": "needs_review",
+      "author": "Bob",
+      "resolvedAt": "2026-04-14T10:00:00Z",
+      "resolution": "Approved in PR #92",
+      "resolutionTimeHours": 3.2
+    }
+  ],
+  "count": 1,
+  "avgResolutionHours": 3.2
 }
 ```
 

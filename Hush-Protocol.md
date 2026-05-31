@@ -53,7 +53,7 @@ sequenceDiagram
 
 ## 🛠️ The Flag Toolset
 
-You control the protocol through two high-level deterministic operations.
+You control the protocol through five high-level operations.
 
 ### `pass_team_flag`
 Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
@@ -75,15 +75,48 @@ Marks an active flag as resolved, clearing it from the `memory://flags` active d
 
 ---
 
+### `team_list_flags`
+Query and filter flags with structured metadata. Returns enriched flag objects with computed staleness.
+
+**Parameters:**
+- `status` (optional, string): `"active"` (default), `"resolved"`, or `"all"`
+- `flag_type` (optional, string): Filter by flag type (e.g., `blocker`)
+- `target_user` (optional, string): Filter by target user (with or without `@`)
+- `author` (optional, string): Filter by flag author
+- `sort_by` (optional, string): `"timestamp"` (default) or `"priority"` (severity-first)
+- `limit` (optional, integer): Max flags to return (default: 50)
+
+### `team_update_flag`
+Update a flag's metadata without resolving it. Escalate severity, reassign, edit message, add/update link, or reopen a resolved flag.
+
+**Parameters:**
+- `flag_id` (required, integer): ID of the flag entry
+- `flag_type` (optional, string): New flag type (validated against vocabulary)
+- `target_user` (optional, string|null): New target user (null to clear)
+- `message` (optional, string): Updated message body
+- `link` (optional, string|null): Updated reference URL (null to clear)
+- `reopen` (optional, boolean): Set `true` to reopen a resolved flag
+
+### `team_get_flag_analytics`
+Get aggregate flag analytics: resolution velocity, type distribution, per-user workload, staleness counts, and period-over-period trends.
+
+**Parameters:**
+- `period` (optional, string): Trend comparison period — `"day"`, `"week"` (default), or `"month"`
+
+---
+
 ## 📡 The Flag Resources
 
-To keep automation and agents informed without draining computational search budgets, two static resources are exposed:
+To keep automation and agents informed without draining computational search budgets, three static resources are exposed:
 
 ### `memory://flags`
 **Active Flags Dashboard.** This returns the exact active pool of unresolved flags. By default, this payload is concatenated directly into `memory://briefing` under the `activeFlags` block so agents naturally intercept it upon session start.
 
 ### `memory://flags/vocabulary`
 **Vocabulary Reference.** A static readout of exactly which flags are legally allowed based on the server's vocabulary configuration.
+
+### `memory://flags/history`
+**Resolution History.** Returns recently resolved flags (last 7 days) with resolution details and average time-to-resolution.
 
 ---
 
@@ -129,7 +162,7 @@ if (failingChecks.length > 0) {
 return { success: true, message: "All checks clear." };
 ```
 
-For closing flags, the `mj.team.resolveFlag({ flag_id })` method works identically.
+The full lifecycle is exposed through the `mj.team` API: `passTeamFlag()`, `resolveTeamFlag()`, `teamListFlags()`, `teamUpdateFlag()`, and `teamGetFlagAnalytics()`.
 
 ---
 
