@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-05-31: Security and Code Mode Consistency Audit
+
+### Code-Mode
+- Updated static validation rules count to accurately reflect 18 static regex rules.
+- Expanded the static validation rules table to enumerate all 18 rules individually, splitting previously grouped rows (`global.*` / `globalThis.*` and `http.*` / `https.*`).
+
+### Security
+- Updated the **Supported Versions** table to correctly state `Node.js 26.x (LTS)` and `node:26-alpine`, synchronizing with recent Dockerfile upgrades.
+- (Repository `SECURITY.md` was also synced to match these Node.js version updates).
+
 ## 2026-05-31: Exhaustive Documentation Parity Audit Completion
 
 ### Code-Mode

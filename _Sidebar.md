@@ -62,7 +62,6 @@
 
 - [Architecture](Architecture)
 - [Schema](Schema)
-- [Security](Security)
 - [Team Collaboration](Team-Collaboration)
 - [Hush Protocol](Hush-Protocol)
 

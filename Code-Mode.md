@@ -6,7 +6,7 @@ Instead of spending thousands of tokens on back-and-forth tool calls, AI agents 
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
-- **Static code validation** — 16 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
+- **Static code validation** — 18 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
 - **Proxy constructor nullified** — `Proxy: undefined` in the sandbox prevents meta-object protocol abuse
 - **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Rate limiting** — 60 executions per minute per client
@@ -214,14 +214,15 @@ Code Mode enforces strict security:
 
 ### Blocked Operations
 
-Code Mode enforces **16 static validation rules** before execution:
+Code Mode enforces **18 static validation rules** before execution:
 
 | Pattern | Purpose |
 | --- | --- |
 | `require()` | No module imports |
 | `import()` | No dynamic imports |
 | `process.*` | No process access |
-| `global.*` / `globalThis.*` | No global scope access |
+| `global.*` | No global scope access |
+| `globalThis.*` | No globalThis scope access |
 | `eval()` | No dynamic code execution |
 | `Function()` | No Function constructor |
 | `__proto__` | No prototype pollution |
@@ -233,7 +234,8 @@ Code Mode enforces **16 static validation rules** before execution:
 | `child_process` | No child processes |
 | `fs.*` | No filesystem (indirect via `mj.io.*` is controlled by `ALLOWED_IO_ROOTS`) |
 | `net.*` | No networking |
-| `http.*` / `https.*` | No HTTP |
+| `http.*` | No HTTP |
+| `https.*` | No HTTPS |
 
 > [!NOTE]
 > These static rules are **defense-in-depth** — the V8 engine-level `codeGeneration` restrictions and frozen prototypes provide the primary containment. The regex rules catch patterns before code enters the sandbox.
