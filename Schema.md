@@ -114,6 +114,7 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 - `adversarial_review`
 - `plan_refinement`
 - `copilot_validation`
+- `milestone`
 - `other`
 
 **Significance Types:**
