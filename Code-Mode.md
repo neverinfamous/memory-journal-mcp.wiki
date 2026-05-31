@@ -185,7 +185,7 @@ mj.relationships.linkEntries(1, 2, "implements");
 // → { from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" }
 ```
 
-### Discovery
+### Discovery & Introspection
 
 Use `mj.help()` to list all available groups and methods:
 
@@ -193,6 +193,18 @@ Use `mj.help()` to list all available groups and methods:
 const api = mj.help(); // Returns {group: methods[]} mapping
 const coreApi = mj.core.help(); // Group-specific methods, examples, and aliases
 ```
+
+**Runtime `.schema()` Introspection:**
+Tools expose their expected parameters as TypeScript string definitions at runtime. You can dynamically inspect what arguments a method expects without relying on static documentation:
+
+```javascript
+const schema = await mj.core.createEntry.schema();
+// Returns something like: "{ content: string, tags?: string[] }"
+```
+
+### TypeScript Definition Injection
+
+To maximize type safety when agents write Code Mode scripts, the server can dynamically inject comprehensive TypeScript definitions (`.d.ts`) containing the exact Zod schema representations of all available `mj.*` tools, tailored to the current `--tool-filter`. This dynamic TS injection allows IDE agents to rely on precise intellisense and structural typing before execution.
 
 ---
 

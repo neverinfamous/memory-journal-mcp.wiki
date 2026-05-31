@@ -95,7 +95,10 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 - `personal_reflection`
 - `project_decision`
 - `technical_achievement`
+- `technical_note`
+- `development_note`
 - `bug_fix`
+- `enhancement`
 - `feature_implementation`
 - `code_review`
 - `meeting_notes`
@@ -104,6 +107,13 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 - `planning`
 - `retrospective`
 - `standup`
+- `flag`
+- `system_integration_test`
+- `test_entry`
+- `plan_draft`
+- `adversarial_review`
+- `plan_refinement`
+- `copilot_validation`
 - `other`
 
 **Significance Types:**

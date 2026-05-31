@@ -6,7 +6,7 @@
 
 ### 📣 Updates
 
-- [Changelog](Changelog)
+- [CHANGELOG](CHANGELOG)
 
 ---
 

@@ -1,5 +1,18 @@
 # Wiki Changelog
 
+## 2026-05-31: Wiki Documentation Audit and Parity Sync
+
+### Schema
+- Synchronized `ENTRY_TYPES` enumeration with source schemas, adding 10 missing types (e.g., `technical_note`, `development_note`, `flag`, `adversarial_review`, `copilot_validation`).
+
+### Code-Mode
+- Added "Discovery & Introspection" section.
+- Documented runtime `.schema()` introspection for dynamic parameter discovery.
+- Documented dynamic TypeScript definition injection (`.d.ts`) for IDE agent type safety.
+
+### _Sidebar
+- Corrected casing of `CHANGELOG` link to exactly match the target file name.
+
 ## 2026-05-31: Deprecated Help Resources and Audit Sync
 
 ### Architecture
