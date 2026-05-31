@@ -22,13 +22,14 @@ Create a new project context entry with automatic Git/GitHub state capture.
 **Parameters:**
 
 - `content` (required, string): Entry content (max 50KB)
-- `project_number` (required, integer): Associate with a GitHub Project number
+- `project_number` (optional, integer): Associate with a GitHub Project number
+- `project_owner` (optional, string): GitHub project owner
 - `entry_type` (optional, string): Type of entry (default: `personal_reflection`)
 - `is_personal` (optional, boolean): Personal vs project entry (default: `true`)
 - `tags` (optional, array): List of tag names
 - `significance_type` (optional, string): Mark as significant
-- `auto_context` (optional, boolean): Capture Git context (default: `true`)
-- `source` (optional, string): Source of the entry (`personal` | `team`)
+- `auto_context` (optional, boolean): Capture Git context (deprecated, ignored)
+- `share_with_team` (optional, boolean): Share entry to team database
 
 - `issue_number` (optional, integer): Link to GitHub Issue number - **v2.0.0**
 - `issue_url` (optional, string): GitHub Issue URL - **v2.0.0**
@@ -305,6 +306,7 @@ Full-text search with FTS5 ranking and result highlighting.
 **Parameters:**
 
 - `query` (optional, string): Search terms
+- `mode` (optional, string): Search strategy (`auto`, `fts`, `semantic`, `hybrid`)
 - `limit` (optional, integer): Max results (default: 10)
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `project_number` (optional, integer): Filter by GitHub Project number
@@ -312,6 +314,11 @@ Full-text search with FTS5 ranking and result highlighting.
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `pr_status` (optional, string): Filter by PR status (draft/open/merged/closed) - **v2.0.0**
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
+- `tags` (optional, array): Filter by tags
+- `entry_type` (optional, string): Filter by entry type
+- `start_date` (optional, string): Filter by start date (YYYY-MM-DD)
+- `end_date` (optional, string): Filter by end date (YYYY-MM-DD)
+- `include_team` (optional, boolean): Include team entries in search results (default: `true`)
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
 
 **Example:**
@@ -379,6 +386,7 @@ Search entries within a specific date range.
 
 - `start_date` (required, string): Start date (YYYY-MM-DD)
 - `end_date` (required, string): End date (YYYY-MM-DD)
+- `limit` (optional, integer): Max results (default: 500)
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `entry_type` (optional, string): Filter by entry type
 - `tags` (optional, array): Filter by tags
@@ -386,6 +394,7 @@ Search entries within a specific date range.
 - `issue_number` (optional, integer): Filter by GitHub Issue - **v2.0.0**
 - `pr_number` (optional, integer): Filter by Pull Request - **v2.0.0**
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
+- `include_team` (optional, boolean): Include team entries in search results (default: `true`)
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
 
 **Example:**
@@ -416,10 +425,17 @@ Vector similarity search using ML embeddings.
 
 **Parameters:**
 
-- `query` (required, string): Search query
+- `query` (optional, string): Search query
+- `entry_id` (optional, integer): Find entries related to this entry ID (skips re-embedding)
 - `limit` (optional, integer): Max results (default: 10)
 - `similarity_threshold` (optional, float): Min score 0.0-1.0 (default: 0.25)
 - `is_personal` (optional, boolean): Filter by personal vs project
+- `tags` (optional, array): Filter results by tags
+- `entry_type` (optional, string): Filter results by entry type
+- `start_date` (optional, string): Filter results from this date (YYYY-MM-DD)
+- `end_date` (optional, string): Filter results until this date (YYYY-MM-DD)
+- `hint_on_empty` (optional, boolean): Include hint when no results found (default: `true`)
+- `include_team` (optional, boolean): Include team entries in search results (default: `true`)
 
 **Example:**
 

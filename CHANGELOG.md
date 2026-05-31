@@ -1,5 +1,19 @@
 # Wiki Changelog
 
+## 2026-05-31: Wiki Documentation Parity Sync (Tools & Architecture)
+
+### Tools
+- Synchronized `create_entry` parameter definitions (`project_number` optional, added `project_owner`, `share_with_team`, deprecated `auto_context`).
+- Synchronized `search_entries` parameters (added `mode`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team`).
+- Synchronized `search_by_date_range` parameters (added `limit`, `include_team`).
+- Synchronized `semantic_search` parameters (`query` optional, added `entry_id`, `tags`, `entry_type`, `start_date`, `end_date`, `hint_on_empty`, `include_team`).
+
+### Architecture
+- Corrected team tool count discrepancy from 25 to 28 in the directory tree.
+
+### Visualization
+- Removed "Future Enhancements" section as these items are now formally tracked in the central assessment roadmap.
+
 ## 2026-05-31: Wiki Documentation Audit and Parity Sync
 
 ### Schema

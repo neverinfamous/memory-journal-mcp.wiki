@@ -172,7 +172,7 @@ src/ (TypeScript modules)
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
 │   │   ├── admin.ts              # 5 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 25 team tools
+│   │   ├── team/                 # 28 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)

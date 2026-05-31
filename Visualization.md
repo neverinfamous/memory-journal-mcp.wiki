@@ -731,19 +731,6 @@ FetchMcpResource({
 - See investigation entries linked to failures
 - Trace fix commits that resolved issues
 
----
 
-## Future Enhancements
-
-Planned improvements to visualization:
-
-- **Interactive graphs** - Click nodes to explore
-- **Timeline view** - Chronological relationship view
-- **Cluster visualization** - Group by tags or projects
-- **Export formats** - SVG, PNG, PDF
-- **Custom styling** - User-defined colors and shapes
-- **Filter controls** - Interactive filtering
-
----
 
 **Next:** Explore [Examples](Examples) or learn about [Entry Relationships](Relationships).
