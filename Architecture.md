@@ -122,8 +122,13 @@ src/ (TypeScript modules)
 │   ├── adapter-factory.ts         # Database adapter factory
 │   ├── core/                      # Core database interfaces
 │   │   ├── interfaces.ts         # DatabaseAdapter interface
-│   │   ├── schema.ts             # SQL DDL & migrations
+│   │   ├── schema.ts             # SQL DDL
 │   │   └── entry-columns.ts      # Column definitions
+│   ├── migrations/                # Versioned database migrations (001-007)
+│   │   ├── 001-init.ts ... 007-add-team-author.ts
+│   │   ├── migration.ts          # Migration interface contract
+│   │   ├── migration-list.ts     # Sequential migration chain array registry
+│   │   └── migration-manager.ts  # Transactional runner & self-healing legacy retrofitting
 │   └── sqlite-adapter/            # Native SQLite implementation
 │       ├── index.ts               # SqliteAdapter class
 │       ├── native-connection.ts   # better-sqlite3 connection mgmt
@@ -403,7 +408,7 @@ export async function initializeManagers(): Promise<void> {
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Schema migrations (v1.0 → v1.1 → v1.2 → v3.0)
+- Version-controlled schema migrations via `MigrationManager` (001 to 007) with self-healing legacy database retrofitting
 - Input validation via Zod schemas
 - Tag auto-creation
 

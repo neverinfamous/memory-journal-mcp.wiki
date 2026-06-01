@@ -407,53 +407,28 @@ LIMIT ?;
 
 ## Schema Migrations
 
-### version 1.1.3 Migration
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`.
 
-Added soft delete and relationships.
+### Migration Strategy
 
-```typescript
-function runMigrations(db: Database): void {
-  // Add deleted_at column if missing
-  const columns = db.exec("PRAGMA table_info(memory_journal)");
-  const columnNames = columns[0]?.values.map((row) => row[1]) ?? [];
+1. **Transactional Safety**: Migrations run sequentially in a strict database transaction (`db.transaction()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
+2. **Self-Healing Legacy Retrofitting**: When connecting to a pre-existing legacy database created before the migration framework was introduced, `MigrationManager` dynamically inspects the database's schema elements (e.g., columns on `memory_journal`, presence of `entry_revisions` table). It automatically backfills the `schema_migrations` tracking table with the corresponding applied version records to ensure seamless backward compatibility.
+3. **Idempotency**: All migrations check against `schema_migrations` and only execute pending steps. Running migrations multiple times is a safe, fast no-op.
+4. **Conditional Team Schema**: Team-only database migrations (e.g., adding the `author` column) are applied conditionally when running in team mode or when `applyTeamSchema()` is explicitly invoked.
 
-  if (!columnNames.includes("deleted_at")) {
-    console.error("Running migration: Adding deleted_at column");
-    db.run("ALTER TABLE memory_journal ADD COLUMN deleted_at TEXT");
-  }
+### Versioned Migration Stages
 
-  // Create relationships table if missing
-  const tables = db.exec(
-    "SELECT name FROM sqlite_master WHERE type='table' AND name='relationships'",
-  );
-  if (tables.length === 0 || tables[0].values.length === 0) {
-    console.error("Running migration: Creating relationships table");
-    db.run(`
-      CREATE TABLE relationships (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        from_entry_id INTEGER NOT NULL,
-        to_entry_id INTEGER NOT NULL,
-        relationship_type TEXT NOT NULL,
-        description TEXT,
-        created_at TEXT DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (from_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE,
-        FOREIGN KEY (to_entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
-      )
-    `);
-    db.run(
-      "CREATE INDEX idx_relationships_from ON relationships(from_entry_id)",
-    );
-    db.run("CREATE INDEX idx_relationships_to ON relationships(to_entry_id)");
-  }
-}
-```
+The database schema is updated incrementally across sequential stages:
 
-**Migration Strategy:**
-
-- Check if columns/tables exist
-- Add if missing
-- Non-destructive (data preserved)
-- Idempotent (safe to run multiple times)
+| Version | Migration Name | Applied Changes |
+| :---: | --- | --- |
+| **1** | `001-init` | Baseline core tables (`memory_journal` core fields, `tags`, `entry_tags`, `relationships`, `embeddings`) and FTS5 search index + triggers. |
+| **2** | `002-add-significance-and-context` | Adds `significance_type` and `auto_context` columns to `memory_journal`. |
+| **3** | `003-add-deleted-and-archived` | Adds soft deletes (`deleted_at`), archiving (`is_archived`), composite soft-delete index, and FTS5 soft-delete trigger. |
+| **4** | `004-add-github-and-workflow-integration` | Adds GitHub project/PR/issue/workflow metadata fields and performance indexes. |
+| **5** | `005-add-entry-revisions` | Creates `entry_revisions` table for entry change tracking and covering performance indexes. |
+| **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
+| **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
 
 ---
 
