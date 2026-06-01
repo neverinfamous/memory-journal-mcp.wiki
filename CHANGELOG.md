@@ -1,5 +1,16 @@
 # Wiki Changelog
 
+## 2026-06-01: Batch Operations Documentation Sync
+
+### Tools
+- Added documentation for `batch_create_entries`, `batch_update_entries`, and `batch_delete_entries` (and team equivalents) under the Admin sections.
+- Updated tool count from 73 → 79 across all references.
+- Updated `admin` group count from 5 → 8 tools.
+- Updated `team` group count from 28 → 31 tools.
+
+### Code-Mode / Architecture / Home
+- Updated tool count references from 73 → 79.
+
 ## 2026-05-31: Security and Code Mode Consistency Audit
 
 ### Code-Mode

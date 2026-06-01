@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 73 MCP tools available in Memory Journal.
+Complete guide to all 79 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 73 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 79 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -238,6 +238,36 @@ delete_entry({
 ```
 
 **Note:** Soft-deleted entries are excluded from searches but remain in the database with a `deleted_at` timestamp.
+
+---
+
+### `batch_create_entries`
+
+Bulk create multiple entries in a single transaction (max 50 per batch). Integrates with the vector store via an optional `auto_index` parameter. *(Admin group)*
+
+**Parameters:**
+- `entries` (required, array): Array of entry objects to create
+- `auto_index` (optional, boolean): Automatically rebuild vector index for these entries (default: `true`)
+
+---
+
+### `batch_update_entries`
+
+Bulk update multiple existing entries in a single transaction (max 50 per batch). *(Admin group)*
+
+**Parameters:**
+- `updates` (required, array): Array of update objects (each requires `entry_id`)
+- `auto_index` (optional, boolean): Automatically update vector index for modified entries (default: `true`)
+
+---
+
+### `batch_delete_entries`
+
+Bulk delete multiple existing entries in a single transaction (max 50 per batch). *(Admin group)*
+
+**Parameters:**
+- `entry_ids` (required, array): Array of entry IDs to delete
+- `permanent` (optional, boolean): Permanent deletion (default: `false`)
 
 ---
 
