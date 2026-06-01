@@ -209,10 +209,6 @@
 ### Quick-Start
 - Updated briefing contents list and token estimate (~300 → ~350 tokens)
 
-## 2026-05-24: Team Maintenance Tools
-
-### Database
-- Added `team_vacuum_database` tool for optimizing the team database explicitly.
 ## 2026-05-24: Tool Count Correction
 
 ### Tool-Filtering

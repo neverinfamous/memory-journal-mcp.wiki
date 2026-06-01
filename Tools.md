@@ -251,6 +251,16 @@ Bulk create multiple entries in a single transaction (max 50 per batch). Integra
 
 ---
 
+### `team_batch_create_entries`
+
+Bulk create multiple team entries in a single transaction (max 50 per batch). Integrates with the vector store via an optional `auto_index` parameter. *(Team group)*
+
+**Parameters:**
+- `entries` (required, array): Array of entry objects to create
+- `auto_index` (optional, boolean): Automatically rebuild vector index for these entries (default: `true`)
+
+---
+
 ### `batch_update_entries`
 
 Bulk update multiple existing entries in a single transaction (max 50 per batch). *(Admin group)*
@@ -261,9 +271,29 @@ Bulk update multiple existing entries in a single transaction (max 50 per batch)
 
 ---
 
+### `team_batch_update_entries`
+
+Bulk update multiple existing team entries in a single transaction (max 50 per batch). *(Team group)*
+
+**Parameters:**
+- `updates` (required, array): Array of update objects (each requires `entry_id`)
+- `auto_index` (optional, boolean): Automatically update vector index for modified entries (default: `true`)
+
+---
+
 ### `batch_delete_entries`
 
 Bulk delete multiple existing entries in a single transaction (max 50 per batch). *(Admin group)*
+
+**Parameters:**
+- `entry_ids` (required, array): Array of entry IDs to delete
+- `permanent` (optional, boolean): Permanent deletion (default: `false`)
+
+---
+
+### `team_batch_delete_entries`
+
+Bulk delete multiple existing team entries in a single transaction (max 50 per batch). *(Team group)*
 
 **Parameters:**
 - `entry_ids` (required, array): Array of entry IDs to delete
