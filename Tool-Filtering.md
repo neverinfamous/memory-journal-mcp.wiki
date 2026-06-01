@@ -142,10 +142,10 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
 | `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
 | `io`            | 3          | export_entries, export_markdown, import_markdown                                                                                                                                                                                                                                                                                     |
-| `admin`         | 8     | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags                                                                                                                                                                                                                                                    |, bulk operations (batch create/update/delete)
+| `admin`         | 8          | update_entry, delete_entry, rebuild_vector_index, add_to_vector_index, merge_tags, bulk operations (batch create/update/delete)                                                                                                                                                                                                      |
 | `github`        | 18         | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, add_kanban_item, delete_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights, get_copilot_reviews |
 | `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
-| `team`          | 31    | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, pass_team_flag, resolve_team_flag, team_list_flags, team_update_flag, team_get_flag_analytics |
+| `team`          | 31    | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_batch_create_entries, team_batch_update_entries, team_batch_delete_entries, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_pass_flag, team_resolve_flag, team_list_flags, team_update_flag, team_get_flag_analytics |
 
 **Total: 79 tools across 10 groups**
 
@@ -160,7 +160,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | `starter`   | `core`, `search`, `codemode`                                                                               | 11    |
 | `essential` | `core`, `codemode`                                                                                         | 7     |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`  | 79    |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 17    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 18    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
 ### Usage
@@ -208,7 +208,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries but cannot update or delete existing ones.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~17 tools).
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~18 tools).
 
 ### Core Only (Minimal Footprint)
 
@@ -281,8 +281,8 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | ------------------ | ------------------------------------------------------------------------ | ----- | -------------------------------- |
 | **Full** (default) | _(none)_                                                                 | 79    | Baseline (~8,500 tokens)         |
 | **No Admin**       | `-admin`                                                                 | 65    | ~9% (~750 tokens/request)        |
-| **No GitHub**      | `-github`                                                                | 52    | ~29% (~2,450 tokens/request)     |
-| **Focused**        | `-admin,-github`                                                         | 47    | ~38% (~3,250 tokens/request)     |
+| **No GitHub**      | `-github`                                                                | 61    | ~29% (~2,450 tokens/request)     |
+| **Focused**        | `-admin,-github`                                                         | 53    | ~38% (~3,250 tokens/request)     |
 | **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-backup,-team`             | 11    | ~75% (~6,400 tokens/request)     |
 | **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-backup,-team`     | 7     | **~84%** (~7,100 tokens/request) |
 

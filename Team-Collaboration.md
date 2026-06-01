@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 28 tools across 10 sub-categories for team operations
+- **Dedicated tools** — 31 tools across 10 sub-categories for team operations
 - **Team resources** — 5 read-only resources for browsing team data and flag status
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -54,9 +54,9 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 28 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 31 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (28)
+## 🛠️ Tools (31)
 
 ### Core (4)
 
@@ -240,7 +240,7 @@ team_search_by_date_range({
 });
 ```
 
-### Admin (3)
+### Admin (6)
 
 #### team_update_entry
 
@@ -534,7 +534,7 @@ Generate a Mermaid diagram of team entry relationships.
 | `tag`      | string | ❌       | Filter entries by tag                    |
 | `depth`    | number | ❌       | Traversal depth 1–5 (default: 2)         |
 
-### Export (1)
+### Export (3)
 
 #### team_export_entries
 
@@ -608,7 +608,7 @@ List all available team database backup files.
 
 ### Flags — Hush Protocol (5)
 
-#### pass_team_flag
+#### team_pass_flag
 
 Signal a team communication flag (blocker, needs_review, help_requested, fyi).
 
@@ -627,7 +627,7 @@ Signal a team communication flag (blocker, needs_review, help_requested, fyi).
 **Example:**
 
 ```javascript
-pass_team_flag({
+team_pass_flag({
   flag_type: "blocker",
   message: "DB migration blocks deploy — schema conflict on users table",
   tags: ["deploy", "database"],
@@ -653,7 +653,7 @@ pass_team_flag({
 }
 ```
 
-#### resolve_team_flag
+#### team_resolve_flag
 
 Mark an active flag as resolved. Idempotent — resolving an already-resolved flag returns success.
 
@@ -667,7 +667,7 @@ Mark an active flag as resolved. Idempotent — resolving an already-resolved fl
 **Example:**
 
 ```javascript
-resolve_team_flag({
+team_resolve_flag({
   flag_id: 58,
   resolution: "Resolved via PR #88 — migration reordered"
 });
