@@ -525,7 +525,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 79 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 84 `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |

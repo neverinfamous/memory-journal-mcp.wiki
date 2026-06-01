@@ -1,6 +1,6 @@
 # Code Mode
 
-**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 80 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 84 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
@@ -61,16 +61,16 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
-| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`                       | `mj.search.searchEntries({ query: "performance" })`         |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`  | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | `exportEntries` (legacy alias)                                                                 | `mj.export.exportEntries({ format: "json" })`               |
-| `mj.admin`         | `updateEntry`, `deleteEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`            | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 ### Naming Convention
 
@@ -337,7 +337,7 @@ Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to all 80 tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool that provides access to all 83 tools' worth of capability through the `mj.*` API:
 
 ```json
 {

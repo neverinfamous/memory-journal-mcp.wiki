@@ -34,6 +34,7 @@ CREATE TABLE memory_journal (
     significance_type TEXT,
     auto_context TEXT,
     deleted_at TEXT,
+    is_archived INTEGER DEFAULT 0,
     -- GitHub Projects (v1.2.0)
     project_number INTEGER,
     project_owner TEXT,
@@ -64,6 +65,7 @@ CREATE TABLE memory_journal (
 | `significance_type` | TEXT    | Yes      | Significance marker (milestone, breakthrough, architecture, etc.) |
 | `auto_context`      | TEXT    | Yes      | JSON string of Git/GitHub context                                |
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
+| `is_archived`       | INTEGER | No       | 1 = archived, 0 = active (default: 0)                            |
 | `project_number`    | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
 | `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org) (v1.2.0)                      |
 | `issue_number`      | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
@@ -253,6 +255,43 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 **Cascading Deletes:**
 
 - Deleting an entry removes all its relationships (both directions)
+
+### `entry_revisions`
+
+Entry revisions for history tracking. Updates to entries automatically save content snapshots (capped at 10 revisions per entry) in this table.
+
+```sql
+CREATE TABLE entry_revisions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entry_id INTEGER NOT NULL,
+    revision_number INTEGER NOT NULL,
+    content_snapshot TEXT NOT NULL,
+    changed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+    changed_by TEXT,
+    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+);
+```
+
+**Columns:**
+
+| Column             | Type    | Nullable | Description                                         |
+| ------------------ | ------- | -------- | --------------------------------------------------- |
+| `id`               | INTEGER | No       | Primary key (auto-increment)                        |
+| `entry_id`         | INTEGER | No       | Reference to memory_journal.id                      |
+| `revision_number`  | INTEGER | No       | Revision sequence number for the entry              |
+| `content_snapshot` | TEXT    | No       | Content of the entry at this revision               |
+| `changed_at`       | TEXT    | No       | ISO 8601 timestamp of change                        |
+| `changed_by`       | TEXT    | Yes      | User/author who made the change                     |
+
+**Indexes:**
+
+```sql
+CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
+```
+
+**Cascading Deletes:**
+
+- Deleting an entry removes all its revisions automatically
 
 ---
 
@@ -574,7 +613,7 @@ cleanup_backups({ keep_count: 5 });
 Planned schema changes:
 
 1. **Attachments table** - File attachments
-2. **Versions table** - Entry version history
+2. **Versions table** - Entry version history (Implemented in v8.0.1 via `entry_revisions` table)
 3. **Metadata table** - Schema version tracking
 4. **Collections table** - User-defined collections
 

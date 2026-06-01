@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 79 MCP tools available in Memory Journal.
+Complete guide to all 84 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 80 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 84 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -238,6 +238,28 @@ delete_entry({
 ```
 
 **Note:** Soft-deleted entries are excluded from searches but remain in the database with a `deleted_at` timestamp.
+
+---
+
+### `restore_entry`
+
+Restore a soft-deleted journal entry. *(Admin group — disabled when `admin` group is filtered out)*
+
+**Parameters:**
+
+- `entry_id` (required, integer): ID of entry to restore
+
+**Example:**
+
+```javascript
+restore_entry({ entry_id: 42 });
+```
+
+**Output:**
+
+```
+✅ Successfully restored entry #42
+```
 
 ---
 
@@ -564,6 +586,34 @@ get_recent_entries({
   limit: 3,
   is_personal: false,
 });
+```
+
+---
+
+### `list_deleted_entries`
+
+List recently soft-deleted entries that can be restored.
+
+**Parameters:**
+
+- `limit` (optional, integer): Max results (default: 50)
+- `project_number` (optional, integer): Filter by project number
+- `cursor` (optional, string): Keyset pagination cursor
+
+**Example:**
+
+```javascript
+list_deleted_entries({ limit: 10 });
+```
+
+**Output:**
+
+```
+🗑️ Found 2 soft-deleted entries:
+
+#45 (feature_implementation) - 2025-10-04 18:20:15
+Content: Temporary feature branch testing...
+Deleted at: 2025-10-04 18:25:00
 ```
 
 ---
@@ -1799,6 +1849,14 @@ Search team entries within a date range.
 
 ---
 
+#### `team_list_deleted_entries`
+
+List recently soft-deleted team entries that can be restored.
+
+**Parameters:** `limit` (default: 50), `project_number`, `cursor` (optional). Returns `next_cursor` in output.
+
+---
+
 ### Admin
 
 #### `team_update_entry`
@@ -1811,7 +1869,15 @@ Update an existing team entry.
 
 #### `team_delete_entry`
 
-Permanently delete a team entry.
+Soft-delete a team entry (marks as deleted, preservable).
+
+**Parameters:** `entry_id` (required)
+
+---
+
+#### `team_restore_entry`
+
+Restore a soft-deleted team entry.
 
 **Parameters:** `entry_id` (required)
 
@@ -2143,9 +2209,11 @@ create_entry_minimal({
 | `create_entry`                   | Create entries           | Log work, achievements, notes     |
 | `update_entry`                   | Edit entries             | Fix mistakes, add details         |
 | `delete_entry`                   | Remove entries           | Clean up, soft delete             |
+| `restore_entry`                  | Restore entries          | Recover soft-deleted entries      |
 | `get_entry_by_id`                | Get specific entry       | Review entry + relationships      |
 | `search_entries`                 | Full-text search         | Find by keywords                  |
 | `search_by_date_range`           | Date filtering           | Sprint reviews, monthly summaries |
+| `list_deleted_entries`           | List soft-deleted        | Find deleted entries to restore   |
 | `semantic_search`                | Concept search           | Find similar ideas                |
 | `get_recent_entries`             | Recent activity          | Quick review                      |
 | `link_entries`                   | Create relationships     | Build knowledge graph             |
@@ -2188,8 +2256,10 @@ create_entry_minimal({
 | `team_get_entry_by_id`           | Team entry detail        | View entry + relationships        |
 | `team_list_tags`                 | Team tag list            | Browse team tags                  |
 | `team_search_by_date_range`      | Team date search         | Sprint-scoped team queries        |
+| `team_list_deleted_entries`      | List deleted team entries | Find deleted team entries         |
 | `team_update_entry`              | Update team entry        | Edit team content                 |
 | `team_delete_entry`              | Delete team entry        | Remove team entry                 |
+| `team_restore_entry`             | Restore team entries     | Recover soft-deleted team entries |
 | `team_merge_tags`                | Merge team tags          | Consolidate team tags             |
 | `team_get_statistics`            | Team analytics           | Author breakdown & activity       |
 | `team_link_entries`              | Link team entries        | Build team knowledge graph        |

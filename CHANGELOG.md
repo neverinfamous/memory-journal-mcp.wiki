@@ -1,5 +1,23 @@
 # Wiki Changelog
 
+## 2026-06-01: Soft-Delete Recovery and Archiving Sync
+
+### Tools
+- Added documentation for `restore_entry`, `list_deleted_entries`, `team_restore_entry`, and `team_list_deleted_entries` under Core CRUD, Search, and Admin groups.
+- Updated tool count from 79 → 84 across all references.
+- Updated `search` group count from 4 → 5 tools.
+- Updated `admin` group count from 8 → 9 tools.
+- Updated `team` group count from 31 → 33 tools.
+
+### Schema
+- Added `is_archived` column to the `memory_journal` table schema documentation.
+- Added `entry_revisions` table schema documentation for persistent version history tracking.
+- Marked the "Versions table" under Schema Evolution Future Additions as implemented in v8.0.1.
+
+### Code-Mode
+- Updated API Groups table and aliases to include `restoreEntry`, `listDeletedEntries`, and their team variants.
+- Updated tool count references from 80 → 84.
+
 ## 2026-06-01: Pagination and Metrics Documentation Sync
 
 ### Tools
