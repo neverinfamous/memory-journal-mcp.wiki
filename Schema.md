@@ -89,10 +89,18 @@ CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 -- GitHub Projects indexes (v1.2.0)
 CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
 -- GitHub Issues & PRs indexes (v2.0.0)
-CREATE INDEX idx_memory_journal_issue_number ON memory_journal(issue_number);
-CREATE INDEX idx_memory_journal_pr_number ON memory_journal(pr_number);
+CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
+CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
 -- GitHub Actions index (v2.1.0)
 CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_id);
+-- Composite covering index (v7.0.0)
+CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
+-- Active entry partial index (v8.0.2)
+CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
+-- Active and non-archived partial index (v8.0.2)
+CREATE INDEX idx_memory_journal_active_recent ON memory_journal(timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
+-- Composite entry-type partial index (v8.0.2)
+CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC) WHERE deleted_at IS NULL;
 ```
 
 **Entry Types:**

@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-06-01: Performance Indexes Sync
+
+### Schema
+- Added three performance-optimizing indexes (`idx_memory_journal_active_timestamp`, `idx_memory_journal_active_recent`, and `idx_memory_journal_type_timestamp`) to the `memory_journal` table schema documentation.
+
 ## 2026-06-01: Documentation Audit and Parity Sync
 
 ### Resources
