@@ -377,6 +377,43 @@ The response includes a computed `importance` score (0.0-1.0):
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)     |
 | Recency              | 15%    | max(0, 1 - days/90)           |
 
+
+---
+
+### `get_entry_history`
+
+Get the revision history of a specific journal entry (capped at 10 revisions).
+
+**Parameters:**
+
+- `entry_id` (required, integer): ID of entry to retrieve history for
+
+**Example:**
+
+```javascript
+get_entry_history({
+  entry_id: 42
+});
+```
+
+**Output:**
+
+```
+Found 3 revisions for Entry #42:
+
+Revision 3 (Current):
+Updated: Lazy loading improved startup from 14s to 2-3s consistently
+Saved At: 2025-10-04 16:45:30
+
+Revision 2:
+Updated: Implemented lazy loading for ML dependencies
+Saved At: 2025-10-04 15:20:10
+
+Revision 1:
+Initial: Researching lazy loading
+Saved At: 2025-10-03 10:15:00
+```
+
 ---
 
 ## Search & Discovery Tools

@@ -1,5 +1,18 @@
 # Wiki Changelog
 
+## 2026-06-01: Documentation Audit Sync (History & Recovery Tools)
+
+### Tools
+- Added missing documentation for `get_entry_history` to the Core CRUD Tools section.
+
+## 2026-06-01: Database Migrations Sync
+
+### Schema
+- Replaced outdated `version 1.1.3` inline migrations text with a comprehensive guide to the new versioned schema migrations framework (001-007) and its self-healing backward-compatibility strategy in Schema Reference.
+
+### Architecture
+- Added `migrations/` module layout to the directory tree and updated the database adapter responsibilities to include versioned schema migrations (001-007) in Architecture Reference.
+
 ## 2026-06-01: Performance Indexes Sync
 
 ### Schema
