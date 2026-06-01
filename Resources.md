@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 46 MCP resources available in Memory Journal.
+Complete guide to all 52 MCP resources available in Memory Journal (46 core: 29 static + 17 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -636,3 +636,19 @@ Returns a list of open GitHub milestones with completion tracking.
 
 - Deep-dive into a specific milestone's progress.
 - See which issues are blocking milestone completion.
+
+---
+
+## Alias Resources
+
+To prevent errors when AI agents hallucinate URIs, the server dynamically registers **6 alias resources** that seamlessly map back to their canonical counterparts:
+
+| Alias URI | Mapped Canonical URI | Purpose |
+| --- | --- | --- |
+| `memory://journal/recent` | `memory://recent` | Safe fallback for recent entries |
+| `memory://journal/briefing` | `memory://briefing` | Safe fallback for initial briefings |
+| `memory://entries/recent` | `memory://recent` | Safe fallback for recent entries |
+| `memory://status` | `memory://health` | Safe fallback for server health checks |
+| `memory://server` | `memory://health` | Safe fallback for server health checks |
+| `memory://tools` | `memory://help` | Safe fallback for tool group indexes |
+

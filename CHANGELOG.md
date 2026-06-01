@@ -1,5 +1,14 @@
 # Wiki Changelog
 
+## 2026-06-01: Documentation Audit and Parity Sync
+
+### Resources
+- Updated resource count from 46 → 52 (46 core: 29 static + 17 template, plus 6 aliases) across Home, Installation, Quick-Start, and Resources references.
+- Added a new "Alias Resources" section to the Resources Reference documentation describing the 6 URIs mapped back to canonical equivalents.
+
+### Configuration & Rules
+- Updated behaviors in Home, Installation, and Configuration to document the new `project_number` fallback resolution (tool inputs, workspace project registry, and `DEFAULT_PROJECT_NUMBER` server settings).
+
 ## 2026-06-01: Soft-Delete Recovery and Archiving Sync
 
 ### Tools
