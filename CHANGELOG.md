@@ -1,5 +1,13 @@
 # Wiki Changelog
 
+## 2026-06-01: Pagination and Metrics Documentation Sync
+
+### Tools
+- Added documentation for `cursor` parameter and `next_cursor` output to `search_entries`, `search_by_date_range`, `get_recent_entries`, `team_get_recent`, `team_search`, and `team_search_by_date_range` endpoints.
+
+### Performance
+- Corrected stale tool count metrics from 67 → 79 in Token Efficiency and Tool Dispatch Cache sections.
+
 ## 2026-06-01: Batch Operations Documentation Sync
 
 ### Tools

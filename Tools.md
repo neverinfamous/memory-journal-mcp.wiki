@@ -427,6 +427,9 @@ Personal: False
 Snippet: Researching **lazy** initialization patterns for **performance** **optimization**...
 ```
 
+**Output Details:**
+The response schema returns `entries` and includes a `next_cursor` if there are more results available.
+
 **Features:**
 
 - SQLite FTS5 full-text search with BM25 ranking
@@ -456,6 +459,7 @@ Search entries within a specific date range.
 - `workflow_run_id` (optional, integer): Filter by GitHub Actions workflow run - **v2.1.0**
 - `include_team` (optional, boolean): Include team entries in search results (default: `true`)
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
+- `cursor` (optional, string): Cursor for pagination.
 
 **Example:**
 
@@ -476,6 +480,9 @@ search_by_date_range({
 **Entry #42** (technical_achievement) - 2025-10-04 16:45:30
 Implemented lazy loading for ML dependencies...
 ```
+
+**Output Details:**
+The response schema returns `entries` and includes a `next_cursor` if there are more results available.
 
 ---
 
@@ -545,9 +552,10 @@ Retrieve most recent journal entries.
 - `limit` (optional, integer): Number of entries (default: 5, max: 500)
 - `is_personal` (optional, boolean): Filter by personal vs project
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
+- `cursor` (optional, string): Cursor for pagination.
 
 **Output Details:**
-The response schema also includes `searchMode` and `degraded` boolean flags to indicate if a fallback query execution method was used due to infrastructure issues.
+The response schema returns `entries` along with a `next_cursor` for pagination. It also includes `searchMode` and `degraded` boolean flags to indicate if a fallback query execution method was used due to infrastructure issues.
 
 **Example:**
 
@@ -1753,7 +1761,7 @@ Create an entry in the team database with author attribution.
 
 Retrieve recent entries from the team database.
 
-**Parameters:** `limit` (default: 10)
+**Parameters:** `limit` (default: 10), `cursor` (optional). Returns `next_cursor` in output.
 
 ---
 
@@ -1779,7 +1787,7 @@ List all tags in the team database with usage counts.
 
 Search team entries by text, tags, or both.
 
-**Parameters:** `query`, `tags`, `limit` (default: 10)
+**Parameters:** `query`, `tags`, `limit` (default: 10), `cursor` (optional). Returns `next_cursor` in output.
 
 ---
 
@@ -1787,7 +1795,7 @@ Search team entries by text, tags, or both.
 
 Search team entries within a date range.
 
-**Parameters:** `start_date` (required), `end_date` (required), `entry_type`, `tags`, `limit` (default: 50)
+**Parameters:** `start_date` (required), `end_date` (required), `entry_type`, `tags`, `limit` (default: 50), `cursor` (optional). Returns `next_cursor` in output.
 
 ---
 
