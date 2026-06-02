@@ -177,8 +177,8 @@ src/ (TypeScript modules)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
-│   │   ├── core.ts               # 6 core tools
-│   │   ├── search/               # 4 search tools
+│   │   ├── core.ts               # 7 core tools
+│   │   ├── search/               # 5 search tools
 │   │   │   ├── index.ts          # Barrel
 │   │   │   ├── fts.ts            # FTS5 search
 │   │   │   ├── hybrid.ts         # Hybrid search
@@ -187,14 +187,14 @@ src/ (TypeScript modules)
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
-│   │   ├── admin.ts              # 5 admin tools
+│   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 28 team tools
+│   │   ├── team/                 # 33 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
-│   │   │   ├── search-tools.ts   # 2 search tools (search, search_by_date_range)
-│   │   │   ├── admin-tools.ts    # 3 admin tools (update, delete, merge_tags)
+│   │   │   ├── search-tools.ts   # 3 search tools (search, search_by_date_range, list_deleted)
+│   │   │   ├── admin-tools.ts    # 7 admin tools (update, delete, restore, merge, batch ops)
 │   │   │   ├── analytics-tools.ts # 3 analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
 │   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
