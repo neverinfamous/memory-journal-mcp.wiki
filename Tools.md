@@ -439,6 +439,10 @@ Full-text search with FTS5 ranking and result highlighting.
 - `end_date` (optional, string): Filter by end date (YYYY-MM-DD)
 - `include_team` (optional, boolean): Include team entries in search results (default: `true`)
 - `sort_by` (optional, string): Sort order — `"timestamp"` (default) or `"importance"`. When `"importance"`, entries include a computed `importanceScore` (0.0–1.0)
+- `include_facets` (optional, boolean): Include facet distributions (tags, entry types) for the search results (default: `false`)
+- `include_highlights` (optional, boolean): Include snippets with matched terms highlighted for FTS5 (default: `false`)
+- `fts_weight` (optional, number): Weight multiplier for FTS5 results in hybrid search (default: 1.0)
+- `semantic_weight` (optional, number): Weight multiplier for semantic results in hybrid search (default: 1.0)
 
 **Example:**
 
@@ -1874,7 +1878,7 @@ List all tags in the team database with usage counts.
 
 Search team entries by text, tags, or both.
 
-**Parameters:** `query`, `tags`, `limit` (default: 10), `cursor` (optional). Returns `next_cursor` in output.
+**Parameters:** `query`, `tags`, `limit` (default: 10), `sort_by` (timestamp or importance), `cursor` (optional), `include_facets`, `include_highlights`, `fts_weight`, `semantic_weight`. Returns `next_cursor` in output.
 
 ---
 

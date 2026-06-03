@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-06-03: Search Parameters Documentation Sync
+
+### Tools
+- Added missing documentation for `include_facets`, `include_highlights`, `fts_weight`, and `semantic_weight` parameters to `search_entries` and `team_search` in the Tools Reference.
+
 ## 2026-06-01: Documentation Audit Sync (History & Recovery Tools)
 
 ### Tools
