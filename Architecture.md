@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (84     │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (89     │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -173,7 +173,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 84 MCP tools (modularized)
+│   ├── tools/                     # 89 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -189,7 +189,7 @@ src/ (TypeScript modules)
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
 │   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 33 team tools
+│   │   ├── team/                 # 38 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
@@ -1048,7 +1048,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 84 tools total
+  // ... 89 tools total
 ]);
 
 export async function handleToolCall(

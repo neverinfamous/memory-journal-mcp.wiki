@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 84 MCP tools available in Memory Journal.
+Complete guide to all 89 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 84 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 89 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -1834,7 +1834,7 @@ get_copilot_reviews({ pr_number: 42 });
 
 ## Team Collaboration Tools
 
-These 28 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
+These 38 tools operate on a separate team database configured via `TEAM_DB_PATH`. If team collaboration is not configured, they return structured errors.
 
 See **[Team Collaboration](Team-Collaboration)** for full details including configuration, use cases, and cross-database search.
 
@@ -2198,6 +2198,48 @@ Update a flag's metadata without resolving it. Escalate severity, reassign targe
 Aggregate flag analytics: resolution velocity, type distribution, per-user workload, and period-over-period trend comparison.
 
 **Parameters:** `group_by` (`day`/`week`/`month`)
+
+---
+
+### Members
+
+#### `team_add_member`
+
+Add a new member to the team with a specified role (viewer, member, admin). Admins only.
+
+**Parameters:** `author` (required), `role` (required)
+
+---
+
+#### `team_remove_member`
+
+Remove a member from the team. Admins only.
+
+**Parameters:** `author` (required)
+
+---
+
+#### `team_update_member_role`
+
+Update the role of an existing team member. Admins only.
+
+**Parameters:** `author` (required), `role` (required)
+
+---
+
+#### `team_list_members`
+
+List all team members and their roles.
+
+**Parameters:** None
+
+---
+
+#### `team_get_member`
+
+Get details about a specific team member by their author name.
+
+**Parameters:** `author` (required)
 
 ## Diagnostic Tools
 

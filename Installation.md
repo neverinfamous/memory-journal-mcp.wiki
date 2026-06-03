@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 84 tools, 19 prompts, and 52 resources (46 core: 29 static + 17 template, plus 6 aliases).
+The server should start in ~2-3 seconds and show 89 tools, 19 prompts, and 52 resources (46 core: 29 static + 17 template, plus 6 aliases).
 
 ### Docker Configuration Options
 
@@ -404,7 +404,7 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 
-- **84 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, get_copilot_reviews, team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, pass_team_flag, resolve_team_flag, team_list_flags, team_update_flag, team_get_flag_analytics, etc.
+- **89 Tools**: create_entry, search_entries, semantic_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, get_copilot_reviews, team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, pass_team_flag, resolve_team_flag, team_list_flags, team_update_flag, team_get_flag_analytics, etc.
 - **19 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, session-summary, adversarial-plan-review, flag-dashboard, etc.
 - **52 Resources** (46 core: 29 static + 17 template, plus 6 aliases):
   - **Static** (35): memory://briefing, memory://instructions, memory://recent, memory://significant, memory://tags, memory://statistics, memory://rules, memory://workflows, memory://skills, memory://graph/recent, memory://graph/actions, memory://github/status, memory://github/insights, memory://github/milestones, memory://actions/recent, memory://health, memory://help, memory://team/recent, memory://team/statistics, memory://insights/digest, memory://insights/team-collaboration, memory://flags, memory://flags/vocabulary, memory://flags/history, memory://audit, plus 6 aliases (memory://journal/recent, memory://journal/briefing, memory://entries/recent, memory://status, memory://server, memory://tools)
@@ -476,9 +476,9 @@ In v3.0.0, semantic search is included by default using @huggingface/transformer
 ## Next Steps
 
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 84%
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 84 tools
+- **[Tools Reference](Tools)** - Explore all 89 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

@@ -497,7 +497,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 }
 ```
 
-**Tool filtering (reduce token usage by up to 84%):**
+**Tool filtering (reduce token usage by up to 90%):**
 
 ```json
 {
@@ -830,7 +830,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 }
 ```
 
-### Lightweight (Core Only - 84% Token Savings)
+### Lightweight (Core Only - 90% Token Savings)
 
 ```json
 {
