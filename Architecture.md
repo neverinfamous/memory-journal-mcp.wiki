@@ -203,6 +203,8 @@ src/ (TypeScript modules)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
 │   │   │   ├── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
+│   │   │   ├── member-tools.ts   # 5 member mgmt tools (add, remove, update_role, list, get)
+│   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
 │   │   ├── codemode.ts           # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)

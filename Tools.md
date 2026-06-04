@@ -2241,6 +2241,18 @@ Get details about a specific team member by their author name.
 
 **Parameters:** `author` (required)
 
+## Real-Time Subscriptions
+
+Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
+
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications whenever the following resources change across the team:
+
+- `memory://team/recent`
+- `memory://flags`
+- `memory://briefing` (including `memory://briefing/{repo_name}`)
+
+This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
+
 ## Diagnostic Tools
 
 ### `test_simple`
@@ -2363,6 +2375,11 @@ create_entry_minimal({
 | `team_list_flags`                | List team flags          | Filter and sort team flags        |
 | `team_update_flag`               | Update team flag         | Reassign or escalate flags        |
 | `team_get_flag_analytics`        | Team flag analytics      | Velocity and workload metrics     |
+| `team_add_member`                | Add team member          | Assign RBAC roles                 |
+| `team_remove_member`             | Remove team member       | Revoke team access                |
+| `team_update_member_role`        | Update member role       | Escalate to admin                 |
+| `team_list_members`              | List team members        | View all roles                    |
+| `team_get_member`                | Get member details       | View specific member role         |
 | `test_simple`                    | Test connection          | Debugging                         |
 | `create_entry_minimal`           | Quick entry              | Testing, minimal overhead         |
 

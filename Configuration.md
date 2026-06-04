@@ -80,6 +80,7 @@ memory-journal-mcp [options]
 | `--db <path>`                | `./memory_journal.db` | Database path                                       |
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
 | `--default-project <number>` | (none)                | Default GitHub Project number                       |
+| `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) |
@@ -89,6 +90,8 @@ memory-journal-mcp [options]
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
+| `--team-default-role <role>` | `denied`              | Default role for unrecognized team authors          |
+| `--team-admin <name>`        | (none)                | Bootstrap this author as admin (headless mode)      |
 | `--allowed-io-roots <paths>` | (none)                | Comma-separated absolute paths for filesystem jailing (env: `ALLOWED_IO_ROOTS`) |
 | `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
 | `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
@@ -525,6 +528,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `INSTRUCTION_LEVEL` - Briefing depth: `essential`, `standard`, `full` (default: `standard`)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)
+- `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`)
+- `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
+- `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim

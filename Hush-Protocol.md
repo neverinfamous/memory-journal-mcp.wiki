@@ -14,6 +14,7 @@ In a high-velocity development team utilizing AI, untracked out-of-band communic
 2. **Contextual coupling:** Attaching the exact issue, user, and relevant links directly to the communication object.
 3. **Automated surfacing:** Injecting active flags directly into the `memory://briefing` payload so incoming agents instantly know what needs attention at initialization.
 4. **Agent autonomy:** Allowing AI agents to both *raise* and *resolve* flags securely and autonomously.
+5. **Real-time notifications:** Supporting MCP `resources/subscribe` so connected clients are notified instantly when flags are created, updated, or resolved.
 
 ---
 
@@ -110,7 +111,7 @@ Get aggregate flag analytics: resolution velocity, type distribution, per-user w
 To keep automation and agents informed without draining computational search budgets, three static resources are exposed:
 
 ### `memory://flags`
-**Active Flags Dashboard.** This returns the exact active pool of unresolved flags. By default, this payload is concatenated directly into `memory://briefing` under the `activeFlags` block so agents naturally intercept it upon session start.
+**Active Flags Dashboard.** This returns the exact active pool of unresolved flags. By default, this payload is concatenated directly into `memory://briefing` under the `activeFlags` block so agents naturally intercept it upon session start. This resource supports **real-time subscriptions** via `resources/subscribe` to automatically notify your client of flag updates.
 
 ### `memory://flags/vocabulary`
 **Vocabulary Reference.** A static readout of exactly which flags are legally allowed based on the server's vocabulary configuration.

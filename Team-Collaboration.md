@@ -10,8 +10,9 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 31 tools across 10 sub-categories for team operations
+- **Dedicated tools** — 38 tools across 11 sub-categories for team operations
 - **Team resources** — 5 read-only resources for browsing team data and flag status
+- **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
 ## 🔧 Configuration
@@ -20,8 +21,10 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 | Variable       | Description                             | Default                  |
 | -------------- | --------------------------------------- | ------------------------ |
-| `TEAM_DB_PATH` | Absolute path to the team database file | _(none — team disabled)_ |
-| `TEAM_AUTHOR`  | Override author name for team entries   | `git config user.name`   |
+| `TEAM_DB_PATH`      | Absolute path to the team database file | _(none — team disabled)_ |
+| `TEAM_AUTHOR`       | Override author name for team entries   | `git config user.name`   |
+| `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `viewer`                 |
+| `TEAM_ADMIN`        | Bootstrap admins (comma-separated list) | _(none)_                 |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
 
@@ -36,6 +39,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
         "DB_PATH": "./data/memory_journal.db",
         "TEAM_DB_PATH": "./data/team.db",
         "TEAM_AUTHOR": "Alice",
+        "TEAM_DEFAULT_ROLE": "member",
+        "TEAM_ADMIN": "Alice,Bob",
         "GITHUB_TOKEN": "ghp_..."
       }
     }
@@ -49,14 +54,40 @@ Memory Journal supports team collaboration through a **dedicated team database**
 environment:
   - TEAM_DB_PATH=/data/team.db
   - TEAM_AUTHOR=Alice
+  - TEAM_DEFAULT_ROLE=member
+  - TEAM_ADMIN=Alice
 volumes:
   - ./data:/data
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 31 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 38 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
-## 🛠️ Tools (31)
+## 🛡️ Role-Based Access Control (RBAC)
+
+Memory Journal implements RBAC for team databases to enforce secure collaboration:
+
+- **Admin**: Full access. Can create/update/delete any entry, manage roles, and perform dangerous operations (merging tags, backups, rebuild vector index).
+- **Member**: Can create entries, update their own entries, and read all entries. Cannot delete entries or update other members' entries.
+- **Viewer**: Read-only access. Cannot create, update, or delete entries.
+
+**Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define initial administrators. For example, `TEAM_ADMIN="Alice,Bob"`.
+
+**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `viewer`).
+
+## 🔔 Real-Time Subscriptions
+
+Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
+
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications whenever the following resources change across the team:
+
+- `memory://team/recent`
+- `memory://flags`
+- `memory://briefing` (including `memory://briefing/{repo_name}`)
+
+This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
+
+## 🛠️ Tools (38)
 
 ### Core (4)
 
