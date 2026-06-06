@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **89 MCP Tools** in 10 groups with configurable filtering
+- **90 MCP Tools** in 10 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
@@ -32,7 +32,7 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 89 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 90 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
 - **[Prompts Guide](Prompts)** - 19 interactive workflow prompts (including PR workflows, CI/CD failure analysis, flag triage, and session acknowledgment)
 - **[Resources Guide](Resources)** - 52 MCP resources (46 core: 29 static + 17 template, plus 6 aliases, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, flags)
@@ -83,7 +83,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 89 MCP Tools**
+**🛠️ 90 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)
