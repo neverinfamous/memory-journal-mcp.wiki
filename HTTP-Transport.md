@@ -67,6 +67,7 @@ docker run --rm -p 3000:3000 \
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "ok", timestamp }`)      | Both     |
+| `GET /metrics`                             | Prometheus metrics export (if configured)         | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata              | Both     |
 
 ### Root Info (`GET /`)
