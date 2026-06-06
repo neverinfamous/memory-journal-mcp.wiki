@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 52 MCP resources available in Memory Journal (46 core: 29 static + 17 template, plus 6 aliases).
+Complete guide to all 53 MCP resources available in Memory Journal (47 core: 30 static + 17 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -369,6 +369,25 @@ Process-level system metrics.
 **Users Metrics**
 
 Per-user call counts (populated via OAuth/request metadata).
+
+---
+
+### `memory://metrics/latency`
+
+**Latency Percentiles**
+
+Per-tool latency percentile tracking using a sliding-window sorted-insert algorithm.
+
+**Contains:**
+
+- Per-tool p50, p95, p99 latency percentiles (ms)
+- Min/max bounds and sample counts per tool
+- Tools sorted by p99 descending (highest tail latency first)
+
+**Usage:**
+
+- Identify tools with high tail latency (p99) that may be degrading agent experience.
+- Compare median (p50) vs tail (p99) to detect latency distribution skew.
 
 ---
 

@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-06-06: Latency Percentiles Resource Sync
+
+### Resources
+- Updated resource count from 52 → 53 (47 core: 30 static + 17 template, plus 6 aliases) across Resources introduction.
+- Added `memory://metrics/latency` resource documentation (per-tool p50/p95/p99 percentiles, min/max, sample counts).
+
 ## 2026-06-06: Tool Count Correction Audit
 
 ### Documentation Parity
