@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 38 tools across 11 sub-categories for team operations
+- **Dedicated tools** — 43 tools across 12 sub-categories for team operations
 - **Team resources** — 5 read-only resources for browsing team data and flag status
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
@@ -87,7 +87,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
 
-## 🛠️ Tools (38)
+## 🛠️ Tools (43)
 
 ### Core (4)
 
@@ -340,6 +340,61 @@ Merge a source tag into a target tag across all team entries.
   "sourceDeleted": true
 }
 ```
+
+### Identity & Aliases (5)
+
+Tools for managing author identities and consolidating attributions. Requires `admin` role.
+
+#### team_add_author_alias
+
+Map a raw author name to a canonical identity.
+
+**Parameters:**
+
+| Parameter          | Type   | Required | Description                                          |
+| ------------------ | ------ | -------- | ---------------------------------------------------- |
+| `alias`            | string | ✅       | The raw author name to map                           |
+| `canonical_author` | string | ✅       | The canonical author identity                        |
+
+#### team_remove_author_alias
+
+Remove an author alias mapping.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                 |
+| --------- | ------ | -------- | --------------------------- |
+| `alias`   | string | ✅       | The alias mapping to remove |
+
+#### team_list_author_aliases
+
+List all registered author aliases.
+
+**Parameters:**
+
+| Parameter          | Type   | Required | Description                                |
+| ------------------ | ------ | -------- | ------------------------------------------ |
+| `canonical_author` | string | ❌       | Optional canonical author to filter by     |
+
+#### team_resolve_author
+
+Resolve a raw author name to its canonical identity using registered aliases.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                    |
+| --------- | ------ | -------- | ------------------------------ |
+| `author`  | string | ✅       | The raw author name to resolve |
+
+#### team_consolidate_authors
+
+Retroactively rewrite all past entries matching an author's aliases to the canonical author name.
+
+**Parameters:**
+
+| Parameter          | Type   | Required | Description                    |
+| ------------------ | ------ | -------- | ------------------------------ |
+| `canonical_author` | string | ✅       | The canonical author name      |
 
 ### Analytics (3)
 

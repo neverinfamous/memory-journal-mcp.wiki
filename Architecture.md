@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (90     │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (95     │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -173,7 +173,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 90 MCP tools (modularized)
+│   ├── tools/                     # 95 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -1050,7 +1050,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 90 tools total
+  // ... 95 tools total
 ]);
 
 export async function handleToolCall(

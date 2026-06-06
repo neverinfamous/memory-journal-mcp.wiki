@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-06-06: Tool Count Correction Audit
+
+### Documentation Parity
+- Reverted tool count claims across all documentation from 100 to 95. The addition of the 5 new alias tools brought the total from 90 to 95, not 100.
+- Synchronized tool count references in Home, Architecture, Installation, Tool-Filtering, Tools, Quick-Start, and Code-Mode.
+
 ## 2026-06-03: Search Parameters Documentation Sync
 
 ### Tools
