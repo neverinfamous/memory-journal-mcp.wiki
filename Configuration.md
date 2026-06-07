@@ -122,12 +122,16 @@ memory-journal-mcp [options]
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
+| `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
+| `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
 | `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`)                   |
 | `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
 | `--no-audit-redact`          | redact=true           | Disable redaction of tool arguments in audit entries |
 | `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin |
 | `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation    |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
+| `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
+| `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
 
 ### Transport Examples
 
@@ -567,9 +571,13 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
 - `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
+- `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
+- `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
 - `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
+- `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
+- `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
 - `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (env: `--public-origin`)
@@ -705,6 +713,8 @@ The server can automatically soft-delete old, low-importance entries on startup.
 |---------|----------|---------|-------------|
 | `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled) | Minimum age in days before an entry is eligible |
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
+| `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |
+| `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning |
 
 **Tuning presets:**
 

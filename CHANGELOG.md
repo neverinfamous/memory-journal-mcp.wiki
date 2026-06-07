@@ -1,5 +1,12 @@
 # Wiki Changelog
 
+## 2026-06-07: Auto-Prune and Metrics Doc-Audit Sync
+
+### Configuration
+- Added documentation for `--prune-dry-run` and `--prune-exclude-tags` CLI flags and their corresponding `PRUNE_DRY_RUN` and `PRUNE_EXCLUDE_TAGS` environment variables.
+- Added documentation for `--persist-metrics` and `--metrics-path` CLI flags and their corresponding `PERSIST_METRICS` and `METRICS_PATH` environment variables.
+- Updated the Auto-Prune (Garbage Collection) section to explain dry runs and tag exclusions.
+
 ## 2026-06-07: Tool Count Audit Sync
 
 ### Documentation Parity
