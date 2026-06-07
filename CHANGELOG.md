@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-06-07: Tool Count Audit Sync
+
+### Documentation Parity
+- Synchronized tool count references from 95 to 96 across Home, Architecture, Installation, Tool-Filtering, Tools, Quick-Start, and Code-Mode following the addition of the `search_audit_log` tool.
+
 ## 2026-06-06: Latency Percentiles Resource Sync
 
 ### Resources

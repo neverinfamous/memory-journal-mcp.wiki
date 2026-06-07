@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 95 MCP tools available in Memory Journal.
+Complete guide to all 96 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 95 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 96 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
