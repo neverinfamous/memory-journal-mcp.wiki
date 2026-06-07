@@ -426,7 +426,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Advanced Features:**
 
-- **[Team Collaboration](Team-Collaboration)** - Role-based access control and 38 team tools
+- **[Team Collaboration](Team-Collaboration)** - Role-based access control and 43 team tools
 - **[Relationships](Relationships)** - Building knowledge graphs
 - **[Semantic Search](Semantic-Search)** - ML-powered search with swappable embeddings
 - **[Analytics](Performance)** - Statistics and insights

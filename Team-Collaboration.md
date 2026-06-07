@@ -61,7 +61,7 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 38 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 43 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
 ## 🛡️ Role-Based Access Control (RBAC)
 

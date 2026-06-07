@@ -189,7 +189,7 @@ src/ (TypeScript modules)
 │   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
 │   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 38 team tools
+│   │   ├── team/                 # 43 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
@@ -218,7 +218,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 38 MCP resources (modularized)
+│   ├── resources/                 # 47 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
