@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 96 MCP tools available in Memory Journal.
+Complete guide to all 97 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 96 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 97 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -156,6 +156,33 @@ Tags: ci, dependencies, testing
 - `blocker_resolved` - Blocker removed
 - `release` - Version release
 - `security` - Security audit completions, vulnerability remediations
+
+---
+
+### `update_configuration`
+
+Dynamically update the running server configuration (e.g., briefing depth, token limits) without restarting. *(Admin group — disabled when `admin` group is filtered out)*
+
+**Parameters:**
+
+- `updates` (required, object): A key-value map of configuration changes (e.g. `{"BRIEFING_ENTRY_COUNT": "10"}`)
+
+**Example:**
+
+```javascript
+update_configuration({
+  updates: {
+    "BRIEFING_ENTRY_COUNT": "10",
+    "INSTRUCTION_LEVEL": "full"
+  }
+});
+```
+
+**Output:**
+
+```
+✅ Configuration updated successfully. 2 values changed.
+```
 
 ---
 

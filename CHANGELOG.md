@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-06-08: Runtime Configuration Tool Count Sync
+
+### Documentation Parity
+- Synchronized tool count references from 96 to 97 across Home, Architecture, Installation, Tool-Filtering, Tools, Quick-Start, and Code-Mode following the addition of the `update_configuration` tool.
+- Added `update_configuration` tool parameter definitions and examples to Tools Reference.
+
 ## 2026-06-07: Auto-Prune and Metrics Doc-Audit Sync
 
 ### Configuration
