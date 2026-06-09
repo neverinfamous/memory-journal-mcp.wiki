@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-06-09: Scheduled Reports Documentation Sync
+
+### Configuration
+- Added documentation for `--report-interval`, `--report-webhook-url`, `--report-webhook-auth`, and `--report-content-type` CLI flags and their corresponding environment variables.
+- Updated the Automated Scheduler section to include Report Generation.
+
+### Resources
+- Updated resource count from 53 → 54 (48 core: 31 static + 17 template, plus 6 aliases) across Resources introduction.
+- Added `memory://insights/reports` resource documentation.
+
 ## 2026-06-09: Encryption Key Documentation Sync
 
 ### Configuration

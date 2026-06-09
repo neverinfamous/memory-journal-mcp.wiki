@@ -107,6 +107,10 @@ memory-journal-mcp [options]
 | `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) |
 | `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
 | `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
+| `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) |
+| `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST)              |
+| `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook |
+| `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
@@ -263,6 +267,7 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 | `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk   |
 | `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
 | `--digest-interval <minutes>`        | `0`     | Proactive analytics computation     |
+| `--report-interval <minutes>`        | `0`     | Scheduled report generation         |
 
 **Example:**
 
@@ -280,6 +285,7 @@ memory-journal-mcp --transport http --port 3000 \
 - **Vacuum** — Runs `PRAGMA optimize` and flushes WAL to disk
 - **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
 - **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` and `team-collaboration` resources, ensuring fast retrieval without delaying client connections.
+- **Report Generation** — Periodically generates a formatted session-style report and delivers it to the configured `REPORT_WEBHOOK_URL` using `REPORT_CONTENT_TYPE` (slack/discord/json).
 
 Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
 
@@ -544,6 +550,10 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
+- `REPORT_INTERVAL` - Scheduled report generation interval in minutes, HTTP only (CLI: `--report-interval`; default: `0`)
+- `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
+- `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
+- `REPORT_CONTENT_TYPE` - Webhook payload format: `slack`, `discord`, or `json` (CLI: `--report-content-type`; default: `slack`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
