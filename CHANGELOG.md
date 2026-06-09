@@ -1,5 +1,10 @@
 # Wiki Changelog
 
+## 2026-06-09: Encryption Key Documentation Sync
+
+### Configuration
+- Synchronized `DB_ENCRYPTION_KEY` documentation across `Configuration.md` environment variables reference table and core configuration templates.
+
 ## 2026-06-08: Runtime Configuration Tool Count Sync
 
 ### Documentation Parity
