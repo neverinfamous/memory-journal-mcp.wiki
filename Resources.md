@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 54 MCP resources available in Memory Journal (48 core: 31 static + 17 template, plus 6 aliases).
+Complete guide to all 55 MCP resources available in Memory Journal (49 core: 32 static + 17 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -365,6 +365,18 @@ Per-tool token usage breakdown.
 **Contains:**
 
 - Calls, input tokens, output tokens, and average output tokens for each tool used.
+
+---
+
+### `memory://metrics/resources`
+
+**Resource Access Metrics**
+
+Per-resource access and usage metrics.
+
+**Contains:**
+
+- Calls, error rates, and total token costs per resource accessed.
 
 ---
 

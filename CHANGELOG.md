@@ -1,5 +1,17 @@
 # Wiki Changelog
 
+## 2026-06-09: Exhaustive Documentation Audit Parity
+
+### Overview
+- Executed comprehensive doc-audit workflow against `memory-journal-mcp.wiki` to align 32 files with the latest server state (v8.0.1+).
+
+### Capabilities
+- Updated total resource count from 54 to 55 (49 core: 32 static + 17 template, plus 6 aliases).
+- Added missing `memory://metrics/resources` to documented resource listings.
+- Verified and synced tool count to 99 tools across 10 groups.
+- Verified missing team IO tools and flag tools were properly documented across all pages.
+
+
 ## 2026-06-09: Tool Count & External Import Parity Sync
 
 ### Configuration
