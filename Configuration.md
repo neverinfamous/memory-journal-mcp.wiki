@@ -74,6 +74,7 @@ memory-journal-mcp [options]
 | Option                       | Default               | Description                                         |
 | ---------------------------- | --------------------- | --------------------------------------------------- |
 | `--config <path>`            | (none)                | Path to configuration file (.yaml, .yml, .json) (env: `MEMORY_JOURNAL_CONFIG`) |
+| `--dump-config`              | `false`               | Print effective configuration and exit |
 | `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
 | `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
 | `--server-host <host>`       | `localhost`           | HTTP bind address (e.g., `0.0.0.0` for containers)  |
@@ -126,7 +127,9 @@ memory-journal-mcp [options]
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
+| `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
+| `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
@@ -589,7 +592,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
 - `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
+- `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`)
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
+- `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)

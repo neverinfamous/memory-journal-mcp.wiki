@@ -187,7 +187,7 @@ src/ (TypeScript modules)
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
 │   │   ├── io.ts                 # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
-│   │   ├── admin.ts              # 9 admin tools
+│   │   ├── admin/                # 1 admin tool (update_configuration)\n│   │   │   └── update_configuration.ts\n│   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
 │   │   ├── team/                 # 43 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
