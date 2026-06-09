@@ -342,6 +342,10 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 
 ## Scaling Considerations
 
+> [!TIP]
+> For a detailed breakdown of database growth rates, RAM usage overhead, and exact size estimates, see the **[Capacity Planning](Capacity-Planning)** guide.
+
+
 ### Small Journal (<1000 entries)
 
 **Performance:**

@@ -20,6 +20,7 @@
 - [Code Mode](Code-Mode)
 - [Tools Reference](Tools)
 - [Performance](Performance)
+- [Capacity Planning](Capacity-Planning)
 
 ---
 
