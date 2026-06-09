@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **97 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **99 tools** by default. While this is modest compared to some servers, some MCP clients:
 
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
@@ -141,13 +141,13 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `search`        | 6          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats, list_deleted_entries, cross_team_search                                                                                                                                                                                                                                  |
 | `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
 | `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
-| `io`            | 3          | export_entries, export_markdown, import_markdown                                                                                                                                                                                                                                                                                     |
+| `io`            | 4          | export_entries, export_markdown, import_markdown, import_external                                                                                                                                                                                                                                                                                    |
 | `admin`         | 10         | update_entry, delete_entry, restore_entry, rebuild_vector_index, add_to_vector_index, merge_tags, search_audit_log, bulk operations (batch create/update/delete)                                                                                                                                                                                       |
 | `github`        | 18         | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, add_kanban_item, delete_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights, get_copilot_reviews |
 | `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
-| `team`          | 43         | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_restore_entry, team_list_deleted_entries, team_merge_tags, team_batch_create_entries, team_batch_update_entries, team_batch_delete_entries, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, team_remove_member, team_update_member_role, team_list_members, team_get_member, team_add_author_alias, team_remove_author_alias, team_list_author_aliases, team_resolve_author, team_consolidate_authors, team_pass_flag, team_resolve_flag, team_list_flags, team_update_flag, team_get_flag_analytics |
+| `team`          | 44         | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_restore_entry, team_list_deleted_entries, team_merge_tags, team_batch_create_entries, team_batch_update_entries, team_batch_delete_entries, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_import_external, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, team_remove_member, team_update_member_role, team_list_members, team_get_member, team_add_author_alias, team_remove_author_alias, team_list_author_aliases, team_resolve_author, team_consolidate_authors, team_pass_flag, team_resolve_flag, team_list_flags, team_update_flag, team_get_flag_analytics |
 
-**Total: 97 tools across 10 groups**
+**Total: 99 tools across 10 groups**
 
 ---
 
@@ -159,7 +159,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | ----------- | ---------------------------------------------------------------------------------------------------------- | ----- |
 | `starter`   | `core`, `search`, `codemode`                                                                               | 14    |
 | `essential` | `core`, `codemode`                                                                                         | 8     |
-| `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`  | 97    |
+| `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`  | 99    |
 | `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 21    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
@@ -181,7 +181,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
-> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 97 tools enabled.
+> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 99 tools enabled.
 
 ---
 
@@ -195,7 +195,7 @@ Disable destructive admin tools in production:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-This reduces from 97 to 88 tools.
+This reduces from 99 to 89 tools.
 
 ### No Admin Mode
 
@@ -246,7 +246,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 97 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 99 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -279,7 +279,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration      | Filter                                                                   | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                                 | 97   | Baseline (~13,500 tokens)        |
+| **Full** (default) | _(none)_                                                                 | 99   | Baseline (~13,500 tokens)        |
 | **No Admin**       | `-admin`                                                                 | 81    | ~10% (~1,350 tokens/request)     |
 | **No GitHub**      | `-github`                                                                | 72    | ~20% (~2,700 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                         | 63    | ~30% (~4,050 tokens/request)     |
@@ -340,7 +340,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 97 tools for maximum capability.
+No filtering - use all 99 tools for maximum capability.
 
 ---
 

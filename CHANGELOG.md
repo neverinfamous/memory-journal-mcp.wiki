@@ -1,5 +1,16 @@
 # Wiki Changelog
 
+## 2026-06-09: Tool Count & External Import Parity Sync
+
+### Configuration
+- Added documentation for `ADDITIONAL_TEAM_DBS` environment variable mapping support and `--additional-team-dbs` CLI flag.
+
+### Tools & Tool Filtering
+- Synchronized tool count references from 97 to 99 across Home, Architecture, Installation, Tool-Filtering, Tools, Quick-Start, and Code-Mode following the addition of the `import_external` and `team_import_external` tools.
+- Added documentation for `import_external` and `team_import_external` to the Tools Reference.
+- Updated `io` and `team` group tool counts in Tool-Filtering.md.
+- Updated `TEAM_DB_PATH` and resource counts in DOCKER_README.md, Home, and Installation.
+
 ## 2026-06-09: Scheduled Reports Documentation Sync
 
 ### Configuration

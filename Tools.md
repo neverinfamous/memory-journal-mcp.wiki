@@ -1,11 +1,11 @@
 # Tools Reference
 
-Complete guide to all 97 MCP tools available in Memory Journal.
+Complete guide to all 99 MCP tools available in Memory Journal.
 
 These tools enable you to build and query a persistent knowledge graph of your project work, providing AI with context continuity across fragmented threads.
 
 > [!TIP]
-> **Code Mode** (`mj_execute_code`) provides access to all 97 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
+> **Code Mode** (`mj_execute_code`) provides access to all 99 tools through a single sandboxed JavaScript execution, reducing token usage by up to 90%. See **[Code Mode](Code-Mode)** for details.
 
 > **🧠 Dynamic Context Management:** The server includes built-in behavioral guidance that teaches AI agents when to query your project history and when to create entries. AI agents automatically receive guidance on using these tools effectively during MCP initialization.
 
@@ -950,6 +950,30 @@ Import `.md` files with YAML frontmatter back into the journal.
 import_markdown({
   input_dir: "/path/to/vault/journal",
   dry_run: true
+});
+```
+
+---
+
+### `import_external`
+
+Import text from external files directly into the journal.
+
+**Parameters:**
+
+- `absolute_path` (required, string): Absolute path to the file to import
+- `entry_type` (optional, string): Type of entry to create
+- `tags` (optional, array): Tags to apply to the imported entry
+- `significance` (optional, integer): Significance score (1-5)
+- `project_number` (optional, integer): GitHub Project number
+
+**Example:**
+
+```javascript
+import_external({
+  absolute_path: "/path/to/notes.txt",
+  tags: ["external-notes"],
+  significance: 3
 });
 ```
 
@@ -2013,6 +2037,30 @@ Import team entries from a structured directory of Markdown files.
 
 ---
 
+#### `team_import_external`
+
+Import text from external files directly into the team journal.
+
+**Parameters:**
+
+- `absolute_path` (required, string): Absolute path to the file to import
+- `entry_type` (optional, string): Type of entry to create
+- `tags` (optional, array): Tags to apply to the imported entry
+- `significance` (optional, integer): Significance score (1-5)
+- `project_number` (optional, integer): GitHub Project number
+
+**Example:**
+
+```javascript
+team_import_external({
+  absolute_path: "/path/to/team-notes.txt",
+  tags: ["team-external"],
+  significance: 4
+});
+```
+
+---
+
 ### Backup
 
 #### `team_backup`
@@ -2345,6 +2393,7 @@ create_entry_minimal({
 | `export_entries`                 | Data export              | Backups, reports                  |
 | `export_markdown`                | Export to markdown       | Export as individual `.md` files  |
 | `import_markdown`                | Import from markdown     | Import `.md` files into journal   |
+| `import_external`                | Import external file     | Import absolute file into journal |
 | `visualize_relationships`        | Visual graphs            | See connections                   |
 | `merge_tags`                     | Consolidate tags         | Tag cleanup                       |
 | `rebuild_vector_index`           | Rebuild embeddings       | Index maintenance                 |
@@ -2389,6 +2438,7 @@ create_entry_minimal({
 | `team_export_entries`            | Export team data         | JSON/Markdown team export         |
 | `team_export_markdown`           | Team MD export           | Export as individual `.md` files  |
 | `team_import_markdown`           | Team MD import           | Import `.md` files into team DB   |
+| `team_import_external`           | Team external import     | Import absolute file into team DB |
 | `team_backup`                    | Backup team DB           | Team data protection              |
 | `team_list_backups`              | List team backups        | View team backup files            |
 | `team_semantic_search`           | Team semantic search     | ML-powered team entry similarity  |

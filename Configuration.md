@@ -91,6 +91,7 @@ memory-journal-mcp [options]
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
 | `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
+| `--additional-team-dbs <json>` | (none)            | Additional team database mappings as JSON           |
 | `--team-default-role <role>` | `denied`              | Default role for unrecognized team authors          |
 | `--team-admin <name>`        | (none)                | Bootstrap this author as admin (headless mode)      |
 | `--allowed-io-roots <paths>` | (none)                | Comma-separated absolute paths for filesystem jailing (env: `ALLOWED_IO_ROOTS`) |
@@ -541,6 +542,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `INSTRUCTION_LEVEL` - Briefing depth: `essential`, `standard`, `full` (default: `standard`)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
+- `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
 - `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)
 - `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`)
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty

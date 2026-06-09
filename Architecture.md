@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (97     │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (99     │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -173,7 +173,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 97 MCP tools (modularized)
+│   ├── tools/                     # 99 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -186,7 +186,7 @@ src/ (TypeScript modules)
 │   │   │   └── helpers.ts        # Search helpers
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
-│   │   ├── io.ts                 # 3 IO tools (export_entries, export_markdown, import_markdown)
+│   │   ├── io.ts                 # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
 │   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
 │   │   ├── team/                 # 43 team tools
@@ -198,7 +198,7 @@ src/ (TypeScript modules)
 │   │   │   ├── analytics-tools.ts # 3 analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
 │   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
-│   │   │   ├── io-tools.ts       # 2 IO tools (export_markdown, import_markdown)
+│   │   │   ├── io-tools.ts       # 3 IO tools (export_markdown, import_markdown, team_import_external)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
@@ -1050,7 +1050,7 @@ const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
   ["semantic_search", handleSemanticSearch],
-  // ... 97 tools total
+  // ... 99 tools total
 ]);
 
 export async function handleToolCall(
