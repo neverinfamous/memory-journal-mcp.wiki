@@ -1,5 +1,13 @@
 # Wiki Changelog
 
+## 2026-06-10: Exhaustive Documentation Parity Audit (Tools & Resources)
+
+### Tools
+- Removed duplicate team author alias tools from `Tools.md` to correctly reflect the 44 team tools documented.
+
+### Resources & Prompts
+- Verified exact parity of the 57 resources listed in `Resources.md` against source of truth.
+- Verified exact parity of the 19 workflow prompts listed in `Prompts.md` against source of truth.
 ## 2026-06-10: Doc-Audit Wiki Parity Sync
 
 ### Configuration

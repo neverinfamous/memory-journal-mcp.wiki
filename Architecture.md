@@ -252,9 +252,11 @@ src/ (TypeScript modules)
 │       └── team.ts               # 1 team prompt (flag-dashboard)
 ├── server/                         # Server infrastructure
 │   ├── mcp-server.ts              # MCP server setup
+│   ├── subscription-manager.ts    # Real-time resource subscriptions
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup
 │   ├── registration.ts            # Tool/resource/prompt registration
-│   └── scheduler.ts               # Auto-backup/maintenance (HTTP only)
+│   ├── scheduler.ts               # Auto-backup/maintenance (HTTP only)
+│   └── digest-reporter.ts         # Scheduled report formatting and delivery
 ├── transports/                     # HTTP transport layer
 │   └── http/                      # Modularized HTTP transport
 │       ├── index.ts               # Barrel re-export

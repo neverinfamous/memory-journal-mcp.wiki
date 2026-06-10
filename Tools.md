@@ -2362,47 +2362,6 @@ Get details for a specific team member and their role.
 
 **Parameters:** `author` (required)
 
----
-
-#### `team_add_author_alias`
-
-Map a raw author name to a canonical identity. Requires admin role. Used to consolidate attribution for team analytics when one person uses multiple usernames.
-
-**Parameters:** `alias` (required), `canonical_author` (required)
-
----
-
-#### `team_remove_author_alias`
-
-Remove an author alias mapping. Requires admin role.
-
-**Parameters:** `alias` (required)
-
----
-
-#### `team_list_author_aliases`
-
-List all registered author aliases. Requires admin role.
-
-**Parameters:** `canonical_author` (optional)
-
----
-
-#### `team_resolve_author`
-
-Resolve a raw author name to its canonical identity using registered aliases. Requires admin role.
-
-**Parameters:** `author` (required)
-
----
-
-#### `team_consolidate_authors`
-
-Retroactively rewrite all past entries matching an author's aliases to the canonical author name. Requires admin role. This operation modifies database entries.
-
-**Parameters:** `canonical_author` (required)
-
----
 
 #### `team_add_author_alias`
 

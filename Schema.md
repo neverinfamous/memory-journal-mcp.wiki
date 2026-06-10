@@ -35,6 +35,7 @@ CREATE TABLE memory_journal (
     auto_context TEXT,
     deleted_at TEXT,
     is_archived INTEGER DEFAULT 0,
+    version INTEGER NOT NULL DEFAULT 1,
     -- GitHub Projects (v1.2.0)
     project_number INTEGER,
     project_owner TEXT,
@@ -66,6 +67,7 @@ CREATE TABLE memory_journal (
 | `auto_context`      | TEXT    | Yes      | JSON string of Git/GitHub context                                |
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
 | `is_archived`       | INTEGER | No       | 1 = archived, 0 = active (default: 0)                            |
+| `version`           | INTEGER | No       | Concurrency version (default: 1)                                 |
 | `project_number`    | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
 | `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org) (v1.2.0)                      |
 | `issue_number`      | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
