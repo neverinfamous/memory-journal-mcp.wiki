@@ -8,6 +8,10 @@
 ### Tools & Architecture
 - Corrected team tool counts from 43 to 44 across `Architecture.md`, `Tools.md`, and `Team-Collaboration.md` following the introduction of `team_import_external`.
 
+### Code Mode & Filtering
+- Fixed stale tool counts in `Code-Mode.md` (updated from 88 to 99 tools).
+- Fixed stale token math and `admin` group count in `Tool-Filtering.md` to accurately reflect the 11 admin tools and 99 total tools.
+
 ## 2026-06-10: Exhaustive Documentation Parity Audit
 
 ### Resources
