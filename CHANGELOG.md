@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-06-10: Exhaustive Documentation Parity Audit
+
+### Resources
+- Synchronized documentation to reflect the final resource count of 57 (51 core: 33 static + 18 template, plus 6 aliases) across all references (Home, Resources, Quick-Start, Installation, Architecture).
+- Added multi-project `{repo}` URI template variations for `memory://graph/actions`, `memory://actions/recent`, `memory://github/rate-limit`, `memory://kanban/{project_number}`, and `memory://kanban/{project_number}/diagram` to `Resources.md`.
+
+### Configuration
+- Added missing `(env: PRUNE_OLDER_THAN_DAYS)` tag to the `--prune-older-than-days` flag.
+- Added missing `ARCHIVE_OLDER_THAN_DAYS` and `HARD_DELETE_OLDER_THAN_DAYS` env vars and flags to the Auto-Prune Configuration table.
+
 ## 2026-06-10: Rate Limit Resource Documentation Sync
 
 ### Resources

@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 99 tools, 19 prompts, and 55 resources (49 core: 32 static + 17 template, plus 6 aliases).
+The server should start in ~2-3 seconds and show 99 tools, 19 prompts, and 57 resources (51 core: 33 static + 18 template, plus 6 aliases).
 
 ### Docker Configuration Options
 
@@ -406,11 +406,11 @@ The server should provide:
 
 - **99 Tools**: create_entry, search_entries, semantic_search, cross_team_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, get_copilot_reviews, team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, pass_team_flag, resolve_team_flag, team_list_flags, team_update_flag, team_get_flag_analytics, search_audit_log, update_configuration, import_external, team_import_external, etc.
 - **19 Prompts**: get-context-bundle, prepare-standup, project-status-summary, pr-summary, code-review-prep, pr-retrospective, actions-failure-digest, confirm-briefing, session-summary, adversarial-plan-review, flag-dashboard, etc.
-- **55 Resources** (49 core: 32 static + 17 template, plus 6 aliases):
+- **57 Resources** (51 core: 33 static + 18 template, plus 6 aliases):
   - **Static** (38): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://significant`, `memory://tags`, `memory://statistics`, `memory://rules`, `memory://workflows`, `memory://skills`, `memory://graph/recent`, `memory://graph/actions`, `memory://github/status`, `memory://github/insights`, `memory://github/milestones`, `memory://actions/recent`, `memory://health`, `memory://help`, `memory://team/recent`, `memory://team/statistics`, `memory://insights/digest`, `memory://insights/team-collaboration`, `memory://insights/reports`, `memory://flags`, `memory://flags/vocabulary`, `memory://flags/history`, `memory://metrics/summary`, `memory://metrics/tokens`, `memory://metrics/resources`, `memory://metrics/system`, `memory://metrics/users`, `memory://metrics/latency`, `memory://audit`, plus 6 aliases (`memory://journal/recent`, `memory://journal/briefing`, `memory://entries/recent`, `memory://status`, `memory://server`, `memory://tools`)
   - **Template** (17, require parameters): `memory://briefing/{repo}`, `memory://help/{group}`, `memory://projects/{number}/timeline`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, `memory://prs/{pr_number}/timeline`, `memory://kanban/{project_number}`, `memory://kanban/{repo}/{project_number}`, `memory://kanban/{project_number}/diagram`, `memory://kanban/{repo}/{project_number}/diagram`, `memory://github/status/{repo}`, `memory://github/insights/{repo}`, `memory://github/milestones/{repo}`, `memory://milestones/{repo}/{number}`, `memory://milestones/{number}`, `memory://graph/actions/{repo}`, `memory://actions/recent/{repo}`
 
-**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 38 static resources appear in the listing; 17 template resources require parameters and are accessed directly by URI.
+**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Only 39 static resources appear in the listing; 18 template resources require parameters and are accessed directly by URI.
 
 ---
 

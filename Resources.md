@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 56 MCP resources available in Memory Journal (50 core: 33 static + 17 template, plus 6 aliases).
+Complete guide to all 57 MCP resources available in Memory Journal (51 core: 33 static + 18 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -239,7 +239,7 @@ Returns a Mermaid diagram definition visualizing the relationships between recen
 - Visualize how recent work connects.
 - See dependencies (implements, clarifies, evolves_from).
 
-### `memory://graph/actions`
+### `memory://graph/actions` / `memory://graph/actions/{repo}`
 
 **CI/CD Narrative Graph**
 
@@ -294,7 +294,7 @@ A compact summary of repository health metrics, designed for minimal token usage
 
 ---
 
-### `memory://github/rate-limit`
+### `memory://github/rate-limit` / `memory://github/rate-limit/{repo}`
 
 **GitHub API Rate Limit**
 
@@ -313,7 +313,7 @@ Current GitHub API rate limit status, including passive snapshots and explicit l
 
 ---
 
-### `memory://actions/recent`
+### `memory://actions/recent` / `memory://actions/recent/{repo}`
 
 **Recent Workflow Runs**
 
@@ -645,14 +645,14 @@ These resources require parameters in the URI.
 - `timelineNote`: Human-readable PR status (e.g., "PR #67 is merged (merged)").
 - `entries`: Journal entries linked to this PR.
 
-### `memory://kanban/{project_number}`
+### `memory://kanban/{project_number}` / `memory://kanban/{repo}/{project_number}`
 
 **Kanban Board Data**
 
 - JSON representation of a GitHub Project board with columns and items.
 - Example: `memory://kanban/5`
 
-### `memory://kanban/{project_number}/diagram`
+### `memory://kanban/{project_number}/diagram` / `memory://kanban/{repo}/{project_number}/diagram`
 
 **Kanban Board Visualization**
 

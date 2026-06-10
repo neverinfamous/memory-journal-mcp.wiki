@@ -128,7 +128,7 @@ memory-journal-mcp [options]
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
-| `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (0 = disabled) |
+| `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
@@ -736,7 +736,9 @@ The server can automatically soft-delete old, low-importance entries on startup.
 
 | Env Var | CLI Flag | Default | Description |
 |---------|----------|---------|-------------|
-| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled) | Minimum age in days before an entry is eligible |
+| `ARCHIVE_OLDER_THAN_DAYS` | `--archive-older-than-days` | `0` (disabled) | Archive active entries older than N days with importance below threshold |
+| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled) | Minimum age in days before an entry is eligible for soft-deletion |
+| `HARD_DELETE_OLDER_THAN_DAYS` | `--hard-delete-older-than-days` | `0` (disabled) | Permanently delete soft-deleted entries that have been dead for N days |
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |
 | `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning |
