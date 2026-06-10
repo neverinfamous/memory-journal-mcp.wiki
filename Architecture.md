@@ -189,7 +189,7 @@ src/ (TypeScript modules)
 │   │   ├── io.ts                 # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
 │   │   ├── admin/                # 1 admin tool (update_configuration)\n│   │   │   └── update_configuration.ts\n│   │   ├── admin.ts              # 9 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 43 team tools
+│   │   ├── team/                 # 44 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)

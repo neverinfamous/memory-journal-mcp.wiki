@@ -1,5 +1,13 @@
 # Wiki Changelog
 
+## 2026-06-10: Doc-Audit Wiki Parity Sync
+
+### Configuration
+- Corrected documentation of `MCP_CORS_ORIGIN` to properly reflect the canonical environment variable `CORS_ORIGIN` in `Configuration.md` and `HTTP-Transport.md`.
+
+### Tools & Architecture
+- Corrected team tool counts from 43 to 44 across `Architecture.md`, `Tools.md`, and `Team-Collaboration.md` following the introduction of `team_import_external`.
+
 ## 2026-06-10: Exhaustive Documentation Parity Audit
 
 ### Resources

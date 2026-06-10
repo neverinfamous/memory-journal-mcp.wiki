@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 43 tools across 12 sub-categories for team operations
+- **Dedicated tools** — 44 tools across 12 sub-categories for team operations
 - **Team resources** — 5 read-only resources for browsing team data and flag status
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
@@ -61,7 +61,7 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 43 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 44 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
 ## 🛡️ Role-Based Access Control (RBAC)
 
@@ -87,7 +87,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
 
-## 🛠️ Tools (43)
+## 🛠️ Tools (44)
 
 ### Core (4)
 
