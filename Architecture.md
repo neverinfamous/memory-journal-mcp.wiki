@@ -178,16 +178,19 @@ src/ (TypeScript modules)
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
 │   │   ├── core.ts               # 7 core tools
-│   │   ├── search/               # 5 search tools
+│   │   ├── search/               # 6 search tools
 │   │   │   ├── index.ts          # Barrel
 │   │   │   ├── fts.ts            # FTS5 search
 │   │   │   ├── hybrid.ts         # Hybrid search
 │   │   │   ├── auto.ts           # Auto search
+│   │   │   ├── cross-team.ts     # Cross-team search
 │   │   │   └── helpers.ts        # Search helpers
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
 │   │   ├── io.ts                 # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
-│   │   ├── admin/                # 1 admin tool (update_configuration)\n│   │   │   └── update_configuration.ts\n│   │   ├── admin.ts              # 9 admin tools
+│   │   ├── admin/                # 1 admin tool (update_configuration)
+│   │   │   └── update_configuration.ts
+│   │   ├── admin.ts              # 10 admin tools
 │   │   ├── backup.ts             # 4 backup tools
 │   │   ├── team/                 # 44 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
@@ -204,6 +207,7 @@ src/ (TypeScript modules)
 │   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
 │   │   │   ├── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
 │   │   │   ├── member-tools.ts   # 5 member mgmt tools (add, remove, update_role, list, get)
+│   │   │   ├── alias-tools.ts    # 5 author alias mgmt tools
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
 │   │   ├── codemode.ts           # 1 Code Mode tool

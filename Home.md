@@ -96,7 +96,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Cross-project insights
 - **Repository insights** (stars, traffic, referrers)
 - Data export (JSON/Markdown)
-- **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO (Markdown/External import/export), backup, Hush Protocol flags (list, update, reopen, analytics), RBAC, and member management)
+- **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO (Markdown/External import/export), backup, Hush Protocol flags (list, update, reopen, analytics), RBAC, member management, and author aliases)
 - **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
 
 **🎯 19 Workflow Prompts**
