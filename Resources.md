@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 55 MCP resources available in Memory Journal (49 core: 32 static + 17 template, plus 6 aliases).
+Complete guide to all 56 MCP resources available in Memory Journal (50 core: 33 static + 17 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -291,6 +291,25 @@ A compact summary of repository health metrics, designed for minimal token usage
 
 > [!TIP]
 > For detailed traffic data including referrers and popular paths, use the `get_repo_insights` tool with specific `sections`.
+
+---
+
+### `memory://github/rate-limit`
+
+**GitHub API Rate Limit**
+
+Current GitHub API rate limit status, including passive snapshots and explicit limits for core/search/graphql APIs.
+
+**Contains:**
+
+- API core rate limits and reset times
+- Search and GraphQL limit snapshots
+- Current quota remaining
+
+**Usage:**
+
+- Check available GitHub API tokens before issuing large bulk operations.
+- Avoid 403 secondary rate limit errors by monitoring usage passively.
 
 ---
 

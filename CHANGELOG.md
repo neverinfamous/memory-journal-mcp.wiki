@@ -1,5 +1,11 @@
 # Wiki Changelog
 
+## 2026-06-10: Rate Limit Resource Documentation Sync
+
+### Resources
+- Updated total resource count from 55 to 56 (50 core: 33 static + 17 template, plus 6 aliases).
+- Added missing `memory://github/rate-limit` to documented resource listings.
+
 ## 2026-06-09: Exhaustive Documentation Audit Parity
 
 ### Overview
