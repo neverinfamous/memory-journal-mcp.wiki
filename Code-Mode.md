@@ -62,15 +62,15 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
-| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`  | `mj.search.searchEntries({ query: "performance" })`         |
+| `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | `exportEntries` (legacy alias)                                                                 | `mj.export.exportEntries({ format: "json" })`               |
-| `mj.admin`         | `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 ### Naming Convention
 
@@ -155,6 +155,11 @@ mj.team.removeMember("alice");  // mj.team.teamRemoveMember()
 mj.team.updateMemberRole("alice", "admin"); // mj.team.teamUpdateMemberRole()
 mj.team.listMembers();          // mj.team.teamListMembers()
 mj.team.getMember("alice");     // mj.team.teamGetMember()
+mj.team.addAuthorAlias("alice", "alice.smith@example.com"); // mj.team.teamAddAuthorAlias()
+mj.team.removeAuthorAlias("alice", "alice.smith@example.com"); // mj.team.teamRemoveAuthorAlias()
+mj.team.listAuthorAliases("alice"); // mj.team.teamListAuthorAliases()
+mj.team.resolveAuthor("alice.smith@example.com"); // mj.team.teamResolveAuthor()
+mj.team.consolidateAuthors("alice", "alice.smith"); // mj.team.teamConsolidateAuthors()
 ```
 
 ### Bare Globals & Legacy Aliases

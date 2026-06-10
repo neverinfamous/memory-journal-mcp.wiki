@@ -2404,6 +2404,57 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 
 ---
 
+#### `team_add_author_alias`
+
+Map a raw author name to a canonical identity. Requires admin role. Used to consolidate attribution for team analytics when one person uses multiple usernames.
+
+**Parameters:**
+
+- `alias` (required, string): Raw author name or email (e.g., `chris`)
+- `canonical_author` (required, string): The canonical identity to map this alias to
+
+---
+
+#### `team_remove_author_alias`
+
+Remove an author alias mapping. Requires admin role.
+
+**Parameters:**
+
+- `alias` (required, string): The raw author name or email to remove
+
+---
+
+#### `team_list_author_aliases`
+
+List all registered author aliases. Requires admin role.
+
+**Parameters:**
+
+- `canonical_author` (optional, string): Filter the list to aliases for this canonical author
+
+---
+
+#### `team_resolve_author`
+
+Resolve a raw author name to its canonical identity using registered aliases. Requires admin role.
+
+**Parameters:**
+
+- `author` (required, string): The raw author name to resolve
+
+---
+
+#### `team_consolidate_authors`
+
+Retroactively rewrite all past entries matching an author's aliases to the canonical author name. Requires admin role. This operation modifies database entries.
+
+**Parameters:**
+
+- `canonical_author` (required, string): The canonical author identity to consolidate entries for
+
+---
+
 ## Real-Time Subscriptions
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.

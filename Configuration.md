@@ -555,6 +555,11 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
+- `BACKUP_INTERVAL` - Automated backup interval in minutes, HTTP only (CLI: `--backup-interval`; default: `0`)
+- `KEEP_BACKUPS` - Max backups to retain during automated cleanup (CLI: `--keep-backups`; default: `5`)
+- `VACUUM_INTERVAL` - Database optimize interval in minutes, HTTP only (CLI: `--vacuum-interval`; default: `0`)
+- `REBUILD_INDEX_INTERVAL` - Vector index rebuild interval in minutes, HTTP only (CLI: `--rebuild-index-interval`; default: `0`)
+- `DIGEST_INTERVAL` - Analytics digest interval in minutes, HTTP only (CLI: `--digest-interval`; default: `0`)
 - `REPORT_INTERVAL` - Scheduled report generation interval in minutes, HTTP only (CLI: `--report-interval`; default: `0`)
 - `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
 - `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
