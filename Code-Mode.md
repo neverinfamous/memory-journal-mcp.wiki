@@ -216,6 +216,24 @@ const schema = await mj.core.createEntry.schema();
 
 To maximize type safety when agents write Code Mode scripts, the server can dynamically inject comprehensive TypeScript definitions (`.d.ts`) containing the exact Zod schema representations of all available `mj.*` tools, tailored to the current `--tool-filter`. This dynamic TS injection allows IDE agents to rely on precise intellisense and structural typing before execution.
 
+### Context Parameter for Large Strings
+
+When passing very large strings (e.g., massive log dumps or source files), use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits.
+
+```javascript
+// Access the provided context string via the `context` global variable
+const result = await mj.core.createEntry({ content: context });
+return result;
+```
+
+### Execution Enhancements
+
+Code Mode provides several built-in quality-of-life enhancements for agents:
+
+- **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
+- **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
+- **URI-Aware Error Handling:** If an agent hallucinates a call to `readResource('memory://...')` inside the sandbox, the pipeline catches the error, parses the URI, and returns a descriptive error message suggesting the exact `mj.*` API alternative they should use instead.
+
 ---
 
 ## Security Constraints

@@ -234,6 +234,7 @@ Update an existing journal entry. *(Admin group — disabled when `admin` group 
 - `workflow_run_id` (optional, integer|null): Update GitHub Actions workflow run ID
 - `workflow_name` (optional, string|null): Update workflow name
 - `workflow_status` (optional, string|null): Update workflow status (queued/in_progress/completed)
+- `expected_version` (optional, integer): Optimistic concurrency control. Update will fail if entry version does not match.
 
 > **Null Clearing:** Pass `null` for any metadata field to clear its value in the database. Omitting a field leaves it unchanged.
 
@@ -255,6 +256,7 @@ update_entry({
 ```
 ✅ Updated entry #42
 Updated fields: content, tags, project_number, significance_type
+New version: 2
 ```
 
 ---
@@ -341,7 +343,7 @@ Bulk create multiple team entries in a single transaction (max 50 per batch). In
 Bulk update multiple existing entries in a single transaction (max 50 per batch). *(Admin group)*
 
 **Parameters:**
-- `updates` (required, array): Array of update objects (each requires `entry_id`)
+- `updates` (required, array): Array of update objects (each requires `entry_id` and optionally `expected_version` for optimistic concurrency)
 - `auto_index` (optional, boolean): Automatically update vector index for modified entries (default: `true`)
 
 ---
@@ -351,7 +353,7 @@ Bulk update multiple existing entries in a single transaction (max 50 per batch)
 Bulk update multiple existing team entries in a single transaction (max 50 per batch). *(Team group)*
 
 **Parameters:**
-- `updates` (required, array): Array of update objects (each requires `entry_id`)
+- `updates` (required, array): Array of update objects (each requires `entry_id` and optionally `expected_version` for optimistic concurrency)
 - `auto_index` (optional, boolean): Automatically update vector index for modified entries (default: `true`)
 
 ---
@@ -2001,7 +2003,7 @@ List recently soft-deleted team entries that can be restored.
 
 Update an existing team entry.
 
-**Parameters:** `entry_id` (required), `content`, `entry_type`, `tags`, `significance_type`, `project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`. Nullable fields accept `null` to clear.
+**Parameters:** `entry_id` (required), `content`, `entry_type`, `tags`, `significance_type`, `project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`, `expected_version`. Nullable fields accept `null` to clear.
 
 ---
 

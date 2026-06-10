@@ -1,5 +1,20 @@
 # Wiki Changelog
 
+## 2026-06-10: Execution Enhancements & Optimistic Concurrency Sync
+
+### Code-Mode
+- Documented the `hasMore` convenience boolean injected during pagination results.
+- Documented the `auto_version: true` automatic injection in update tools for optimistic concurrency control.
+- Highlighted the `context` parameter for large strings to avoid template escaping bugs.
+- Noted the URI-aware `readResource` error handler inside the sandbox.
+
+### Tools
+- Added `expected_version` parameter documentation to `update_entry`, `team_update_entry`, `batch_update_entries`, and `team_batch_update_entries` to support optimistic concurrency control.
+- Added `version` field to the output documentation of update operations.
+
+### Skills
+- Added the `mj-mcp-optimize` skill (debugging for the Code Mode execution pipeline and server optimization) to the Native Agent Skills list.
+
 ## 2026-06-10: Exhaustive Documentation Parity Audit (Tools & Resources)
 
 ### Tools
