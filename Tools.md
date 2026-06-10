@@ -159,6 +159,32 @@ Tags: ci, dependencies, testing
 
 ---
 
+### `search_audit_log`
+
+Search the server audit log for write/admin tool invocations. *(Admin group — disabled when `admin` group is filtered out)*
+
+**Parameters:**
+
+- `query` (optional, string): Search terms
+- `start_date` (optional, string): Filter by start date (YYYY-MM-DD)
+- `end_date` (optional, string): Filter by end date (YYYY-MM-DD)
+- `user` (optional, string): Filter by user
+- `tool` (optional, string): Filter by tool name
+- `operation` (optional, string): Filter by operation type
+- `limit` (optional, integer): Max results (default: 50)
+- `status` (optional, string): Filter by status (success/error)
+
+**Example:**
+
+```javascript
+search_audit_log({
+  tool: "create_entry",
+  limit: 10
+});
+```
+
+---
+
 ### `update_configuration`
 
 Dynamically update the running server configuration (e.g., briefing depth, token limits) without restarting. *(Admin group — disabled when `admin` group is filtered out)*
@@ -444,6 +470,26 @@ Saved At: 2025-10-03 10:15:00
 ---
 
 ## Search & Discovery Tools
+
+### `cross_team_search`
+
+Search across the primary team database and all additional team databases configured via `ADDITIONAL_TEAM_DBS`.
+
+**Parameters:**
+
+- `query` (optional, string): Search terms
+- `limit` (optional, integer): Max results (default: 10)
+
+**Example:**
+
+```javascript
+cross_team_search({
+  query: "architecture decision",
+  limit: 5
+});
+```
+
+---
 
 ### `search_entries`
 
@@ -2424,6 +2470,7 @@ create_entry_minimal({
 | `restore_entry`                  | Restore entries          | Recover soft-deleted entries      |
 | `get_entry_by_id`                | Get specific entry       | Review entry + relationships      |
 | `search_entries`                 | Full-text search         | Find by keywords                  |
+| `cross_team_search`              | Cross-team search        | Search all team databases         |
 | `search_by_date_range`           | Date filtering           | Sprint reviews, monthly summaries |
 | `list_deleted_entries`           | List soft-deleted        | Find deleted entries to restore   |
 | `semantic_search`                | Concept search           | Find similar ideas                |
@@ -2438,6 +2485,7 @@ create_entry_minimal({
 | `import_external`                | Import external file     | Import absolute file into journal |
 | `visualize_relationships`        | Visual graphs            | See connections                   |
 | `merge_tags`                     | Consolidate tags         | Tag cleanup                       |
+| `search_audit_log`               | Audit log search         | Review tool invocations           |
 | `rebuild_vector_index`           | Rebuild embeddings       | Index maintenance                 |
 | `add_to_vector_index`            | Add to embeddings        | Index new entries                 |
 | `get_vector_index_stats`         | Index statistics         | Monitor vector index              |
