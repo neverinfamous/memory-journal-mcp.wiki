@@ -5,14 +5,17 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **99 MCP Tools** in 10 groups with configurable filtering
+- **100 MCP Tools** in 10 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
 - **GitHub Commander** - Shipped workflow skills for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
-- **Semantic Search** - ML-powered similarity included by default
+- **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
+- **Auto-Prune Lifecycle Management** - Automated archiving and soft-deletion based on age and importance score
+- **Database Encryption** - At-rest encryption via SQLCipher (`DB_ENCRYPTION_KEY`)
+- **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
 - **Deterministic Error Handling** - Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses — no raw exceptions
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
@@ -32,7 +35,7 @@ npm install -g memory-journal-mcp
 
 ### Features & Usage
 
-- **[Tools Reference](Tools)** - Complete guide to all 99 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 100 MCP tools
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
 - **[Prompts Guide](Prompts)** - 19 interactive workflow prompts (including PR workflows, CI/CD failure analysis, flag triage, and session acknowledgment)
 - **[Resources Guide](Resources)** - 57 MCP resources (51 core: 33 static + 18 template, plus 6 aliases, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, flags, latency percentiles)
@@ -83,7 +86,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 99 MCP Tools**
+**🛠️ 100 MCP Tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)
@@ -95,8 +98,9 @@ Memory Journal is a **project context management system** designed to solve the 
 - **GitHub Milestones CRUD**
 - Cross-project insights
 - **Repository insights** (stars, traffic, referrers)
-- Data export (JSON/Markdown)
-- **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO (Markdown/External import/export), backup, Hush Protocol flags (list, update, reopen, analytics), RBAC, member management, and author aliases)
+- Data export & import (JSON/Markdown, External Import for Notion/Obsidian/Logseq)
+- **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO, backup, Hush Protocol flags, RBAC, member management, and author aliases)
+- **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
 - **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
 
 **🎯 19 Workflow Prompts**
