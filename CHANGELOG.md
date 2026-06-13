@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-06-13: Tool Count and Filter Math Correction
+
+### Tool-Filtering
+- Fixed stale tool count in `core` group tools enumeration (updated from 7 to 8 tools).
+- Recalculated and corrected token savings and percentage math in Token Efficiency section for `No Admin`, `No GitHub`, `Focused`, `Minimal Search`, and `Core Only`.
+- Updated preset filter counts (`starter`: 15, `essential`: 9, `readonly`: 23).
+
+### Tools
+- Synchronized `-github`, `-github,-analytics`, `starter`, `essential`, and `readonly` filter subset counts with the correct current tool registry totals.
+
 ## 2026-06-13: Architecture Module Tree Sync
 
 ### Architecture

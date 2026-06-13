@@ -137,7 +137,7 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | Group           | Tool Count | Tools                                                                                                                                                                                                                                                                                                                                |
 | --------------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `codemode`      | 1          | mj_execute_code 🌟 **Recommended**                                                                                                                                                                                                                                                                                                   |
-| `core`          | 7          | create_entry, create_entry_minimal, get_recent_entries, get_entry_by_id, get_entry_history, list_tags, test_simple                                                                                                                                                                                                                   |
+| `core`          | 8          | create_entry, get_recent_entries, get_entry_by_id, get_entry_history, list_tags, test_simple, test_error_handling, trigger_progress                                                                                                                                                                                                                   |
 | `search`        | 6          | search_entries, search_by_date_range, semantic_search, get_vector_index_stats, list_deleted_entries, cross_team_search                                                                                                                                                                                                                                  |
 | `analytics`     | 2          | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
 | `relationships` | 2          | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
@@ -157,10 +157,10 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 
 | Meta-Group  | Expands To                                                                                                 | Tools |
 | ----------- | ---------------------------------------------------------------------------------------------------------- | ----- |
-| `starter`   | `core`, `search`, `codemode`                                                                               | 14    |
-| `essential` | `core`, `codemode`                                                                                         | 8     |
+| `starter`   | `core`, `search`, `codemode`                                                                               | 15    |
+| `essential` | `core`, `codemode`                                                                                         | 9     |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`  | 100   |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 22    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 23    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
 ### Usage
@@ -168,7 +168,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 Meta-groups enable **whitelist mode** — only the specified groups are active:
 
 ```bash
-# Start with starter preset (core + search + codemode = 14 tools)
+# Start with starter preset (core + search + codemode = 15 tools)
 MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"
 
 # Starter minus a specific tool
@@ -208,7 +208,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries but cannot update or delete existing ones.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~22 tools).
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~23 tools).
 
 ### Core Only (Minimal Footprint)
 
@@ -280,11 +280,11 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | Configuration      | Filter                                                                   | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------------ | ----- | -------------------------------- |
 | **Full** (default) | _(none)_                                                                 | 100   | Baseline (~14,850 tokens)        |
-| **No Admin**       | `-admin`                                                                 | 88    | ~11% (~1,650 tokens/request)     |
-| **No GitHub**      | `-github`                                                                | 81    | ~18% (~2,700 tokens/request)     |
-| **Focused**        | `-admin,-github`                                                         | 70    | ~29% (~4,350 tokens/request)     |
-| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-backup,-team`             | 14    | ~86% (~12,750 tokens/request)    |
-| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-backup,-team`     | 8     | **~92%** (~13,650 tokens/request)|
+| **No Admin**       | `-admin`                                                                 | 89    | ~11% (~1,650 tokens/request)     |
+| **No GitHub**      | `-github`                                                                | 82    | ~18% (~2,700 tokens/request)     |
+| **Focused**        | `-admin,-github`                                                         | 71    | ~29% (~4,350 tokens/request)     |
+| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-backup,-team`             | 15    | ~86% (~12,750 tokens/request)    |
+| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-backup,-team`     | 9     | **~92%** (~13,650 tokens/request)|
 
 ### Real-World Impact
 
