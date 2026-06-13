@@ -1,5 +1,12 @@
 # Wiki Changelog
 
+## 2026-06-13: Architecture Module Tree Sync
+
+### Architecture
+- Fixed the module directory tree to accurately reflect the latest v8.0 refactoring.
+- Updated the structure for `cli/`, `codemode/api/`, `handlers/tools/`, `server/mcp-server/`, and `vector/vector-search-manager/` modules.
+
+
 ## 2026-06-10: Execution Enhancements & Optimistic Concurrency Sync
 
 ### Code-Mode

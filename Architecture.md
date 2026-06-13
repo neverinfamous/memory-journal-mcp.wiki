@@ -80,7 +80,10 @@ Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular archit
 
 ```
 src/ (TypeScript modules)
-├── cli.ts                          # CLI entry point
+├── cli/                            # CLI implementation
+│   ├── index.ts                   # CLI entry point
+│   ├── program-options.ts         # CLI flags and config
+│   └── server-options-builder.ts  # Server options mapping
 ├── index.ts                        # Module exports
 ├── version.ts                      # Current package version
 ├── auth/                           # OAuth 2.1 authentication
@@ -101,7 +104,9 @@ src/ (TypeScript modules)
 │   ├── index.ts                   # Barrel re-export
 │   ├── types.ts                   # Sandbox types & config
 │   ├── api-constants.ts           # Method registry & aliases
-│   ├── api.ts                     # mj.* API builder
+│   ├── api/                       # API building logic
+│   ├── worker-api-proxy.ts        # Worker API proxy
+│   ├── worker-result-proxy.ts     # Worker result tracking
 │   ├── auto-return.ts             # Auto-return logic
 │   ├── security.ts                # Static code validation
 │   ├── type-generator.ts          # TypeScript declaration generator
@@ -138,7 +143,7 @@ src/ (TypeScript modules)
 │       └── entries/               # Entry operations
 │           ├── index.ts           # Entry manager barrel
 │           ├── crud.ts            # Create/read/update/delete
-│           ├── search.ts          # FTS5 & date range search
+│           ├── search/            # FTS5 & date range search
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
 │           ├── digest.ts          # Digest generation
@@ -177,27 +182,30 @@ src/ (TypeScript modules)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
-│   │   ├── core.ts               # 7 core tools
-│   │   ├── search/               # 6 search tools
+│   │   ├── core/                 # 7 core tools
+│   │   ├── search/               # 11 search tools
 │   │   │   ├── index.ts          # Barrel
 │   │   │   ├── fts.ts            # FTS5 search
 │   │   │   ├── hybrid.ts         # Hybrid search
 │   │   │   ├── auto.ts           # Auto search
 │   │   │   ├── cross-team.ts     # Cross-team search
+│   │   │   ├── date-range-search.ts # Date range search
+│   │   │   ├── misc-tools.ts     # Misc search tools
+│   │   │   ├── schemas.ts        # Search schemas
+│   │   │   ├── search-entries.ts # Core search logic
+│   │   │   ├── semantic-search.ts # Semantic search
 │   │   │   └── helpers.ts        # Search helpers
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
-│   │   ├── io.ts                 # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
-│   │   ├── admin/                # 1 admin tool (update_configuration)
-│   │   │   └── update_configuration.ts
-│   │   ├── admin.ts              # 10 admin tools
+│   │   ├── io/                   # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
+│   │   ├── admin/                # 11 admin tools
 │   │   ├── backup.ts             # 4 backup tools
 │   │   ├── team/                 # 44 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
 │   │   │   ├── search-tools.ts   # 3 search tools (search, search_by_date_range, list_deleted)
-│   │   │   ├── admin-tools.ts    # 7 admin tools (update, delete, restore, merge, batch ops)
+│   │   │   ├── admin-tools/      # 7 admin tools (update, delete, restore, merge, batch ops)
 │   │   │   ├── analytics-tools.ts # 3 analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
 │   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
@@ -205,12 +213,12 @@ src/ (TypeScript modules)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
 │   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
-│   │   │   ├── flag-extension-tools.ts # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
+│   │   │   ├── flag-extension-tools/   # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
 │   │   │   ├── member-tools.ts   # 5 member mgmt tools (add, remove, update_role, list, get)
 │   │   │   ├── alias-tools.ts    # 5 author alias mgmt tools
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
-│   │   ├── codemode.ts           # 1 Code Mode tool
+│   │   ├── codemode/             # 1 Code Mode tool
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 18 GitHub tools
 │   │       ├── schemas.ts        # GitHub output schemas
@@ -251,7 +259,10 @@ src/ (TypeScript modules)
 │       ├── adversarial.ts        # 1 adversarial prompt (adversarial-plan-review)
 │       └── team.ts               # 1 team prompt (flag-dashboard)
 ├── server/                         # Server infrastructure
-│   ├── mcp-server.ts              # MCP server setup
+│   ├── mcp-server/                # MCP server setup
+│   │   ├── core.ts                # Server core logic
+│   │   ├── initialization.ts      # Lifecycle initialization
+│   │   └── tool-registration.ts   # Dynamic tool loading
 │   ├── subscription-manager.ts    # Real-time resource subscriptions
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup
 │   ├── registration.ts            # Tool/resource/prompt registration
@@ -291,7 +302,7 @@ src/ (TypeScript modules)
 │       ├── error-response-fields.ts # Formatted error fields
 │       └── suggestions.ts         # Error suggestions
 └── vector/                         # ML/semantic search
-    └── vector-search-manager.ts   # sqlite-vec + transformers
+    └── vector-search-manager/     # sqlite-vec + transformers
 ```
 
 ### Benefits
