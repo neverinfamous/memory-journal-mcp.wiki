@@ -368,6 +368,120 @@ CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapsho
 
 ---
 
+### `team_members`
+
+Team members and their roles for Team databases.
+
+```sql
+CREATE TABLE team_members (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    author TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    role TEXT NOT NULL DEFAULT 'member' CHECK (role IN ('admin', 'member', 'viewer')),
+    display_name TEXT,
+    added_by TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+```
+
+**Columns:**
+
+| Column         | Type    | Nullable | Description                                  |
+| -------------- | ------- | -------- | -------------------------------------------- |
+| `id`           | INTEGER | No       | Primary key (auto-increment)                 |
+| `author`       | TEXT    | No       | Author identity (unique)                     |
+| `role`         | TEXT    | No       | RBAC role: admin, member, viewer             |
+| `display_name` | TEXT    | Yes      | Optional display name                        |
+| `added_by`     | TEXT    | Yes      | Author who added this member                 |
+| `created_at`   | TEXT    | No       | Creation timestamp                           |
+| `updated_at`   | TEXT    | No       | Last update timestamp                        |
+
+**Indexes:**
+
+```sql
+CREATE INDEX idx_team_members_author ON team_members(author COLLATE NOCASE);
+CREATE INDEX idx_team_members_role ON team_members(role);
+```
+
+---
+
+### `author_aliases`
+
+Author alias mappings for consolidating multiple author identities.
+
+```sql
+CREATE TABLE author_aliases (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    alias TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    canonical_author TEXT NOT NULL COLLATE NOCASE,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    created_by TEXT
+);
+```
+
+**Columns:**
+
+| Column             | Type    | Nullable | Description                                  |
+| ------------------ | ------- | -------- | -------------------------------------------- |
+| `id`               | INTEGER | No       | Primary key (auto-increment)                 |
+| `alias`            | TEXT    | No       | Alias mapped to canonical author (unique)    |
+| `canonical_author` | TEXT    | No       | Target canonical author                      |
+| `created_at`       | TEXT    | No       | Creation timestamp                           |
+| `created_by`       | TEXT    | Yes      | Author who created this alias                |
+
+**Indexes:**
+
+```sql
+CREATE INDEX idx_author_aliases_alias ON author_aliases(alias COLLATE NOCASE);
+CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COLLATE NOCASE);
+```
+
+---
+
+### `schema_migrations`
+
+Tracks the applied schema migrations for version control.
+
+```sql
+CREATE TABLE schema_migrations (
+    version INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    applied_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Columns:**
+
+| Column       | Type    | Nullable | Description                                  |
+| ------------ | ------- | -------- | -------------------------------------------- |
+| `version`    | INTEGER | No       | Primary key (migration version number)       |
+| `name`       | TEXT    | No       | Name of the migration script                 |
+| `applied_at` | TEXT    | No       | Timestamp when the migration was applied     |
+
+---
+
+### `vector_metadata`
+
+Tracks metadata and state for the vector index rebuild operations.
+
+```sql
+CREATE TABLE vector_metadata (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+```
+
+**Columns:**
+
+| Column       | Type    | Nullable | Description                                  |
+| ------------ | ------- | -------- | -------------------------------------------- |
+| `key`        | TEXT    | No       | Primary key (e.g., 'last_indexed_entry_id')  |
+| `value`      | TEXT    | No       | Stored value                                 |
+| `updated_at` | TEXT    | No       | Last update timestamp                        |
+
+---
+
 ## Full-Text Search
 
 ### FTS5 Full-Text Search
@@ -431,6 +545,9 @@ The database schema is updated incrementally across sequential stages:
 | **5** | `005-add-entry-revisions` | Creates `entry_revisions` table for entry change tracking and covering performance indexes. |
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
+| **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
+| **9** | `009-backfill-team-author` | Backfills existing team databases setting missing authors to `SYSTEM`. |
+| **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
 
 ---
 
