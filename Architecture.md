@@ -33,7 +33,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
                   │ stdio (default) or HTTP/SSE
                   ▼
 ┌─────────────────────────────────────────────────────────────┐
-│              Memory Journal Server (v7.x)                    │
+│              Memory Journal Server (v8.x)                    │
 │  ┌────────────────────────────────────────────────────┐     │
 │  │    Transport Layer (cli.ts / transports/http/)        │     │
 │  │  • stdio: StdioServerTransport                     │     │
