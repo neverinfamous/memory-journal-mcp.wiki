@@ -48,7 +48,7 @@ npm install -g memory-journal-mcp
 - **[Architecture](Architecture)** - System design and implementation
 - **[Database Schema](Schema)** - Tables, relationships, and indexes
 - **[Performance](Performance)** - Optimization and best practices
-- **[Security](Security)** - Input validation, database security, Docker hardening
+- **[Security](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md)** - Input validation, database security, Docker hardening
 
 ### Advanced Topics
 

@@ -636,4 +636,4 @@ For long-running HTTP/SSE deployments, the server includes a built-in scheduler 
 
 ---
 
-**Next:** Check [Architecture](Architecture) or [Security](Security).
+**Next:** Check [Architecture](Architecture) or [Security](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md).

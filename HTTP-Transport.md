@@ -314,4 +314,4 @@ src/transports/http/
 
 ---
 
-**Next:** Learn about [Configuration](Configuration) or check [Security](Security).
+**Next:** Learn about [Configuration](Configuration) or check [Security](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md).

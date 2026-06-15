@@ -430,7 +430,7 @@ Organization support is 100% backward compatible. If you don't use organization 
 - [Advanced GitHub Projects](Advanced-Projects)
 - [Configuration Guide](Configuration)
 - [Tools Reference](Tools)
-- [Security Best Practices](Security)
+- [Security Best Practices](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md)
 
 ## 🔗 API Reference
 
