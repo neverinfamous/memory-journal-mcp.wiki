@@ -29,42 +29,49 @@ npm install -g memory-journal-mcp
 
 ### Getting Started
 
+- **[Quick Start](Quick-Start)** - Get up and running in 2 minutes
 - **[Installation](Installation)** - npm, Docker, and source installation
-- **[Quick Start Guide](Quick-Start)** - Get up and running in 2 minutes
 - **[Configuration](Configuration)** - Database paths, security, environment variables
-
-### Features & Usage
-
+- **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
+- **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
 - **[Tools Reference](Tools)** - Complete guide to all 100 MCP tools
-- **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API (up to 90% token savings)
-- **[Prompts Guide](Prompts)** - 19 interactive workflow prompts (including PR workflows, CI/CD failure analysis, flag triage, and session acknowledgment)
-- **[Resources Guide](Resources)** - 57 MCP resources (51 core: 33 static + 18 template, plus 6 aliases, including dynamic session briefings, team resources, health, GitHub status, Insights, Milestones, Kanban, GitHub Actions, rules, workflows, skills, help, flags, latency percentiles)
-- **[Relationship Visualization](Visualization)** - Generate Mermaid graphs
-- **[Search Guide](Search)** - Full-text, date range, and semantic search
-- **[Examples & Tutorials](Examples)** - Real-world usage patterns
+- **[Performance](Performance)** - Optimization and best practices
+- **[Capacity Planning](Capacity-Planning)** - Database size and scaling
 
-### Technical Documentation
+### Core Features
+
+- **[Search Guide](Search)** - Full-text, date range, and semantic search
+- **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v8.0.0+)
+- **[Data Export & IO](IO)** - JSON and Markdown formats
+- **[Markdown Interoperability](Markdown-Interoperability)** - Two-way sync with local markdown
+
+### Knowledge Graph
+
+- **[Entry Relationships](Relationships)** - Building knowledge graphs
+- **[Visualization](Visualization)** - Generate Mermaid graphs
+
+### GitHub Integration
+
+- **[Git Integration](Git-Integration)** - Auto-context capture and CI/CD status
+- **[Copilot Integration](Copilot-Integration)** - Cross-agent memory bridge
+- **[GitHub Projects](GitHub-Projects-Integration)** - Issue and project management
+- **[Advanced Projects](Advanced-Projects)** - Cross-project analytics & tracking
+- **[Organization Support](Organization-Support)** - Multi-org configurations
+
+### AI Integration
+
+- **[Resources Guide](Resources)** - 57 MCP resources
+- **[Prompts Guide](Prompts)** - 19 interactive workflow prompts
+- **[Examples & Tutorials](Examples)** - Real-world usage patterns
+- **[Agent Skills & Workflows](Skills)** - Shipped GitHub Commander workflows
+
+### Enterprise & Architecture
 
 - **[Architecture](Architecture)** - System design and implementation
 - **[Database Schema](Schema)** - Tables, relationships, and indexes
-- **[Performance](Performance)** - Optimization and best practices
-- **[Security](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md)** - Input validation, database security, Docker hardening
-
-### Advanced Topics
-
-- **[Code Mode](Code-Mode)** - Sandboxed code execution for maximum token efficiency
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90% (v2.2.0)
-- **[Git Integration](Git-Integration)** - Auto-context capture
-- **[Copilot Integration](Copilot-Integration)** - Cross-agent memory bridge between IDE agents and GitHub Copilot
-- **[GitHub Projects Integration](GitHub-Projects-Integration)** - v1.2.0 foundation
-- **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics & tracking
-- **[Organization Support](Organization-Support)** - Team collaboration
-- **[Team Collaboration](Team-Collaboration)** - Separate team database with author attribution
-
-- **[GitHub Actions](Git-Integration#github-actions)** - CI status in context bundle (v2.1.0)
-- **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v3.0.0)
-- **[Entry Relationships](Relationships)** - Building knowledge graphs
-- **[Data Export & IO](IO)** - JSON and Markdown formats
+- **[Team Collaboration](Team-Collaboration)** - Separate team database with RBAC
+- **[Hush Protocol](Hush-Protocol)** - Low-noise structured communication
 
 ### Release Notes & Changelog
 
@@ -92,8 +99,8 @@ Memory Journal is a **project context management system** designed to solve the 
 - Triple search system (full-text + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
-- **Backup & Restore** (v3.0.0)
-- **GitHub Projects v2 Kanban** (v3.0.0+)
+- **Backup & Restore** (v8.0.0+)
+- **GitHub Projects v2 Kanban** (v8.0.0+)
 - **GitHub Issue Lifecycle Tools**
 - **GitHub Milestones CRUD**
 - Cross-project insights
@@ -137,7 +144,7 @@ Memory Journal is a **project context management system** designed to solve the 
 
 1. **Full-text** - SQLite FTS5 search with BM25 ranking and highlighting
 2. **Date range** - Time-based filtering with tags
-3. **Semantic** - @huggingface/transformers vector similarity (included by default)
+3. **Semantic** - @huggingface/transformers vector similarity (included by default in v8.0.0+)
 
 ---
 

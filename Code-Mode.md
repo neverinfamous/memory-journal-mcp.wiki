@@ -61,7 +61,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress` | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |

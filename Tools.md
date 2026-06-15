@@ -257,8 +257,8 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
 | `full`               | 100   | All tools (default)      |
-| `starter`            | ~15   | Core + search + codemode |
-| `essential`          | ~9    | Minimal footprint        |
+| `starter`            | 15    | Core + search + codemode |
+| `essential`          | 9     | Minimal footprint        |
 | `readonly`           | 23    | Disable all mutations    |
 | `-github`            | 82    | Exclude a group          |
 | `-github,-analytics` | 80    | Exclude multiple groups  |
