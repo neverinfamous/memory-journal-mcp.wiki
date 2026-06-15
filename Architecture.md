@@ -72,7 +72,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 ---
 
-## Modular Architecture (v3.0.0+)
+## Modular Architecture
 
 Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular architecture:
 
@@ -358,7 +358,7 @@ This creates a navigable project history that semantic search can traverse.
 - Register MCP protocol handlers
 - Dispatch requests to handler modules
 
-**Key Setup (v3.0.0+):**
+**Key Setup:**
 
 ```typescript
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
@@ -1104,7 +1104,7 @@ export function getDbManager(): DatabaseManager {
 
 ---
 
-## v2.0.1+ Technical Improvements
+## latest version Technical Improvements
 
 > [!NOTE]
 > These improvements were originally implemented in the Python v2.x codebase. The v3.0.0 TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).

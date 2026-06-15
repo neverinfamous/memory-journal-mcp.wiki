@@ -36,16 +36,16 @@ CREATE TABLE memory_journal (
     deleted_at TEXT,
     is_archived INTEGER DEFAULT 0,
     version INTEGER NOT NULL DEFAULT 1,
-    -- GitHub Projects (v1.2.0)
+    -- GitHub Projects
     project_number INTEGER,
     project_owner TEXT,
-    -- GitHub Issues & PRs (v2.0.0)
+    -- GitHub Issues & PRs
     issue_number INTEGER,
     issue_url TEXT,
     pr_number INTEGER,
     pr_url TEXT,
     pr_status TEXT,
-    -- GitHub Actions (v2.1.0)
+    -- GitHub Actions
     workflow_run_id INTEGER,
     workflow_name TEXT,
     workflow_status TEXT,
@@ -68,17 +68,17 @@ CREATE TABLE memory_journal (
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
 | `is_archived`       | INTEGER | No       | 1 = archived, 0 = active (default: 0)                            |
 | `version`           | INTEGER | No       | Concurrency version (default: 1)                                 |
-| `project_number`    | INTEGER | Yes      | GitHub Project number (v1.2.0)                                   |
-| `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org) (v1.2.0)                      |
-| `issue_number`      | INTEGER | Yes      | GitHub Issue number (v2.0.0)                                     |
-| `issue_url`         | TEXT    | Yes      | Full URL to GitHub Issue (v2.0.0)                                |
-| `pr_number`         | INTEGER | Yes      | Pull Request number (v2.0.0)                                     |
-| `pr_url`            | TEXT    | Yes      | Full URL to Pull Request (v2.0.0)                                |
-| `pr_status`         | TEXT    | Yes      | PR status: draft/open/merged/closed (v2.0.0)                     |
+| `project_number`    | INTEGER | Yes      | GitHub Project number                                   |
+| `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org)                      |
+| `issue_number`      | INTEGER | Yes      | GitHub Issue number                                     |
+| `issue_url`         | TEXT    | Yes      | Full URL to GitHub Issue                                |
+| `pr_number`         | INTEGER | Yes      | Pull Request number                                     |
+| `pr_url`            | TEXT    | Yes      | Full URL to Pull Request                                |
+| `pr_status`         | TEXT    | Yes      | PR status: draft/open/merged/closed                     |
 
-| `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID (v2.1.0) |
-| `workflow_name` | TEXT | Yes | Workflow name for quick reference (v2.1.0) |
-| `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed (v2.1.0) |
+| `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID |
+| `workflow_name` | TEXT | Yes | Workflow name for quick reference |
+| `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
 **Indexes:**
@@ -88,20 +88,20 @@ CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- GitHub Projects indexes (v1.2.0)
+-- GitHub Projects indexes
 CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
--- GitHub Issues & PRs indexes (v2.0.0)
+-- GitHub Issues & PRs indexes
 CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
 CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
--- GitHub Actions index (v2.1.0)
+-- GitHub Actions index
 CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_id);
--- Composite covering index (v7.0.0)
+-- Composite covering index
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
--- Active entry partial index (v8.0.2)
+-- Active entry partial index
 CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
--- Active and non-archived partial index (v8.0.2)
+-- Active and non-archived partial index
 CREATE INDEX idx_memory_journal_active_recent ON memory_journal(timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
--- Composite entry-type partial index (v8.0.2)
+-- Composite entry-type partial index
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC) WHERE deleted_at IS NULL;
 ```
 
@@ -662,7 +662,7 @@ ANALYZE;
 - After schema changes
 - Typically monthly
 
-**Note:** v1.1.3 removed automatic ANALYZE from startup (too expensive).
+**Note:** automatic ANALYZE from startup was removed (too expensive).
 
 ### Integrity Check
 
@@ -715,7 +715,7 @@ cleanup_backups({ keep_count: 5 });
 Planned schema changes:
 
 1. **Attachments table** - File attachments
-2. **Versions table** - Entry version history (Implemented in v8.0.1 via `entry_revisions` table)
+2. **Versions table** - Entry version history (Implemented via `entry_revisions` table)
 3. **Metadata table** - Schema version tracking
 4. **Collections table** - User-defined collections
 

@@ -29,7 +29,7 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 
 ## GitHub Commander Skills
 
-Introduced in v6.2.0, the **GitHub Commander** skill set provides a suite of robust pipeline workflows that coordinate GitHub integration tools, journal entries, and Code Mode evaluation. These skills ensure that all AI agent actions leave a proper audit trail in your project history.
+the **GitHub Commander** skill set provides a suite of robust pipeline workflows that coordinate GitHub integration tools, journal entries, and Code Mode evaluation. These skills ensure that all AI agent actions leave a proper audit trail in your project history.
 
 ### Available Workflows
 

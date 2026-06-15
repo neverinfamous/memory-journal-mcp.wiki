@@ -580,7 +580,7 @@ visualize_relationships({
 
 ## The `memory://graph/actions` Resource
 
-**Added in v2.1.0!** Generate a Mermaid diagram showing your CI/CD narrative - the flow from commits through workflow runs, failures, investigation entries, fix commits, and deployments.
+**Recently Added!** Generate a Mermaid diagram showing your CI/CD narrative - the flow from commits through workflow runs, failures, investigation entries, fix commits, and deployments.
 
 ### What It Shows
 

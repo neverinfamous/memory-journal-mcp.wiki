@@ -285,7 +285,7 @@ Combine and prioritize based on owner type
 | ------------------------------------------- | ---------- | -------------------------- |
 | `owner_type:{owner}`                        | 24 hours   | Owner type detection (new) |
 | `projects:org:{org}`                        | 1 hour     | Org project list (new)     |
-| `projects:user:{user}`                      | 1 hour     | User project list (v1.2.0) |
+| `projects:user:{user}`                      | 1 hour     | User project list |
 | `project_details:{org}:{number}`            | 1 hour     | Project metadata           |
 | `project_items_full:{org}:{number}:{limit}` | 15 minutes | Project items              |
 | `milestones:{owner}:{repo}`                 | 1 hour     | Repository milestones      |

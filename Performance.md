@@ -10,10 +10,10 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 Memory Journal achieves:
 
-- **2-3 second startup** (10x improvement from v1.0)
+- **2-3 second startup** (10x improvement from initial release)
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
-- **<1s semantic search** (reliable on first load after v1.2.1 fix)
+- **<1s semantic search** (reliable on first load after recent fixes)
 - **No performance degradation** from v2.x refactoring (all async operations maintained)
 
 ---
@@ -35,7 +35,7 @@ Memory Journal achieves:
 
 ### Modular Architecture
 
-**v3.0.0 TypeScript architecture:**
+**TypeScript architecture:**
 
 - Modular TypeScript codebase with clear separation of concerns
 - Handler layer, manager layer, and database layer
@@ -51,7 +51,7 @@ Memory Journal achieves:
 
 The modular architecture makes it easier to identify and optimize performance bottlenecks!
 
-**Implementation (v3.0.0 TypeScript):**
+**Implementation (TypeScript):**
 
 ```typescript
 // Lazy initialization - model loads on first semantic search
@@ -184,7 +184,7 @@ async function updateEntry(...) {
 
 ### Thread-Safe Tag Creation
 
-**Batched race-safe pattern (v4.5+):**
+**Batched race-safe pattern:**
 
 ```typescript
 // Batch insert all tags at once — INSERT OR IGNORE prevents race conditions
@@ -461,7 +461,7 @@ create_entry({
 
 **2. Tag batching is automatic:**
 
-As of v4.5+, `linkTagsToEntry` batches all tag inserts and lookups internally. No user action needed — passing multiple tags is already optimized.
+Currently, `linkTagsToEntry` batches all tag inserts and lookups internally. No user action needed — passing multiple tags is already optimized.
 
 ---
 
@@ -506,7 +506,7 @@ npm run bench
 
 ## Internal Optimizations
 
-Performance improvements implemented in the server internals (v4.5+). These are transparent to users — no API changes.
+Performance improvements implemented in the server internals. These are transparent to users — no API changes.
 
 ### Batch Tag Fetching (N+1 Elimination)
 

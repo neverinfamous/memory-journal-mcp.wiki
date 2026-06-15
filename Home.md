@@ -42,7 +42,7 @@ npm install -g memory-journal-mcp
 ### Core Features
 
 - **[Search Guide](Search)** - Full-text, date range, and semantic search
-- **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default in v8.0.0+)
+- **[Semantic Search](Semantic-Search)** - ML-powered similarity (included by default)
 - **[Data Export & IO](IO)** - JSON and Markdown formats
 - **[Markdown Interoperability](Markdown-Interoperability)** - Two-way sync with local markdown
 
@@ -99,8 +99,8 @@ Memory Journal is a **project context management system** designed to solve the 
 - Triple search system (full-text + date + semantic)
 - Entry relationships and visualization
 - Analytics and goal tracking
-- **Backup & Restore** (v8.0.0+)
-- **GitHub Projects v2 Kanban** (v8.0.0+)
+- **Backup & Restore**
+- **GitHub Projects v2 Kanban**
 - **GitHub Issue Lifecycle Tools**
 - **GitHub Milestones CRUD**
 - Cross-project insights
@@ -144,7 +144,7 @@ Memory Journal is a **project context management system** designed to solve the 
 
 1. **Full-text** - SQLite FTS5 search with BM25 ranking and highlighting
 2. **Date range** - Time-based filtering with tags
-3. **Semantic** - @huggingface/transformers vector similarity (included by default in v8.0.0+)
+3. **Semantic** - @huggingface/transformers vector similarity (included by default)
 
 ---
 

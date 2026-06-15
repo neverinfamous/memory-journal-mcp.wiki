@@ -25,9 +25,9 @@ The system uses machine learning embeddings to understand concepts in your entri
 
 ## Installation
 
-### v3.0.0 - Included by Default!
+### Included by Default!
 
-**No installation needed!** Semantic search is included by default in v3.0.0 using @huggingface/transformers (pure JavaScript).
+**No installation needed!** Semantic search is included by default using @huggingface/transformers (pure JavaScript).
 
 ```bash
 npm install -g memory-journal-mcp
@@ -168,7 +168,7 @@ semantic_search({ query: "..." })
 
 ---
 
-### Lazy Loading (v3.0.0)
+### Lazy Loading
 
 **Optimization:**
 
@@ -432,7 +432,7 @@ Embeddings generated automatically when:
 
 ### "Semantic search unavailable"
 
-**In v3.0.0+:** This error should not occur as semantic search is included by default.
+**In latest version:** This error should not occur as semantic search is included by default.
 
 **If you see this error:**
 

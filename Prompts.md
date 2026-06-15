@@ -517,7 +517,7 @@ Track milestone progress with velocity charts and journal activity summary.
 **Sample Output:**
 
 ```
-🎯 Milestone Tracker: v2.0.0
+🎯 Milestone Tracker
 
 **Progress:**
 - Completed: 23/30 items (77%)
@@ -756,7 +756,7 @@ Merged by: neverinfamous
 
 ### `actions-failure-digest`
 
-**NEW in v2.1.0:** Generate comprehensive analysis of recent GitHub Actions failures with root cause analysis and actionable next steps.
+**New Feature:** Generate comprehensive analysis of recent GitHub Actions failures with root cause analysis and actionable next steps.
 
 **Arguments:** None (automatically queries entries with workflow run data)
 
@@ -1117,7 +1117,7 @@ Triage active Hush Protocol flags with severity grouping, staleness detection, a
 
 - Restart your MCP client
 - Check server is connected
-- Verify server version (v2.1.0+)
+- Verify server version
 
 **No data in prompt output?**
 

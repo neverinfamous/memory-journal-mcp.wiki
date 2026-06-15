@@ -1,6 +1,6 @@
 # GitHub Projects Integration Guide
 
-_Added in v1.2.0_
+_Added recently_
 
 ## Overview
 
@@ -48,7 +48,7 @@ Filter journal entries by project:
 - `search_by_date_range` - Date range queries with project filter
 - `get_entry_by_id` - Retrieve entries with full project information
 
-### 📋 **Kanban Board Integration (v3.0.0+)**
+### 📋 **Kanban Board Integration**
 
 View and manage GitHub Projects v2 as Kanban boards:
 
@@ -132,7 +132,7 @@ Create an entry with automatic context capture:
 ```javascript
 create_entry({
   content:
-    "Completed initial implementation of GitHub Projects integration (v1.2.0)",
+    "Completed initial implementation of GitHub Projects integration",
   entry_type: "technical_achievement",
   tags: ["github-projects", "integration"],
   auto_context: true, // Default - includes GitHub Projects info
@@ -264,7 +264,7 @@ When `auto_context` is enabled, the context bundle includes GitHub Projects info
 GitHub Projects integration adds three new columns to the `memory_journal` table:
 
 ```sql
--- GitHub Projects integration (v1.2.0)
+-- GitHub Projects integration
 project_number INTEGER,        -- GitHub Project number
 project_owner TEXT,            -- GitHub Project owner (user or org)
 ```
@@ -500,7 +500,7 @@ Minimum required scopes for GitHub Projects integration:
 - No sensitive data in API requests
 - Error messages sanitized
 
-## Kanban Board Usage (v3.0.0+)
+## Kanban Board Usage
 
 GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and resources.
 
@@ -585,7 +585,7 @@ All advanced GitHub Projects features are available. See:
 
 **Already Shipped:**
 
-- ✅ **GitHub Actions Integration** - Workflow run tracking and CI status (shipped in v2.1.0)
+- ✅ **GitHub Actions Integration** - Workflow run tracking and CI status (Available)
 - ✅ **GraphQL API** - Used for all Projects v2 operations
 
 ## Related Documentation

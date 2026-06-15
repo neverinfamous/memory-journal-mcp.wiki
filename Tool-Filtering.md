@@ -1,6 +1,6 @@
 # Tool Filtering
 
-_New in v2.2.0_
+_New Feature_
 
 Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
 

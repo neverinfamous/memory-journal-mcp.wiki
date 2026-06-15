@@ -24,7 +24,7 @@ Real-world usage patterns for managing project context in AI-assisted developmen
 
 ---
 
-## ⚡ Advanced Agent Workflows (v7.3.0+)
+## ⚡ Advanced Agent Workflows
 
 Modern AI agents can perform profound operations using `memory-journal-mcp` natively:
 
@@ -686,7 +686,7 @@ create_entry({
 
 ---
 
-## CI/CD Integration (v2.1.0)
+## CI/CD Integration
 
 ### Linking Entries to Workflow Runs
 
@@ -733,7 +733,7 @@ search_entries({
 });
 ```
 
-### GitHub Actions Resources (v2.1.0)
+### GitHub Actions Resources
 
 **Get CI status for current repository:**
 
@@ -751,7 +751,7 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 
 ---
 
-## Kanban Board Workflow (v3.0.0+)
+## Kanban Board Workflow
 
 ### View Your Project Board
 

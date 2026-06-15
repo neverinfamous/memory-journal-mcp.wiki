@@ -433,14 +433,14 @@ The server should provide:
 
 ### Slow Startup (>10 seconds)
 
-This shouldn't happen in v3.0.0! ML models are lazy-loaded. If it does:
+This shouldn't happen by default! ML models are lazy-loaded. If it does:
 
-- Check you're on latest version (v3.0.0+)
+- Check you're on latest version
 - Check system resources (CPU/memory)
 
 ### Semantic Search Not Working
 
-In v3.0.0, semantic search is included by default using @huggingface/transformers. If issues occur:
+Semantic search is included by default using @huggingface/transformers. If issues occur:
 
 - Check server logs for "Vector search capabilities available"
 - First search may be slower (model loading)

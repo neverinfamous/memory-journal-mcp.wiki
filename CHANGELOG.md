@@ -1,5 +1,15 @@
 # Wiki Changelog
 
+## 2026-06-15: Exhaustive Wiki Documentation Audit
+
+### General
+- Conducted an exhaustive audit of the `memory-journal-mcp.wiki` repository.
+- Systematically removed over 20 hardcoded version numbers (e.g. `v3.0.0`, `v2.1.0`, `v4.5.0`) from 24 files to prevent the documentation from becoming stale. Replaced them with version-agnostic phrasing such as "Recently added" or "Included by default".
+- Verified that all tool counts accurately reflect 100 tools across 10 groups, and prompt/resource counts are fully accurate.
+
+### _Sidebar
+- Added missing `Copilot-Integration` link to the AI Integration section.
+
 ## 2026-06-13: Tool Count and Filter Math Correction
 
 ### Tool-Filtering

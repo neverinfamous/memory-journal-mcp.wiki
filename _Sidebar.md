@@ -51,6 +51,7 @@
 
 ### 🤖 AI Integration
 
+- [Copilot Integration](Copilot-Integration)
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
 - [Examples & Tutorials](Examples)

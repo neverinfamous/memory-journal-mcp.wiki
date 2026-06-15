@@ -248,19 +248,19 @@ These settings provide:
 
 ### Startup Performance
 
-**v3.0.0 optimization:**
+**Optimization:**
 
 - Lazy loading of ML dependencies
 - Startup time: 2-3 seconds
 - First semantic search: ~5s (loads model)
 
-**Note:** Semantic search is included by default in v3.0.0.
+**Note:** Semantic search is included by default.
 
 ---
 
 ## Automated Scheduler (HTTP Only)
 
-_Added in v4.5.0_
+_Added recently_
 
 Long-running HTTP/SSE server processes can run periodic maintenance jobs automatically. All intervals default to `0` (disabled). Stdio transport ignores these options.
 
@@ -472,7 +472,7 @@ gh auth login
 
 ### Semantic Search
 
-**Included by default in v3.0.0!**
+**Included by default by default!**
 
 Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
@@ -539,7 +539,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and export tools (default: none / fail-closed)
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
-- `GITHUB_REPO_PATH` - *(Removed in v7.0.0 — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
+- `GITHUB_REPO_PATH` - *(Removed — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
@@ -806,7 +806,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 
 **Slow startup:**
 
-- Check you're on v3.0.0+ (TypeScript version with all optimizations)
+- Check you're on latest version (TypeScript version with all optimizations)
 - Verify ML dependencies aren't blocking
 - Check system resources
 
@@ -821,7 +821,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 **Git operations hang or timeout:**
 
 - **Cause:** Git subprocess calls inherit stdin from MCP server's stdio channel
-- **Fixed in:** v2.0.1+ (all subprocess calls use `stdin=DEVNULL`)
+- **Fixed in:** latest version (all subprocess calls use `stdin=DEVNULL`)
 - **Symptom:** Context gathering times out, Git commands never complete
 - **Solution:** Upgrade to latest version
 
@@ -837,7 +837,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 - **Symptom:** Git context shows "Not a Git repository"
 - **Cause:** MCP server not starting in project directory
 - **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration
-- **Note:** Server automatically changes to project root on startup (v2.0.1+)
+- **Note:** Server automatically changes to project root on startup
 
 ---
 

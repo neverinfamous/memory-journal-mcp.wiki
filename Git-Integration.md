@@ -266,7 +266,7 @@ gh auth login
 
 ---
 
-## GitHub Pull Requests (v2.0.0)
+## GitHub Pull Requests
 
 ### Auto-Detection & Linking
 
@@ -346,7 +346,7 @@ If your branch is associated with a PR, it's automatically detected:
 
 ---
 
-## GitHub Actions (v2.1.0)
+## GitHub Actions
 
 ### CI Status in Context Bundle
 
@@ -412,7 +412,7 @@ create_entry({
 
 ---
 
-## GitHub Actions Resources (v2.1.0)
+## GitHub Actions Resources
 
 ### Overview
 
@@ -792,7 +792,7 @@ gh auth login
 
 ---
 
-### GitHub Pull Requests Not Showing (v2.0.0)
+### GitHub Pull Requests Not Showing
 
 **Check:**
 

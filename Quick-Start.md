@@ -72,7 +72,7 @@ The server should show green/connected with:
 - 19 prompts
 - 57 resources (51 core: 33 static + 18 template, plus 6 aliases, including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, and metrics)
 
-### Step 4: Initialize Session Context (NEW in v4.0.0)
+### Step 4: Initialize Session Context (New Feature)
 
 For AI clients that don't auto-inject server instructions (or where injection is truncated), read the briefing resource at session start:
 
@@ -181,7 +181,7 @@ visualize_relationships({
 
 **Output:** Mermaid diagram showing connected entries!
 
-### Backup Your Journal (NEW in v3.0.0)
+### Backup Your Journal (New Feature)
 
 ```javascript
 // Create a named backup
@@ -217,7 +217,7 @@ What's Next:
 - Continue monitoring system performance
 ```
 
-### Check Server Health (NEW in v3.0.0)
+### Check Server Health (New Feature)
 
 Read the health resource:
 
@@ -265,7 +265,7 @@ create_entry({
 // Full-text search
 search_entries({ query: "API refactor", limit: 10 });
 
-// Semantic search (included by default in v3.0.0)
+// Semantic search (included by default)
 semantic_search({ query: "performance optimization challenges" });
 
 // Date range

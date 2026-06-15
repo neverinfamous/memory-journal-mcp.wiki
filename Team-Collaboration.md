@@ -1,6 +1,6 @@
 # Team Collaboration
 
-_Redesigned in v2.1.0_
+_Recently Redesigned_
 
 ## Overview
 

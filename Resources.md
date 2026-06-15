@@ -34,7 +34,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Active flags summary (Hush Protocol)
 - Links to other key resources
 
-**New in v4.0.0:**
+**New Feature:**
 
 - Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
 - Includes `templateResources` listing for discoverability.
