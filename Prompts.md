@@ -911,7 +911,8 @@ Create a session summary journal entry capturing what was accomplished, pending 
 1. Fetches 5 most recent journal entries for context
 2. Returns a message guiding the agent to create a `retrospective` entry tagged `session-summary`
 3. The entry captures accomplishments, pending items, and context for the next session
-4. Next session's `memory://briefing` automatically includes the summary
+4. Requires the agent to include a `## Commits` section and an `auto_context` payload with commit SHAs to link the development history.
+5. Next session's `memory://briefing` automatically includes the summary
 
 > **Why a prompt instead of automatic?** AI agents can't reliably detect when a session ends. This gives you explicit control over when to capture context.
 
@@ -940,7 +941,8 @@ Create a retrospective team session summary entry securely isolated to the team 
 1. Fetches 5 most recent entries from the team database for context
 2. Returns a message guiding the agent to create a `retrospective` entry in the team database
 3. The entry captures shared accomplishments, pending items, and context for the team
-4. Requires `TEAM_DB_PATH` to be configured
+4. Requires the agent to include a `## Commits` section and an `auto_context` payload with commit SHAs.
+5. Requires `TEAM_DB_PATH` to be configured
 
 ---
 
