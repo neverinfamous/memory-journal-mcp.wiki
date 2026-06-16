@@ -40,7 +40,7 @@
 - Added `version` field to the output documentation of update operations.
 
 ### Skills
-- Added the `mj-mcp-optimize` skill (debugging for the Code Mode execution pipeline and server optimization) to the Native Agent Skills list.
+- Added the `mj-mcp-heal` skill (codebase healing for anti-hallucination guardrails and server optimization; renamed from `mj-mcp-optimize`) to the Native Agent Skills list.
 
 ## 2026-06-10: Exhaustive Documentation Parity Audit (Tools & Resources)
 

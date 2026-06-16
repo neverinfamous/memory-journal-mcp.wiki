@@ -13,7 +13,8 @@ Bundled natively into the server distribution, these foundational meta-cognitive
 - **`github-copilot-cli`** — Integration instructions for standardizing adversarial Copilot evaluations.
 - **`gitlab`** — Specialized assistant skill for managing repositories, code search, and CI/CD in GitLab.
 - **`golang`** — Engineering standards for interfaces, error handling, and concurrency.
-- **`mj-mcp-optimize`** — Debugging skill for the Memory Journal Code Mode execution pipeline and server optimization.
+- **`mj-mcp-heal`** — Codebase healing skill for anti-hallucination guardrails, schema hardening, proxy interceptors, and alias management.
+- **`mj-mcp-optimize`** — Guided database pruning and optimization — importance audits, orphan cleanup, duplicate detection, and safe soft-delete.
 - **`mysql`** — Enterprise production parameters for query safety, structure, and connection pooling.
 - **`playwright-standard`** — Opinionated validation standards for UI/API lifecycle testing.
 - **`postgres`** — Advanced patterns for indexing, JSONB querying, and transactional guardrails.
