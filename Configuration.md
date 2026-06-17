@@ -331,6 +331,7 @@ Control how many journal entries appear in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
+| `BRIEFING_IMPORTANCE_THRESHOLD` | (none) | `0.3` | Min importance score for graph context |
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
 | `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` | `false` | Include entries from the team database |
