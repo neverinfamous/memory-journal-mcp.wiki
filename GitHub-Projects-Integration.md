@@ -54,6 +54,8 @@ View and manage GitHub Projects v2 as Kanban boards:
 
 - **`get_kanban_board`** - View project items grouped by Status columns
 - **`move_kanban_item`** - Move items between Status columns
+- **`add_kanban_item`** - Add a new item to the Kanban board
+- **`delete_kanban_item`** - Remove an item from the Kanban board
 - **`memory://kanban/{n}`** - Access Kanban data as MCP resource
 - **`memory://kanban/{n}/diagram`** - Mermaid visualization of the board
 

@@ -546,7 +546,7 @@ The database schema is updated incrementally across sequential stages:
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
 | **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
-| **9** | `009-backfill-team-author` | Backfills existing team databases setting missing authors to `SYSTEM`. |
+| **9** | `009-add-entry-version` | Adds optimistic concurrency version tracking column. |
 | **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
 
 ---

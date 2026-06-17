@@ -584,20 +584,16 @@ visualize_relationships({
 
 ### What It Shows
 
-The Actions Visual Graph creates a narrative flow visualization:
+The Actions Visual Graph creates a simplified timeline mapping:
 
 ```
-Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → Success → Deployment
+Commit → Workflow Run
 ```
 
 **Node Types:**
 
 - **Commits** (hexagon) - Git commits that triggered workflows
-- **Pull Requests** (stadium) - PRs associated with workflow runs
 - **Workflow Runs** (rectangle) - GitHub Actions runs with status icons (✅/❌/🔄)
-- **Failed Jobs** (parallelogram) - Individual failed jobs within runs
-- **Journal Entries** (rectangle) - Investigation/debugging entries linked to workflows
-- **Deployments** (stadium) - Successful deployment workflow runs
 
 ### Usage
 
@@ -636,59 +632,26 @@ memory://graph/actions?branch=main&workflow=CI&limit=10
 
 ```mermaid
 graph LR
-    %% Actions Visual Graph - CI/CD Narrative
+    %% Actions Visual Graph
 
     %% Commits
     C_abc1234{{abc1234<br/>main}}
     C_def5678{{def5678<br/>feature}}
 
-    %% Pull Requests
-    PR_42(["PR #42: Add new feature"])
-
     %% Workflow Runs
     WR_1["✅ CI - Build"]
     WR_2["❌ CI - Build"]
-    WR_3["✅ Deploy"]
-
-    %% Failed Jobs
-    J_100[/"test job<br/>Step: Run tests"/]
-
-    %% Investigation Entries
-    E_55["📝 #55: Investigating test failure<br/>bug_fix"]
-
-    %% Deployments
-    D_3(["🚀 Deploy"])
 
     %% Connections
     C_abc1234 --> WR_2
     C_def5678 --> WR_1
-    PR_42 --> WR_2
-    WR_2 -->|failure| J_100
-    J_100 -.->|investigates| E_55
-    E_55 ==>|fixes| C_def5678
-    WR_1 -->|deploys| D_3
 
     %% Styling
     style C_abc1234 fill:#E8F5E9
     style C_def5678 fill:#E8F5E9
-    style PR_42 fill:#E1BEE7
     style WR_1 fill:#C8E6C9
     style WR_2 fill:#FFCDD2
-    style WR_3 fill:#C8E6C9
-    style J_100 fill:#EF9A9A
-    style E_55 fill:#BBDEFB
-    style D_3 fill:#B2DFDB
 ```
-
-### Edge Types
-
-| Edge         | Symbol                 | Meaning                            |
-| ------------ | ---------------------- | ---------------------------------- |
-| triggers     | `-->`                  | Commit/PR triggers workflow run    |
-| failure      | `-->\|failure\|`       | Workflow run has failed job        |
-| investigates | `-.->\|investigates\|` | Entry investigates failure         |
-| fixes        | `==>\|fixes\|`         | Entry leads to fix commit          |
-| deploys      | `-->\|deploys\|`       | Successful run triggers deployment |
 
 ### Color Legend
 
@@ -698,10 +661,6 @@ graph LR
 | Successful runs | Green (#C8E6C9)       | Completed with success  |
 | Failed runs     | Red (#FFCDD2)         | Completed with failure  |
 | Pending runs    | Yellow (#FFF9C4)      | In progress/queued      |
-| Failed jobs     | Dark red (#EF9A9A)    | Individual job failures |
-| Journal entries | Blue (#BBDEFB)        | Investigation entries   |
-| Deployments     | Teal (#B2DFDB)        | Deploy/release runs     |
-| Pull Requests   | Purple (#E1BEE7)      | Associated PRs          |
 
 ### Use Cases
 

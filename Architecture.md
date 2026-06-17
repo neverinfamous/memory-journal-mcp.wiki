@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (100    │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (101    │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -178,7 +178,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 100 MCP tools (modularized)
+│   ├── tools/                     # 101 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -230,7 +230,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 57 MCP resources (modularized)
+│   ├── resources/                 # 58 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -395,23 +395,23 @@ await server.connect(transport);
 
 ```typescript
 // Initialize managers with lazy loading
-let dbManager: DatabaseManager | null = null;
+let dbAdapter: DatabaseAdapter | null = null;
 let vectorManager: VectorSearchManager | null = null;
-let githubManager: GitHubManager | null = null;
+let githubIntegration: GitHubIntegration | null = null;
 
-export async function initializeManagers(): Promise<void> {
+export async function initializeDependencies(): Promise<void> {
   const dbPath = getDbPath();
 
-  // Database manager (better-sqlite3)
-  dbManager = new DatabaseManager(dbPath);
-  await dbManager.initialize();
+  // Database adapter (better-sqlite3)
+  dbAdapter = new DatabaseAdapter(dbPath);
+  await dbAdapter.initialize();
 
   // Vector search manager (sqlite-vec + transformers)
   vectorManager = new VectorSearchManager(dbPath);
   // Note: ML model loaded lazily on first search
 
   // GitHub integration
-  githubManager = new GitHubManager();
+  githubIntegration = new GitHubIntegration();
 }
 ```
 

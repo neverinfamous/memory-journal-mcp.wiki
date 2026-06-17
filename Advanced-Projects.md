@@ -131,11 +131,9 @@ Live activity feed combining journal entries and GitHub Project events.
 ```javascript
 // After listing resources and getting exact server identifier:
 memory://projects/1/timeline                    // By project number
-memory://projects/memory-journal-mcp/timeline   // By project name (current name from GitHub)
-memory://projects/neverinfamous/user/1/timeline // By owner/type/number
 ```
 
-**Note:** Project names are looked up from the current GitHub context. Old journal entries may contain historical project names in their stored context, but the resource always uses the current project name.
+**Note:** Project names are not supported in the URI; you must use the GitHub project number.
 
 **Returns:**
 
@@ -144,26 +142,6 @@ memory://projects/neverinfamous/user/1/timeline // By owner/type/number
 - Journal entries with timestamps
 - GitHub Project item updates
 - Grouped by date with event type indicators
-
-## 🚀 Smart Caching System
-
-Advanced GitHub Projects integration includes intelligent caching to reduce GitHub API calls by 80%+.
-
-### Cache TTLs
-
-- **Project metadata**: 1 hour (3600 seconds)
-- **Project items**: 15 minutes (900 seconds)
-- **Milestones**: 1 hour (3600 seconds)
-
-### Cache Storage
-
-Cached data is stored in an in-memory `Map<string, CacheEntry>` with TTL-based expiration inside `GitHubIntegration.ts`. The cache is cleared automatically when the server restarts or when mutation methods invalidate related keys.
-
-### Cache Keys
-
-- `project_details:{username}:{project_number}`
-- `milestones:{owner}:{repo}`
-- `project_items_full:{username}:{project_number}:{limit}`
 
 ## 📊 Use Cases
 
@@ -208,9 +186,8 @@ get_cross_project_insights({
   min_entries: 5
 })
 
-// Access project timelines (by number or name)
+// Access project timelines (by number)
 memory://projects/1/timeline
-memory://projects/memory-journal-mcp/timeline
 ```
 
 ## 🔧 Configuration
@@ -236,19 +213,6 @@ $env:GITHUB_TOKEN="your_github_personal_access_token"
 
 - Works with GitHub CLI (`gh`) if token not available
 - Graceful degradation without token (limited features)
-
-## 📈 Performance
-
-### API Call Reduction
-
-- **Before caching**: ~10-15 API calls per status summary
-- **After caching**: ~2-3 API calls per status summary
-- **Cache hit rate**: Typically 75-85% in active use
-
-### Startup Time
-
-- No impact on startup (lazy loading)
-- Caching infrastructure adds <50ms to first query
 
 ## 🔗 Related Documentation
 

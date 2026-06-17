@@ -33,7 +33,7 @@ Inside the file, everything is structurally preserved:
 
 ```yaml
 ---
-id: 813
+mj_id: 813
 timestamp: 2026-04-08T13:19:43.775Z
 entry_type: retrospective
 tags:
@@ -69,7 +69,7 @@ It runs validation logic parsing strict `zod` patterns over the frontmatter.
 > **Dry Run Warning:** Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
 
 #### Resolving Updates vs. Creates
-When iterating over the directories, if the YAML frontmatter explicitly carries an `id:` integer metric mapping matching the local host, the system fires an **Update** instead of an **Insert**. This ensures no data is duplicated across roundtrip exports and imports.
+When iterating over the directories, if the YAML frontmatter explicitly carries an `mj_id:` integer metric mapping matching the local host, the system fires an **Update** instead of an **Insert**. This ensures no data is duplicated across roundtrip exports and imports.
 
 ---
 

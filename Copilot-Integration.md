@@ -47,9 +47,9 @@ Copilot uses memory-journal-mcp as an MCP server during PR review, gaining acces
 
 ### Pattern 4 — Adversarial CLI Review (Pre-Push)
 
-Instead of waiting for a remote PR review, agents can run local, pre-push evaluations using the `gh copilot` extension by leveraging the bundled `gh-copilot` skill.
+Instead of waiting for a remote PR review, agents can run local, pre-push evaluations using the `gh copilot` extension by leveraging the `github-pr-commander` skill.
 
-By executing the `copilot-audit` workflow via **GitHub Commander**, the IDE agent will pipe your uncommitted diffs to Copilot, log its critique into `memory-journal-mcp` (as an `audit_finding` or `triage` entry), and pause for a required "Human-in-the-Loop" gateway, giving you the chance to fix the code *before* you push and invalidate continuous integration tests.
+By executing the `copilot-audit` workflow via **GitHub PR Commander**, the IDE agent will pipe your uncommitted diffs to Copilot, log its critique into `memory-journal-mcp` (as an `audit_finding` or `triage` entry), and pause for a required "Human-in-the-Loop" gateway, giving you the chance to fix the code *before* you push and invalidate continuous integration tests.
 
 ---
 

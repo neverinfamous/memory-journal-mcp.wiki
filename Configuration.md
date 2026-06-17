@@ -130,6 +130,9 @@ memory-journal-mcp [options]
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
+| `--staleness-active-hours <hours>` | `24`              | Hours before an entry is no longer considered 'active' (env: `STALENESS_ACTIVE_HOURS`) |
+| `--staleness-recent-days <days>` | `7`                 | Days before an entry is no longer considered 'recent' (env: `STALENESS_RECENT_DAYS`) |
+| `--staleness-stale-days <days>`  | `30`                | Days after which an entry is considered 'stale' (env: `STALENESS_STALE_DAYS`) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |

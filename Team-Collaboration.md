@@ -89,6 +89,8 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 ## 🛠️ Tools (44)
 
+> **Note:** The team database includes 44 tools across 12 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+
 ### Core (4)
 
 #### team_create_entry
