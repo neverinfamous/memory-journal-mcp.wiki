@@ -592,7 +592,7 @@ Commit → Workflow Run
 
 **Node Types:**
 
-- **Commits** (hexagon) - Git commits that triggered workflows
+- **Commits** (rectangle) - Git commits that triggered workflows
 - **Workflow Runs** (rectangle) - GitHub Actions runs with status icons (✅/❌/🔄)
 
 ### Usage

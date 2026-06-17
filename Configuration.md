@@ -125,14 +125,12 @@ memory-journal-mcp [options]
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource   |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
-| `--briefing-copilot`         | `false`               | Aggregate Copilot review state in briefing           |
+
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
-| `--staleness-active-hours <hours>` | `24`              | Hours before an entry is no longer considered 'active' (env: `STALENESS_ACTIVE_HOURS`) |
-| `--staleness-recent-days <days>` | `7`                 | Days before an entry is no longer considered 'recent' (env: `STALENESS_RECENT_DAYS`) |
-| `--staleness-stale-days <days>`  | `30`                | Days after which an entry is considered 'stale' (env: `STALENESS_STALE_DAYS`) |
+
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
@@ -309,7 +307,7 @@ When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a spe
 - Server version, capability statuses, surface area (tools/resources/prompts), and test health
 - Recent journal entries and session summaries
 - Git status (branch, clean/dirty), exact code-map paths, and unreleased changes
-- GitHub state (issues, PRs, active milestones, prioritized gatekeeper CI runs, Copilot reviews)
+- GitHub state (issues, PRs, active milestones, prioritized gatekeeper CI runs)
 - Active workspace paths, local time, and configuration mode
 - Active Hush Protocol flags
 - Analytics, relationship density metrics, and `memory://metrics/summary` breadcrumbs
@@ -353,7 +351,7 @@ Control how much GitHub state is surfaced in the briefing.
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
 | `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` | `false` | Show workflow status breakdown |
-| `BRIEFING_COPILOT_REVIEWS` | `--briefing-copilot` | `false` | Aggregate Copilot review state |
+
 
 ### Context Injections
 
@@ -397,7 +395,6 @@ This resolves the repository via `PROJECT_REGISTRY`, runs git commands against t
   "BRIEFING_ISSUE_COUNT": "5",
   "BRIEFING_PR_COUNT": "3",
   "BRIEFING_PR_STATUS": "true",
-  "BRIEFING_COPILOT_REVIEWS": "true",
   "INSTRUCTION_LEVEL": "full"
 }
 ```
@@ -410,8 +407,7 @@ This resolves the repository via `PROJECT_REGISTRY`, runs git commands against t
   "BRIEFING_WORKFLOW_STATUS": "true",
   "BRIEFING_ISSUE_COUNT": "3",
   "BRIEFING_PR_COUNT": "3",
-  "BRIEFING_PR_STATUS": "true",
-  "BRIEFING_COPILOT_REVIEWS": "true"
+  "BRIEFING_PR_STATUS": "true"
 }
 ```
 
@@ -582,7 +578,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
-- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing
+
 - `PROJECT_LINT_CMD` - Project lint command for GitHub Commander validation gates (default: `npm run lint`)
 - `PROJECT_TYPECHECK_CMD` - Project typecheck command (default: `npm run typecheck`; empty = skip)
 - `PROJECT_BUILD_CMD` - Project build command (default: `npm run build`; empty = skip)
@@ -605,6 +601,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`)
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)
+- `STALENESS_ACTIVE_HOURS` - Hours before an entry is no longer considered 'active' (default: `24`)
+- `STALENESS_RECENT_DAYS` - Days before an entry is no longer considered 'recent' (default: `7`)
+- `STALENESS_STALE_DAYS` - Days after which an entry is considered 'stale' (default: `30`)
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)

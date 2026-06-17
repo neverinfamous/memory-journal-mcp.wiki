@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (101    │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (100    │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -178,7 +178,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 101 MCP tools (modularized)
+│   ├── tools/                     # 100 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -230,7 +230,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 58 MCP resources (modularized)
+│   ├── resources/                 # 46 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -251,7 +251,8 @@ src/ (TypeScript modules)
 │   │   ├── insights.ts           # 2 insights resources
 │   │   ├── team.ts               # 5 team resources
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
-│   │   └── templates.ts          # 6 template resources
+│   │   ├── templates.ts          # 6 template resources
+│   │   └── staleness.ts          # 2 staleness resources
 │   └── prompts/                   # 19 MCP prompts (modularized)
 │       ├── index.ts              # Barrel re-export only
 │       ├── workflow.ts           # 11 workflow prompts

@@ -73,6 +73,21 @@ Returns the 10 most recent journal entries in reverse chronological order.
 
 ---
 
+### `memory://staleness` / `memory://staleness/{project_number}`
+
+**Staleness Tracking**
+
+Returns a detailed breakdown of entry staleness across all projects, or for a specific project. This helps AI agents identify which projects have not been updated recently.
+
+**Contains:**
+
+- Staleness categories (Active, Recent, Stale, Dead)
+- Counts of entries in each category
+- Weekly entry velocity trends
+- Most recent updates
+
+---
+
 ### `memory://significant`
 
 **Significant Milestones**
@@ -275,6 +290,20 @@ A compact summary of the GitHub repository status.
 - Open PRs count
 - Open Milestones summary (with completion percentages)
 - Link to repo
+
+---
+
+### `memory://commits/{project_number}/by-issue`
+
+**Commit References by Issue**
+
+Returns GitHub commits parsed and grouped by issue references (e.g., `fixes #N`, `resolves #N`).
+
+**Contains:**
+
+- Commit SHAs and messages
+- Parsed issue references
+- Associated milestones (if any)
 
 ---
 

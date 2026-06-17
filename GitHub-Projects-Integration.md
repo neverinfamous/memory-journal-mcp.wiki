@@ -207,15 +207,13 @@ get_entry_by_id({
   "content": "...",
   "project_number": 1,
   "project_context": {
-    "github_projects": {
-      "github_projects": [
-        {
-          "number": 1,
-          "name": "memory-journal-mcp",
-          "url": "https://github.com/users/username/projects/1"
-        }
-      ]
-    }
+    "projects": [
+      {
+        "number": 1,
+        "name": "memory-journal-mcp",
+        "url": "https://github.com/users/username/projects/1"
+      }
+    ]
   }
 }
 ```
@@ -233,29 +231,17 @@ When `auto_context` is enabled, the context bundle includes GitHub Projects info
     "hash": "abc12345",
     "message": "Add GitHub Projects integration"
   },
-  "github_projects": {
-    "github_projects": [
-      {
-        "number": 1,
-        "name": "memory-journal-mcp",
-        "description": "Development roadmap for memory journal",
-        "url": "https://github.com/users/neverinfamous/projects/1",
-        "state": "OPEN",
-        "created_at": "2025-09-15T10:30:00Z",
-        "updated_at": "2025-10-25T14:20:00Z"
-      }
-    ],
-    "active_items": [
-      {
-        "id": 12345,
-        "content_type": "Issue",
-        "title": "GitHub Projects Integration",
-        "status": "In Progress",
-        "created_at": "2025-10-01T09:00:00Z",
-        "updated_at": "2025-10-25T15:00:00Z"
-      }
-    ]
-  },
+  "projects": [
+    {
+      "number": 1,
+      "name": "memory-journal-mcp",
+      "description": "Development roadmap for memory journal",
+      "url": "https://github.com/users/neverinfamous/projects/1",
+      "state": "OPEN",
+      "created_at": "2025-09-15T10:30:00Z",
+      "updated_at": "2025-10-25T14:20:00Z"
+    }
+  ],
   "cwd": "/path/to/repo",
   "timestamp": "2025-10-26T12:00:00Z"
 }

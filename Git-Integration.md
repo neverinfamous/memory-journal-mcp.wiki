@@ -136,6 +136,21 @@ git log -1 --format=%H,%s
 
 ---
 
+### Commit References Parsing
+
+Memory Journal actively parses commit messages to automatically extract and resolve issue references, bridging the gap between your code history and project management.
+
+**Supported Formats:**
+
+- `#N` (e.g., `#42`)
+- `fixes #N`, `closes #N`, `resolves #N`
+- `GH-N` (e.g., `GH-42`)
+- `owner/repo#N` (e.g., `neverinfamous/adamic#42`)
+
+When a commit contains these references, the `memory://commits/{project_number}/by-issue` resource aggregates them, allowing AI agents to instantly see which commits resolved which issues, along with any associated milestones.
+
+---
+
 ## GitHub Integration
 
 ### GitHub Management Capabilities

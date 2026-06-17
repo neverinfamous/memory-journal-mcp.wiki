@@ -44,14 +44,14 @@
 
 - [Git Integration](Git-Integration)
 - [GitHub Projects](GitHub-Projects-Integration)
-- [Advanced Projects](Advanced-Projects)
-- [Organization Support](Organization-Support)
+
+
 
 ---
 
 ### 🤖 AI Integration
 
-- [Copilot Integration](Copilot-Integration)
+
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
 - [Examples & Tutorials](Examples)

@@ -31,7 +31,7 @@ sequenceDiagram
     actor Bob as Dev/Agent (Bob)
 
     %% Flag Creation
-    Alice->>MCP: pass_team_flag { type: "needs_review", target: "@bob" }
+    Alice->>MCP: team_pass_flag { type: "needs_review", target: "@bob" }
     MCP->>DB: Store Entry (Type: flag)
     DB-->>MCP: Entry ID 58
     MCP-->>Alice: Success (ID: 58)
@@ -44,7 +44,7 @@ sequenceDiagram
     MCP-->>Bob: memory://briefing (Active Flag 58 surfaced)
 
     %% Resolution
-    Bob->>MCP: resolve_team_flag { flag_id: 58, resolution: "Approved PR" }
+    Bob->>MCP: team_resolve_flag { flag_id: 58, resolution: "Approved PR" }
     MCP->>DB: Update Entry (resolved: true)
     DB-->>MCP: OK
     MCP-->>Bob: Resolved Successfully
@@ -56,7 +56,7 @@ sequenceDiagram
 
 You control the protocol through five high-level operations.
 
-### `pass_team_flag`
+### `team_pass_flag`
 Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
 
 **Parameters:**
@@ -67,7 +67,7 @@ Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
 - `project_number` (required, integer): Bind explicitly to GitHub context.
 - `issue_number` (optional, integer): Bind explicitly to a GitHub issue.
 
-### `resolve_team_flag`
+### `team_resolve_flag`
 Marks an active flag as resolved, clearing it from the `memory://flags` active dashboard. It is globally idempotent.
 
 **Parameters:**
