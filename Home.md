@@ -15,6 +15,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
 - **Auto-Prune Lifecycle Management** - Automated archiving and soft-deletion based on age and importance score
 - **Database Encryption** - At-rest encryption via SQLCipher (`DB_ENCRYPTION_KEY`)
+- **OAuth 2.1 Support** - Built-in secure authentication for HTTP transport deployments
 - **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
 - **Deterministic Error Handling** - Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses — no raw exceptions
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
@@ -61,7 +62,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 57 MCP resources
+- **[Resources Guide](Resources)** - 56 MCP resources
 - **[Prompts Guide](Prompts)** - 19 interactive workflow prompts
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Skills & Workflows](Skills)** - Shipped GitHub Commander workflows

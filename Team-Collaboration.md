@@ -10,7 +10,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 44 tools across 12 sub-categories for team operations
+- **Dedicated tools** — 44 tools across 11 sub-categories for team operations
 - **Team resources** — 5 read-only resources for browsing team data and flag status
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
@@ -89,7 +89,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 ## 🛠️ Tools (44)
 
-> **Note:** The team database includes 44 tools across 12 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+> **Note:** The team database includes 44 tools across 11 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
 
 ### Core (4)
 
@@ -218,7 +218,7 @@ List all tags used in the team database with usage counts.
 }
 ```
 
-### Search (2)
+### Search (3)
 
 #### team_search
 
@@ -273,7 +273,7 @@ team_search_by_date_range({
 });
 ```
 
-### Admin (6)
+### Admin (7)
 
 #### team_update_entry
 
@@ -622,7 +622,7 @@ Generate a Mermaid diagram of team entry relationships.
 | `tag`      | string | ❌       | Filter entries by tag                    |
 | `depth`    | number | ❌       | Traversal depth 1–5 (default: 2)         |
 
-### Export (3)
+### IO (4)
 
 #### team_export_entries
 

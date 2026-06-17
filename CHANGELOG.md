@@ -48,7 +48,7 @@
 - Removed duplicate team author alias tools from `Tools.md` to correctly reflect the 44 team tools documented.
 
 ### Resources & Prompts
-- Verified exact parity of the 57 resources listed in `Resources.md` against source of truth.
+- Verified exact parity of the 56 resources listed in `Resources.md` against source of truth.
 - Verified exact parity of the 19 workflow prompts listed in `Prompts.md` against source of truth.
 ## 2026-06-10: Doc-Audit Wiki Parity Sync
 
@@ -65,7 +65,7 @@
 ## 2026-06-10: Exhaustive Documentation Parity Audit
 
 ### Resources
-- Synchronized documentation to reflect the final resource count of 57 (51 core: 33 static + 18 template, plus 6 aliases) across all references (Home, Resources, Quick-Start, Installation, Architecture).
+- Synchronized documentation to reflect the final resource count of 56 (34 static, 22 templates) across all references (Home, Resources, Quick-Start, Installation, Architecture).
 - Added multi-project `{repo}` URI template variations for `memory://graph/actions`, `memory://actions/recent`, `memory://github/rate-limit`, `memory://kanban/{project_number}`, and `memory://kanban/{project_number}/diagram` to `Resources.md`.
 
 ### Configuration
@@ -75,7 +75,7 @@
 ## 2026-06-10: Rate Limit Resource Documentation Sync
 
 ### Resources
-- Updated total resource count from 55 to 56 (50 core: 33 static + 17 template, plus 6 aliases).
+- Updated total resource count to 56 (34 static, 22 templates).
 - Added missing `memory://github/rate-limit` to documented resource listings.
 
 ## 2026-06-09: Exhaustive Documentation Audit Parity

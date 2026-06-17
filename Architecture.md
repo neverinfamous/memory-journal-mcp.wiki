@@ -182,8 +182,8 @@ src/ (TypeScript modules)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
-│   │   ├── core/                 # 7 core tools
-│   │   ├── search/               # 11 search tools
+│   │   ├── core/                 # 8 core tools
+│   │   ├── search/               # 6 search tools
 │   │   │   ├── index.ts          # Barrel
 │   │   │   ├── fts.ts            # FTS5 search
 │   │   │   ├── hybrid.ts         # Hybrid search
@@ -230,7 +230,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 57 MCP resources (modularized)
+│   ├── resources/                 # 56 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
