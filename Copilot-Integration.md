@@ -129,7 +129,7 @@ get_copilot_reviews({ pr_number: 42 });
 }
 ```
 
-See [Tools Reference — get_copilot_reviews](Tools#get_copilot_reviews) for full parameter documentation.
+See [Tools Reference — get_copilot_reviews](Tools) for full parameter documentation.
 
 ---
 
