@@ -93,6 +93,7 @@ create_entry({
   tags: ["architecture", "database", "decision", "postgresql"],
   significance_type: "decision",
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -107,6 +108,7 @@ create_entry({
   entry_type: "technical_achievement",
   tags: ["postgresql", "implementation", "performance"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -119,6 +121,7 @@ create_entry({
   entry_type: "learning",
   tags: ["mongodb", "failed-approach", "performance"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -135,6 +138,7 @@ create_entry({
   entry_type: "personal_reflection",
   tags: ["reflection", "learning", "performance"],
   is_personal: true,
+  project_number: 1,
 });
 ```
 
@@ -160,6 +164,7 @@ create_entry({
   significance_type: "milestone",
   tags: ["sprint-15", "planning", "goals"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -184,6 +189,7 @@ create_entry({
   entry_type: "research",
   tags: ["sprint-15", "visualization", "research"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -196,6 +202,7 @@ create_entry({
   entry_type: "technical_achievement",
   tags: ["sprint-15", "visualization", "complete"],
   is_personal: false,
+  project_number: 1,
 });
 
 // Link implementation to research
@@ -242,6 +249,7 @@ create_entry({
   entry_type: "planning",
   tags: ["feature-request", "visualization", "planning"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #50
 ```
@@ -255,6 +263,7 @@ create_entry({
   entry_type: "research",
   tags: ["visualization", "research", "mermaid"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #51
 
@@ -275,6 +284,7 @@ create_entry({
   tags: ["visualization", "implementation", "sql"],
   significance_type: "breakthrough",
   is_personal: false,
+  project_number: 1,
 });
 // Entry #52
 
@@ -294,6 +304,7 @@ create_entry({
   entry_type: "research",
   tags: ["visualization", "testing", "optimization"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #53
 
@@ -313,6 +324,7 @@ create_entry({
   entry_type: "other",
   tags: ["visualization", "documentation", "wiki"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #54
 
@@ -349,6 +361,7 @@ create_entry({
   entry_type: "personal_reflection",
   tags: ["learning", "typescript", "imports", "performance"],
   is_personal: true,
+  project_number: 1,
 });
 ```
 
@@ -361,6 +374,7 @@ create_entry({
   entry_type: "learning",
   tags: ["pattern", "typescript", "performance", "best-practice"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -490,6 +504,7 @@ create_entry({
   entry_type: "code_review",
   tags: ["pr-123", "performance", "code-review"],
   is_personal: false,
+  project_number: 1,
 });
 ```
 
@@ -518,6 +533,7 @@ create_entry({
   entry_type: "bug_fix",
   tags: ["bug", "database", "concurrency"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #70
 ```
@@ -531,6 +547,7 @@ create_entry({
   entry_type: "research",
   tags: ["bug", "database", "investigation"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #71
 
@@ -550,6 +567,7 @@ create_entry({
   entry_type: "bug_fix",
   tags: ["bug", "database", "fix", "concurrency"],
   is_personal: false,
+  project_number: 1,
 });
 // Entry #72
 
@@ -586,6 +604,7 @@ create_entry({
   entry_type: "personal_reflection",
   tags: ["learning", "database", "sqlite", "concurrency"],
   is_personal: true,
+  project_number: 1,
 });
 ```
 
@@ -599,6 +618,7 @@ create_entry({
   tags: ["learning", "achievement", "database"],
   significance_type: "lesson_learned",
   is_personal: true,
+  project_number: 1,
 });
 ```
 
@@ -626,6 +646,7 @@ create_entry({
   content: "Spec: Lazy loading system...",
   entry_type: "planning",
   tags: ["spec"],
+  project_number: 1,
 });
 // Entry #100
 
@@ -634,6 +655,7 @@ create_entry({
   content: "Implemented lazy loading...",
   entry_type: "technical_achievement",
   tags: ["implementation"],
+  project_number: 1,
 });
 // Entry #101
 
@@ -648,6 +670,7 @@ create_entry({
   content: "Documented lazy loading pattern...",
   entry_type: "other",
   tags: ["documentation"],
+  project_number: 1,
 });
 // Entry #102
 
@@ -669,6 +692,7 @@ create_entry({
   content: "Bug: Slow startup...",
   entry_type: "bug_fix",
   tags: ["bug"],
+  project_number: 1,
 });
 
 // 2. Investigation (link with response_to)
@@ -702,6 +726,7 @@ create_entry({
   workflow_run_id: 12345678,
   workflow_name: "CI Tests",
   workflow_status: "completed",
+  project_number: 1,
 });
 ```
 
@@ -823,6 +848,7 @@ create_entry({
   entry_type: "technical_achievement",
   tags: ["kanban", "backup", "complete"],
   is_personal: false,
+  project_number: 1,
 });
 
 // Then move the item to Done

@@ -444,15 +444,17 @@ Import `.md` files with YAML frontmatter back into the journal — enabling full
 
 **Parameters:**
 
-- `input_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
+- `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
+- `limit` (optional, integer): Maximum entries to process (default: 100)
+
 
 **Example:**
 
 ```javascript
 import_markdown({
-  input_dir: "/path/to/vault/journal",
+  source_dir: "/path/to/vault/journal",
   dry_run: true, // Preview first
 });
 ```
@@ -462,6 +464,31 @@ import_markdown({
 - Files without `mj_id` frontmatter are created as new entries
 - Files with `mj_id` are matched to existing entries; skipped unless `overwrite: true`
 - Malformed frontmatter causes the file to be skipped (reported in `skipped` count)
+
+---
+
+## External Imports (`import_external`)
+
+Import knowledge management exports (Notion, Obsidian, Logseq) into the journal. This tool normalizes wikilinks, YAML frontmatter, and block hierarchies automatically.
+
+**Parameters:**
+
+- `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
+- `source_format` (required, string): Source format (`notion`, `obsidian`, or `logseq`).
+- `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`).
+- `limit` (optional, integer): Maximum files to process (default: 100).
+- `default_entry_type` (optional, string): Fallback entry type if heuristics cannot determine one.
+- `project_number` (optional, integer): GitHub project number to associate with imported entries.
+
+**Example:**
+
+```javascript
+import_external({
+  source_dir: "/path/to/notion/export",
+  source_format: "notion",
+  dry_run: true, // Preview first
+});
+```
 
 ---
 

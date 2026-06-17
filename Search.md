@@ -370,7 +370,7 @@ When `sort_by` is omitted or set to `"timestamp"` (default), no `importanceScore
 | **Use Case**     | Keywords  | Time-based  | Concepts    |
 | **Highlighting** | Yes       | No          | No          |
 | **Dependencies** | None      | None        | Built-in ML |
-| **Filters**      | Personal  | All filters | Personal    |
+| **Filters**      | All filters | All filters | All filters |
 | **Sort by**      | Timestamp, Importance | Timestamp, Importance | Timestamp, Importance |
 
 ---

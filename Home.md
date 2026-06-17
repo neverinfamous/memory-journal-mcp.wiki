@@ -61,7 +61,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 46 MCP resources
+- **[Resources Guide](Resources)** - 57 MCP resources
 - **[Prompts Guide](Prompts)** - 19 interactive workflow prompts
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Skills & Workflows](Skills)** - Shipped GitHub Commander workflows

@@ -303,6 +303,7 @@ create_entry({
   entry_type: "planning",
   tags: ["performance", "ml", "optimization"],
   is_personal: false,
+  project_number: 1,
 });
 // Returns: Entry #40
 
@@ -314,6 +315,7 @@ create_entry({
   tags: ["performance", "ml", "optimization"],
   significance_type: "breakthrough",
   is_personal: false,
+  project_number: 1,
 });
 // Returns: Entry #42
 
@@ -324,6 +326,7 @@ create_entry({
   entry_type: "other",
   tags: ["documentation", "optimization"],
   is_personal: false,
+  project_number: 1,
 });
 // Returns: Entry #43
 ```

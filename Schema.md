@@ -312,7 +312,7 @@ Legacy vector embeddings for semantic search (active embeddings use sqlite-vec `
 ```sql
 CREATE TABLE embeddings (
     entry_id INTEGER PRIMARY KEY,
-    embedding BLOB NOT NULL,
+    embedding TEXT NOT NULL,
     model_name TEXT NOT NULL,
     FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 );
@@ -323,7 +323,7 @@ CREATE TABLE embeddings (
 | Column       | Type    | Nullable | Description                                 |
 | ------------ | ------- | -------- | ------------------------------------------- |
 | `entry_id`   | INTEGER | No       | Primary key, reference to memory_journal.id |
-| `embedding`  | BLOB    | No       | Binary vector data (384 dimensions)         |
+| `embedding`  | TEXT    | No       | Binary vector data (384 dimensions)         |
 | `model_name` | TEXT    | No       | Model name (e.g., 'all-MiniLM-L6-v2')       |
 
 **Storage:**

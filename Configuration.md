@@ -125,6 +125,7 @@ memory-journal-mcp [options]
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource   |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
+| `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs            |
 
 | `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
@@ -351,6 +352,7 @@ Control how much GitHub state is surfaced in the briefing.
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
 | `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` | `false` | Show workflow status breakdown |
+| `BRIEFING_COPILOT_REVIEWS` | `--briefing-copilot` | `false` | Aggregate Copilot review state |
 
 
 ### Context Injections
@@ -578,6 +580,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
+- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot`)
 
 - `PROJECT_LINT_CMD` - Project lint command for GitHub Commander validation gates (default: `npm run lint`)
 - `PROJECT_TYPECHECK_CMD` - Project typecheck command (default: `npm run typecheck`; empty = skip)

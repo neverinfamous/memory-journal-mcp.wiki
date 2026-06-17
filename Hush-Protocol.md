@@ -86,6 +86,7 @@ Query and filter flags with structured metadata. Returns enriched flag objects w
 - `author` (optional, string): Filter by flag author
 - `sort_by` (optional, string): `"timestamp"` (default) or `"priority"` (severity-first)
 - `limit` (optional, integer): Max flags to return (default: 50)
+- `project_number` (required, integer): Filter by explicit GitHub context.
 
 ### `team_update_flag`
 Update a flag's metadata without resolving it. Escalate severity, reassign, edit message, add/update link, or reopen a resolved flag.
@@ -103,6 +104,7 @@ Get aggregate flag analytics: resolution velocity, type distribution, per-user w
 
 **Parameters:**
 - `period` (optional, string): Trend comparison period — `"day"`, `"week"` (default), or `"month"`
+- `project_number` (required, integer): explicit GitHub project context for analytics
 
 ---
 

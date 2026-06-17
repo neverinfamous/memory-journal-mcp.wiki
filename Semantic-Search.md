@@ -89,10 +89,16 @@ semantic_search({
 - `limit` (optional): Max results, default 10
 - `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
 - `is_personal` (optional): Filter by personal vs project
+- `project_number` (optional): Filter results by GitHub project number
+- `issue_number` (optional): Filter results by GitHub issue number
+- `pr_number` (optional): Filter results by GitHub PR number
+- `workflow_run_id` (optional): Filter results by GitHub Actions workflow run ID
 - `tags` (optional): Filter results to include only these tags (array)
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
+- `include_team` (optional): Include team entries in the search results, default `true`
+- `include_archived` (optional): Include archived entries, default `false`
 
 ---
 
@@ -353,7 +359,7 @@ Embeddings stored in SQLite:
 ```sql
 CREATE TABLE embeddings (
     entry_id INTEGER PRIMARY KEY,
-    embedding BLOB,
+    embedding TEXT,
     model_name TEXT,
     FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 );
@@ -586,7 +592,7 @@ async function semanticSearch(
 
   // sqlite-vec nearest neighbor search
   const results = this.db.prepare(`
-    SELECT entry_id, distance FROM vec_entries
+    SELECT entry_id, distance FROM vec_journal_entries
     WHERE embedding MATCH ? ORDER BY distance LIMIT ?
   `).all(queryEmbedding, limit);
 
