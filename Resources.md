@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 57 MCP resources available in Memory Journal (51 core: 33 static + 18 template, plus 6 aliases).
+Complete guide to all 58 MCP resources available in Memory Journal (52 core: 33 static + 19 template, plus 6 aliases).
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -617,6 +617,13 @@ These resources require parameters in the URI.
 
 - Activity feed for a specific GitHub Project.
 - Example: `memory://projects/1/timeline`
+
+### `memory://commits/{project_number}`
+
+**Project Commits**
+
+- Recent commits for a specific GitHub Project.
+- Example: `memory://commits/1`
 
 ### `memory://issues/{issue_number}/entries`
 

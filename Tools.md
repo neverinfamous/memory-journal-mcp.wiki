@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **100 tools** organized by 10 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **101 tools** organized by 10 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **3 tool shortcuts** (`starter`, `essential`, `readonly`) provide curated subsets for common use cases.
 >
@@ -85,7 +85,7 @@ Export and import journal data in multiple formats, including Markdown roundtrip
 
 ---
 
-## admin (11 tools + Code Mode)
+## admin (12 tools + Code Mode)
 
 Entry mutations, vector index management, tag maintenance, and audit log search.
 
@@ -102,6 +102,7 @@ Entry mutations, vector index management, tag maintenance, and audit log search.
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50 per batch). Pass `expected_version` per entry for optimistic locking.                                                                                    |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch).                                                                                    |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
+| `_execute_raw_query_unsafe` | Internal diagnostic tool to execute raw SQL queries against the journal database. Excluded from generic presets. Requires absolute confidence. |
 
 ---
 
@@ -256,7 +257,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 100   | All tools (default)      |
+| `full`               | 101   | All tools (default)      |
 | `starter`            | 15    | Core + search + codemode |
 | `essential`          | 9     | Minimal footprint        |
 | `readonly`           | 23    | Disable all mutations    |
