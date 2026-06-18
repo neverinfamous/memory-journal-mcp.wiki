@@ -66,6 +66,7 @@ Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
 - `link` (optional, string): An accompanying reference URL.
 - `project_number` (required, integer): Bind explicitly to GitHub context.
 - `issue_number` (optional, integer): Bind explicitly to a GitHub issue.
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ### `team_resolve_flag`
 Marks an active flag as resolved, clearing it from the `memory://flags` active dashboard. It is globally idempotent.
@@ -73,6 +74,7 @@ Marks an active flag as resolved, clearing it from the `memory://flags` active d
 **Parameters:**
 - `flag_id` (required, integer): Matches the source flag's ID.
 - `resolution` (optional, string): Context detailing how it was cleared (e.g., `"Fixed locally"`).
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ---
 
@@ -87,6 +89,7 @@ Query and filter flags with structured metadata. Returns enriched flag objects w
 - `sort_by` (optional, string): `"timestamp"` (default) or `"priority"` (severity-first)
 - `limit` (optional, integer): Max flags to return (default: 50)
 - `project_number` (required, integer): Filter by explicit GitHub context.
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ### `team_update_flag`
 Update a flag's metadata without resolving it. Escalate severity, reassign, edit message, add/update link, or reopen a resolved flag.
@@ -98,6 +101,7 @@ Update a flag's metadata without resolving it. Escalate severity, reassign, edit
 - `message` (optional, string): Updated message body
 - `link` (optional, string|null): Updated reference URL (null to clear)
 - `reopen` (optional, boolean): Set `true` to reopen a resolved flag
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ### `team_get_flag_analytics`
 Get aggregate flag analytics: resolution velocity, type distribution, per-user workload, staleness counts, and period-over-period trends.
@@ -105,6 +109,7 @@ Get aggregate flag analytics: resolution velocity, type distribution, per-user w
 **Parameters:**
 - `period` (optional, string): Trend comparison period — `"day"`, `"week"` (default), or `"month"`
 - `project_number` (required, integer): explicit GitHub project context for analytics
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ---
 

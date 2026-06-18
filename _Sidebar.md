@@ -4,12 +4,6 @@
 
 ---
 
-### 📣 Updates
-
-- [CHANGELOG](CHANGELOG)
-
----
-
 ### 🚀 Getting Started
 
 - [Quick Start](Quick-Start)

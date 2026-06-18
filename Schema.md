@@ -36,7 +36,6 @@ CREATE TABLE memory_journal (
     deleted_at TEXT,
     is_archived INTEGER DEFAULT 0,
     version INTEGER NOT NULL DEFAULT 1,
-    workspace_id TEXT DEFAULT 'default',
     -- GitHub Projects
     project_number INTEGER,
     project_owner TEXT,
@@ -50,6 +49,7 @@ CREATE TABLE memory_journal (
     workflow_run_id INTEGER,
     workflow_name TEXT,
     workflow_status TEXT,
+    workspace_id TEXT DEFAULT 'default',
     -- Team databases only
     author TEXT
 );
@@ -69,7 +69,6 @@ CREATE TABLE memory_journal (
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
 | `is_archived`       | INTEGER | No       | 1 = archived, 0 = active (default: 0)                            |
 | `version`           | INTEGER | No       | Concurrency version (default: 1)                                 |
-| `workspace_id`      | TEXT    | No       | Workspace ID for data isolation (default: 'default')             |
 | `project_number`    | INTEGER | Yes      | GitHub Project number                                   |
 | `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org)                      |
 | `issue_number`      | INTEGER | Yes      | GitHub Issue number                                     |
@@ -81,6 +80,7 @@ CREATE TABLE memory_journal (
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
+| `workspace_id`      | TEXT    | No       | Workspace ID for data isolation (default: 'default')             |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
 **Indexes:**
@@ -102,8 +102,6 @@ CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_i
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 -- Active entry partial index
 CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
--- Active and non-archived partial index
-CREATE INDEX idx_memory_journal_active_recent ON memory_journal(timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 -- Workspace active recent index
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 -- Composite entry-type partial index

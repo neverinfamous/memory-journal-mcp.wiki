@@ -45,6 +45,7 @@ search_entries({
   query: "lazy loading startup",
   limit: 5,
   is_personal: false,
+  workspace_id: "default",
 });
 ```
 
@@ -145,6 +146,7 @@ search_by_date_range({
   tags: ["performance", "optimization"],
   entry_type: "technical_achievement",
   is_personal: false,
+  workspace_id: "default",
 });
 ```
 

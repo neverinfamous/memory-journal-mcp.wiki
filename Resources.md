@@ -307,6 +307,20 @@ Returns GitHub commits parsed and grouped by issue references (e.g., `fixes #N`,
 
 ---
 
+### `memory://commits/{project_number}/by-pr`
+
+**Commit References by PR**
+
+Returns GitHub commits parsed and grouped by pull request references (e.g., `PR #N`).
+
+**Contains:**
+
+- Commit SHAs and messages
+- Parsed PR references
+- Associated milestones (if any)
+
+---
+
 ### `memory://github/insights` / `memory://github/insights/{repo}`
 
 **Repository Insights Summary**
@@ -323,24 +337,7 @@ A compact summary of repository health metrics, designed for minimal token usage
 
 ---
 
-### `memory://github/rate-limit` / `memory://github/rate-limit/{repo}`
 
-**GitHub API Rate Limit**
-
-Current GitHub API rate limit status, including passive snapshots and explicit limits for core/search/graphql APIs.
-
-**Contains:**
-
-- API core rate limits and reset times
-- Search and GraphQL limit snapshots
-- Current quota remaining
-
-**Usage:**
-
-- Check available GitHub API tokens before issuing large bulk operations.
-- Avoid 403 secondary rate limit errors by monitoring usage passively.
-
----
 
 ### `memory://actions/recent` / `memory://actions/recent/{repo}`
 

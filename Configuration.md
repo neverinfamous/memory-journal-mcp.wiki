@@ -315,19 +315,9 @@ When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a spe
 
 ### Customization Dimensions
 
-#### 1. Instruction Depth
 
-Control how much behavioral guidance the briefing includes for the agent.
 
-| Level | Description |
-|-------|-------------|
-| `essential` | Minimal instructions — just core context |
-| `standard` (default) | Balanced guidance with operational context |
-| `full` | Comprehensive instructions including edge cases |
-
-Set via `INSTRUCTION_LEVEL` env var or `--instruction-level` CLI flag.
-
-#### 2. Journal Content
+#### 1. Journal Content
 
 Control how many journal entries appear in the briefing.
 
@@ -340,7 +330,7 @@ Control how many journal entries appear in the briefing.
 
 > 💡 **Tip:** Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
 
-#### 3. GitHub Enrichment
+#### 2. GitHub Enrichment
 
 Control how much GitHub state is surfaced in the briefing.
 
@@ -382,8 +372,7 @@ This resolves the repository via `PROJECT_REGISTRY`, runs git commands against t
 ```json
 {
   "BRIEFING_ENTRY_COUNT": "1",
-  "BRIEFING_SUMMARY_COUNT": "0",
-  "INSTRUCTION_LEVEL": "essential"
+  "BRIEFING_SUMMARY_COUNT": "0"
 }
 ```
 
@@ -396,8 +385,7 @@ This resolves the repository via `PROJECT_REGISTRY`, runs git commands against t
   "BRIEFING_INCLUDE_TEAM": "true",
   "BRIEFING_ISSUE_COUNT": "5",
   "BRIEFING_PR_COUNT": "3",
-  "BRIEFING_PR_STATUS": "true",
-  "INSTRUCTION_LEVEL": "full"
+  "BRIEFING_PR_STATUS": "true"
 }
 ```
 
@@ -534,7 +522,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`). Also set via `--log-level` CLI flag.
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
-- `WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
+- `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
 - `DB_ENCRYPTION_KEY` - Encryption key for SQLCipher encrypted databases (at-rest encryption)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
@@ -546,7 +534,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
-- `INSTRUCTION_LEVEL` - Briefing depth: `essential`, `standard`, `full` (default: `standard`)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
 - `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)

@@ -289,6 +289,7 @@ src/transports/http/
 | `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
 | `--server-host <host>`               | `MCP_HOST`         | `localhost` | Bind address (`0.0.0.0` for containers)       |
 | `--stateless`                        | —                  | `false`     | Disable session management                    |
+| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`| `default`| Default workspace ID for isolating journal entries |
 | `--cors-origin <origins>`            | `CORS_ORIGIN`      | (blank)     | CORS allowed origins (comma-separated)        |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |

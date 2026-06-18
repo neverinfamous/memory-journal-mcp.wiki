@@ -232,6 +232,7 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `workspace_id` | string | ❌   | Filter by workspace ID    |
 
 If neither `query` nor `tags` is provided, falls back to returning recent entries.
 
@@ -262,6 +263,7 @@ Search team entries within a date range with optional filters.
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `workspace_id` | string | ❌       | Filter by workspace ID         |
 
 **Example:**
 
@@ -512,6 +514,7 @@ Search team entries using ML-powered semantic similarity.
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
 | `is_personal`          | boolean | ❌       | Filter by personal vs project                     |
+| `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 
 **Example:**
 

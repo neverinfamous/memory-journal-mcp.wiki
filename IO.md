@@ -406,6 +406,7 @@ Export journal entries as individual `.md` files with YAML frontmatter — ideal
 - `tags` (optional, array): Filter by tags
 - `entry_types` (optional, array): Filter by entry types
 - `limit` (optional, integer): Maximum entries to export (default: 100)
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 **Example:**
 
@@ -448,6 +449,7 @@ Import `.md` files with YAML frontmatter back into the journal — enabling full
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
 - `limit` (optional, integer): Maximum entries to process (default: 100)
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 
 **Example:**
@@ -479,6 +481,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the journal.
 - `limit` (optional, integer): Maximum files to process (default: 100).
 - `default_entry_type` (optional, string): Fallback entry type if heuristics cannot determine one.
 - `project_number` (optional, integer): GitHub project number to associate with imported entries.
+- `workspace_id` (optional, string): Workspace isolation identifier.
 
 **Example:**
 

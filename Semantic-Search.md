@@ -89,6 +89,7 @@ semantic_search({
 - `limit` (optional): Max results, default 10
 - `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
 - `is_personal` (optional): Filter by personal vs project
+- `workspace_id` (optional): Filter results to a specific workspace ID
 - `project_number` (optional): Filter results by GitHub project number
 - `issue_number` (optional): Filter results by GitHub issue number
 - `pr_number` (optional): Filter results by GitHub PR number
