@@ -87,7 +87,7 @@ memory-journal-mcp [options]
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
-| `--instruction-level <level>` | `standard`           | Briefing depth: `essential`, `standard`, `full`     |
+| `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
 
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
