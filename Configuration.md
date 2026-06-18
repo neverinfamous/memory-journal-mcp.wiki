@@ -534,6 +534,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`). Also set via `--log-level` CLI flag.
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
+- `WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
 - `DB_ENCRYPTION_KEY` - Encryption key for SQLCipher encrypted databases (at-rest encryption)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
