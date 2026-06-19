@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **100 tools** organized by 10 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **107 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **3 tool shortcuts** (`starter`, `essential`, `readonly`) provide curated subsets for common use cases.
 >
@@ -18,7 +18,7 @@ Sandboxed JavaScript execution that exposes all 10 tool groups through the `mj.*
 
 ---
 
-## core (8 tools + Code Mode)
+## core (9 tools + Code Mode)
 
 Entry lifecycle — create, retrieve, tags, and test.
 
@@ -32,6 +32,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
 | `list_tags`            | List all available tags.                                                           |
+| `mark_anchors_stale`   | Internal tool to mark all content anchors across the codebase as stale, forcing a re-evaluation of snippet boundaries. |
 
 ---
 
@@ -129,6 +130,21 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 | `delete_github_milestone`        | Permanently delete a GitHub milestone. Issues assigned to the milestone will be un-assigned but not deleted.                              |
 | `get_repo_insights`              | Get repository insights: stars, forks, traffic (clones/views), referrers, and popular paths. Use "sections" to control token usage.       |
 | `get_copilot_reviews`            | Get Copilot's code review findings for a pull request. Returns review state and file-level comments with paths and line numbers.          |
+
+---
+
+## git (6 tools + Code Mode)
+
+Git integration — Commit history, search, and release tracking.
+
+| Tool                      | Description                                                                 |
+| ------------------------- | --------------------------------------------------------------------------- |
+| `get_commit_history`      | Get recent commit history with file changes and stats.                      |
+| `search_commits`          | Search commit messages and changes for specific patterns.                   |
+| `get_release_info`        | Get information about the latest release and changes since then.            |
+| `get_unreleased_commits`  | List all commits since the last tagged release.                             |
+| `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
+| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes.   |
 
 ---
 
@@ -256,7 +272,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 100   | All tools (default)      |
+| `full`               | 107   | All tools (default)      |
 | `starter`            | 15    | Core + search + codemode |
 | `essential`          | 9     | Minimal footprint        |
 | `readonly`           | 23    | Disable all mutations    |
@@ -267,7 +283,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 **Custom Selection:** List individual tool names to create your own whitelist: `--tool-filter "create_entry,search_entries,semantic_search"`
 
-**Groups:** `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `backup`, `team`, `codemode`
+**Groups:** `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode`
 
 ---
 
