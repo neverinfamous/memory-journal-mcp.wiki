@@ -399,7 +399,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full 100-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full 107-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Benefits:**
 
@@ -462,6 +462,22 @@ create_entry({
 **2. Tag batching is automatic:**
 
 Currently, `linkTagsToEntry` batches all tag inserts and lookups internally. No user action needed — passing multiple tags is already optimized.
+
+**3. Use Batch Operations:**
+
+When creating, updating, or deleting multiple entries, use the batch operations tools instead of calling the individual tool multiple times in sequence.
+
+```javascript
+// Good (1 execution)
+batch_create_entries({ entries: [...] });
+
+// Poor (50 executions)
+for (const entry of entries) {
+  create_entry(entry);
+}
+```
+
+Available tools: `batch_create_entries`, `batch_update_entries`, `batch_delete_entries`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`.
 
 ---
 
@@ -529,7 +545,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 100 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 107 `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |

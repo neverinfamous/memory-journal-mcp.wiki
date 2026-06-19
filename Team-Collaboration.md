@@ -275,7 +275,65 @@ team_search_by_date_range({
 });
 ```
 
+#### team_list_deleted_entries
+
+List all recently soft-deleted team entries that can be restored.
+
+**Parameters:**
+
+| Parameter      | Type   | Required | Description               |
+| -------------- | ------ | -------- | ------------------------- |
+| `limit`        | number | ❌       | Max results (default: 50) |
+| `workspace_id` | string | ❌       | Filter by workspace ID    |
+
 ### Admin (7)
+
+#### team_batch_create_entries
+
+Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
+
+**Parameters:**
+
+| Parameter      | Type     | Required | Description                                             |
+| -------------- | -------- | -------- | ------------------------------------------------------- |
+| `entries`      | object[] | ✅       | Array of entry objects to create                        |
+| `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
+| `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+
+#### team_batch_update_entries
+
+Update multiple existing team journal entries in a single transaction (Max 50 per batch).
+
+**Parameters:**
+
+| Parameter      | Type     | Required | Description                                             |
+| -------------- | -------- | -------- | ------------------------------------------------------- |
+| `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`)      |
+| `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
+| `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+
+#### team_batch_delete_entries
+
+Delete multiple existing team journal entries in a single transaction (Max 50 per batch).
+
+**Parameters:**
+
+| Parameter      | Type     | Required | Description                                             |
+| -------------- | -------- | -------- | ------------------------------------------------------- |
+| `entry_ids`    | number[] | ✅       | Array of entry IDs to delete                            |
+| `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete)   |
+| `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+
+#### team_restore_entry
+
+Restore a soft-deleted team entry.
+
+**Parameters:**
+
+| Parameter      | Type     | Required | Description                                             |
+| -------------- | -------- | -------- | ------------------------------------------------------- |
+| `entry_id`     | number   | ✅       | ID of team entry to restore                             |
+| `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
 
 #### team_update_entry
 

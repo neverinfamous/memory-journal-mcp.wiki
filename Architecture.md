@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │ (list,  │  │ (100    │  │    (19 workflow  │   │    │
+│  │  │ (list,  │  │ (107    │  │    (19 workflow  │   │    │
 │  │  │  read)  │  │  tools) │  │     prompts)     │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -178,7 +178,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 100 MCP tools (modularized)
+│   ├── tools/                     # 107 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -764,7 +764,23 @@ CREATE TABLE memory_journal (
     is_personal INTEGER DEFAULT 1,
     significance_type TEXT,
     auto_context TEXT,
-    deleted_at TEXT  -- Soft delete
+    deleted_at TEXT,
+    is_archived INTEGER DEFAULT 0,
+    version INTEGER NOT NULL DEFAULT 1,
+    project_number INTEGER,
+    project_owner TEXT,
+    issue_number INTEGER,
+    issue_url TEXT,
+    pr_number INTEGER,
+    pr_url TEXT,
+    pr_status TEXT,
+    workflow_run_id INTEGER,
+    workflow_name TEXT,
+    workflow_status TEXT,
+    workspace_id TEXT DEFAULT 'default',
+    trust_score REAL DEFAULT 0.5,
+    validation_status TEXT DEFAULT 'none',
+    impact_score REAL DEFAULT 0.0
 );
 ```
 
