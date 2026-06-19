@@ -850,6 +850,8 @@ Analyzing 3 recent failure(s) from the last 7 days.
 
 ---
 
+## Session Management Prompts
+
 ### `confirm-briefing`
 
 Acknowledge session context received from `memory://briefing` to inform the user.
