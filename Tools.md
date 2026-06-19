@@ -14,7 +14,7 @@ Sandboxed JavaScript execution that exposes all 11 tool groups through the `mj.*
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts 'code' or 'source' as the script parameter). |
+| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts 'code' or 'source' as the script parameter). Includes built-in alias fallbacks for common tool and parameter hallucinations. |
 
 ---
 
@@ -133,7 +133,7 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ---
 
-## git (8 tools + Code Mode)
+## git (6 tools + Code Mode)
 
 Git integration — Commit history, search, release tracking, and advanced git mining.
 
@@ -145,8 +145,6 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
 | `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes.   |
-| `git_mine_commits`        | Mine repository commit history with advanced filtering (author, date, path) and semantic grouping. |
-| `git_mine_file_history`   | Mine the complete evolutionary history of a specific file, including line additions/deletions. |
 
 ---
 
@@ -300,5 +298,4 @@ Code executes in a **sandboxed VM context** with:
 - **Hard timeouts** — configurable execution limit (default 30s)
 - **Result size limits** — output is capped at 100KB (configurable via `CODE_MODE_MAX_RESULT_SIZE`)
 - **Full API access** — all 11 tool groups available via `mj.*`
-
-**API Groups:** `mj.core.*` (also aliased as `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`
+- **Alias fallbacks** — automatically resolves common tool name and parameter hallucinations

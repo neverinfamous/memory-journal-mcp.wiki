@@ -613,7 +613,7 @@ Detailed reference for a specific tool group.
 **Usage:**
 
 - Deep-dive into a group's capabilities.
-- Example: `memory://help/github`
+- Examples: `memory://help/github`, `memory://help/codemode`
 
 ---
 

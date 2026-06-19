@@ -536,9 +536,7 @@ Get comprehensive project context as JSON.
 
 **Usage:**
 
-```
-/get-context-bundle
-```
+Select the `get-context-bundle` prompt from your MCP client's prompt menu, or invoke it programmatically.
 
 **Output:**
 
@@ -743,9 +741,7 @@ git show a3b5c7d
 
 **Generate context bundle:**
 
-```
-/get-context-bundle
-```
+Use the `get-context-bundle` MCP prompt from your client.
 
 **Shows:**
 
@@ -958,9 +954,7 @@ create_entry({
 
 **3. Use context bundles for AI:**
 
-```
-/get-context-bundle
-```
+Use the `get-context-bundle` MCP prompt.
 
 Then share with AI for better context.
 

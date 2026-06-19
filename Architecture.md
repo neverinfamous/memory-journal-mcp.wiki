@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (60    │  │  (107   │  │       (8        │   │    │
+│  │  │   (60    │  │  (107   │  │       (17       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -114,14 +114,7 @@ src/ (TypeScript modules)
 │   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
-│   ├── server-instructions.ts     # ⚠️ AUTO-GENERATED — HELP_CONTENT map + generateInstructions() + composable segments
-│   ├── server-instructions/       # Source markdown files for behavioral instructions (directory-per-group)
-│   │   ├── overview.md           # Core behaviors, entry types, tag taxonomy, relationship patterns
-│   │   ├── github.md             # GitHub integration patterns, Copilot review workflow
-│   │   ├── hush-protocol.md      # Team flag protocol, flag types, resolution workflow
-│   │   ├── gotchas.md            # Common pitfalls and edge cases
-│   │   ├── skills.md             # Agent skills index, SKILLS_DIR_PATH, skill-builder
-│   │   └── README.md             # Developer guide for the instruction system
+│   ├── server-instructions.ts     # HELP_CONTENT map + generateInstructions() + composable segments
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
@@ -219,6 +212,7 @@ src/ (TypeScript modules)
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
 │   │   ├── codemode/             # 1 Code Mode tool
+│   │   ├── git.ts                # 6 git tools
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # 18 GitHub tools
 │   │       ├── schemas.ts        # GitHub output schemas
@@ -253,7 +247,7 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 8 MCP prompts (modularized)
+│   └── prompts/                   # 17 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # 3 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts

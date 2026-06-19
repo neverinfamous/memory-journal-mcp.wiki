@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 107 tools, 8 prompts, and 60 resources.
+The server should start in ~2-3 seconds and show 107 tools (11 groups), 17 prompts, and 60 resources.
 
 ### Docker Configuration Options
 
@@ -405,7 +405,7 @@ You should see: `✅ Minimal entry created #1`
 The server should provide:
 
 - **107 Tools**: create_entry, batch_create_entries, search_entries, semantic_search, cross_team_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, git_mine_commits, git_mine_file_history, get_copilot_reviews, team_create_entry, team_batch_create_entries, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, pass_team_flag, resolve_team_flag, team_list_flags, team_update_flag, team_get_flag_analytics, search_audit_log, update_configuration, import_external, team_import_external, etc.
-- **8 Prompts**: pr-workflow, project-workflow, time-period-analysis, session-summary, adversarial-plan-review, flag-dashboard, goal-tracker, actions-failure-digest.
+- **17 Prompts**: time-period-analysis, goal-tracker, session-summary, flag-dashboard, optimize-journal, issue-commander, pr-commander, actions-failure-digest, commit, quick-commit, adversarial-plan-review, audit-code-quality, audit-security, audit-performance, audit-seo-docs, audit-skill, audit-workflow.
 - **60 Resources**:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.
   - **Template** (includes): `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
@@ -469,7 +469,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "At session start, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
-- **Prompts**: All 8 workflow prompts are accessible via MCP prompts support.
+- **Prompts**: All 17 workflow prompts are accessible via MCP prompts support.
 
 ---
 

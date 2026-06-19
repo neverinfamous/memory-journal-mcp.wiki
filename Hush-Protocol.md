@@ -101,7 +101,6 @@ Update a flag's metadata without resolving it. Escalate severity, reassign, edit
 - `message` (optional, string): Updated message body
 - `link` (optional, string|null): Updated reference URL (null to clear)
 - `reopen` (optional, boolean): Set `true` to reopen a resolved flag
-- `workspace_id` (optional, string): Workspace isolation identifier.
 
 ### `team_get_flag_analytics`
 Get aggregate flag analytics: resolution velocity, type distribution, per-user workload, staleness counts, and period-over-period trends.
@@ -176,16 +175,12 @@ The full lifecycle is exposed through the `mj.team` API: `passTeamFlag()`, `reso
 
 ## 🚩 Triage Dashboard
 
-Use the `/flag-dashboard` prompt for a guided triage of all active flags. It automatically:
+Use the `flag-dashboard` MCP prompt from your client for a guided triage of all active flags. It automatically:
 
 1. **Groups by severity** — `blocker` → `needs_review` → `help_requested` → `fyi` — so the most critical flags surface first.
 2. **Detects staleness** — Flags unresolved for more than 24 hours are highlighted with a ⚠️ STALE marker and their age.
 3. **Shows recently resolved** — Flags resolved in the last 48 hours are listed for context, preventing duplicate work.
 4. **Provides triage actions** — Structured guidance on what to address next.
-
-```
-/flag-dashboard
-```
 
 ---
 

@@ -28,6 +28,22 @@ Fast keyword-based search with result highlighting - **use this when you know th
 
 **Primary AI Use Case:** Find specific technical decisions, architecture choices, or implementation details by exact keywords.
 
+**Parameters:**
+
+- `query` (optional): The search query string
+- `mode` (optional): `"auto"` (default), `"fts"`, `"semantic"`, or `"hybrid"`
+- `limit` (optional): Max results (default 10)
+- `cursor` (optional): Cursor for pagination
+- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `workspace_id`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
+- `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
+- `include_team`, `include_archived` (optional): Boolean flags
+- `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
+- `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
+- `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
+- `fuzzy_match` (optional): Returns typo-tolerant suggestions if no exact FTS5 results found
+- `auto_correct` (optional): If true and fuzzy_match=true, automatically runs a new search with the best suggestion
+
 **Basic Usage (Finding Past Decisions):**
 
 ```javascript

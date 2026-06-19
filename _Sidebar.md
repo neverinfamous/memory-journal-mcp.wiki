@@ -49,7 +49,6 @@
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
 - [Examples & Tutorials](Examples)
-- [Agent Skills & Workflows](Skills)
 
 ---
 

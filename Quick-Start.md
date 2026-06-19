@@ -68,8 +68,8 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 
-- 107 tools
-- 8 prompts
+- 107 tools (11 groups)
+- 17 prompts
 - 60 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
@@ -198,7 +198,7 @@ list_backups();
 Use the prompt palette (type `/` in Cursor):
 
 ```
-/prepare-standup
+/time-period-analysis period_type:standup
 ```
 
 **Output:**
@@ -317,6 +317,7 @@ get_entry_by_id({
 ```javascript
 // Execute arbitrary JavaScript across all tools. 
 // Note: 'source' is now an alias for the 'code' parameter.
+// Codemode also includes robust alias fallbacks for tool methods and parameters to handle common naming hallucinations.
 mj_execute_code({
   source: "const res = await mj.searchEntries('test'); return res;"
 });
@@ -358,28 +359,18 @@ mine_git_commits({
 
 Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
-### Daily Standup
+### Period Analysis (Standup, Retro, Weekly Digest)
 
 ```
-/prepare-standup
+/time-period-analysis period_type:standup
 ```
 
-### Sprint Retrospective
-
 ```
-/prepare-retro days:14
+/time-period-analysis period_type:retro
 ```
 
-### Weekly Digest
-
 ```
-/weekly-digest
-```
-
-### Period Analysis
-
-```
-/analyze-period start_date:2025-10-01 end_date:2025-10-31
+/time-period-analysis period_type:weekly
 ```
 
 ### Goal Tracking
@@ -390,9 +381,7 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ### Find Related Entries
 
-```
-/find-related query:"context management"
-```
+Use the semantic search tool or `codemode` for related entries, or explore connections via `/audit-workflow`.
 
 ---
 
@@ -454,7 +443,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 - **[Tools Reference](Tools)** - Complete guide to all 107 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
-- **[Prompts Guide](Prompts)** - All 8 workflow prompts
+- **[Prompts Guide](Prompts)** - All 17 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 

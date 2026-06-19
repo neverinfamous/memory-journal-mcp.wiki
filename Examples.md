@@ -55,7 +55,6 @@ Modern AI agents can perform profound operations using `memory-journal-mcp` nati
 ### Morning: Resume Context (After Thread Breaks)
 
 **1. Provide AI with yesterday's context:**
-
 ```
 Use the prepare-standup prompt to show me what I worked on yesterday
 ```
@@ -145,7 +144,7 @@ create_entry({
 **Check your progress:**
 
 ```
-/weekly-digest
+Use the weekly-digest prompt
 ```
 
 ---
@@ -227,13 +226,13 @@ visualize_relationships({
 **Generate retro:**
 
 ```
-/prepare-retro days:14
+Use the prepare-retro prompt with days=14
 ```
 
 **Analyze the period:**
 
 ```
-/analyze-period start_date:2025-10-01 end_date:2025-10-14
+Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-14
 ```
 
 ---
@@ -402,7 +401,7 @@ semantic_search({
 **Find related to a specific entry:**
 
 ```
-/find-related query:"visualization patterns"
+Use the find-related prompt with query="visualization patterns"
 ```
 
 **Visualize knowledge connections:**
@@ -433,13 +432,13 @@ get_statistics({
 **2. Track milestones:**
 
 ```
-/goal-tracker
+Use the goal-tracker prompt
 ```
 
 **3. Analyze period:**
 
 ```
-/analyze-period start_date:2025-07-01 end_date:2025-09-30
+Use the analyze-period prompt for start_date:2025-07-01 end_date:2025-09-30
 ```
 
 **4. Export for review:**
@@ -469,7 +468,7 @@ visualize_relationships({
 **Prepare context bundle:**
 
 ```
-/get-context-bundle
+Use the get-context-bundle prompt
 ```
 
 **Export recent work:**
@@ -625,13 +624,13 @@ create_entry({
 **Reflect weekly:**
 
 ```
-/weekly-digest
+Use the weekly-digest prompt
 ```
 
 **Monthly review:**
 
 ```
-/analyze-period start_date:2025-10-01 end_date:2025-10-31
+Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-31
 ```
 
 ---

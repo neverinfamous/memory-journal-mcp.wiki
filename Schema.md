@@ -36,6 +36,7 @@ CREATE TABLE memory_journal (
     deleted_at TEXT,
     is_archived INTEGER DEFAULT 0,
     version INTEGER NOT NULL DEFAULT 1,
+    workspace_id TEXT DEFAULT 'default',
     -- GitHub Projects
     project_number INTEGER,
     project_owner TEXT,
@@ -49,7 +50,10 @@ CREATE TABLE memory_journal (
     workflow_run_id INTEGER,
     workflow_name TEXT,
     workflow_status TEXT,
-    workspace_id TEXT DEFAULT 'default',
+    -- Analysis
+    trust_score REAL DEFAULT 0.5,
+    validation_status TEXT DEFAULT 'none',
+    impact_score REAL DEFAULT 0.0,
     -- Team databases only
     author TEXT
 );
@@ -81,6 +85,9 @@ CREATE TABLE memory_journal (
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
 | `workspace_id`      | TEXT    | No       | Workspace ID for data isolation (default: 'default')             |
+| `trust_score`       | REAL    | No       | Content trust/veracity score (0.0 - 1.0)                         |
+| `validation_status` | TEXT    | No       | Code verification state (none, passing, failing, blocked)        |
+| `impact_score`      | REAL    | No       | Blast radius/significance multiplier (0.0+)                      |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
 **Indexes:**
@@ -268,6 +275,48 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 **Cascading Deletes:**
 
 - Deleting an entry removes all its relationships (both directions)
+
+---
+
+### `entry_anchors`
+
+Filesystem anchors validating entry veracity and impact.
+
+```sql
+CREATE TABLE entry_anchors (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    entry_id INTEGER NOT NULL,
+    anchor_path TEXT NOT NULL,
+    anchor_type TEXT NOT NULL,
+    status TEXT DEFAULT 'pending',
+    last_checked_at TEXT,
+    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+);
+```
+
+**Columns:**
+
+| Column             | Type    | Nullable | Description                                  |
+| ------------------ | ------- | -------- | -------------------------------------------- |
+| `id`               | INTEGER | No       | Primary key (auto-increment)                 |
+| `entry_id`         | INTEGER | No       | Reference to memory_journal.id               |
+| `anchor_path`      | TEXT    | No       | Filesystem path                              |
+| `anchor_type`      | TEXT    | No       | Type of anchor (file, component, etc.)       |
+| `status`           | TEXT    | No       | Current validation state                     |
+| `last_checked_at`  | TEXT    | Yes      | Timestamp of last existence check            |
+
+**Indexes:**
+
+```sql
+CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
+CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
+```
+
+**Cascading Deletes:**
+
+- Deleting an entry removes all its anchors automatically
+
+---
 
 ### `entry_revisions`
 
@@ -551,6 +600,8 @@ The database schema is updated incrementally across sequential stages:
 | **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
 | **9** | `009-add-entry-version` | Adds optimistic concurrency version tracking column. |
 | **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
+| **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal` and corresponding index for workspace-scoped routing. |
+| **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
 
 ---
 

@@ -6,7 +6,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **107 MCP Tools** in 11 groups with configurable filtering
-- **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, and `source` alias for `code`)
+- **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, extensive alias fallbacks for tools, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
@@ -64,9 +64,9 @@ npm install -g memory-journal-mcp
 ### AI Integration
 
 - **[Resources Guide](Resources)** - 60 MCP resources
-- **[Prompts Guide](Prompts)** - 8 interactive workflow prompts
+- **[Prompts Guide](Prompts)** - 17 interactive MCP prompts
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
-- **[Agent Skills & Workflows](Skills)** - Shipped GitHub Commander workflows
+- **[Agent Workflows](Workflows)** - Shipped GitHub Commander workflows (now native MCP prompts)
 
 ### Enterprise & Architecture
 
@@ -111,9 +111,9 @@ Memory Journal is a **project context management system** designed to solve the 
 - Data export & import (JSON/Markdown, External Import for Notion/Obsidian/Logseq)
 - **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO, backup, Hush Protocol flags, RBAC, member management, and author aliases)
 - **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
-- **Agent Skills** (Shipped `github-commander` workflows via `memory://skills`)
+- **Agent Workflows** (Shipped `github-commander` workflows now available as native MCP prompts)
 
-**🎯 8 Workflow Prompts**
+**🎯 17 MCP Prompts**
 
 - Daily standups
 - Sprint retrospectives

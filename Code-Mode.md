@@ -112,16 +112,31 @@ mj.analytics.insights();      // mj.analytics.getCrossProjectInsights()
 mj.relationships.link(1, 2, "implements"); // mj.relationships.linkEntries()
 mj.relationships.graph(1);    // mj.relationships.visualizeRelationships()
 
+// Admin
+mj.admin.update(1, "new content"); // mj.admin.updateEntry()
+mj.admin.delete(1);           // mj.admin.deleteEntry()
+mj.admin.restore(1);          // mj.admin.restoreEntry()
+mj.admin.rebuild();           // mj.admin.rebuildVectorIndex()
+mj.admin.addVector(1);        // mj.admin.addToVectorIndex()
+mj.admin.mergeTags("old", "new"); // mj.admin.mergeTags()
+mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries()
+mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries()
+mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries()
+mj.admin.config({ instruction_level: "full" }); // mj.admin.updateConfiguration()
+mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
+
 // GitHub
 mj.github.issues();           // mj.github.getGithubIssues()
 mj.github.prs();              // mj.github.getGithubPrs()
 mj.github.kanban(1);          // mj.github.getKanbanBoard()
 mj.github.milestones();       // mj.github.getGithubMilestones()
 mj.github.repoInsights();     // mj.github.getRepoInsights()
+mj.github.copilotReviews(1);  // mj.github.getCopilotReviews()
 
 // Git
 mj.git.history();             // mj.git.getCommitHistory()
 mj.git.unreleased();          // mj.git.getUnreleasedCommits()
+mj.git.analyze(10);           // mj.git.analyzeCommitPatterns()
 
 // Backup
 mj.backup.save();             // mj.backup.backupJournal()
@@ -138,7 +153,11 @@ mj.team.tags();               // mj.team.teamListTags()
 mj.team.byDate("2026-01-01", "2026-03-31"); // mj.team.teamSearchByDateRange()
 mj.team.update(1, "new content"); // mj.team.teamUpdateEntry()
 mj.team.remove(1);            // mj.team.teamDeleteEntry()
+mj.team.restore(1);           // mj.team.teamRestoreEntry()
 mj.team.merge("old", "new");  // mj.team.teamMergeTags()
+mj.team.batchCreate([{ content: "A" }]); // mj.team.teamBatchCreateEntries()
+mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdateEntries()
+mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries()
 mj.team.stats();              // mj.team.teamGetStatistics()
 mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
 mj.team.graph(1);             // mj.team.teamVisualizeRelationships()

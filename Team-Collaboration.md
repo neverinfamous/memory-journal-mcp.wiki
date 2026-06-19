@@ -109,6 +109,10 @@ Create an entry in the team database with author attribution.
 | `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
 | `project_number`    | number   | ❌       | Link to GitHub Project                           |
+| `workspace_id`      | string   | ❌       | Workspace ID for data isolation                  |
+| `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
+| `validation_status` | string   | ❌       | Code verification state (passed/none/failed)     |
+| `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 
 **Author Detection Priority:**
 
@@ -299,6 +303,7 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 | `entries`      | object[] | ✅       | Array of entry objects to create                        |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+| `project_number`| number  | ❌       | GitHub Project number                                   |
 
 #### team_batch_update_entries
 
@@ -311,6 +316,7 @@ Update multiple existing team journal entries in a single transaction (Max 50 pe
 | `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`)      |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+| `project_number`| number  | ❌       | GitHub Project number                                   |
 
 #### team_batch_delete_entries
 
@@ -323,6 +329,7 @@ Delete multiple existing team journal entries in a single transaction (Max 50 pe
 | `entry_ids`    | number[] | ✅       | Array of entry IDs to delete                            |
 | `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete)   |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+| `project_number`| number  | ❌       | GitHub Project number                                   |
 
 #### team_restore_entry
 
@@ -358,6 +365,9 @@ Update an existing team entry.
 | `workflow_run_id`  | number   | ❌       | Update GitHub Actions run ID (nullable to clear)     |
 | `workflow_name`    | string   | ❌       | Update workflow name (nullable to clear)             |
 | `workflow_status`  | string   | ❌       | Update workflow status: queued/in_progress/completed (nullable) |
+| `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
+| `validation_status`| string   | ❌       | Update verification state (passed/none/failed)       |
+| `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
 
 **Example:**
 

@@ -529,12 +529,12 @@ visualize_relationships({
 
 ## Finding Related Entries
 
-### The `find-related` Prompt
+### Related Entries Search
 
-Discover entries related to a specific entry:
+Discover entries related to a specific entry using `semantic_search`:
 
 ```
-/find-related query:"database concurrency"
+semantic_search({ query: "database concurrency" })
 ```
 
 **Output:**

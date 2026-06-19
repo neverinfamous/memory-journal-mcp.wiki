@@ -767,4 +767,29 @@ Planned features:
 
 ---
 
+## Batch Operations
+
+Memory Journal provides native batch tools to process multiple entries in a single tool call. This is highly efficient when importing data from custom JSON exports, bulk-updating tags, or cleaning up data.
+
+### Available Batch Tools
+
+- **Core DB**: `batch_create_entries`, `batch_update_entries`, `batch_delete_entries`
+- **Team DB**: `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`
+
+### Example: Batch Creation
+
+```javascript
+batch_create_entries({
+  entries: [
+    { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"] },
+    { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"] }
+  ],
+  project_number: 1
+});
+```
+
+*Note: Batch operations are limited to 100 items per request to maintain performance.*
+
+---
+
 **Next:** Check [Examples](Examples) or [Tools Reference](Tools).
