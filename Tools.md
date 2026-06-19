@@ -14,7 +14,7 @@ Sandboxed JavaScript execution that exposes all 11 tool groups through the `mj.*
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. |
+| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts 'code' or 'source' as the script parameter). |
 
 ---
 
@@ -133,9 +133,9 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ---
 
-## git (6 tools + Code Mode)
+## git (8 tools + Code Mode)
 
-Git integration — Commit history, search, and release tracking.
+Git integration — Commit history, search, release tracking, and advanced git mining.
 
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |
@@ -145,6 +145,8 @@ Git integration — Commit history, search, and release tracking.
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
 | `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes.   |
+| `git_mine_commits`        | Mine repository commit history with advanced filtering (author, date, path) and semantic grouping. |
+| `git_mine_file_history`   | Mine the complete evolutionary history of a specific file, including line additions/deletions. |
 
 ---
 
@@ -273,9 +275,9 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
 | `full`               | 107   | All tools (default)      |
-| `starter`            | 15    | Core + search + codemode |
-| `essential`          | 9     | Minimal footprint        |
-| `readonly`           | 23    | Disable all mutations    |
+| `starter`            | ~14   | Core + search + codemode |
+| `essential`          | ~8    | Minimal footprint        |
+| `readonly`           | 21    | Disable all mutations    |
 | `-github`            | 82    | Exclude a group          |
 | `-github,-analytics` | 80    | Exclude multiple groups  |
 

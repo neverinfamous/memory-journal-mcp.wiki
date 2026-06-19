@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 56 MCP resources available in Memory Journal (34 static, 22 templates).
+Complete guide to all 60 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 

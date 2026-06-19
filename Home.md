@@ -6,7 +6,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **107 MCP Tools** in 11 groups with configurable filtering
-- **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings, includes `setTimeout` and `sleep` support)
+- **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
@@ -63,7 +63,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 56 MCP resources
+- **[Resources Guide](Resources)** - 60 MCP resources
 - **[Prompts Guide](Prompts)** - 19 interactive workflow prompts
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Skills & Workflows](Skills)** - Shipped GitHub Commander workflows
@@ -105,7 +105,8 @@ Memory Journal is a **project context management system** designed to solve the 
 - **GitHub Projects v2 Kanban**
 - **GitHub Issue Lifecycle Tools**
 - **GitHub Milestones CRUD**
-- Cross-project insights
+- **Batch Operations** for core and team databases
+- **Git Mining Tools** for comprehensive history analysis
 - **Repository insights** (stars, traffic, referrers)
 - Data export & import (JSON/Markdown, External Import for Notion/Obsidian/Logseq)
 - **Team Collaboration** (44 tools — team CRUD, admin, analytics, vector, insights, relationships, IO, backup, Hush Protocol flags, RBAC, member management, and author aliases)

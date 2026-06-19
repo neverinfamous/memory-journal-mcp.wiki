@@ -445,7 +445,7 @@ Embeddings generated automatically when:
 
 - Restart the server
 - Check for corrupted installation
-- Try reinstalling: `npm install -g memory-journal-mcp@latest`\*\*
+- Try reinstalling: `npm install -g memory-journal-mcp@latest`
 
 ---
 

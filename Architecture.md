@@ -230,7 +230,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 56 MCP resources (modularized)
+│   ├── resources/                 # 60 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources

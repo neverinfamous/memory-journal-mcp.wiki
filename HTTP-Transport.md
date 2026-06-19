@@ -42,17 +42,17 @@ memory-journal-mcp --transport http --port 3000 --stateless
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000 --server-host 0.0.0.0
+  --transport http --port 3000
 
 # Stateless
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000 --server-host 0.0.0.0 --stateless
+  --transport http --port 3000 --stateless
 ```
 
-> [!IMPORTANT]
-> Docker containers **must** use `--server-host 0.0.0.0` to accept connections from outside the container.
+> [!NOTE]
+> The official Docker image natively binds to `0.0.0.0` to accept connections from outside the container.
 
 ---
 
@@ -77,7 +77,7 @@ Returns server metadata and available endpoints:
 ```json
 {
   "name": "memory-journal-mcp",
-  "version": "4.x.x",
+  "version": "8.0.1",
   "status": "running",
   "protocols": [
     "Streamable HTTP (MCP 2025-03-26)",
@@ -312,6 +312,12 @@ src/transports/http/
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
+| `--db-path <path>`                   | `DB_PATH`               | —      | Custom SQLite database file path              |
+| `--team-db-path <path>`              | `TEAM_DB_PATH`          | —      | Shared team database file path                |
+| `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`| `full` | Filter tools (`full`, `starter`, `essential`, `readonly`) |
+| `--code-mode-max-result <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
+| `--codemode-internal-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
+| `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|
 
 ---
 

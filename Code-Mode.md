@@ -48,7 +48,7 @@ return { count: summary.length, entries: summary };
 > [!TIP]
 > **GitHub Context Injection (Multi-Workspace):** If you are running with `PROJECT_REGISTRY`, you can bind a specific repo as the default context for all GitHub/Kanban calls in execution, eliminating the need to pass `repo` and `owner` to individual methods:
 > ```javascript
-> mj_execute_code({ code: "...", repo: "memory-journal-mcp" })
+> mj_execute_code({ source: "...", repo: "memory-journal-mcp" })
 > ```
 
 ---
@@ -291,7 +291,7 @@ Code Mode uses a **worker-thread sandbox** with RPC-bridge isolation:
 ```
 Main Thread                          Worker Thread (V8 Isolate)
 ───────────                          ──────────────────────────
-mj_execute_code handler              workerData: { code, methodList,
+mj_execute_code handler              workerData: { source, methodList,
   │                                    timeoutMs, rpcPort }
   ├─ Security validation               │
   ├─ Build API bindings                 ├─ Build mj.* proxy from methodList

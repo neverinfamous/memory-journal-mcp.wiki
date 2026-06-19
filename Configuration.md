@@ -77,7 +77,7 @@ memory-journal-mcp [options]
 | `--dump-config`              | `false`               | Print effective configuration and exit |
 | `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
 | `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
-| `--server-host <host>`       | `localhost`           | HTTP bind address (e.g., `0.0.0.0` for containers)  |
+| `--server-host <host>`       | `localhost`           | HTTP bind address (e.g., `0.0.0.0` for containers. Note: Dockerfile already binds to `0.0.0.0` by default via ENV `MCP_HOST=0.0.0.0`)  |
 | `--stateless`                | `false`               | Use stateless HTTP mode (no session management)     |
 | `--db <path>`                | `./memory_journal.db` | Database path                                       |
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
@@ -158,7 +158,7 @@ memory-journal-mcp
 memory-journal-mcp --transport http --port 3000
 ```
 
-**HTTP stateful (bind to all interfaces — required for Docker):**
+**HTTP stateful (bind to all interfaces — required for Docker, set by default in Dockerfile):**
 
 ```bash
 memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0

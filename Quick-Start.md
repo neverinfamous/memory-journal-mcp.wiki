@@ -70,7 +70,7 @@ The server should show green/connected with:
 
 - 107 tools
 - 19 prompts
-- 56 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, and metrics)
+- 60 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
 
@@ -286,10 +286,24 @@ update_entry({
   tags: ["new-tag"],
 });
 
+// Batch update multiple entries
+batch_update_entries({
+  entries: [
+    { entry_id: 1, tags: ["updated"] },
+    { entry_id: 2, tags: ["updated"] }
+  ]
+});
+
 // Soft delete (recoverable)
 delete_entry({
   entry_id: 1,
   permanent: false,
+});
+
+// Batch soft delete
+batch_delete_entries({
+  entry_ids: [1, 2],
+  permanent: false
 });
 
 // Get specific entry with relationships
@@ -297,6 +311,16 @@ get_entry_by_id({
   entry_id: 1,
   include_relationships: true,
 });
+
+### Code Mode
+
+```javascript
+// Execute arbitrary JavaScript across all tools. 
+// Note: 'source' is now an alias for the 'code' parameter.
+mj_execute_code({
+  source: "const res = await mj.searchEntries('test'); return res;"
+});
+```
 ```
 
 ### Analytics
@@ -316,6 +340,16 @@ export_entries({
   start_date: "2025-10-01",
   tags: ["milestone"],
 });
+
+### Git Mining
+
+```javascript
+// Use the comprehensive suite of Git mining tools to extract knowledge from repository history
+mine_git_commits({
+  repo_path: "/path/to/repo",
+  query: "architecture"
+});
+```
 ```
 
 ---

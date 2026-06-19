@@ -368,6 +368,10 @@ interface JournalEntry {
   is_personal: boolean;
   tags: string[];
   significance_type: string | null;
+  project_number?: number | null;
+  project_owner?: string | null;
+  issue_number?: number | null;
+  pr_number?: number | null;
   auto_context: {
     repo_name?: string;
     repo_path?: string;
