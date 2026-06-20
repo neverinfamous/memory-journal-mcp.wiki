@@ -110,42 +110,6 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 
 ---
 
-### `memory://tags`
-
-**Tag Usage Statistics**
-
-Returns a list of all tags used in the journal, sorted by usage count.
-
-**Contains:**
-
-- `id`: Tag database ID
-- `name`: Tag name
-- `count`: Number of entries using this tag
-
-> [!NOTE]
-> **Schema Difference**: The `list_tags` tool returns only `name` and `count` fields (optimized for filtering/display), while this resource includes `id` for reference/management use cases.
-
-**Usage:**
-
-- Discover available topics and themes.
-- Ensure consistent tagging by seeing what exists.
-
----
-
-### `memory://statistics`
-
-**Journal Statistics**
-
-Comprehensive metrics about the journal.
-
-**Contains:**
-
-- Total entry counts
-- Breakdown by entry type
-- Breakdown by tag
-- Activity by week/month
-
----
 
 ### `memory://insights/digest`
 
@@ -241,38 +205,6 @@ Scans the package's shipped skills/ directory and the directory specified by `SK
 
 ---
 
-## Visualization Resources
-
-### `memory://graph/recent`
-
-**Relationship Graph**
-
-Returns a Mermaid diagram definition visualizing the relationships between recent entries.
-
-**Usage:**
-
-- Visualize how recent work connects.
-- See dependencies (implements, clarifies, evolves_from).
-
-### `memory://graph/actions` / `memory://graph/actions/{repo}`
-
-**CI/CD Narrative Graph**
-
-Returns a Mermaid diagram visualizing the "narrative" of recent CI/CD activity.
-
-**Nodes:**
-
-- Commits
-- Workflow Runs (Success/Fail)
-- Journal Entries
-- Deployments
-
-**Usage:**
-
-- Understand the story behind recent build failures or deployments.
-- Visualise the loop: Code -> Build -> Fail -> Fix -> Success.
-
----
 
 ## GitHub Resources
 
@@ -321,21 +253,7 @@ Returns GitHub commits parsed and grouped by pull request references (e.g., `PR 
 
 ---
 
-### `memory://github/insights` / `memory://github/insights/{repo}`
 
-**Repository Insights Summary**
-
-A compact summary of repository health metrics, designed for minimal token usage (~150 tokens).
-
-**Contains:**
-
-- Stars, forks, watchers count
-- 14-day clone and view totals
-
-> [!TIP]
-> For detailed traffic data including referrers and popular paths, use the `get_repo_insights` tool with specific `sections`.
-
----
 
 
 
@@ -685,12 +603,7 @@ These resources require parameters in the URI.
 - JSON representation of a GitHub Project board with columns and items.
 - Example: `memory://kanban/5`
 
-### `memory://kanban/{project_number}/diagram` / `memory://kanban/{repo}/{project_number}/diagram`
 
-**Kanban Board Visualization**
-
-- Mermaid diagram of the Kanban board state.
-- Example: `memory://kanban/5/diagram`
 
 ---
 

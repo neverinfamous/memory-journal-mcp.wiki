@@ -80,29 +80,29 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### 12. `audit-code-quality`
 **PRIMARY USE:** Perform an exhaustive code quality audit focusing on maintainability and SOLID principles.
 **Arguments:**
-- `target` (required): File, folder, or component to audit
+- `target` (optional): File, folder, or component to audit
 
 ### 13. `audit-security`
 **PRIMARY USE:** Perform an adversarial security audit focusing on injection vectors and boundaries.
 **Arguments:**
-- `target` (required): File, folder, or component to audit
+- `target` (optional): File, folder, or component to audit
 
 ### 14. `audit-performance`
 **PRIMARY USE:** Perform an algorithmic complexity and allocation audit on the target.
 **Arguments:**
-- `target` (required): File, folder, or component to audit
+- `target` (optional): File, folder, or component to audit
 
 ### 15. `audit-seo-docs`
 **PRIMARY USE:** Evaluate documentation or markup for SEO structure, drift, and limits.
 **Arguments:**
-- `target` (required): File, folder, or component to audit
+- `target` (optional): File, folder, or component to audit
 
 ### 16. `audit-skill`
 **PRIMARY USE:** Review existing agent skills against current capabilities.
 **Arguments:**
-- `target` (required): Skill name or path
+- `target` (optional): Skill name or path
 
 ### 17. `audit-workflow`
 **PRIMARY USE:** Review multi-agent or complex workflows for logic gaps.
 **Arguments:**
-- `target` (required): Workflow name or path
+- `target` (optional): Workflow name or path
