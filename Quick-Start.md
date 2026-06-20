@@ -69,7 +69,7 @@ Add to `~/.cursor/mcp.json`:
 The server should show green/connected with:
 
 - 107 tools (11 groups)
-- 17 prompts
+- 19 prompts
 - 60 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
@@ -198,7 +198,7 @@ list_backups();
 Use the prompt palette (type `/` in Cursor):
 
 ```
-/time-period-analysis period_type:standup
+/prepare-standup
 ```
 
 **Output:**
@@ -362,15 +362,15 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 ### Period Analysis (Standup, Retro, Weekly Digest)
 
 ```
-/time-period-analysis period_type:standup
+/prepare-standup
 ```
 
 ```
-/time-period-analysis period_type:retro
+/prepare-retro
 ```
 
 ```
-/time-period-analysis period_type:weekly
+/weekly-digest
 ```
 
 ### Goal Tracking
@@ -443,7 +443,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 - **[Tools Reference](Tools)** - Complete guide to all 107 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
-- **[Prompts Guide](Prompts)** - All 17 workflow prompts
+- **[Prompts Guide](Prompts)** - All 19 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 
