@@ -813,28 +813,7 @@ move_kanban_item({
 });
 ```
 
-### Visualize Your Board
 
-**Get Mermaid diagram:**
-
-```
-memory://kanban/5/diagram
-```
-
-**Result (rendered):**
-
-```mermaid
-flowchart LR
-    subgraph Backlog["📋 Backlog"]
-        B1["Update docs"]
-    end
-    subgraph InProgress["🔄 In Progress"]
-        I1["Add Kanban support"]
-    end
-    subgraph Done["✅ Done"]
-        D1["Implement backup"]
-    end
-```
 
 ### Combine with Journal Entries
 

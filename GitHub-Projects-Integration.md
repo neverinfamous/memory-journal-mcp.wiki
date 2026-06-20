@@ -57,7 +57,6 @@ View and manage GitHub Projects v2 as Kanban boards:
 - **`add_kanban_item`** - Add a new item to the Kanban board
 - **`delete_kanban_item`** - Remove an item from the Kanban board
 - **`memory://kanban/{n}`** - Access Kanban data as MCP resource
-- **`memory://kanban/{n}/diagram`** - Mermaid visualization of the board
 
 ## Configuration
 
@@ -506,27 +505,7 @@ get_kanban_board({ project_number: 5 });
 memory://kanban/5
 ```
 
-**Using the Diagram Resource:**
 
-```
-memory://kanban/5/diagram
-```
-
-Returns a Mermaid diagram for visualization:
-
-```mermaid
-flowchart LR
-    subgraph Backlog["📋 Backlog (3)"]
-        B1["Research OAuth flows"]
-        B2["Update dependencies"]
-    end
-    subgraph InProgress["🔄 In Progress (2)"]
-        I1["Implement Kanban support"]
-    end
-    subgraph Done["✅ Done (5)"]
-        D1["Add backup tools"]
-    end
-```
 
 ### Move Items on the Board
 

@@ -433,56 +433,7 @@ create_entry({
 
 Two MCP resources expose GitHub Actions as first-class queryable data, enabling AI to "see" CI health directly.
 
-### `memory://graph/actions`
 
-**Returns:** Mermaid diagram visualizing the CI/CD narrative flow.
-
-**Purpose:** Generate a visual graph showing how commits, workflow runs, failures, journal entries, and deployments connect in a narrative:
-
-```
-Commit → Workflow Run → Failure → Investigation Entry → Fix Commit → Success → Deployment
-```
-
-**Query Parameters:**
-
-- `branch` - Filter by branch name
-- `workflow` - Filter by workflow name
-- `limit` - Max workflow runs to consider (default: 15)
-
-**Example Request:**
-
-```
-memory://graph/actions?branch=main&limit=10
-```
-
-**Node Types:**
-
-- **Commits** (hexagon) - Git commits that triggered workflows
-- **Pull Requests** (stadium) - PRs associated with runs
-- **Workflow Runs** (rectangle) - With status icons (✅/❌/🔄)
-- **Failed Jobs** (parallelogram) - Individual failed jobs
-- **Journal Entries** (rectangle) - Investigation/debugging entries
-- **Deployments** (stadium) - Successful deployment runs
-
-**Edge Types:**
-
-- `-->` triggers (commit → run, run → deployment)
-- `-->|failure|` run has failed job
-- `-.->|investigates|` entry investigates failure
-- `==>|fixes|` entry leads to fix commit
-
-**Color Coding:**
-
-- Commits: Light green (#E8F5E9)
-- Successful runs: Green (#C8E6C9)
-- Failed runs: Red (#FFCDD2)
-- Pending runs: Yellow (#FFF9C4)
-- Failed jobs: Dark red (#EF9A9A)
-- Journal entries: Blue (#BBDEFB)
-- Deployments: Teal (#B2DFDB)
-- Pull Requests: Purple (#E1BEE7)
-
-See [Visualization Wiki](Visualization#the-memorygraphactions-resource) for complete documentation.
 
 ### `memory://actions/recent`
 
