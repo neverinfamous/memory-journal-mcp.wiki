@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to the 19 interactive workflow prompts available in Memory Journal.
+Complete guide to the 20 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. They have been optimized to heavily rely on dynamic `memory://` resources rather than injecting thousands of tokens directly, saving you massive token costs.
 
@@ -30,6 +30,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and commits. Mandates passing validation and heuristic scoring (trust/impact) metrics.
 **Arguments:**
 - `target` (optional): `personal | team` (default: personal)
+- `validation_status` (required): Must be exactly 'passed', 'none', or 'failed'
 
 ### 6. `flag-dashboard`
 **PRIMARY USE:** Triage active team flags with priority assessment and resolution guidance.
@@ -111,3 +112,11 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **PRIMARY USE:** Review multi-agent or complex workflows for logic gaps.
 **Arguments:**
 - `target` (optional): Workflow name or path
+
+### 20. `mcp-heal`
+**PRIMARY USE:** Heal MCP server state or connection issues.
+**Arguments:** None
+
+### 21. `verify-work`
+**PRIMARY USE:** Verify the completeness and accuracy of work performed.
+**Arguments:** None

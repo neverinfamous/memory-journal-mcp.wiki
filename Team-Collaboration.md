@@ -108,10 +108,12 @@ Create an entry in the team database with author attribution.
 | `significance_type` | string   | ❌       | Significance marker                              |
 | `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
+| `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
 | `project_number`    | number   | ❌       | Link to GitHub Project                           |
 | `workspace_id`      | string   | ❌       | Workspace ID for data isolation                  |
+| `auto_context`      | string   | ❌       | JSON string of Git/GitHub context                |
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
-| `validation_status` | string   | ❌       | Code verification state (passed/none/failed)     |
+| `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 
 **Author Detection Priority:**
@@ -373,8 +375,10 @@ Update an existing team entry.
 | `workflow_run_id`  | number   | ❌       | Update GitHub Actions run ID (nullable to clear)     |
 | `workflow_name`    | string   | ❌       | Update workflow name (nullable to clear)             |
 | `workflow_status`  | string   | ❌       | Update workflow status: queued/in_progress/completed (nullable) |
+| `auto_context`     | string   | ❌       | Update auto_context JSON string (nullable to clear)  |
+| `is_archived`      | boolean  | ❌       | Archive or unarchive the entry                       |
 | `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
-| `validation_status`| string   | ❌       | Update verification state (passed/none/failed)       |
+| `validation_status`| string   | ❌       | Update verification state (passed, none, failed)       |
 | `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
 
 **Example:**

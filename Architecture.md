@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (51    │  │  (107   │  │       (19       │   │    │
+│  │  │   (48    │  │  (107   │  │       (21       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -224,9 +224,9 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 51 MCP resources (modularized)
+│   ├── resources/                 # 48 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
-│   │   ├── shared.ts             # Types & helpers
+│   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
 │   │   │   ├── index.ts         # 15 core resources
 │   │   │   ├── health.ts        # Health check resource
@@ -247,9 +247,9 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 19 MCP prompts (modularized)
+│   └── prompts/                   # 21 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 5 workflow prompts
+│       ├── workflow.ts           # 7 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts
 │       ├── adversarial.ts        # 7 adversarial prompts
 │       ├── team.ts               # 1 team prompt (flag-dashboard)
@@ -782,7 +782,7 @@ CREATE TABLE memory_journal (
     workflow_status TEXT,
     workspace_id TEXT DEFAULT 'default',
     trust_score REAL DEFAULT 0.5,
-    validation_status TEXT DEFAULT 'none',
+    validation_status TEXT DEFAULT 'none', -- Exactly 'passed', 'none', or 'failed'
     impact_score REAL DEFAULT 0.0
 );
 ```

@@ -86,7 +86,7 @@ CREATE TABLE memory_journal (
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
 | `workspace_id`      | TEXT    | No       | Workspace ID for data isolation (default: 'default')             |
 | `trust_score`       | REAL    | No       | Content trust/veracity score (0.0 - 1.0)                         |
-| `validation_status` | TEXT    | No       | Code verification state (none, passing, failing, blocked)        |
+| `validation_status` | TEXT    | No       | Code verification state (passed, none, failed)        |
 | `impact_score`      | REAL    | No       | Blast radius/significance multiplier (0.0+)                      |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
