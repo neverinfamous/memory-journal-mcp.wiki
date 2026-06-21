@@ -56,6 +56,7 @@
 ### 🔐 Enterprise & Architecture
 
 - [Architecture](Architecture)
+- [Maintenance & Optimization](Maintenance-and-Optimization)
 - [Deployment](Deployment)
 - [Schema](Schema)
 - [Team Collaboration](Team-Collaboration)
