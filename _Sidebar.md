@@ -48,6 +48,7 @@
 
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
+- [Session Summaries](Session-Summaries)
 - [Examples & Tutorials](Examples)
 
 ---
