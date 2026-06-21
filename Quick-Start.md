@@ -381,7 +381,7 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ### Find Related Entries
 
-Use the semantic search tool or `codemode` for related entries, or explore connections via `/audit-workflow`.
+Use the semantic search tool or `codemode` for related entries, or explore connections via `/adversarial-audit-workflow`.
 
 ---
 
