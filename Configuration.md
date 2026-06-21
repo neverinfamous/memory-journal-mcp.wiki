@@ -109,10 +109,10 @@ memory-journal-mcp [options]
 | `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) |
 | `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
 | `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
-| `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) |
-| `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST)              |
-| `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook |
-| `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` |
+| `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) (env: `REPORT_INTERVAL`) |
+| `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`)              |
+| `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
+| `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
@@ -273,7 +273,7 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 | `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk   |
 | `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
 | `--digest-interval <minutes>`        | `0`     | Proactive analytics computation     |
-| `--report-interval <minutes>`        | `0`     | Scheduled report generation         |
+| `--report-interval <minutes>`        | `0`     | Scheduled report generation (env: `REPORT_INTERVAL`)        |
 
 **Example:**
 
@@ -600,7 +600,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
-- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (env: `--public-origin`)
+- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (CLI: `--public-origin`)
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)

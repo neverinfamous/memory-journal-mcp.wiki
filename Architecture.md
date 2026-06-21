@@ -340,6 +340,13 @@ The server delivers **behavioral guidance** to AI agents during MCP initializati
 
 This creates a navigable project history that semantic search can traverse.
 
+### Briefing Architecture (Phase 1.1)
+
+The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
+- **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
+- **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` and AST extraction logic to filter out noise and guarantee that only semantically critical information reaches the briefing prompt.
+- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) to prompt agents to run `mj-mcp-optimize` when health drops.
+
 ## Core Components
 
 ### 1. MCP Server Layer
@@ -849,6 +856,12 @@ CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
 
 ## Performance Optimizations
 
+### Token Efficiency
+
+To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
+- **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
+- **Token Estimation**: Resources embed a `_meta.tokenEstimate` property calculated via `gpt-tokenizer` to proactively inform agents of payload constraints before full transmission.
+
 ### SQLite Configuration
 
 ```sql
@@ -923,17 +936,20 @@ try {
 
 ### Deterministic Structured Responses
 
-Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerErrorResponse()` to guarantee a deterministic response shape. Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
+Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerError()` to guarantee a deterministic response shape. The architecture dictates a strict class hierarchy for errors (`{Server}McpError` subclasses) alongside an `ErrorCategory` enum. Errors are decorated using the `ErrorFieldsMixin` to ensure consistent serialization.
+
+Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
 
 ```typescript
-import { formatHandlerErrorResponse } from "../utils/error-helpers.js";
+import { formatHandlerError } from "../utils/error-helpers.js";
+import { MemoryJournalMcpError, ErrorCategory } from "../types/error-types.js";
 
 export async function handleCreateEntry(args: Record<string, unknown>) {
   try {
     // ... business logic ...
     return { success: true, entryId: id /* ... */ };
   } catch (error) {
-    return formatHandlerErrorResponse(error, "create_entry");
+    return formatHandlerError(error, "create_entry");
     // → { success: false, error: "create_entry failed: <message>", code: "...", category: "...", suggestion: "...", recoverable: true/false }
   }
 }
@@ -987,7 +1003,7 @@ db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
 
 ### Output Schema Compatibility
 
-Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerErrorResponse()` error shape always passes output validation:
+Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerError()` error shape always passes output validation:
 
 ```typescript
 const backupOutputSchema = z.object({

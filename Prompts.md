@@ -27,7 +27,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### 5. `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and commits.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and commits. Mandates passing validation and heuristic scoring (trust/impact) metrics.
 **Arguments:**
 - `target` (optional): `personal | team` (default: personal)
 
