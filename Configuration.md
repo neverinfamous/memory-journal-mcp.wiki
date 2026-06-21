@@ -110,6 +110,7 @@ memory-journal-mcp [options]
 | `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
 | `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
 | `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) (env: `REPORT_INTERVAL`) |
+| `--auto-prune-interval <minutes>` | `0`                  | Automated garbage collection interval, HTTP only (0 = disabled) (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
 | `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`)              |
 | `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
 | `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
@@ -274,6 +275,7 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 | `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
 | `--digest-interval <minutes>`        | `0`     | Proactive analytics computation     |
 | `--report-interval <minutes>`        | `0`     | Scheduled report generation (env: `REPORT_INTERVAL`)        |
+| `--auto-prune-interval <minutes>`    | `0`     | Scheduled garbage collection (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
 
 **Example:**
 
@@ -292,6 +294,7 @@ memory-journal-mcp --transport http --port 3000 \
 - **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
 - **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` and `team-collaboration` resources, ensuring fast retrieval without delaying client connections.
 - **Report Generation** — Periodically generates a formatted session-style report and delivers it to the configured `REPORT_WEBHOOK_URL` using `REPORT_CONTENT_TYPE` (slack/discord/json).
+- **Auto-Prune** — Soft-deletes entries older than threshold that fall below importance threshold.
 
 Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
 
@@ -551,6 +554,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `REBUILD_INDEX_INTERVAL` - Vector index rebuild interval in minutes, HTTP only (CLI: `--rebuild-index-interval`; default: `0`)
 - `DIGEST_INTERVAL` - Analytics digest interval in minutes, HTTP only (CLI: `--digest-interval`; default: `0`)
 - `REPORT_INTERVAL` - Scheduled report generation interval in minutes, HTTP only (CLI: `--report-interval`; default: `0`)
+- `AUTO_PRUNE_INTERVAL_MINUTES` - Scheduled auto-prune interval in minutes, HTTP only (CLI: `--auto-prune-interval`; default: `0`)
 - `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
 - `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
 - `REPORT_CONTENT_TYPE` - Webhook payload format: `slack`, `discord`, or `json` (CLI: `--report-content-type`; default: `slack`)
@@ -737,6 +741,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |
 | `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning |
+| `AUTO_PRUNE_INTERVAL_MINUTES` | `--auto-prune-interval` | `0` (disabled) | Scheduled interval in minutes for running auto-prune (HTTP only) |
 
 **Tuning presets:**
 
@@ -746,7 +751,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | Moderate | `30` | `0.15` | Default threshold, monthly cleanup |
 | Aggressive | `14` | `0.30` | Frequent cleanup, keeps only meaningful entries |
 
-> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_backup` to recover if needed.
+> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_backup` to recover if needed. You can also manually trigger this process at any time using the `run_auto_prune` tool, which supports a `dry_run` mode to preview deletions.
 
 ---
 

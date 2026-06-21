@@ -372,25 +372,7 @@ interface JournalEntry {
   project_owner?: string | null;
   issue_number?: number | null;
   pr_number?: number | null;
-  auto_context: {
-    repo_name?: string;
-    repo_path?: string;
-    branch?: string;
-    last_commit?: {
-      hash: string;
-      message: string;
-    };
-    github_issues?: {
-      count: number;
-      recent_issues: Array<{
-        number: number;
-        title: string;
-        state: string;
-      }>;
-    };
-    cwd?: string;
-    timestamp?: string;
-  } | null;
+  auto_context: Record<string, unknown> | null; // e.g. FlagContext, SessionCommitContext, or VersionedEnvelope
 }
 
 type ExportData = JournalEntry[];
@@ -410,6 +392,7 @@ Export journal entries as individual `.md` files with YAML frontmatter — ideal
 - `tags` (optional, array): Filter by tags
 - `entry_types` (optional, array): Filter by entry types
 - `limit` (optional, integer): Maximum entries to export (default: 100)
+- `project_number` (optional, integer): GitHub project number to associate with exported entries.
 - `workspace_id` (optional, string): Workspace isolation identifier.
 
 **Example:**
@@ -451,8 +434,8 @@ Import `.md` files with YAML frontmatter back into the journal — enabling full
 
 - `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
-- `overwrite` (optional, boolean): Update existing entries matched by `mj_id` (default: `false`)
 - `limit` (optional, integer): Maximum entries to process (default: 100)
+- `project_number` (optional, integer): GitHub project number to associate with imported entries.
 - `workspace_id` (optional, string): Workspace isolation identifier.
 
 

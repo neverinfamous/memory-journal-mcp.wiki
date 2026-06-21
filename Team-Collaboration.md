@@ -239,6 +239,7 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `project_number`| number | ❌     | Filter by GitHub Project (Required for cross-tenant search) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `mode`    | string   | ❌       | `"auto"`, `"fts"`, `"semantic"`, `"hybrid"` |
 | `cursor`  | string   | ❌       | Pagination cursor         |
@@ -276,6 +277,7 @@ Search team entries within a date range with optional filters.
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `project_number`| number| ❌       | Filter by GitHub Project (Required for cross-tenant search) |
 | `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
 
@@ -366,6 +368,8 @@ Update an existing team entry.
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
 | `project_number`   | number   | ❌       | Update linked GitHub Project (nullable to clear)     |
+| `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
+| `expected_version` | number   | ❌       | Pass expected_version for optimistic locking         |
 | `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
 | `issue_number`     | number   | ❌       | Update linked GitHub Issue (nullable to clear)       |
 | `issue_url`        | string   | ❌       | Update GitHub Issue URL (nullable to clear)          |
@@ -595,6 +599,7 @@ Search team entries using ML-powered semantic similarity.
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
 | `is_personal`          | boolean | ❌       | Filter by personal vs project                     |
+| `project_number`       | integer | ❌       | Filter by GitHub Project (Required for cross-tenant search) |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 
 **Example:**
@@ -847,6 +852,7 @@ Signal a team communication flag (blocker, needs_review, help_requested, fyi).
 | `link`          | string | ❌       | Relatable URL or reference link                                   |
 | `author`        | string | ❌       | Override author (default: auto-detected)                          |
 | `project_number`| number | ❌       | Link to GitHub Project                                            |
+| `workspace_id`  | string | ❌       | Workspace ID for data isolation                                   |
 | `issue_number`  | number | ❌       | Link to GitHub Issue                                              |
 
 **Example:**

@@ -67,6 +67,7 @@ Creates a new active flag assigned to the configured `TEAM_DB_PATH`.
 - `project_number` (required, integer): Bind explicitly to GitHub context.
 - `issue_number` (optional, integer): Bind explicitly to a GitHub issue.
 - `workspace_id` (optional, string): Workspace isolation identifier.
+- `author` (optional, string): Override the author of the flag.
 
 ### `team_resolve_flag`
 Marks an active flag as resolved, clearing it from the `memory://flags` active dashboard. It is globally idempotent.
@@ -86,8 +87,8 @@ Query and filter flags with structured metadata. Returns enriched flag objects w
 - `flag_type` (optional, string): Filter by flag type (e.g., `blocker`)
 - `target_user` (optional, string): Filter by target user (with or without `@`)
 - `author` (optional, string): Filter by flag author
-- `sort_by` (optional, string): `"timestamp"` (default) or `"priority"` (severity-first)
-- `limit` (optional, integer): Max flags to return (default: 50)
+- `sort_by` (optional, string): `"timestamp"` or `"priority"` (default, severity-first)
+- `limit` (optional, integer): Max flags to return (default: 20)
 - `project_number` (required, integer): Filter by explicit GitHub context.
 - `workspace_id` (optional, string): Workspace isolation identifier.
 

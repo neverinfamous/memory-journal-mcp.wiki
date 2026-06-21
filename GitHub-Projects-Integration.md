@@ -17,11 +17,11 @@ Memory Journal integrates with GitHub Projects to provide AI with **project-leve
 
 ### 🔍 **Automatic Project Detection**
 
-When you create a journal entry with `auto_context` enabled (default), Memory Journal automatically:
-
-- Extracts the repository owner from your Git remote URL
-- Queries GitHub Projects API for projects associated with that owner
-- Includes project information in the context bundle
+When you create a journal entry, Memory Journal allows you to explicitly link it to a project:
+ 
+ - Provide `project_number` based on your registry or known GitHub Project
+ - Link entries to issue/PR numbers
+ - AI agents can fetch project status to summarize project context
 
 ### 📋 **Active Work Items**
 
@@ -128,19 +128,20 @@ Memory Journal works perfectly without GitHub authentication:
 
 #### Automatic Project Detection
 
-Create an entry with automatic context capture:
-
-```javascript
-create_entry({
-  content:
-    "Completed initial implementation of GitHub Projects integration",
-  entry_type: "technical_achievement",
-  tags: ["github-projects", "integration"],
-  auto_context: true, // Default - includes GitHub Projects info
-});
-```
-
-**Result:** Entry automatically linked to the first (most recent) GitHub Project found in context.
+Create an entry linked to a specific project:
+ 
+ ```javascript
+ create_entry({
+   content:
+     "Completed initial implementation of GitHub Projects integration",
+   entry_type: "technical_achievement",
+   tags: ["github-projects", "integration"],
+   project_number: 1, // Explicitly provide project number
+   auto_context: JSON.stringify({ commits: ["abc1234"] }) // Provide session commits
+ });
+ ```
+ 
+ **Result:** Entry explicitly linked to the GitHub Project #1.
 
 #### Manual Project Linking
 
@@ -219,36 +220,31 @@ get_entry_by_id({
 
 ## Context Bundle Structure
 
-When `auto_context` is enabled, the context bundle includes GitHub Projects information:
-
-```json
-{
-  "repo_name": "memory-journal-mcp",
-  "repo_path": "/path/to/repo",
-  "branch": "main",
-  "last_commit": {
-    "hash": "abc12345",
-    "message": "Add GitHub Projects integration"
-  },
-  "projects": [
-    {
-      "number": 1,
-      "name": "memory-journal-mcp",
-      "description": "Development roadmap for memory journal",
-      "url": "https://github.com/users/neverinfamous/projects/1",
-      "state": "OPEN",
-      "created_at": "2025-09-15T10:30:00Z",
-      "updated_at": "2025-10-25T14:20:00Z"
-    }
-  ],
-  "cwd": "/path/to/repo",
-  "timestamp": "2025-10-26T12:00:00Z"
-}
-```
+When requested via `get_github_context` (which uses your `PROJECT_REGISTRY`), the context bundle includes GitHub Projects information:
+ 
+ ```json
+ {
+   "repoName": "memory-journal-mcp",
+   "branch": "main",
+   "commit": "abc12345",
+   "projects": [
+     {
+       "number": 1,
+       "name": "memory-journal-mcp",
+       "url": "https://github.com/users/neverinfamous/projects/1",
+       "state": "OPEN"
+     }
+   ],
+   "issues": [],
+   "pullRequests": [],
+   "workflowRuns": [],
+   "milestones": []
+ }
+ ```
 
 ## Database Schema
 
-GitHub Projects integration adds three new columns to the `memory_journal` table:
+GitHub Projects integration adds new columns to the `memory_journal` table:
 
 ```sql
 -- GitHub Projects integration

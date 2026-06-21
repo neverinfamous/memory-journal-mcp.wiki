@@ -25,54 +25,30 @@ This transforms disconnected notes into a **spatiotemporal knowledge graph** of 
 
 ---
 
-## Auto-Context Capture
+## Explicit Context Capture (v3.0.0+)
 
-### Enabled by Default
+Memory Journal v3.0.0 shifted from slow, implicit Git auto-capture to **explicit context passing** by the AI agent. Agents must proactively supply context parameters when creating an entry.
+
+### Required & Optional Parameters
 
 ```javascript
 create_entry({
   content: "Fixed memory leak in connection pool",
   entry_type: "bug_fix",
   tags: ["database", "memory-leak"],
-  // auto_context: true (default)
+  project_number: 14,
+  issue_number: 42, // Links to GitHub Issue #42
+  pr_number: 43,    // Links to PR #43
+  auto_context: JSON.stringify({ commits: ["abc1234"] }) // Session commit metadata
 });
 ```
 
-**Captured automatically:**
+**Captured context fields:**
 
-```json
-{
-  "repo_name": "memory-journal-mcp",
-  "repo_path": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "branch": "main",
-  "last_commit": {
-    "hash": "5ee4651",
-    "message": "Add relationship visualization feature"
-  },
-  "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "timestamp": "2025-10-04T16:45:30.123456"
-}
-```
-
----
-
-## Disabling Auto-Context
-
-### For Single Entry
-
-```javascript
-create_entry({
-  content: "Personal reflection...",
-  auto_context: false, // Skip Git operations
-});
-```
-
-### When to Disable
-
-- Personal entries outside projects
-- Performance-critical operations
-- Not in a Git repository
-- Git commands are slow
+- `project_number` - Links entry to a specific repository via `PROJECT_REGISTRY`
+- `issue_number` / `pr_number` - Links entry to GitHub issues or pull requests
+- `workflow_run_id` - Links entry to a specific CI/CD workflow run
+- `auto_context` - A JSON string tracking session commits
 
 ---
 
@@ -622,7 +598,7 @@ try {
 create_entry({
   content: "Personal thought...",
   is_personal: true,
-  auto_context: false, // Skip Git
+  // omit auto_context
 });
 ```
 
@@ -653,7 +629,7 @@ create_entry({
   content: "Implemented relationship visualization with Mermaid diagrams",
   entry_type: "technical_achievement",
   tags: ["visualization", "mermaid", "feature"],
-  auto_context: true,
+  auto_context: JSON.stringify({ commits: ["a3b5c7d"] }),
 });
 // Captures: branch = "feature/visualization"
 ```
@@ -675,7 +651,7 @@ create_entry({
   content: "Fixed database locking by using single connection transactions",
   entry_type: "bug_fix",
   tags: ["database", "concurrency", "fix"],
-  auto_context: true,
+  auto_context: JSON.stringify({ commits: ["a3b5c7d"] }),
 });
 // Captures: commit = "a3b5c7d, Fix database locking issues"
 ```

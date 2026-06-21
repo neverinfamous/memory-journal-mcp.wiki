@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **107 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **111 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
@@ -82,13 +82,13 @@ Export and import journal data in multiple formats, including Markdown roundtrip
 | `export_entries`  | Export journal entries to JSON or Markdown format.                         |
 | `export_markdown` | Export the entire journal to a structured directory of Markdown files.     |
 | `import_markdown` | Import a structured directory of Markdown files into the journal database. |
-| `import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the journal. normalizes wikilinks, YAML frontmatter, and block hierarchies. |
+| `import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the journal. Normalizes wikilinks, YAML frontmatter, and block hierarchies. |
 
 ---
 
-## admin (11 tools + Code Mode)
+## admin (12 tools + Code Mode)
 
-Entry mutations, vector index management, tag maintenance, and audit log search.
+Entry mutations, vector index management, tag maintenance, pruning, and audit log search.
 
 | Tool                   | Description                                                                                                                                                            |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -102,6 +102,7 @@ Entry mutations, vector index management, tag maintenance, and audit log search.
 | `batch_create_entries` | Create multiple journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing. Supports `workspace_id` for scoping.                                                                  |
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50 per batch). Pass `expected_version` per entry for optimistic locking. Supports `workspace_id` for scoping.                                                                                    |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Supports `workspace_id` for scoping.                                                                                    |
+| `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
 
 ---
@@ -272,12 +273,12 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 107   | All tools (default)      |
+| `full`               | 111   | All tools (default)      |
 | `starter`            | 16   | Core + search + codemode |
 | `essential`          | 10    | Minimal footprint        |
 | `readonly`           | 30    | Disable all mutations    |
-| `-github`            | 89    | Exclude a group          |
-| `-github,-analytics` | 87    | Exclude multiple groups  |
+| `-github`            | 93    | Exclude a group          |
+| `-github,-analytics` | 91    | Exclude multiple groups  |
 
 **Filter Syntax:** `shortcut` or `group` or `tool_name` (whitelist mode) · `-group` (disable group) · `-tool` (disable tool) · `+tool` (re-enable after group disable)
 

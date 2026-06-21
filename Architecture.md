@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (48    │  │  (107   │  │       (21       │   │    │
+│  │  │   (89    │  │  (111   │  │       (21       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 107 MCP tools (modularized)
+│   ├── tools/                     # 111 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -224,7 +224,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 48 MCP resources (modularized)
+│   ├── resources/                 # 89 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -478,7 +478,7 @@ export class SqliteAdapter {
 
 ```typescript
 export async function getProjectContext(): Promise<ProjectContext> {
-  const gitContext = await getGitContext();
+  const gitContext = await getRepoContext();
   const githubContext = await getGitHubContext();
 
   return {
@@ -618,33 +618,30 @@ export class GitHubProjectsIntegration {
 
 ### 5. Git Integration
 
-Git context capture is handled within `GitHubIntegration.ts` via `child_process.execSync()`:
+Git context capture is handled within `GitHubIntegration.ts` via `simple-git`:
 
 ```typescript
-import { execSync } from "child_process";
+import { simpleGit, SimpleGit } from 'simple-git';
 
-export function getGitContext(): GitContext | null {
+export async function getRepoContext(): Promise<ProjectContext> {
   try {
-    const repoName = execSync("git remote get-url origin", {
-      encoding: "utf8",
-    }).trim();
-    const branch = execSync("git rev-parse --abbrev-ref HEAD", {
-      encoding: "utf8",
-    }).trim();
-    const commit = execSync("git rev-parse --short HEAD", {
-      encoding: "utf8",
-    }).trim();
-
-    return { repoName: extractRepoName(repoName), branch, commit };
+    const git: SimpleGit = simpleGit();
+    const log = await git.log({ maxCount: 1 });
+    // ... retrieve branch, remoteUrl, etc.
+    return {
+      repoName,
+      branch,
+      commit: log.latest?.hash ?? null,
+    };
   } catch {
-    return null; // Not a git repository
+    // Graceful failure if not a git repository
   }
 }
 ```
 
 **Benefits:**
 
-- Non-blocking I/O
+- Async I/O via simple-git
 - Graceful failure
 - Optional (works without Git)
 - Cached GitHub API responses

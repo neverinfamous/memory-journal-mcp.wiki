@@ -218,7 +218,7 @@ search_by_date_range({
 
 Find conceptually similar entries using ML embeddings.
 
-**Included by default by default!** No additional installation required - uses @huggingface/transformers in pure JavaScript.
+**Included by default!** No additional installation required - uses @huggingface/transformers in pure JavaScript.
 
 **Basic Usage:**
 

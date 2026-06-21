@@ -67,7 +67,7 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 ### Strategy 1: Archiving (Recommended)
 You can soft-delete old or low-importance entries to exclude them from default search results, while keeping them recoverable.
 - Use the `is_archived` status to hide historical entries.
-- Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold.
+- Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Run `--auto-prune-interval` to schedule it as a background job.
 - Run `--vacuum-interval` or manual `VACUUM` to physically reclaim space from permanently deleted entries.
 
 ### Strategy 2: Sharding (Project Splitting)
