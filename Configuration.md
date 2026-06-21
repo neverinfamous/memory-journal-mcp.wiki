@@ -77,11 +77,11 @@ memory-journal-mcp [options]
 | `--dump-config`              | `false`               | Print effective configuration and exit |
 | `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
 | `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
-| `--server-host <host>`       | `localhost`           | HTTP bind address (e.g., `0.0.0.0` for containers. Note: Dockerfile already binds to `0.0.0.0` by default via ENV `MCP_HOST=0.0.0.0`)  |
-| `--stateless`                | `false`               | Use stateless HTTP mode (no session management)     |
+| --server-host <host>       | localhost           | HTTP bind address (env: MCP_HOST or HOST)  |
+| --stateless                | false               | Use stateless HTTP mode (no session management) (env: STATELESS) |
 | `--db <path>`                | `./memory_journal.db` | Database path                                       |
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
-| `--default-project <number>` | (none)                | Default GitHub Project number                       |
+| --default-project <number> | (none)                | Default GitHub Project number (env: DEFAULT_PROJECT_NUMBER) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
