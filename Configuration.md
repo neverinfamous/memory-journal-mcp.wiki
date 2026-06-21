@@ -574,16 +574,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot`)
 
-- `PROJECT_LINT_CMD` - Project lint command for GitHub Commander validation gates (default: `npm run lint`)
-- `PROJECT_TYPECHECK_CMD` - Project typecheck command (default: `npm run typecheck`; empty = skip)
-- `PROJECT_BUILD_CMD` - Project build command (default: `npm run build`; empty = skip)
-- `PROJECT_TEST_CMD` - Project test command (default: `npm run test`)
-- `PROJECT_E2E_CMD` - Project E2E test command (default: empty = skip)
-- `PROJECT_PACKAGE_MANAGER` - Package manager override: `npm`, `yarn`, `pnpm`, `bun` (default: auto-detect from lockfile)
-- `PROJECT_HAS_DOCKERFILE` - Enable Docker audit steps (default: auto-detect)
-- `COMMANDER_HITL_FILE_THRESHOLD` - Human-in-the-loop checkpoint if changes touch > N files (default: `10`)
-- `COMMANDER_SECURITY_TOOLS` - Override security tool auto-detection (comma-separated; default: auto-detect)
-- `COMMANDER_BRANCH_PREFIX` - Branch naming prefix for PRs (default: `fix`)
 - `AUDIT_LOG_PATH` - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
