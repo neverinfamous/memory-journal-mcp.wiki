@@ -368,6 +368,8 @@ memory://briefing/{repo}
 
 This resolves the repository via `PROJECT_REGISTRY`, runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
+> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
+
 ### Preset Recipes
 
 **Minimal (fast sessions):**
@@ -535,7 +537,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
-- `CORS_ORIGIN` - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `MCP_CORS_ORIGIN` (or `CORS_ORIGIN`) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery

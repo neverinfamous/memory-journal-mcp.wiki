@@ -408,7 +408,7 @@ The server should provide:
 - **21 prompts**: prepare-standup, prepare-retro, weekly-digest, goal-tracker, session-summary, flag-dashboard, optimize-journal, issue-commander, pr-commander, actions-failure-digest, commit, quick-commit, adversarial-plan-review, adversarial-audit-code-quality, adversarial-audit-security, adversarial-audit-performance, adversarial-audit-seo, adversarial-audit-skill, adversarial-audit-workflow, mcp-heal, verify-work.
 - **89 Resources**:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.
-  - **Template** (includes): `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
+  - **Template** (includes): `memory://agent-context/{repo}`, `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
 
 **Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Static resources appear in the listing; template resources require parameters and are accessed directly by URI.
 
@@ -469,6 +469,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "At session start, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
+- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` to efficiently reorient yourself.
 - **Prompts**: All 20 workflow prompts are accessible via MCP prompts support.
 
 ---

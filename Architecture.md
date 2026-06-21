@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (89    │  │  (111   │  │       (21       │   │    │
+│  │  │   (91    │  │  (111   │  │       (21       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -224,11 +224,12 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 89 MCP resources (modularized)
+│   ├── resources/                 # 91 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
-│   │   │   ├── index.ts         # 15 core resources
+│   │   │   ├── index.ts         # 23 core resources
+│   │   │   ├── agent-context.ts # Agent context resource
 │   │   │   ├── health.ts        # Health check resource
 │   │   │   ├── instructions.ts  # Server instructions resource
 │   │   │   ├── metrics-resource.ts # Metrics resource
@@ -249,9 +250,9 @@ src/ (TypeScript modules)
 │   │   └── staleness.ts          # 2 staleness resources
 │   └── prompts/                   # 21 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 7 workflow prompts
+│       ├── workflow.ts           # 6 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts
-│       ├── adversarial.ts        # 7 adversarial prompts
+│       ├── adversarial.ts        # 8 adversarial prompts
 │       ├── team.ts               # 1 team prompt (flag-dashboard)
 │       ├── git.ts                # 2 git prompts
 │       └── optimizer.ts          # 1 optimizer prompt

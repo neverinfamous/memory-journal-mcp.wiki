@@ -54,6 +54,7 @@ CREATE TABLE memory_journal (
     trust_score REAL DEFAULT 0.5,
     validation_status TEXT DEFAULT 'none',
     impact_score REAL DEFAULT 0.0,
+    session_id TEXT,
     -- Team databases only
     author TEXT
 );
@@ -88,6 +89,7 @@ CREATE TABLE memory_journal (
 | `trust_score`       | REAL    | No       | Content trust/veracity score (0.0 - 1.0)                         |
 | `validation_status` | TEXT    | No       | Code verification state (passed, none, failed)        |
 | `impact_score`      | REAL    | No       | Blast radius/significance multiplier (0.0+)                      |
+| `session_id`        | TEXT    | Yes      | Session identifier (Conversation ID)                             |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
 
 **Indexes:**
@@ -602,6 +604,7 @@ The database schema is updated incrementally across sequential stages:
 | **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal` and corresponding index for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
+| **13** | `013-add-session-id` | Adds `session_id` column to `memory_journal`. |
 
 ---
 

@@ -28,9 +28,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### 5. `session-summary`
 **PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and commits. Mandates passing validation and heuristic scoring (trust/impact) metrics.
-**Arguments:**
-- `target` (optional): `personal | team` (default: personal)
-- `validation_status` (required): Must be exactly 'passed', 'none', or 'failed'
+**Arguments:** None
 
 ### 6. `flag-dashboard`
 **PRIMARY USE:** Triage active team flags with priority assessment and resolution guidance.

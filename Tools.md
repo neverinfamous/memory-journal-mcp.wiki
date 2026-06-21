@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **111 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **108 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
@@ -99,8 +99,8 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
 | `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Supports `workspace_id` for scoping.                                                                                                    |
 | `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `workspace_id` for scoping.                                                                                                              |
-| `batch_create_entries` | Create multiple journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing. Supports `workspace_id` for scoping.                                                                  |
-| `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50 per batch). Pass `expected_version` per entry for optimistic locking. Supports `workspace_id` for scoping.                                                                                    |
+| `batch_create_entries` | Create multiple journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors. |
+| `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Supports `workspace_id` for scoping.                                                                                    |
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
@@ -191,9 +191,9 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable).                                                                                                 |
 | `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
 | `team_merge_tags`   | Merge a source tag into a target tag in the team database.                                                                                                |
-| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.                                                                  |
-| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50 per batch). Pass `expected_version` per entry for optimistic locking.                                                                                    |
-| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50 per batch).                                                                                    |
+| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors. |
+| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
+| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. |
 
 ### Analytics
 
@@ -273,7 +273,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 111   | All tools (default)      |
+| `full`               | 108   | All tools (default)      |
 | `starter`            | 16   | Core + search + codemode |
 | `essential`          | 10    | Minimal footprint        |
 | `readonly`           | 30    | Disable all mutations    |

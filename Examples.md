@@ -48,6 +48,11 @@ Modern AI agents can perform profound operations using `memory-journal-mcp` nati
 "Check the kanban board for 'repo2', find the blocking issue, and link it to the recent CI failure in 'repo1'."
 ```
 
+**5. Batch Operations (Data Migration & Bulking):**
+```
+"Extract all the architecture decision records from the /docs folder and use batch_create_entries to ingest them into the journal with the appropriate tags."
+```
+
 ---
 
 ## Daily Development Workflow
@@ -705,6 +710,36 @@ create_entry({
 // Research → Prototype (evolves_from)
 // Prototype → Production (evolves_from)
 // Documentation → Production (clarifies)
+```
+
+### Pattern 4: Batch Data Ingestion
+
+```javascript
+// Bulk import historical decisions using batch_create_entries
+batch_create_entries({
+  entries: [
+    {
+      content: "Decision 1: Use TypeScript for all new microservices.",
+      entry_type: "project_decision",
+      tags: ["typescript", "architecture"],
+      is_personal: false,
+      project_number: 1,
+      impact_score: 0.8,
+      trust_score: 1.0,
+      validation_status: "passed"
+    },
+    {
+      content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
+      entry_type: "project_decision",
+      tags: ["mcp", "tooling"],
+      is_personal: false,
+      project_number: 1,
+      impact_score: 0.9,
+      trust_score: 1.0,
+      validation_status: "passed"
+    }
+  ]
+});
 ```
 
 ---

@@ -637,7 +637,7 @@ Relationships are stored in the `relationships` table:
 
 ```sql
 CREATE TABLE relationships (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     from_entry_id INTEGER NOT NULL,
     to_entry_id INTEGER NOT NULL,
     relationship_type TEXT NOT NULL,

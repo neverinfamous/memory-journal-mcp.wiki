@@ -555,6 +555,17 @@ These resources require parameters in the URI.
 - Use when explicitly switching contexts in a multi-project setup via `PROJECT_REGISTRY`.
 - Bypasses any auto-detection routing logic, ensuring you get the exact CI and issue context for the requested project.
 
+### `memory://agent-context/{repo}`
+
+**Agent Context**
+
+- Lightweight context for mid-thread agent reorientation. Returns project number, workspace ID, and session rules.
+- Example: `memory://agent-context/my-repo`
+
+**Usage:**
+
+- Use to reorient yourself on project identifiers without pulling the full `memory://briefing` payload to save tokens.
+
 ### `memory://projects/{number}/timeline`
 
 **Project Timeline**

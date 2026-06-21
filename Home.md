@@ -63,7 +63,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 89 MCP resources
+- **[Resources Guide](Resources)** - 48 MCP resources
 - **[Prompts Guide](Prompts)** - 21 interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns

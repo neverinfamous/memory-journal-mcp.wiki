@@ -23,6 +23,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `entry_type`: Must be exactly `"retrospective"`.
 - `tags`: Must include `"session-summary"`, alongside relevant domain or activity tags (e.g., `"architecture"`, `"refactor"`, `"core"`).
 - `project_number`: The strict numeric ID of the active workspace (found in the briefing).
+- `session_id`: Your Conversation ID to ensure this session's events are cleanly grouped.
 - `related_to`: An array of entry IDs linking back to related tasks, architectural plans, or preceding session summaries to maintain the Knowledge Graph.
 - `auto_context`: A concise JSON payload providing machine-readable context (e.g., `{ "commits": ["abc1234", "def5678"] }`).
 

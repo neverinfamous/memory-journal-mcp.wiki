@@ -308,6 +308,7 @@ src/transports/http/
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`  | `0`   | Issues to list in briefing (0 = count only)    |
 | `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`     | `0`   | PRs to list in briefing (0 = count only)       |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`    | `false`| Show PR status breakdown (open/merged/closed) |
+| `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`| `3`   | Milestones to list in briefing (0 = hide entirely) |
 | `--rules-file <path>`                | `RULES_FILE_PATH`       | —      | Path to user rules file for agent awareness   |
 | `--skills-dir <path>`                | `SKILLS_DIR_PATH`       | —      | Path to skills directory for agent awareness  |
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |

@@ -70,7 +70,7 @@ The server should show green/connected with:
 
 - 111 tools (11 groups)
 - 21 prompts
-- 89 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, and metrics)
+- 89 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, agent context, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
 
@@ -90,6 +90,8 @@ This provides:
 - Quick access links to other resources
 
 **Token-efficient**: ~350 tokens vs ~6.7K for full instructions.
+
+> **Mid-thread Context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` instead of the briefing. This provides a hyper-efficient way to reorient yourself without consuming unnecessary tokens.
 
 ### Step 5: Create Your First Entry (1 minute)
 
@@ -288,7 +290,7 @@ update_entry({
 
 // Batch update multiple entries
 batch_update_entries({
-  entries: [
+  updates: [
     { entry_id: 1, tags: ["updated"] },
     { entry_id: 2, tags: ["updated"] }
   ]

@@ -121,7 +121,7 @@ mj.admin.mergeTags("old", "new"); // mj.admin.mergeTags()
 mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries()
 mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries()
 mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries()
-mj.admin.config({ instruction_level: "full" }); // mj.admin.updateConfiguration()
+mj.admin.config({ tool_filter: "all" }); // mj.admin.updateConfiguration()
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
 

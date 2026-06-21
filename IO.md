@@ -771,7 +771,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 100 items per request to maintain performance.*
+*Note: Batch operations are limited to 50 items per request to maintain performance.*
 
 ---
 

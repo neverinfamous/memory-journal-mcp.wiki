@@ -455,7 +455,29 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 
 ---
 
-## Context Bundle Prompt
+## Context Bundle & Agent Context
+
+### `memory://agent-context/{repo}`
+
+**Returns:** Lightweight context for mid-thread agent reorientation as YAML.
+
+**Why Use This?**
+During long threads, agents may lose their `project_number` or workspace details. Querying `get-context-bundle` or `memory://briefing` uses too many tokens. `memory://agent-context/{repo}` is a low-token alternative that returns only the essential routing parameters.
+
+**Output:**
+```yaml
+Project: memory-journal-mcp
+Project Number: 14
+Workspace ID: custom-workspace-id
+Instructions: Use your Conversation ID as the session_id for all tool calls.
+```
+
+**Use cases:**
+- Quick reorientation mid-session
+- Retrieve your current `project_number` and `workspace_id`
+- Remind yourself of the active session rules
+
+---
 
 ### `get-context-bundle`
 

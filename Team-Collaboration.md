@@ -84,6 +84,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 - `memory://team/recent`
 - `memory://flags`
 - `memory://briefing` (including `memory://briefing/{repo_name}`)
+- `memory://agent-context/{repo}`
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
 
@@ -308,6 +309,8 @@ List all recently soft-deleted team entries that can be restored.
 
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
+> **Note:** Each entry in the array MUST include `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors.
+
 **Parameters:**
 
 | Parameter      | Type     | Required | Description                                             |
@@ -315,11 +318,13 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 | `entries`      | object[] | ✅       | Array of entry objects to create                        |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ❌       | GitHub Project number                                   |
+| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
 
 #### team_batch_update_entries
 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
+
+> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking.
 
 **Parameters:**
 
@@ -328,11 +333,13 @@ Update multiple existing team journal entries in a single transaction (Max 50 pe
 | `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`)      |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ❌       | GitHub Project number                                   |
+| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
 
 #### team_batch_delete_entries
 
 Delete multiple existing team journal entries in a single transaction (Max 50 per batch).
+
+> **Note:** REQUIRED: You MUST include `project_number`.
 
 **Parameters:**
 
@@ -341,7 +348,7 @@ Delete multiple existing team journal entries in a single transaction (Max 50 pe
 | `entry_ids`    | number[] | ✅       | Array of entry IDs to delete                            |
 | `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete)   |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ❌       | GitHub Project number                                   |
+| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
 
 #### team_restore_entry
 
