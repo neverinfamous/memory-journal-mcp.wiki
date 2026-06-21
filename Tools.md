@@ -2,7 +2,7 @@
 
 Complete reference of all **107 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
-> **3 tool shortcuts** (`starter`, `essential`, `readonly`) provide curated subsets for common use cases.
+> **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 
@@ -273,11 +273,11 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
 | `full`               | 107   | All tools (default)      |
-| `starter`            | ~14   | Core + search + codemode |
-| `essential`          | ~8    | Minimal footprint        |
-| `readonly`           | 21    | Disable all mutations    |
-| `-github`            | 82    | Exclude a group          |
-| `-github,-analytics` | 80    | Exclude multiple groups  |
+| `starter`            | 16   | Core + search + codemode |
+| `essential`          | 10    | Minimal footprint        |
+| `readonly`           | 30    | Disable all mutations    |
+| `-github`            | 89    | Exclude a group          |
+| `-github,-analytics` | 87    | Exclude multiple groups  |
 
 **Filter Syntax:** `shortcut` or `group` or `tool_name` (whitelist mode) · `-group` (disable group) · `-tool` (disable tool) · `+tool` (re-enable after group disable)
 

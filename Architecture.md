@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (60    │  │  (107   │  │       (17       │   │    │
+│  │  │   (51    │  │  (107   │  │       (19       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -224,7 +224,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 60 MCP resources (modularized)
+│   ├── resources/                 # 51 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── shared.ts             # Types & helpers
 │   │   ├── core/                 # Core resources
@@ -247,12 +247,14 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 17 MCP prompts (modularized)
+│   └── prompts/                   # 19 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 3 workflow prompts
+│       ├── workflow.ts           # 5 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts
-│       ├── adversarial.ts        # 1 adversarial prompt
-│       └── team.ts               # 1 team prompt (flag-dashboard)
+│       ├── adversarial.ts        # 7 adversarial prompts
+│       ├── team.ts               # 1 team prompt (flag-dashboard)
+│       ├── git.ts                # 2 git prompts
+│       └── optimizer.ts          # 1 optimizer prompt
 ├── server/                         # Server infrastructure
 │   ├── mcp-server/                # MCP server setup
 │   │   ├── core.ts                # Server core logic

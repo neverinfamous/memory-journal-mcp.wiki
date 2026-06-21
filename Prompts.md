@@ -97,7 +97,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 
-### 17. `audit-seo-docs`
+### 17. `audit-seo`
 **PRIMARY USE:** Evaluate documentation or markup for SEO structure, drift, and limits.
 **Arguments:**
 - `target` (optional): File, folder, or component to audit

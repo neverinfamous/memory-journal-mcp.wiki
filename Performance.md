@@ -396,7 +396,7 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 Reduce context window consumption by disabling unused tools:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-export,-admin,-github,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
 ```
 
 **Token savings:** From the full 107-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.

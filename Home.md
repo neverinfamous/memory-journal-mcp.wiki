@@ -63,8 +63,8 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 60 MCP resources
-- **[Prompts Guide](Prompts)** - 17 interactive MCP prompts
+- **[Resources Guide](Resources)** - 51 MCP resources
+- **[Prompts Guide](Prompts)** - 19 interactive MCP prompts
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Workflows](Workflows)** - Shipped GitHub Commander workflows (now native MCP prompts)
 
@@ -113,7 +113,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
 - **Agent Workflows** (Shipped `github-commander` workflows now available as native MCP prompts)
 
-**🎯 17 MCP Prompts**
+**🎯 19 MCP Prompts**
 
 - Daily standups
 - Sprint retrospectives

@@ -158,10 +158,10 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 
 | Meta-Group  | Expands To                                                                                                 | Tools |
 | ----------- | ---------------------------------------------------------------------------------------------------------- | ----- |
-| `starter`   | `core`, `search`, `codemode`                                                                               | ~14    |
-| `essential` | `core`, `codemode`                                                                                         | ~8     |
+| `starter`   | `core`, `search`, `codemode`                                                                               | 16    |
+| `essential` | `core`, `codemode`                                                                                         | 10     |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode` | 107   |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 21    |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `codemode`                                       | 24    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
 ### Usage
@@ -209,7 +209,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries but cannot update or delete existing ones.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (~21 tools).
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"` (24 tools).
 
 ### Core Only (Minimal Footprint)
 
@@ -221,7 +221,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-gi
 
 ### Lightweight Mode
 
-Keep core and search, disable everything else (~14 tools):
+Keep core and search, disable everything else (16 tools):
 
 ```bash
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-backup,-team"
@@ -284,8 +284,8 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | **No Admin**       | `-admin`                                                                 | 96    | ~11% (~1,650 tokens/request)     |
 | **No GitHub**      | `-github`                                                                | 89    | ~18% (~2,700 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                         | 78    | ~30% (~4,500 tokens/request)     |
-| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`             | ~14   | ~85% (~13,500 tokens/request)    |
-| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`     | ~8    | **~91%** (~14,500 tokens/request)|
+| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`             | 16   | ~85% (~13,500 tokens/request)    |
+| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`     | 10    | **~91%** (~14,500 tokens/request)|
 
 ### Real-World Impact
 

@@ -878,7 +878,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-export,-admin,-test"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
       }
     }
   }

@@ -161,6 +161,7 @@ Retrieve recent entries from the team database.
 | --------- | ------ | -------- | ----------------------------------- |
 | `limit`   | number | ❌       | Max entries to return (default: 10) |
 | `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
+| `cursor`  | string | ❌       | Pagination cursor                   |
 
 **Example:**
 
@@ -237,6 +238,12 @@ Search team entries by text, tags, or both.
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
+| `mode`    | string   | ❌       | `"auto"`, `"fts"`, `"semantic"`, `"hybrid"` |
+| `cursor`  | string   | ❌       | Pagination cursor         |
+| `include_facets` | boolean | ❌ | Include tag/type facets   |
+| `include_highlights` | boolean | ❌ | Include search snippets |
+| `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
+| `auto_correct` | boolean | ❌   | Auto-correct query terms  |
 
 If neither `query` nor `tags` is provided, falls back to returning recent entries.
 
@@ -267,6 +274,7 @@ Search team entries within a date range with optional filters.
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
 
 **Example:**
@@ -578,7 +586,8 @@ Search team entries using ML-powered semantic similarity.
 
 | Parameter              | Type    | Required | Description                                       |
 | ---------------------- | ------- | -------- | ------------------------------------------------- |
-| `query`                | string  | ✅       | Search query                                      |
+| `query`                | string  | ❌       | Search query (required if entry_id not provided)  |
+| `entry_id`             | integer | ❌       | Find entries related to this ID                   |
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
 | `is_personal`          | boolean | ❌       | Filter by personal vs project                     |
@@ -764,6 +773,59 @@ List all available team database backup files.
   "total": 1,
   "backupsDirectory": "/data/backups"
 }
+```
+
+### Members (5)
+
+Tools for managing team members and Role-Based Access Control (RBAC).
+
+#### team_add_member
+
+Add a new member to the team with a specified role. Requires admin privileges.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                  |
+| --------- | ------ | -------- | -------------------------------------------- |
+| `author`  | string | ✅       | The author name to add                       |
+| `role`    | string | ❌       | Role: `viewer`, `member`, `admin` (default: `viewer`) |
+
+#### team_remove_member
+
+Remove a member from the team. Requires admin privileges.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                  |
+| --------- | ------ | -------- | -------------------------------------------- |
+| `author`  | string | ✅       | The author name to remove                    |
+
+#### team_update_member_role
+
+Update the role of an existing team member. Requires admin privileges.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                  |
+| --------- | ------ | -------- | -------------------------------------------- |
+| `author`  | string | ✅       | The author name to update                    |
+| `role`    | string | ✅       | New role: `viewer`, `member`, `admin`        |
+
+#### team_list_members
+
+List all team members and their roles.
+
+**Parameters:** None
+
+#### team_get_member
+
+Get details about a specific team member by their author name.
+
+**Parameters:**
+
+| Parameter | Type   | Required | Description                                  |
+| --------- | ------ | -------- | -------------------------------------------- |
+| `author`  | string | ✅       | The author name to retrieve                  |
 
 ### Flags — Hush Protocol (5)
 
