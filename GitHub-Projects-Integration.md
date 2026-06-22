@@ -136,6 +136,10 @@ Create an entry linked to a specific project:
      "Completed initial implementation of GitHub Projects integration",
    entry_type: "technical_achievement",
    tags: ["github-projects", "integration"],
+   impact_score: 0.8,
+   trust_score: 0.9,
+   validation_status: "passed",
+   relationships: [{ target_id: 10, relationship_type: "implements" }],
    project_number: 1, // Explicitly provide project number
    auto_context: JSON.stringify({ commits: ["abc1234"] }) // Provide session commits
  });
@@ -152,6 +156,9 @@ create_entry({
   content: "Working on issue #42 in memory-journal-mcp project",
   entry_type: "bug_fix",
   tags: ["bug-fix"],
+  impact_score: 0.5,
+  trust_score: 0.6,
+  validation_status: "passed",
   project_number: 1,
 });
 ```
@@ -403,6 +410,9 @@ create_entry({
   content: "Implemented feature X",
   entry_type: "feature_implementation",
   tags: ["feature-x"],
+  impact_score: 0.6,
+  trust_score: 0.8,
+  validation_status: "passed",
   auto_context: true, // Captures GitHub Projects info
 });
 ```
@@ -415,6 +425,9 @@ Explicitly link entries to specific project items:
 create_entry({
   content: "Closed issue #42",
   tags: ["bug-fix"],
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
   project_number: 1,
 });
 ```

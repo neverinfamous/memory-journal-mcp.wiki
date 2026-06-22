@@ -116,6 +116,7 @@ Create an entry in the team database with author attribution.
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
+| `relationships`     | object[] | ❌       | Array of `{target_id, type}` (do not manually call link_entries) |
 
 **Author Detection Priority:**
 
@@ -163,7 +164,7 @@ Retrieve recent entries from the team database.
 | Parameter | Type   | Required | Description                         |
 | --------- | ------ | -------- | ----------------------------------- |
 | `limit`   | number | ❌       | Max entries to return (default: 10) |
-| `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
+| `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importance_score` |
 | `cursor`  | string | ❌       | Pagination cursor                   |
 
 **Example:**
@@ -309,7 +310,7 @@ List all recently soft-deleted team entries that can be restored.
 
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
-> **Note:** Each entry in the array MUST include `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors.
+> **Note:** Each entry in the array MUST include `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors.
 
 **Parameters:**
 
@@ -391,6 +392,7 @@ Update an existing team entry.
 | `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
 | `validation_status`| string   | ❌       | Update verification state (passed, none, failed)       |
 | `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
+| `relationships`    | object[] | ❌       | Array of `{target_id, type}` (replaces manual link_entries) |
 
 **Example:**
 

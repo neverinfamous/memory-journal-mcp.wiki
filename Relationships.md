@@ -21,36 +21,35 @@ Entry relationships are **critical for AI context management**. By linking relat
 
 ## Creating Relationships
 
-### The `link_entries` Tool
+### Creating Relationships via `create_entry`
 
-Link two entries with a typed relationship.
+You can link entries directly when you create them using the `relationships` array.
 
 **Basic Usage:**
 
 ```javascript
-link_entries({
-  from_entry_id: 42,
-  to_entry_id: 40,
-  relationship_type: "implements",
+create_entry({
+  content: "Implemented the new feature",
+  entry_type: "technical_achievement",
+  relationships: [
+    { targetId: 40, relationType: "implements" }
+  ]
 });
 ```
 
 **With description:**
 
 ```javascript
-link_entries({
-  from_entry_id: 43,
-  to_entry_id: 42,
-  relationship_type: "clarifies",
-  description:
-    "Adds detailed documentation for the lazy loading implementation",
+create_entry({
+  content: "Docs for lazy loading",
+  relationships: [
+    { 
+      targetId: 42, 
+      relationType: "clarifies",
+      description: "Adds detailed documentation for the lazy loading implementation" 
+    }
+  ]
 });
-```
-
-**Output:**
-
-```
-✅ Created relationship: Entry #42 -implements-> Entry #40
 ```
 
 ---
@@ -71,10 +70,11 @@ link_entries({
 
 ```javascript
 // Blog post references research notes
-link_entries({
-  from_entry_id: 101, // Blog post
-  to_entry_id: 98, // Research notes
-  relationship_type: "references",
+update_entry({
+  entry_id: 101, // Blog post
+  relationships: [
+    { targetId: 98, relationType: "references" } // Research notes
+  ]
 });
 ```
 
@@ -98,10 +98,11 @@ link_entries({
 
 ```javascript
 // Implementation links to specification
-link_entries({
-  from_entry_id: 42, // Implementation
-  to_entry_id: 40, // Specification
-  relationship_type: "implements",
+update_entry({
+  entry_id: 42, // Implementation
+  relationships: [
+    { targetId: 40, relationType: "implements" } // Specification
+  ]
 });
 ```
 
@@ -123,10 +124,11 @@ link_entries({
 
 ```javascript
 // Documentation clarifies implementation
-link_entries({
-  from_entry_id: 43, // Documentation
-  to_entry_id: 42, // Implementation
-  relationship_type: "clarifies",
+update_entry({
+  entry_id: 43, // Documentation
+  relationships: [
+    { targetId: 42, relationType: "clarifies" } // Implementation
+  ]
 });
 ```
 
@@ -148,10 +150,11 @@ link_entries({
 
 ```javascript
 // New version evolved from previous
-link_entries({
-  from_entry_id: 55, // Version 2
-  to_entry_id: 42, // Version 1
-  relationship_type: "evolves_from",
+update_entry({
+  entry_id: 55, // Version 2
+  relationships: [
+    { targetId: 42, relationType: "evolves_from" } // Version 1
+  ]
 });
 ```
 
@@ -173,10 +176,11 @@ link_entries({
 
 ```javascript
 // Answer to question
-link_entries({
-  from_entry_id: 67, // Answer
-  to_entry_id: 66, // Question
-  relationship_type: "response_to",
+update_entry({
+  entry_id: 67, // Answer
+  relationships: [
+    { targetId: 66, relationType: "response_to" } // Question
+  ]
 });
 ```
 
@@ -198,11 +202,11 @@ link_entries({
 
 ```javascript
 // Fix was blocked by infrastructure issue
-link_entries({
-  from_entry_id: 75, // Fix entry
-  to_entry_id: 70, // Blocker entry
-  relationship_type: "blocked_by",
-  description: "Database migration blocked deployment",
+update_entry({
+  entry_id: 75, // Fix entry
+  relationships: [
+    { targetId: 70, relationType: "blocked_by", description: "Database migration blocked deployment" } // Blocker entry
+  ]
 });
 ```
 
@@ -224,11 +228,11 @@ link_entries({
 
 ```javascript
 // Fix resolved the blocker
-link_entries({
-  from_entry_id: 80, // Resolution entry
-  to_entry_id: 75, // Bug/issue entry
-  relationship_type: "resolved",
-  description: "Connection pool fix resolved the timeout bug",
+update_entry({
+  entry_id: 80, // Resolution entry
+  relationships: [
+    { targetId: 75, relationType: "resolved", description: "Connection pool fix resolved the timeout bug" } // Bug/issue entry
+  ]
 });
 ```
 
@@ -250,11 +254,11 @@ link_entries({
 
 ```javascript
 // Memory leak caused the crash
-link_entries({
-  from_entry_id: 85, // Root cause
-  to_entry_id: 90, // Consequence
-  relationship_type: "caused",
-  description: "Memory leak in cache layer caused OOM crash",
+update_entry({
+  entry_id: 85, // Root cause
+  relationships: [
+    { targetId: 90, relationType: "caused", description: "Memory leak in cache layer caused OOM crash" } // Consequence
+  ]
 });
 ```
 
@@ -332,10 +336,11 @@ create_entry({
 });
 // Entry #101
 
-link_entries({
-  from_entry_id: 101,
-  to_entry_id: 100,
-  relationship_type: "implements",
+update_entry({
+  entry_id: 101,
+  relationships: [
+    { targetId: 100, relationType: "implements" }
+  ]
 });
 
 // 3. Document the implementation
@@ -346,10 +351,11 @@ create_entry({
 });
 // Entry #102
 
-link_entries({
-  from_entry_id: 102,
-  to_entry_id: 101,
-  relationship_type: "clarifies",
+update_entry({
+  entry_id: 102,
+  relationships: [
+    { targetId: 101, relationType: "clarifies" }
+  ]
 });
 ```
 
@@ -379,20 +385,22 @@ create_entry({ content: "Researched lazy loading..." });
 create_entry({ content: "Prototyped lazy import system..." });
 // Entry #111
 
-link_entries({
-  from_entry_id: 111,
-  to_entry_id: 110,
-  relationship_type: "evolves_from",
+update_entry({
+  entry_id: 111,
+  relationships: [
+    { targetId: 110, relationType: "evolves_from" }
+  ]
 });
 
 // 3. Production
 create_entry({ content: "Production-ready lazy loading..." });
 // Entry #112
 
-link_entries({
-  from_entry_id: 112,
-  to_entry_id: 111,
-  relationship_type: "evolves_from",
+update_entry({
+  entry_id: 112,
+  relationships: [
+    { targetId: 111, relationType: "evolves_from" }
+  ]
 });
 ```
 
@@ -413,20 +421,22 @@ create_entry({ content: "Bug: Database locking..." });
 create_entry({ content: "Investigation: Found nested connections..." });
 // Entry #121
 
-link_entries({
-  from_entry_id: 121,
-  to_entry_id: 120,
-  relationship_type: "clarifies",
+update_entry({
+  entry_id: 121,
+  relationships: [
+    { targetId: 120, relationType: "clarifies" }
+  ]
 });
 
 // 3. Fix
 create_entry({ content: "Fix: Single connection transactions..." });
 // Entry #122
 
-link_entries({
-  from_entry_id: 122,
-  to_entry_id: 120,
-  relationship_type: "implements",
+update_entry({
+  entry_id: 122,
+  relationships: [
+    { targetId: 120, relationType: "implements" }
+  ]
 });
 ```
 
@@ -447,20 +457,22 @@ create_entry({ content: "How do module imports affect startup time?" });
 create_entry({ content: "Research findings: Imports execute code..." });
 // Entry #131
 
-link_entries({
-  from_entry_id: 131,
-  to_entry_id: 130,
-  relationship_type: "response_to",
+update_entry({
+  entry_id: 131,
+  relationships: [
+    { targetId: 130, relationType: "response_to" }
+  ]
 });
 
 // 3. Solution
 create_entry({ content: "Solution: Use lazy imports..." });
 // Entry #132
 
-link_entries({
-  from_entry_id: 132,
-  to_entry_id: 130,
-  relationship_type: "response_to",
+update_entry({
+  entry_id: 132,
+  relationships: [
+    { targetId: 130, relationType: "response_to" }
+  ]
 });
 ```
 
@@ -561,10 +573,11 @@ semantic_search({
 Then link related entries manually:
 
 ```javascript
-link_entries({
-  from_entry_id: found_entry_id,
-  to_entry_id: original_entry_id,
-  relationship_type: "references",
+update_entry({
+  entry_id: found_entry_id,
+  relationships: [
+    { targetId: original_entry_id, relationType: "references" }
+  ]
 });
 ```
 
@@ -608,10 +621,11 @@ Create relationships immediately:
 ```javascript
 // Right after creating an entry
 create_entry({ ... })  // Returns #155
-link_entries({
-  from_entry_id: 155,
-  to_entry_id: 154,
-  relationship_type: "implements"
+update_entry({
+  entry_id: 155,
+  relationships: [
+    { targetId: 154, relationType: "implements" }
+  ]
 })
 ```
 
@@ -620,12 +634,11 @@ link_entries({
 Use the description parameter:
 
 ```javascript
-link_entries({
-  from_entry_id: 42,
-  to_entry_id: 40,
-  relationship_type: "implements",
-  description:
-    "Implements the lazy loading specification with additional error handling and graceful degradation",
+update_entry({
+  entry_id: 42,
+  relationships: [
+    { targetId: 40, relationType: "implements", description: "Implements the lazy loading specification with additional error handling and graceful degradation" }
+  ]
 });
 ```
 

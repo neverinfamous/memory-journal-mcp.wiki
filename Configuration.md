@@ -410,26 +410,25 @@ This resolves the repository via `PROJECT_REGISTRY`, runs git commands against t
 
 ## Git Integration
 
-### Auto-Context Capture
+### Explicit Context Capture
 
-By default, `create_entry` captures Git context automatically.
+As of v3.0.0+, Git context is passed explicitly by the agent using the `auto_context` payload to avoid slow implicit synchronous commands.
 
-**Disable for a single entry:**
+**Passing context:**
 
 ```javascript
 create_entry({
-  content: "Entry without Git context",
-  auto_context: false,
+  content: "Fixed issue with parsing",
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
-**What's captured:**
+**What can be captured in auto_context:**
 
-- Repository name and path
-- Current branch
-- Latest commit (hash + message)
-- Working directory
-- Timestamp
+- `commits`: Array of commit SHAs or messages relevant to the entry
 
 ### GitHub Issues
 

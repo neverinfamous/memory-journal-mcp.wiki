@@ -45,12 +45,20 @@ significance_type: null
 project_number: null
 issue_number: null
 pr_number: null
+trust_score: 1.0
+validation_status: passed
+impact_score: 0.8
+auto_context: true
 ---
 
 Session Summary: Markdown Interoperability Testing (Phase 3)
 
 **1. Accomplished in this Session**
 - Successfully finalized the rigorous Phase 3 Testing infrastructure...
+
+**2. Commits**
+- `feat: markdown export support`
+- `test: Phase 3 coverage`
 ```
 
 ### ⬆️ Importing a Vault (`import_markdown`)

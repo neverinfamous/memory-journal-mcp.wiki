@@ -287,7 +287,7 @@ src/transports/http/
 | ------------------------------------ | ------------------ | ----------- | --------------------------------------------- |
 | `--transport http`                   | —                  | `stdio`     | Enable HTTP transport                         |
 | `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
-| `--server-host <host>`               | `MCP_HOST`         | `localhost` | Bind address (`0.0.0.0` for containers)       |
+| `--server-host <host>`               | `MCP_HOST` or `HOST`| `localhost` | Bind address (`0.0.0.0` for containers)       |
 | `--stateless`                        | —                  | `false`     | Disable session management                    |
 | `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`| `default`| Default workspace ID for isolating journal entries |
 | `--cors-origin <origins>`            | `CORS_ORIGIN`      | (blank)     | CORS allowed origins (comma-separated)        |

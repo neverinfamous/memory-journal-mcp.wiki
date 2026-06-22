@@ -764,8 +764,8 @@ Memory Journal provides native batch tools to process multiple entries in a sing
 ```javascript
 batch_create_entries({
   entries: [
-    { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"] },
-    { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"] }
+    { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" },
+    { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" }
   ],
   project_number: 1
 });

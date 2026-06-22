@@ -153,20 +153,17 @@ create_entry({
 ### Build Knowledge Graphs (Connect Related Work)
 
 ```javascript
-// Document the implementation
+// Document the implementation and link it to the original decision in one go
 create_entry({
   content:
     "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
   entry_type: "technical_achievement",
   tags: ["caching", "redis", "implementation"],
-});
-// Returns: Entry #3
-
-// Link implementation to original decision (builds context chain)
-link_entries({
-  from_entry_id: 3, // Implementation
-  to_entry_id: 2, // Original decision
-  relationship_type: "implements",
+  impact_score: 0.8,
+  validation_status: "passed",
+  relationships: [
+    { targetId: 2, relationType: "implements" }
+  ]
 });
 // Now AI can trace: Decision → Implementation → Results
 ```
@@ -258,6 +255,10 @@ create_entry({
   tags: ["api", "refactor", "breaking-change"],
   significance_type: "milestone",
   auto_context: true, // Captures Git info
+  impact_score: 0.9,
+  trust_score: 1.0,
+  validation_status: "none",
+  relationships: []
 });
 ```
 

@@ -99,7 +99,7 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
 | `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Supports `workspace_id` for scoping.                                                                                                    |
 | `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `workspace_id` for scoping.                                                                                                              |
-| `batch_create_entries` | Create multiple journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors. |
+| `batch_create_entries` | Create multiple journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Supports `workspace_id` for scoping.                                                                                    |
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
@@ -191,7 +191,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable).                                                                                                 |
 | `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
 | `team_merge_tags`   | Merge a source tag into a target tag in the team database.                                                                                                |
-| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `related_to` anchors. |
+| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
 | `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
 | `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. |
 

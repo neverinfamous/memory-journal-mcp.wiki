@@ -24,15 +24,15 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `tags`: Must include `"session-summary"`, alongside relevant domain or activity tags (e.g., `"architecture"`, `"refactor"`, `"core"`).
 - `project_number`: The strict numeric ID of the active workspace (found in the briefing).
 - `session_id`: Your Conversation ID to ensure this session's events are cleanly grouped.
-- `related_to`: An array of entry IDs linking back to related tasks, architectural plans, or preceding session summaries to maintain the Knowledge Graph.
+- `relationships`: An array of entry IDs linking back to related tasks, architectural plans, or preceding session summaries to maintain the Knowledge Graph. (Note: Do not call `link_entries` manually, relationships are created under the hood).
 - `auto_context`: A concise JSON payload providing machine-readable context (e.g., `{ "commits": ["abc1234", "def5678"] }`).
 
 ### 📊 Required Heuristic Scoring
 
 All entries MUST define heuristic scores. This drives the Auto-Prune lifecycle and Trust Engine:
-- **`impactScore` (0.0 - 1.0):** What is the blast radius? (e.g., trivial changes = 0.2, major feature = 0.7, core architectural shift = 0.9).
-- **`trustScore` (0.0 - 1.0):** How verified is this? (e.g., draft/unverified = 0.4, partially verified = 0.7, rigorously tested/peer-reviewed = 0.9).
-- **`validationStatus`**: `"passed"`, `"failed"`, or `"none"`.
+- **`impact_score` (0.0 - 1.0):** What is the blast radius? (e.g., trivial changes = 0.2, major feature = 0.7, core architectural shift = 0.9).
+- **`trust_score` (0.0 - 1.0):** How verified is this? (e.g., draft/unverified = 0.4, partially verified = 0.7, rigorously tested/peer-reviewed = 0.9).
+- **`validation_status`**: `"passed"`, `"failed"`, or `"none"`.
 
 ---
 
@@ -76,6 +76,6 @@ Do **NOT** create a session summary if:
 
 ## 🔗 Best Practices
 
-- **Chain Your Summaries:** Always populate `related_to` with the ID of the *previous* session summary. This builds a beautiful causal graph you can visualize later.
+- **Chain Your Summaries:** Always populate `relationships` with the ID of the *previous* session summary. This builds a beautiful causal graph you can visualize later.
 - **Link Your Work:** If your session resolved a bug, link it to the issue ID. If it implemented an architecture plan, link it to the plan's entry ID.
 - **Flag Blockers:** If your `## Unfinished / Blocked` section contains a hard blocker, consider creating a Team Flag (`team_pass_flag`) so other agents know to resolve it!

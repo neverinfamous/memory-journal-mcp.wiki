@@ -39,7 +39,7 @@ The `run_auto_prune` administrative tool scans the database for entries that hav
 
 ## 3. Session Summary Filtering
 
-Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts. 
+Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt strictly requires a 'Commits' section and the `auto_context` payload to securely bind session activity to the knowledge graph.
 
 When retrieving historical context to construct these retrospectives, agents execute `mj_get_recent_entries` utilizing the `sort_by: "importance"` parameter. Because of the heuristic scoring rules, this guarantees that critical architectural context (`impact_score: 0.9`) and successfully verified implementations (`validation_status: "passed"`) surface to the absolute top of the context window, bypassing trivial or unverified scratchpad notes.
 

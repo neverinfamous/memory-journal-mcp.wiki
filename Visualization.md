@@ -254,7 +254,7 @@ technical_achievement
 
 ## Complete Example Workflow
 
-### 1. Create Related Entries
+### 1. Create and Link Entries (All at once!)
 
 ```javascript
 // Create a feature spec
@@ -268,7 +268,7 @@ create_entry({
 });
 // Returns: Entry #40
 
-// Implement the feature
+// Implement the feature and link it to the spec
 create_entry({
   content:
     "Implemented lazy loading for ML dependencies. Achieved 2-3s startup time!",
@@ -277,10 +277,13 @@ create_entry({
   significance_type: "breakthrough",
   is_personal: false,
   project_number: 1,
+  relationships: [
+    { target_id: 40, type: "implements" }
+  ]
 });
 // Returns: Entry #42
 
-// Add documentation
+// Add documentation and link it to the implementation
 create_entry({
   content:
     "Documented the lazy loading pattern and added usage examples to the README",
@@ -288,29 +291,14 @@ create_entry({
   tags: ["documentation", "optimization"],
   is_personal: false,
   project_number: 1,
+  relationships: [
+    { target_id: 42, type: "clarifies" }
+  ]
 });
 // Returns: Entry #43
 ```
 
-### 2. Link the Entries
-
-```javascript
-// Link implementation to spec
-link_entries({
-  from_entry_id: 42,
-  to_entry_id: 40,
-  relationship_type: "implements",
-});
-
-// Link documentation to implementation
-link_entries({
-  from_entry_id: 43,
-  to_entry_id: 42,
-  relationship_type: "clarifies",
-});
-```
-
-### 3. Visualize the Knowledge Graph
+### 2. Visualize the Knowledge Graph
 
 ```javascript
 visualize_relationships({
@@ -509,7 +497,7 @@ visualize_relationships({
 **Solution:**
 
 - Create entries first
-- Link entries with `link_entries`
+- Link entries using the `relationships` array when creating them
 - Check entries aren't deleted
 
 ### Too Many Nodes

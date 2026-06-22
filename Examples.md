@@ -90,14 +90,16 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 **Document architectural decisions (CRITICAL for AI context):**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Architecture Decision: Using PostgreSQL for primary datastore instead of MongoDB. Reasoning: Need ACID guarantees for financial transactions, strong typing helps prevent bugs. Considered MongoDB for flexibility but transaction support is immature. Performance testing shows PostgreSQL handles our 10k TPS requirement with room to grow.",
   entry_type: "project_decision",
   tags: ["architecture", "database", "decision", "postgresql"],
   significance_type: "decision",
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
@@ -106,26 +108,30 @@ create_entry({
 **Log implementation progress:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Implemented PostgreSQL connection pooling with pgBouncer. Configuration: pool_size=20, max_overflow=10, timeout=30s. Load testing shows linear scaling to 50k connections.",
   entry_type: "technical_achievement",
   tags: ["postgresql", "implementation", "performance"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
 **Capture what didn't work (prevents AI from suggesting failed approaches):**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Attempted MongoDB with multi-document transactions but hit performance issues at scale. Transaction overhead added 200ms latency - unacceptable for our use case. Rolled back to PostgreSQL approach.",
   entry_type: "learning",
   tags: ["mongodb", "failed-approach", "performance"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
@@ -136,13 +142,15 @@ create_entry({
 **Quick reflection:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Productive day focusing on performance. Learned that import timing matters more than I thought. Will apply this pattern to other modules.",
   entry_type: "personal_reflection",
   tags: ["reflection", "learning", "performance"],
   is_personal: true,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
@@ -169,16 +177,12 @@ create_entry({
   tags: ["sprint-15", "planning", "goals"],
   is_personal: false,
   project_number: 1,
-});
-```
-
-**Link to previous sprint:**
-
-```javascript
-link_entries({
-  from_entry_id: 55, // Current sprint goals
-  to_entry_id: 48, // Previous sprint
-  relationship_type: "evolves_from",
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 48, relationship_type: "evolves_from" }
+  ]
 });
 ```
 
@@ -187,34 +191,33 @@ link_entries({
 **Day 1-3: Initial work:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Started implementing relationship visualization. Researched Mermaid diagram syntax and tested with sample data.",
   entry_type: "research",
   tags: ["sprint-15", "visualization", "research"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
 **Mid-sprint: Link related work:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Implemented visualize_relationships tool with depth control and tag filtering. Generates Mermaid diagrams successfully.",
   entry_type: "technical_achievement",
   tags: ["sprint-15", "visualization", "complete"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 
-// Link implementation to research
-link_entries({
-  from_entry_id: 57,
-  to_entry_id: 56,
-  relationship_type: "implements",
-});
+
 ```
 
 **Sprint end: Visualize the work:**
@@ -247,13 +250,15 @@ Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-14
 ### 1. Feature Request/Planning
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Feature Request: Add visual relationship mapping to help users understand how their entries connect. Should support different relationship types and depth control.",
   entry_type: "planning",
   tags: ["feature-request", "visualization", "planning"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 // Entry #50
 ```
@@ -261,82 +266,78 @@ create_entry({
 ### 2. Research & Investigation
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Researched Mermaid diagram syntax. Supports multiple graph types (flowchart, sequence, etc.). Flowchart with TD (top-down) orientation looks best for our use case.",
   entry_type: "research",
   tags: ["visualization", "research", "mermaid"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 50, relationship_type: "response_to" }
+  ]
 });
 // Entry #51
-
-link_entries({
-  from_entry_id: 51,
-  to_entry_id: 50,
-  relationship_type: "response_to",
-});
 ```
 
 ### 3. Implementation
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Implemented visualize_relationships tool. Supports entry-centric, tag-based, and recent activity modes. Uses recursive CTE for depth traversal.",
   entry_type: "technical_achievement",
   tags: ["visualization", "implementation", "sql"],
   significance_type: "breakthrough",
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 50, relationship_type: "implements" }
+  ]
 });
 // Entry #52
-
-link_entries({
-  from_entry_id: 52,
-  to_entry_id: 50,
-  relationship_type: "implements",
-});
 ```
 
 ### 4. Testing & Refinement
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Tested visualization with complex graphs (50+ entries). Works well but needs optimization for large datasets. Added limit parameter.",
   entry_type: "research",
   tags: ["visualization", "testing", "optimization"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 52, relationship_type: "clarifies" }
+  ]
 });
 // Entry #53
-
-link_entries({
-  from_entry_id: 53,
-  to_entry_id: 52,
-  relationship_type: "clarifies",
-});
 ```
 
 ### 5. Documentation
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Created comprehensive visualization guide in wiki. Includes examples, relationship types, and troubleshooting. Added Mermaid diagram samples.",
   entry_type: "other",
   tags: ["visualization", "documentation", "wiki"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 52, relationship_type: "clarifies" }
+  ]
 });
 // Entry #54
-
-link_entries({
-  from_entry_id: 54,
-  to_entry_id: 52,
-  relationship_type: "clarifies",
-});
 ```
 
 ### 6. Visualize the Complete Feature
@@ -359,38 +360,34 @@ visualize_relationships({
 **Capture learning:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Learned that module imports execute code at import time. This explains why heavy ML imports slow startup. Solution: lazy imports with dynamic import().",
   entry_type: "personal_reflection",
   tags: ["learning", "typescript", "imports", "performance"],
   is_personal: true,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
 **Document patterns:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Pattern: Lazy Loading with Dynamic Import\n\n1. Check module availability without importing\n2. Import only on first use\n3. Cache imported module globally\n4. Handle import errors gracefully",
   entry_type: "learning",
   tags: ["pattern", "typescript", "performance", "best-practice"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
-**Connect related concepts:**
 
-```javascript
-link_entries({
-  from_entry_id: 60, // Pattern entry
-  to_entry_id: 59, // Learning entry
-  relationship_type: "evolves_from",
-});
-```
 
 ### Finding Related Knowledge
 
@@ -502,23 +499,18 @@ visualize_relationships({
 **Document changes:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "PR #123: Implemented lazy loading for ML dependencies. Key changes: (1) Deferred imports, (2) Lazy init on first use, (3) Error handling. Performance: 10x improvement.",
   entry_type: "code_review",
   tags: ["pr-123", "performance", "code-review"],
   is_personal: false,
   project_number: 1,
-});
-```
-
-**Link to related work:**
-
-```javascript
-link_entries({
-  from_entry_id: 65, // PR entry
-  to_entry_id: 42, // Original implementation
-  relationship_type: "clarifies",
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 42, relationship_type: "clarifies" }
+  ]
 });
 ```
 
@@ -531,13 +523,15 @@ link_entries({
 **1. Log the bug:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Bug: Database locking errors during concurrent tag updates. Users report intermittent 'database is locked' errors.",
   entry_type: "bug_fix",
   tags: ["bug", "database", "concurrency"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 // Entry #70
 ```
@@ -545,41 +539,39 @@ create_entry({
 **2. Investigation notes:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Investigation: Found nested database connections in update_entry. auto_create_tags opens new connection while one is already open. Concurrent access causes locking errors.",
   entry_type: "research",
   tags: ["bug", "database", "investigation"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 70, relationship_type: "clarifies" }
+  ]
 });
 // Entry #71
-
-link_entries({
-  from_entry_id: 71,
-  to_entry_id: 70,
-  relationship_type: "clarifies",
-});
 ```
 
 **3. Solution:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Fix: Modified update_entry to create tags inline using same connection. Removed nested connection. Tested with concurrent updates - no more locks!",
   entry_type: "bug_fix",
   tags: ["bug", "database", "fix", "concurrency"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed",
+  relationships: [
+    { to_entry_id: 70, relationship_type: "implements" }
+  ]
 });
 // Entry #72
-
-link_entries({
-  from_entry_id: 72,
-  to_entry_id: 70,
-  relationship_type: "implements",
-});
 ```
 
 **4. Visualize the investigation:**
@@ -602,27 +594,31 @@ visualize_relationships({
 **Document learning:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Started learning about SQLite concurrency. Discovered that managing database connections is critical for avoiding locking issues!",
   entry_type: "personal_reflection",
   tags: ["learning", "database", "sqlite", "concurrency"],
   is_personal: true,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
 **Track progress:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Milestone: Successfully diagnosed and fixed complex concurrency bug. Learned about connection management, transaction isolation, and thread safety.",
   entry_type: "technical_achievement",
   tags: ["learning", "achievement", "database"],
   significance_type: "lesson_learned",
   is_personal: true,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
@@ -646,43 +642,41 @@ Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-31
 
 ```javascript
 // 1. Specification
-create_entry({
-  content: "Spec: Lazy loading system...",
+create_entry({content: "Spec: Lazy loading system...",
   entry_type: "planning",
   tags: ["spec"],
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 // Entry #100
 
 // 2. Implementation
-create_entry({
-  content: "Implemented lazy loading...",
+create_entry({content: "Implemented lazy loading...",
   entry_type: "technical_achievement",
   tags: ["implementation"],
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 // Entry #101
 
-link_entries({
-  from_entry_id: 101,
-  to_entry_id: 100,
-  relationship_type: "implements",
-});
+// (Link created via relationships array in Entry #101 payload)
 
 // 3. Documentation
-create_entry({
-  content: "Documented lazy loading pattern...",
+create_entry({content: "Documented lazy loading pattern...",
   entry_type: "other",
   tags: ["documentation"],
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 // Entry #102
 
-link_entries({
-  from_entry_id: 102,
-  to_entry_id: 101,
-  relationship_type: "clarifies",
-});
+// (Link created via relationships array in Entry #102 payload)
 
 // Visualize the flow
 visualize_relationships({ entry_id: 100, depth: 2 });
@@ -692,11 +686,13 @@ visualize_relationships({ entry_id: 100, depth: 2 });
 
 ```javascript
 // 1. Bug report
-create_entry({
-  content: "Bug: Slow startup...",
+create_entry({content: "Bug: Slow startup...",
   entry_type: "bug_fix",
   tags: ["bug"],
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 
 // 2. Investigation (link with response_to)
@@ -752,8 +748,7 @@ Track CI pipeline issues and fixes by linking entries to GitHub Actions workflow
 
 ```javascript
 // Document CI fix
-create_entry({
-  content:
+create_entry({content:
     "Fixed flaky test - was timing-dependent. Added retry logic and mocked external API calls.",
   entry_type: "bug_fix",
   tags: ["ci", "testing", "flaky-tests"],
@@ -761,6 +756,9 @@ create_entry({
   workflow_name: "CI Tests",
   workflow_status: "completed",
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 ```
 
@@ -855,13 +853,15 @@ move_kanban_item({
 **Document work on a Kanban item:**
 
 ```javascript
-create_entry({
-  content:
+create_entry({content:
     "Completed Kanban item: Implement backup tools. Added backup_journal, list_backups, restore_backup with safety features.",
   entry_type: "technical_achievement",
   tags: ["kanban", "backup", "complete"],
   is_personal: false,
   project_number: 1,
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 });
 
 // Then move the item to Done
@@ -898,9 +898,11 @@ tags: ["work", "code", "stuff"]                 ❌ Not descriptive
 Don't wait to link related entries:
 
 ```javascript
-// Link immediately after creating
-create_entry({ ... })  // Returns #105
-link_entries({ from_entry_id: 105, to_entry_id: 104, ... })
+// Use the relationships array to link immediately during creation
+create_entry({ 
+  content: "...",
+  relationships: [{ to_entry_id: 104, relationship_type: "implements" }]
+});
 ```
 
 ### Use Significance Types
@@ -920,7 +922,11 @@ Check your knowledge graph regularly:
 
 ```javascript
 // Weekly: See what you've been working on
-visualize_relationships({ tags: ["current-sprint"] });
+visualize_relationships({ tags: ["current-sprint"],
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
+});
 
 // Monthly: Review project progress
 visualize_relationships({ tags: ["project-x"], limit: 50 });
