@@ -668,4 +668,4 @@ async function semanticSearch(
 
 ---
 
-**Next:** Explore [Export & IO](IO) or [Search Guide](Search).
+**Next:** Explore [IO](IO) or [Search Guide](Search).

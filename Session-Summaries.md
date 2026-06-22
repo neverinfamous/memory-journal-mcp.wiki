@@ -78,4 +78,3 @@ Do **NOT** create a session summary if:
 
 - **Chain Your Summaries:** Always populate `relationships` with the ID of the *previous* session summary. This builds a beautiful causal graph you can visualize later.
 - **Link Your Work:** If your session resolved a bug, link it to the issue ID. If it implemented an architecture plan, link it to the plan's entry ID.
-- **Flag Blockers:** If your `## Unfinished / Blocked` section contains a hard blocker, consider creating a Team Flag (`team_pass_flag`) so other agents know to resolve it!

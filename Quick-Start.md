@@ -68,9 +68,9 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 
-- 111 tools (11 groups)
+- 103 tools (11 groups)
 - 21 prompts
-- 89 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, flags, latency percentiles, staleness tracking, agent context, and metrics)
+- 48 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
 
@@ -320,7 +320,7 @@ get_entry_by_id({
 ```javascript
 // Execute arbitrary JavaScript across all tools. 
 // Note: 'source' is now an alias for the 'code' parameter.
-// Codemode also includes robust alias fallbacks for tool methods and parameters to handle common naming hallucinations.
+// Codemode also includes robust alias fallbacks for new batch tools and parameters to handle common naming hallucinations.
 mj_execute_code({
   source: "const res = await mj.searchEntries('test'); return res;"
 });
@@ -444,7 +444,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Learn More:**
 
-- **[Tools Reference](Tools)** - Complete guide to all 111 tools
+- **[Tools Reference](Tools)** - Complete guide to all 103 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Prompts Guide](Prompts)** - All 21 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs

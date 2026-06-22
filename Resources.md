@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 89 MCP resources available in Memory Journal.
+Complete guide to all 48 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -31,7 +31,6 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Analytics metrics (repo health, relationship density, and team context)
 - **Behavioral Guidance** (condensed)
 - Local time (timestamp for chronological grounding)
-- Active flags summary (Hush Protocol)
 - Links to other key resources
 
 **New Feature:**
@@ -438,62 +437,7 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
 
 ---
 
-## Flag Resources
 
-### `memory://flags`
-
-**Active Flags Dashboard**
-
-Returns all unresolved team flags (Hush Protocol). Requires `TEAM_DB_PATH`.
-
-**Contains:**
-
-- `activeFlags[]`: Array of `{ id, flag_type, target_user, link, author, timestamp, preview, tags, projectNumber }` objects
-- `count`: Number of active flags
-
-**Usage:**
-
-- Check for blockers or review requests at session start.
-- Surfaced automatically in the `memory://briefing` payload.
-
----
-
-### `memory://flags/vocabulary`
-
-**Flag Vocabulary Reference**
-
-Returns the configured flag vocabulary terms. Static resource.
-
-**Contains:**
-
-- `vocabulary[]`: Array of allowed flag type strings
-- `source`: `"default"` or `"custom"` depending on configuration
-
-**Configurable via:**
-
-- CLI: `--flag-vocabulary blocker,needs_review,help_requested,fyi`
-- Env: `FLAG_VOCABULARY=blocker,needs_review,help_requested,fyi`
-
----
-
-### `memory://flags/history`
-
-**Flag Resolution History**
-
-Returns recently resolved flags (last 7 days) with resolution details and average time-to-resolution. Requires `TEAM_DB_PATH`.
-
-**Contains:**
-
-- `resolvedFlags[]`: Array of `{ id, flag_type, target_user, author, timestamp, resolvedAt, resolution, resolutionTimeHours }` objects
-- `count`: Number of recently resolved flags
-- `avgResolutionHours`: Average resolution time across all flags in the window
-
-**Usage:**
-
-- Track resolution velocity and team responsiveness.
-- Review recently closed flags for context.
-
----
 
 ## Help Resources
 
@@ -531,7 +475,7 @@ Detailed reference for a specific tool group.
 **Usage:**
 
 - Deep-dive into a group's capabilities.
-- Examples: `memory://help/github`, `memory://help/codemode`
+- Examples: `memory://help/github`, `memory://help/codemode`, `memory://help/io`, `memory://help/git`
 
 ---
 

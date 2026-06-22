@@ -1,6 +1,6 @@
 # Code Mode
 
-**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 111 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 103 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
@@ -71,7 +71,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamPassFlag`, `teamResolveFlag`, `teamListFlags`, `teamUpdateFlag`, `teamGetFlagAnalytics`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 ### Naming Convention
 
@@ -118,9 +118,9 @@ mj.admin.restore(1);          // mj.admin.restoreEntry()
 mj.admin.rebuild();           // mj.admin.rebuildVectorIndex()
 mj.admin.addVector(1);        // mj.admin.addToVectorIndex()
 mj.admin.mergeTags("old", "new"); // mj.admin.mergeTags()
-mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries()
-mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries()
-mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries()
+mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries() (Also: bulkCreate, createEntries)
+mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries() (Also: bulkUpdate, updateEntries)
+mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete, deleteEntries)
 mj.admin.config({ tool_filter: "all" }); // mj.admin.updateConfiguration()
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
@@ -134,7 +134,9 @@ mj.github.repoInsights();     // mj.github.getRepoInsights()
 mj.github.copilotReviews(1);  // mj.github.getCopilotReviews()
 
 // Git
-mj.git.history();             // mj.git.getCommitHistory()
+mj.git.history();             // mj.git.getCommitHistory() (Also: log, commits)
+mj.git.search("fix");         // mj.git.searchCommits() (Also: find)
+mj.git.release();             // mj.git.getReleaseInfo()
 mj.git.unreleased();          // mj.git.getUnreleasedCommits()
 mj.git.analyze(10);           // mj.git.analyzeCommitPatterns()
 
@@ -155,9 +157,9 @@ mj.team.update(1, "new content"); // mj.team.teamUpdateEntry()
 mj.team.remove(1);            // mj.team.teamDeleteEntry()
 mj.team.restore(1);           // mj.team.teamRestoreEntry()
 mj.team.merge("old", "new");  // mj.team.teamMergeTags()
-mj.team.batchCreate([{ content: "A" }]); // mj.team.teamBatchCreateEntries()
-mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdateEntries()
-mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries()
+mj.team.batchCreate([{ content: "A" }]); // mj.team.teamBatchCreateEntries() (Also: bulkCreate, createEntries)
+mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdateEntries() (Also: bulkUpdate, updateEntries)
+mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries() (Also: bulkDelete, deleteEntries)
 mj.team.stats();              // mj.team.teamGetStatistics()
 mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
 mj.team.graph(1);             // mj.team.teamVisualizeRelationships()
@@ -170,11 +172,6 @@ mj.team.rebuildIndex();       // mj.team.teamRebuildVectorIndex()
 mj.team.addToIndex(1);        // mj.team.teamAddToVectorIndex()
 mj.team.insights();           // mj.team.teamGetCrossProjectInsights()
 mj.team.collaborationMatrix(); // mj.team.teamGetCollaborationMatrix()
-mj.team.flag("blocker", "DB migration blocks deploy"); // mj.team.teamPassFlag()
-mj.team.resolveFlag(42, "Resolved via PR #88"); // mj.team.teamResolveFlag()
-mj.team.listFlags("active");    // mj.team.teamListFlags()
-mj.team.updateFlag(58, { flag_type: "blocker" }); // mj.team.teamUpdateFlag()
-mj.team.flagAnalytics("week");  // mj.team.teamGetFlagAnalytics()
 mj.team.addMember("alice");     // mj.team.teamAddMember()
 mj.team.removeMember("alice");  // mj.team.teamRemoveMember()
 mj.team.updateMemberRole("alice", "admin"); // mj.team.teamUpdateMemberRole()
@@ -392,7 +389,7 @@ Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to all 111 tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool that provides access to all 103 tools' worth of capability through the `mj.*` API:
 
 ```json
 {

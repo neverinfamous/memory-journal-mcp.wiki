@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (91    │  │  (111   │  │       (21       │   │    │
+│  │  │   (48    │  │  (103   │  │       (21       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 111 MCP tools (modularized)
+│   ├── tools/                     # 103 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -205,8 +205,6 @@ src/ (TypeScript modules)
 │   │   │   ├── io-tools.ts       # 3 IO tools (export_markdown, import_markdown, team_import_external)
 │   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
 │   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
-│   │   │   ├── flag-tools.ts     # 2 flag tools (pass_team_flag, resolve_team_flag)
-│   │   │   ├── flag-extension-tools/   # 3 flag extension tools (team_list_flags, team_update_flag, team_get_flag_analytics)
 │   │   │   ├── member-tools.ts   # 5 member mgmt tools (add, remove, update_role, list, get)
 │   │   │   ├── alias-tools.ts    # 5 author alias mgmt tools
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
@@ -224,7 +222,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 91 MCP resources (modularized)
+│   ├── resources/                 # 48 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -253,7 +251,6 @@ src/ (TypeScript modules)
 │       ├── workflow.ts           # 6 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts
 │       ├── adversarial.ts        # 8 adversarial prompts
-│       ├── team.ts               # 1 team prompt (flag-dashboard)
 │       ├── git.ts                # 2 git prompts
 │       └── optimizer.ts          # 1 optimizer prompt
 ├── server/                         # Server infrastructure

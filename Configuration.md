@@ -128,7 +128,6 @@ memory-journal-mcp [options]
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs            |
 
-| `--flag-vocabulary <terms>`  | `blocker,needs_review,help_requested,fyi` | Comma-separated flag vocabulary terms  |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
@@ -313,7 +312,6 @@ When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a spe
 - Git status (branch, clean/dirty), exact code-map paths, and unreleased changes
 - GitHub state (issues, PRs, active milestones, prioritized gatekeeper CI runs)
 - Active workspace paths, local time, and configuration mode
-- Active Hush Protocol flags
 - Analytics, relationship density metrics, and `memory://metrics/summary` breadcrumbs
 
 ### Customization Dimensions
@@ -532,7 +530,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
-- `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and export tools (default: none / fail-closed)
+- `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and io tools (default: none / fail-closed)
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
@@ -583,7 +581,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
-- `FLAG_VOCABULARY` - Comma-separated list of allowed flag types for Hush Protocol (default: `blocker,needs_review,help_requested,fyi`). Also set via `--flag-vocabulary` CLI flag.
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`)
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)

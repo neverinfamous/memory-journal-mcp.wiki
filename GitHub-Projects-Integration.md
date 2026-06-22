@@ -396,7 +396,7 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 **Solutions:**
 
 1. GitHub API calls timeout after 5 seconds (no indefinite waiting)
-2. Disable auto_context if not needed: `auto_context: false`
+2. Omit `auto_context` parameter if not needed
 3. Use `create_entry_minimal` for faster entries
 
 ## Best Practices
@@ -413,7 +413,7 @@ create_entry({
   impact_score: 0.6,
   trust_score: 0.8,
   validation_status: "passed",
-  auto_context: true, // Captures GitHub Projects info
+  auto_context: JSON.stringify({ commits: ["abc1234"] }), // Provide session commits
 });
 ```
 
@@ -547,8 +547,8 @@ This ensures the tool finds your project regardless of how it's configured.
 
 All advanced GitHub Projects features are available. See:
 
-- **[Advanced GitHub Projects](Advanced-Projects)** - Cross-project analytics, milestone tracking, status summaries
-- **[Organization Support](Organization-Support)** - Full org-level project integration
+- **Advanced GitHub Projects** - Cross-project analytics, milestone tracking, status summaries
+- **Organization Support** - Full org-level project integration
 
 ## Future Roadmap
 

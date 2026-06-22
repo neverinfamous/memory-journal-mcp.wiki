@@ -32,17 +32,14 @@ Memory Journal v3.0.0 shifted from slow, implicit Git auto-capture to **explicit
 ### Required & Optional Parameters
 
 ```javascript
-create_entry({content: "Fixed memory leak in connection pool",
+create_entry({
+  content: "Fixed memory leak in connection pool",
   entry_type: "bug_fix",
   tags: ["database", "memory-leak"],
   project_number: 14,
   issue_number: 42, // Links to GitHub Issue #42
   pr_number: 43,    // Links to PR #43
-  auto_context: JSON.stringify({ commits: ["abc1234"],
-  impact_score: 0.5,
-  trust_score: 1.0,
-  validation_status: "passed"
-}); // Session commit metadata,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -180,7 +177,8 @@ create_github_issue_with_entry({
 })
 
 # 2. Agent links work to journal
-create_entry({content: "Started implementing OAuth support...",
+create_entry({
+  content: "Started implementing OAuth support...",
   entry_type: "feature_implementation",
   issue_number: 42,
   tags: ["oauth", "security"],
@@ -198,7 +196,8 @@ move_kanban_item({ project_number: 5, item_id: "PVTI_...", target_status: "In Pr
 gh issue close 42 --comment "Implemented in #43"
 
 # 6. Document resolution in journal
-create_entry({content: "OAuth implementation complete - shipped in PR #43",
+create_entry({
+  content: "OAuth implementation complete - shipped in PR #43",
   entry_type: "feature_implementation",
   significance_type: "milestone",
   issue_number: 42,
@@ -365,7 +364,8 @@ Memory Journal automatically captures GitHub Actions workflow run status and inc
 **Manual linking:**
 
 ```javascript
-create_entry({content: "Fixed flaky test - mocked external API calls",
+create_entry({
+  content: "Fixed flaky test - mocked external API calls",
   entry_type: "bug_fix",
   tags: ["testing", "ci", "flaky-tests"],
   workflow_run_id: 12345678,
@@ -632,7 +632,8 @@ try {
 **1. Disable for personal entries:**
 
 ```javascript
-create_entry({content: "Personal thought...",
+create_entry({
+  content: "Personal thought...",
   is_personal: true,
   // omit auto_context,
   impact_score: 0.5,
@@ -664,14 +665,11 @@ create_entry_minimal({
 **Track work by branch:**
 
 ```javascript
-create_entry({content: "Implemented relationship visualization with Mermaid diagrams",
+create_entry({
+  content: "Implemented relationship visualization with Mermaid diagrams",
   entry_type: "technical_achievement",
   tags: ["visualization", "mermaid", "feature"],
-  auto_context: JSON.stringify({ commits: ["a3b5c7d"],
-  impact_score: 0.5,
-  trust_score: 1.0,
-  validation_status: "passed"
-});,
+  auto_context: JSON.stringify({ commits: ["a3b5c7d"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -692,14 +690,11 @@ search_entries({ query: "feature/visualization" });
 **Link entries to commits:**
 
 ```javascript
-create_entry({content: "Fixed database locking by using single connection transactions",
+create_entry({
+  content: "Fixed database locking by using single connection transactions",
   entry_type: "bug_fix",
   tags: ["database", "concurrency", "fix"],
-  auto_context: JSON.stringify({ commits: ["a3b5c7d"],
-  impact_score: 0.5,
-  trust_score: 1.0,
-  validation_status: "passed"
-});,
+  auto_context: JSON.stringify({ commits: ["a3b5c7d"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -913,9 +908,10 @@ search_entries({ query: "memory-journal-mcp" });
 **1. Enable for project work:**
 
 ```javascript
-create_entry({content: "...",
+create_entry({
+  content: "...",
   is_personal: false,
-  auto_context: true, // Project work,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -925,9 +921,9 @@ create_entry({content: "...",
 **2. Disable for personal thoughts:**
 
 ```javascript
-create_entry({content: "...",
+create_entry({
+  content: "...",
   is_personal: true,
-  auto_context: false, // Personal reflection,
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"

@@ -399,7 +399,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full 111-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full 103-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Benefits:**
 
@@ -545,7 +545,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 111 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 103 `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |

@@ -10,8 +10,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 44 tools across 11 sub-categories for team operations
-- **Team resources** — 5 read-only resources for browsing team data and flag status
+- **Dedicated tools** — 39 tools across 10 sub-categories for team operations
+- **Team resources** — 2 read-only resources for browsing team data
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -61,7 +61,7 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 44 team tools and 5 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all 39 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
 ## 🛡️ Role-Based Access Control (RBAC)
 
@@ -82,15 +82,14 @@ Memory Journal supports real-time updates for its team resources via the standar
 Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications whenever the following resources change across the team:
 
 - `memory://team/recent`
-- `memory://flags`
 - `memory://briefing` (including `memory://briefing/{repo_name}`)
 - `memory://agent-context/{repo}`
 
-This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, or update project flags without needing to manually refresh.
+This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, without needing to manually refresh.
 
-## 🛠️ Tools (44)
+## 🛠️ Tools (39)
 
-> **Note:** The team database includes 44 tools across 11 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+> **Note:** The team database includes 39 tools across 10 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
 
 ### Core (4)
 
@@ -845,226 +844,9 @@ Get details about a specific team member by their author name.
 | --------- | ------ | -------- | -------------------------------------------- |
 | `author`  | string | ✅       | The author name to retrieve                  |
 
-### Flags — Hush Protocol (5)
 
-#### team_pass_flag
 
-Signal a team communication flag (blocker, needs_review, help_requested, fyi).
-
-**Parameters:**
-
-| Parameter       | Type   | Required | Description                                                       |
-| --------------- | ------ | -------- | ----------------------------------------------------------------- |
-| `flag_type`     | string | ✅       | Flag vocabulary term (e.g., `blocker`, `needs_review`)            |
-| `message`       | string | ✅       | Description of the flag (1–49,000 chars)                          |
-| `target_user`   | string | ❌       | Target user or team (with or without @)                           |
-| `link`          | string | ❌       | Relatable URL or reference link                                   |
-| `author`        | string | ❌       | Override author (default: auto-detected)                          |
-| `project_number`| number | ❌       | Link to GitHub Project                                            |
-| `workspace_id`  | string | ❌       | Workspace ID for data isolation                                   |
-| `issue_number`  | number | ❌       | Link to GitHub Issue                                              |
-
-**Example:**
-
-```javascript
-team_pass_flag({
-  flag_type: "blocker",
-  message: "DB migration blocks deploy — schema conflict on users table",
-  tags: ["deploy", "database"],
-  issue_number: 42
-});
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "entry": {
-    "id": 58,
-    "content": "⚠️ [BLOCKER] DB migration blocks deploy \u2014 schema conflict on users table",
-    "entry_type": "flag",
-    "timestamp": "2026-04-12T17:00:00.000Z",
-    "tags": ["deploy", "database"],
-    "author": "Alice"
-  },
-  "flag_type": "blocker",
-  "author": "Alice"
-}
-```
-
-#### team_resolve_flag
-
-Mark an active flag as resolved. Idempotent — resolving an already-resolved flag returns success.
-
-**Parameters:**
-
-| Parameter    | Type   | Required | Description                                     |
-| ------------ | ------ | -------- | ----------------------------------------------- |
-| `flag_id`    | number | ✅       | ID of the flag entry to resolve                 |
-| `resolution` | string | ❌       | Resolution explanation                          |
-
-**Example:**
-
-```javascript
-team_resolve_flag({
-  flag_id: 58,
-  resolution: "Resolved via PR #88 — migration reordered"
-});
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "entry": {
-    "id": 58,
-    "content": "⚠️ [BLOCKER] DB migration blocks deploy \u2014 schema conflict on users table",
-    "entry_type": "flag",
-    "timestamp": "2026-04-12T17:00:00.000Z",
-    "tags": ["deploy", "database"],
-    "author": "Alice"
-  },
-  "flag_type": "blocker",
-  "resolved": true,
-  "resolution": "Resolved via PR #88 — migration reordered"
-}
-```
-
-**Vocabulary:** Configurable via `FLAG_VOCABULARY` env var (CLI: `--flag-vocabulary`). Default: `blocker`, `needs_review`, `help_requested`, `fyi`.
-
-#### team_list_flags
-
-Query and filter Hush Protocol flags with structured metadata.
-
-**Parameters:**
-
-| Parameter     | Type   | Required | Description                                                  |
-| ------------- | ------ | -------- | ------------------------------------------------------------ |
-| `status`      | string | ❌       | Filter: `"active"` (default), `"resolved"`, or `"all"`       |
-| `flag_type`   | string | ❌       | Filter by flag type (e.g., `blocker`)                        |
-| `target_user` | string | ❌       | Filter by target user (with or without @)                    |
-| `author`      | string | ❌       | Filter by flag author                                        |
-| `sort_by`     | string | ❌       | `"timestamp"` (default) or `"priority"` (severity-first)     |
-| `limit`       | number | ❌       | Max flags to return (default: 50)                            |
-
-**Example:**
-
-```javascript
-team_list_flags({
-  status: "active",
-  sort_by: "priority"
-});
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "flags": [
-    {
-      "id": 58,
-      "flag_type": "blocker",
-      "target_user": "bob",
-      "author": "Alice",
-      "message": "DB migration blocks deploy",
-      "resolved": false,
-      "age_hours": 36.2,
-      "is_stale": true
-    }
-  ],
-  "count": 1,
-  "active_count": 1,
-  "resolved_count": 0
-}
-```
-
-#### team_update_flag
-
-Update a flag's metadata without resolving it. Escalate severity, reassign, edit, add links, or reopen resolved flags.
-
-**Parameters:**
-
-| Parameter     | Type        | Required | Description                                           |
-| ------------- | ----------- | -------- | ----------------------------------------------------- |
-| `flag_id`     | number      | ✅       | ID of the flag entry                                  |
-| `flag_type`   | string      | ❌       | New flag type (validated against vocabulary)           |
-| `target_user` | string\|null | ❌       | New target user (null to clear)                       |
-| `message`     | string      | ❌       | Updated message body                                  |
-| `link`        | string\|null | ❌       | Updated reference URL (null to clear)                 |
-| `reopen`      | boolean     | ❌       | Set `true` to reopen a resolved flag                  |
-
-**Example:**
-
-```javascript
-team_update_flag({
-  flag_id: 58,
-  flag_type: "blocker",
-  target_user: "devops",
-  link: "https://github.com/org/repo/issues/99"
-});
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "flag_type": "blocker",
-  "target_user": "devops",
-  "resolved": false,
-  "changes": ["target_user: bob \u2192 devops", "link: updated"]
-}
-```
-
-#### team_get_flag_analytics
-
-Get aggregate Hush Protocol flag analytics.
-
-**Parameters:**
-
-| Parameter | Type   | Required | Description                                              |
-| --------- | ------ | -------- | -------------------------------------------------------- |
-| `period`  | string | ❌       | Trend period: `"day"`, `"week"` (default), or `"month"`  |
-
-**Example:**
-
-```javascript
-team_get_flag_analytics({ period: "week" });
-```
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "summary": {
-    "total_flags": 24,
-    "active_flags": 3,
-    "resolved_flags": 21,
-    "avg_resolution_hours": 4.2,
-    "median_resolution_hours": 2.8,
-    "stale_count": 1
-  },
-  "by_type": {
-    "blocker": { "total": 8, "active": 1, "avg_resolution_hours": 2.1 },
-    "needs_review": { "total": 10, "active": 2, "avg_resolution_hours": 5.6 }
-  },
-  "by_target": [
-    { "user": "bob", "received": 8, "active": 1 },
-    { "user": "alice", "received": 6, "active": 0 }
-  ],
-  "trend": {
-    "current_period": 5,
-    "previous_period": 8,
-    "change_pct": -37
-  }
-}
-```
-
-## 📡 Resources (5)
+## 📡 Resources (2)
 
 ### memory://team/recent
 
@@ -1114,62 +896,7 @@ Provides team database statistics including author breakdown.
 }
 ```
 
-### memory://flags
 
-Active (unresolved) team flags dashboard. Returns all flags where `auto_context.resolved` is `false`.
-
-**Response:**
-
-```json
-{
-  "activeFlags": [
-    {
-      "id": 58,
-      "flag_type": "blocker",
-      "message": "DB migration blocks deploy",
-      "author": "Alice",
-      "createdAt": "2026-04-12T17:00:00.000Z"
-    }
-  ],
-  "count": 1
-}
-```
-
-### memory://flags/vocabulary
-
-Returns the configured flag vocabulary terms.
-
-**Response:**
-
-```json
-{
-  "vocabulary": ["blocker", "needs_review", "help_requested", "fyi"],
-  "source": "default"
-}
-```
-
-### memory://flags/history
-
-Recently resolved flags with resolution details and average time-to-resolution (7-day window). Requires `TEAM_DB_PATH`.
-
-**Response:**
-
-```json
-{
-  "resolvedFlags": [
-    {
-      "id": 55,
-      "flag_type": "needs_review",
-      "author": "Bob",
-      "resolvedAt": "2026-04-14T10:00:00Z",
-      "resolution": "Approved in PR #92",
-      "resolutionTimeHours": 3.2
-    }
-  ],
-  "count": 1,
-  "avgResolutionHours": 3.2
-}
-```
 
 ## 🔍 Cross-Database Search
 
@@ -1209,7 +936,7 @@ Team data is surfaced in several existing resources:
 
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
-| `memory://briefing` | Includes "Team DB" row with team entry count and active flags in the session table |
+| `memory://briefing` | Includes "Team DB" row with team entry count |
 | `memory://health`   | Includes `teamDatabase` block with `configured`, `entryCount`, `authors` |
 
 ## 🎨 Use Cases

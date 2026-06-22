@@ -60,7 +60,6 @@
 - [Deployment](Deployment)
 - [Schema](Schema)
 - [Team Collaboration](Team-Collaboration)
-- [Hush Protocol](Hush-Protocol)
 
 ---
 

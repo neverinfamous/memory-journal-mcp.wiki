@@ -383,10 +383,10 @@ create_entry({ content: "Researched lazy loading..." });
 
 // 2. Prototype
 create_entry({ content: "Prototyped lazy import system..." });
-// Entry #111
+// Entry #103
 
 update_entry({
-  entry_id: 111,
+  entry_id: 103,
   relationships: [
     { targetId: 110, relationType: "evolves_from" }
   ]
@@ -399,7 +399,7 @@ create_entry({ content: "Production-ready lazy loading..." });
 update_entry({
   entry_id: 112,
   relationships: [
-    { targetId: 111, relationType: "evolves_from" }
+    { targetId: 103, relationType: "evolves_from" }
   ]
 });
 ```

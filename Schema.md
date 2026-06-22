@@ -134,7 +134,6 @@ CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, tim
 - `planning`
 - `retrospective`
 - `standup`
-- `flag`
 - `system_integration_test`
 - `test_entry`
 - `plan_draft`
