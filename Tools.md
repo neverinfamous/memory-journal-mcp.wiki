@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **103 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **102 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
@@ -263,7 +263,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 103   | All tools (default)      |
+| `full`               | 102   | All tools (default)      |
 | `starter`            | 16   | Core + search + codemode |
 | `essential`          | 10    | Minimal footprint        |
 | `readonly`           | 30    | Disable all mutations    |

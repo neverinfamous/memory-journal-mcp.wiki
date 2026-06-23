@@ -372,7 +372,7 @@ interface JournalEntry {
   project_owner?: string | null;
   issue_number?: number | null;
   pr_number?: number | null;
-  auto_context: Record<string, unknown> | null; // e.g. FlagContext, SessionCommitContext, or VersionedEnvelope
+  auto_context: Record<string, unknown> | null; // e.g. SessionCommitContext or VersionedEnvelope
 }
 
 type ExportData = JournalEntry[];
