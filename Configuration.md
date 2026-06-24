@@ -99,6 +99,7 @@ memory-journal-mcp [options]
 | `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
 | `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
 | `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication                     |
+| `--auth-scopes <scopes>`     | (none)                | Valid scopes for authentication (env: `AUTH_SCOPES`) |
 | `--oauth-issuer <url>`       | (none)                | OAuth issuer URL                                    |
 | `--oauth-audience <aud>`     | (none)                | Expected JWT audience claim                         |
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification                |
@@ -115,6 +116,7 @@ memory-journal-mcp [options]
 | `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
 | `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
+| `--briefing-commits <n>`     | `5`                   | Number of commits to include in the briefing context|
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide)            |
@@ -543,6 +545,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
+- `AUTH_SCOPES` - Valid scopes for authentication (comma separated)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
