@@ -1,6 +1,6 @@
 # Code Mode
 
-**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 103 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 104 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
@@ -217,6 +217,16 @@ mj.relationships.linkEntries(1, 2, "implements");
 // → { from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" }
 ```
 
+### Parameter Aliases
+
+To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
+- `query` ← `search`, `q`
+- `output_dir` ← `path`, `filepath`
+- `keep_count` ← `keep`
+- `target_user` ← `user`, `assignee`
+- `flag_type` ← `severity`
+- `workspace_id` ← `team`, `project`
+
 ### Discovery & Introspection
 
 Use `mj.help()` to list all available groups and methods:
@@ -389,7 +399,7 @@ Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to all 103 tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool that provides access to all 104 tools' worth of capability through the `mj.*` API:
 
 ```json
 {

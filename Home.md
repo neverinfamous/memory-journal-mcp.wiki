@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **102 MCP tools** (30 in readonly group) in 11 groups with configurable filtering
+- **103 MCP tools** (30 in readonly group) in 11 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
@@ -37,7 +37,7 @@ npm install -g memory-journal-mcp
 - **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
-- **[Tools Reference](Tools)** - Complete guide to all 102 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to all 103 MCP tools
 - **[Performance](Performance)** - Optimization and best practices
 - **[Capacity Planning](Capacity-Planning)** - Database size and scaling
 
@@ -64,7 +64,7 @@ npm install -g memory-journal-mcp
 ### AI Integration
 
 - **[Resources Guide](Resources)** - 48 MCP resources
-- **[Prompts Guide](Prompts)** - 21 interactive MCP prompts
+- **[Prompts Guide](Prompts)** - 27 interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Workflows](Workflows)** - Shipped GitHub Commander workflows (now native MCP prompts)
@@ -95,7 +95,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 102 MCP tools**
+**🛠️ 103 MCP tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)
@@ -113,7 +113,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
 - **Agent Workflows** (Shipped `github-commander` workflows now available as native MCP prompts)
 
-**🎯 21 MCP prompts**
+**🎯 27 MCP prompts**
 
 - mcp-heal
 - verify-work

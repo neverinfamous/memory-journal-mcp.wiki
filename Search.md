@@ -450,6 +450,10 @@ semantic_search({ query: "optimization techniques" });
 > [!NOTE]
 > Full-text search uses FTS5 with BM25 relevance ranking. Phrase search (`"exact phrase"`) and prefix matching (`optim*`) are supported. Boolean operators (`AND`/`OR`/`NOT`) are **not supported**. Queries with special FTS5 characters fall back to LIKE matching.
 
+**Size limits:**
+- **Max Content Length:** 50,000 characters per entry.
+- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+
 **For advanced matching needs**, use `semantic_search` which finds conceptually related content using ML embeddings:
 
 ```javascript

@@ -686,6 +686,10 @@ CREATE TABLE relationships (
 - Can visualize up to 50+ entries
 - Beyond 50: Split into focused graphs
 
+**Data limits:**
+- **Max Content Length:** 50,000 characters per entry.
+- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+
 ---
 
 ## Troubleshooting

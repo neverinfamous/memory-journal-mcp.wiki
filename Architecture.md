@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (48    │  │  (102   │  │       (21       │   │    │
+│  │  │   (48    │  │  (103   │  │       (27       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 102 MCP tools (modularized)
+│   ├── tools/                     # 103 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -246,7 +246,7 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 21 MCP prompts (modularized)
+│   └── prompts/                   # 27 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # 6 workflow prompts
 │       ├── github.ts             # 3 GitHub prompts

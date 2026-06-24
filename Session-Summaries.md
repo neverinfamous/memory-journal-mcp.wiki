@@ -34,6 +34,14 @@ All entries MUST define heuristic scores. This drives the Auto-Prune lifecycle a
 - **`trust_score` (0.0 - 1.0):** How verified is this? (e.g., draft/unverified = 0.4, partially verified = 0.7, rigorously tested/peer-reviewed = 0.9).
 - **`validation_status`**: `"passed"`, `"failed"`, or `"none"`.
 
+> [!TIP]
+> You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.
+
+### 📏 Size Limits
+- **Content Max Length**: 50,000 characters per entry.
+- **Tag Max Length**: 100 characters per tag (up to 50 tags per entry).
+
+
 ---
 
 ## 🏗️ The Golden Structure

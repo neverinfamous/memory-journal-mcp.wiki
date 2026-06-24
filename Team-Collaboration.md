@@ -23,7 +23,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------------- | --------------------------------------- | ------------------------ |
 | `TEAM_DB_PATH`      | Absolute path to the team database file | _(none — team disabled)_ |
 | `TEAM_AUTHOR`       | Override author name for team entries   | `git config user.name`   |
-| `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `viewer`                 |
+| `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `denied`                 |
 | `TEAM_ADMIN`        | Bootstrap admins (comma-separated list) | _(none)_                 |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
@@ -39,7 +39,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
         "DB_PATH": "./data/memory_journal.db",
         "TEAM_DB_PATH": "./data/team.db",
         "TEAM_AUTHOR": "Alice",
-        "TEAM_DEFAULT_ROLE": "member",
+        "TEAM_DEFAULT_ROLE": "viewer",
         "TEAM_ADMIN": "Alice,Bob",
         "GITHUB_TOKEN": "ghp_..."
       }
@@ -54,7 +54,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 environment:
   - TEAM_DB_PATH=/data/team.db
   - TEAM_AUTHOR=Alice
-  - TEAM_DEFAULT_ROLE=member
+  - TEAM_DEFAULT_ROLE=viewer
   - TEAM_ADMIN=Alice
 volumes:
   - ./data:/data
@@ -73,7 +73,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define initial administrators. For example, `TEAM_ADMIN="Alice,Bob"`.
 
-**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `viewer`).
+**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `denied`).
 
 ## 🔔 Real-Time Subscriptions
 
@@ -106,16 +106,23 @@ Create an entry in the team database with author attribution.
 | `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)      |
 | `tags`              | string[] | ❌       | Tags to attach                                   |
 | `significance_type` | string   | ❌       | Significance marker                              |
+| `project_owner`     | string   | ❌       | Link to GitHub project owner                     |
 | `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
+| `issue_url`         | string   | ❌       | Full URL to GitHub issue                         |
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
+| `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
 | `project_number`    | number   | ❌       | Link to GitHub Project                           |
 | `workspace_id`      | string   | ❌       | Workspace ID for data isolation                  |
+| `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
+| `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
+| `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed    |
 | `auto_context`      | string   | ❌       | JSON string of Git/GitHub context                |
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
-| `relationships`     | object[] | ❌       | Array of `{target_id, type}` (do not manually call link_entries) |
+| `session_id`        | string   | ❌       | Current conversational context Session ID        |
+| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (do not manually call link_entries) |
 
 **Author Detection Priority:**
 
@@ -165,6 +172,9 @@ Retrieve recent entries from the team database.
 | `limit`   | number | ❌       | Max entries to return (default: 10) |
 | `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importance_score` |
 | `cursor`  | string | ❌       | Pagination cursor                   |
+| `project_number`| number | ❌     | Filter by GitHub Project |
+| `workspace_id` | string | ❌       | Filter by Workspace ID |
+| `include_archived` | boolean | ❌  | Include archived entries (default: false) |
 
 **Example:**
 
@@ -200,6 +210,8 @@ Retrieve a specific team entry with relationships and importance scoring.
 | ------------------------ | ------- | -------- | -------------------------------------------- |
 | `entry_id`               | number  | ✅       | ID of the team entry                         |
 | `include_relationships`  | boolean | ❌       | Include linked entries (default: `true`)     |
+| `project_number`         | number  | ❌       | Filter by GitHub Project                     |
+| `workspace_id`           | string  | ❌       | Filter by Workspace ID                       |
 
 **Example:**
 
@@ -391,7 +403,6 @@ Update an existing team entry.
 | `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
 | `validation_status`| string   | ❌       | Update verification state (passed, none, failed)       |
 | `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
-| `relationships`    | object[] | ❌       | Array of `{target_id, type}` (replaces manual link_entries) |
 
 **Example:**
 

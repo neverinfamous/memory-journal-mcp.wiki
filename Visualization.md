@@ -397,6 +397,10 @@ visualize_relationships({
 - Increase for comprehensive project views
 - Decrease for focused feature views
 
+**5. Data Limits**
+- **Max Content Length:** 50,000 characters per entry.
+- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+
 ### Performance Considerations
 
 **Graph Generation Speed:**

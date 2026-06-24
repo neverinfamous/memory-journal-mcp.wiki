@@ -181,7 +181,7 @@ create_entry({
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 48, relationship_type: "evolves_from" }
+    { targetId: 48, relationType: "evolves_from" }
   ]
 });
 ```
@@ -276,7 +276,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 50, relationship_type: "response_to" }
+    { targetId: 50, relationType: "response_to" }
   ]
 });
 // Entry #51
@@ -296,7 +296,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 50, relationship_type: "implements" }
+    { targetId: 50, relationType: "implements" }
   ]
 });
 // Entry #52
@@ -315,7 +315,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 52, relationship_type: "clarifies" }
+    { targetId: 52, relationType: "clarifies" }
   ]
 });
 // Entry #53
@@ -334,7 +334,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 52, relationship_type: "clarifies" }
+    { targetId: 52, relationType: "clarifies" }
   ]
 });
 // Entry #54
@@ -509,7 +509,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 42, relationship_type: "clarifies" }
+    { targetId: 42, relationType: "clarifies" }
   ]
 });
 ```
@@ -549,7 +549,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 70, relationship_type: "clarifies" }
+    { targetId: 70, relationType: "clarifies" }
   ]
 });
 // Entry #71
@@ -568,7 +568,7 @@ create_entry({content:
   trust_score: 1.0,
   validation_status: "passed",
   relationships: [
-    { to_entry_id: 70, relationship_type: "implements" }
+    { targetId: 70, relationType: "implements" }
   ]
 });
 // Entry #72
@@ -901,7 +901,7 @@ Don't wait to link related entries:
 // Use the relationships array to link immediately during creation
 create_entry({ 
   content: "...",
-  relationships: [{ to_entry_id: 104, relationship_type: "implements" }]
+  relationships: [{ targetId: 104, relationType: "implements" }]
 });
 ```
 

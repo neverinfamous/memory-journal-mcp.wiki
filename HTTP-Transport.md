@@ -303,6 +303,7 @@ src/transports/http/
 | `--digest-interval <minutes>`        | —                  | `0`         | Proactive analytics computation interval (0 = off) |
 | `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`| `0` | Scheduled garbage collection interval (0 = off) |
 | `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
+| `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT` | `3`    | Number of commits to include in briefing      |
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`| `1`    | Session summaries in briefing                 |
 | `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM` | `false`| Include team DB entries in briefing            |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`  | `0`   | Issues to list in briefing (0 = count only)    |

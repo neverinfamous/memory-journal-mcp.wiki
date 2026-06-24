@@ -65,114 +65,10 @@ Edit `~/.cursor/mcp.json`:
 
 ## CLI Options
 
-When running from source or npm, the following command-line options are available:
-
-```bash
-memory-journal-mcp [options]
-```
-
-| Option                       | Default               | Description                                         |
-| ---------------------------- | --------------------- | --------------------------------------------------- |
-| `--config <path>`            | (none)                | Path to configuration file (.yaml, .yml, .json) (env: `MEMORY_JOURNAL_CONFIG`) |
-| `--dump-config`              | `false`               | Print effective configuration and exit |
-| `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
-| `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
-| --server-host <host>       | localhost           | HTTP bind address (env: MCP_HOST or HOST)  |
-| --stateless                | false               | Use stateless HTTP mode (no session management) (env: STATELESS) |
-| `--db <path>`                | `./memory_journal.db` | Database path                                       |
-| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") |
-| --default-project <number> | (none)                | Default GitHub Project number (env: DEFAULT_PROJECT_NUMBER) |
-| `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
-| `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup              |
-| `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
-| `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) |
-| `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
-| `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
-
-| `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes               |
-| `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
-| `--team-db <path>`           | (none)                | Path to team database file (enables team tools)     |
-| `--additional-team-dbs <json>` | (none)            | Additional team database mappings as JSON           |
-| `--team-default-role <role>` | `denied`              | Default role for unrecognized team authors          |
-| `--team-admin <name>`        | (none)                | Bootstrap this author as admin (headless mode)      |
-| `--allowed-io-roots <paths>` | (none)                | Comma-separated absolute paths for filesystem jailing (env: `ALLOWED_IO_ROOTS`) |
-| `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
-| `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
-| `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication                     |
-| `--auth-scopes <scopes>`     | (none)                | Valid scopes for authentication (env: `AUTH_SCOPES`) |
-| `--oauth-issuer <url>`       | (none)                | OAuth issuer URL                                    |
-| `--oauth-audience <aud>`     | (none)                | Expected JWT audience claim                         |
-| `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification                |
-| `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds)   |
-| `--oauth-allow-plaintext-loopback` | `false`         | Allow plaintext loopback OAuth issuer (dev only)    |
-| `--backup-interval <minutes>` | `0`                  | Automated backup interval, HTTP only (0 = disabled) |
-| `--keep-backups <count>`     | `5`                   | Max backups to retain during automated cleanup      |
-| `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) |
-| `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
-| `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
-| `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) (env: `REPORT_INTERVAL`) |
-| `--auto-prune-interval <minutes>` | `0`                  | Automated garbage collection interval, HTTP only (0 = disabled) (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
-| `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`)              |
-| `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
-| `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
-| `--briefing-entries <n>`     | `3`                   | Journal entries in briefing                         |
-| `--briefing-commits <n>`     | `5`                   | Number of commits to include in the briefing context|
-| `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing                       |
-| `--briefing-include-team`    | `false`               | Include team DB entries in briefing                  |
-| `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide)            |
-| `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only)          |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only)             |
-| `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed)        |
-| `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness          |
-| `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness         |
-| `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource   |
-| `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only)  |
-| `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing           |
-| `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs            |
-
-| `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
-| `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
-| `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
-
-| `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned                            |
-| `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
-| `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
-| `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`)                   |
-| `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
-| `--no-audit-redact`          | redact=true           | Disable redaction of tool arguments in audit entries |
-| `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin |
-| `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation    |
-| `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
-| `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
-| `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
-
-### Transport Examples
-
-**stdio (default - for MCP clients):**
-
-```bash
-memory-journal-mcp
-```
-
-**HTTP stateful (for web clients):**
-
-```bash
-memory-journal-mcp --transport http --port 3000
-```
-
-**HTTP stateful (bind to all interfaces — required for Docker, set by default in Dockerfile):**
-
-```bash
-memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
-```
-
-**HTTP stateless (for serverless):**
-
-```bash
-memory-journal-mcp --transport http --port 3000 --stateless
-```
+Please refer to the [CLI Reference](CLI.md) for a complete list of command-line flags and transport examples.
 
 ---
+
 
 ## Database Configuration
 
@@ -328,6 +224,7 @@ Control how many journal entries appear in the briefing.
 |----------|----------|---------|-------------|
 | `BRIEFING_IMPORTANCE_THRESHOLD` | (none) | `0.3` | Min importance score for graph context |
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
+| `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
 | `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` | `false` | Include entries from the team database |
 
@@ -545,7 +442,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
-- `AUTH_SCOPES` - Valid scopes for authentication (comma separated)
+- `MCP_AUTH_SCOPES` - Valid scopes for authentication (comma separated)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
@@ -563,6 +460,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
 - `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for an entry to be included in the briefing graph context (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
+- `BRIEFING_COMMIT_COUNT` - Number of commits to include in the briefing context (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
 - `BRIEFING_MILESTONE_COUNT` - Number of milestones to list in briefing; `0` = hide (default: `3`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing

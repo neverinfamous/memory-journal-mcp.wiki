@@ -9,6 +9,7 @@
 - [Quick Start](Quick-Start)
 - [Installation](Installation)
 - [Configuration](Configuration)
+- [CLI Reference](CLI)
 - [HTTP Transport](HTTP-Transport)
 - [Tool Filtering](Tool-Filtering)
 - [Code Mode](Code-Mode)

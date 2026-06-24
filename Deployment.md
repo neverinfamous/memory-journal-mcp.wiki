@@ -2,14 +2,15 @@
 
 ## How deployment works
 
-The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*` tag. It runs four security gates in parallel, then deploys if all pass:
+The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*` tag. It runs five gates in parallel, then deploys if all pass:
 
 1. **Lint + Tests** (`lint-and-test.yml`)
 2. **CodeQL** (`codeql.yml`)
 3. **Secrets scanning** (`secrets-scanning.yml`)
 4. **Trivy security scan** (`security-update.yml`)
+5. **E2E Validation** (`e2e.yml`)
 
-If all four pass → `docker-publish.yml` runs → then `publish-npm.yml` runs.
+If all five pass → `docker-publish.yml` runs → then `publish-npm.yml` runs.
 
 ## Deployment Architecture Constraints
 
