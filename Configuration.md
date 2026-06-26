@@ -237,7 +237,7 @@ Control how much GitHub state is surfaced in the briefing.
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = count only) |
-| `BRIEFING_PR_COUNT` | `--briefing-prs` | `0` | PRs to list with titles (`0` = count only) |
+| `BRIEFING_PR_COUNT` | `--briefing-pr-count` | `0` | PRs to list with titles (`0` = count only) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |

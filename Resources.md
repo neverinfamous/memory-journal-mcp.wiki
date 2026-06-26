@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 48 MCP resources available in Memory Journal.
+Complete guide to all 60 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -45,7 +45,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Configurable via env vars / CLI flags:**
 
-`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
+`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `BRIEFING_IMPORTANCE_THRESHOLD`, `RULES_FILE`, `SKILLS_DIR`, `BRIEFING_WORKFLOWS`, `BRIEFING_WORKFLOW_STATUS`, `BRIEFING_COPILOT`, `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
 
 ---
 

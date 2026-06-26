@@ -8,7 +8,7 @@ Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `ME
 
 ## Overview
 
-The Memory Journal MCP Server exposes **104 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **105 tools** by default. While this is modest compared to some servers, some MCP clients:
 
 - Have hard limits on tool count (Windsurf: 100 tools)
 - Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
@@ -148,7 +148,7 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `backup`        | 4          | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
 | `team`          | 39         | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_restore_entry, team_list_deleted_entries, team_merge_tags, team_batch_create_entries, team_batch_update_entries, team_batch_delete_entries, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_import_external, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, team_remove_member, team_update_member_role, team_list_members, team_get_member, team_add_author_alias, team_remove_author_alias, team_list_author_aliases, team_resolve_author, team_consolidate_authors |
 
-**Total: 104 tools across 11 groups**
+**Total: 105 tools across 11 groups**
 
 ---
 
@@ -160,7 +160,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | ----------- | ---------------------------------------------------------------------------------------------------------- | ----- |
 | `starter`   | `core`, `search`, `codemode`                                                                               | 16    |
 | `essential` | `core`, `codemode`                                                                                         | 10     |
-| `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode` | 104   |
+| `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode` | 105   |
 | `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `git`, `codemode`                                       | 30    |
 | `codemode`  | `codemode`                                                                                                 | 1     |
 
@@ -182,7 +182,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
-> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 104 tools enabled.
+> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all 105 tools enabled.
 
 ---
 
@@ -247,7 +247,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 104 tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all 105 tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -280,7 +280,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 | Configuration      | Filter                                                                   | Tools | Est. Token Savings               |
 | ------------------ | ------------------------------------------------------------------------ | ----- | -------------------------------- |
-| **Full** (default) | _(none)_                                                                 | 104   | Baseline (~16,000 tokens)        |
+| **Full** (default) | _(none)_                                                                 | 105   | Baseline (~16,000 tokens)        |
 | **No Admin**       | `-admin`                                                                 | 99    | ~11% (~1,650 tokens/request)     |
 | **No GitHub**      | `-github`                                                                | 93    | ~18% (~2,700 tokens/request)     |
 | **Focused**        | `-admin,-github`                                                         | 81    | ~30% (~4,500 tokens/request)     |
@@ -341,7 +341,7 @@ Minimal tool set for basic journaling without advanced features.
 
 ### 5. Power User Workflow
 
-No filtering - use all 104 tools for maximum capability.
+No filtering - use all 105 tools for maximum capability.
 
 ---
 

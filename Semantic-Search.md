@@ -607,6 +607,9 @@ async function semanticSearch(
 
 ## Model Alternatives
 
+### Custom Embedding Model
+You can configure a custom embedding model at startup using the `--embedding-model` CLI flag or `EMBEDDING_MODEL` environment variable. Ensure the new model dimensions match your existing vector index or rebuild the index.
+
 ### Current: all-MiniLM-L6-v2
 
 **Pros:**

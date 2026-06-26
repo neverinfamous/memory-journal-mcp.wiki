@@ -289,19 +289,32 @@ src/transports/http/
 | `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
 | `--server-host <host>`               | `MCP_HOST` or `HOST`| `localhost` | Bind address (`0.0.0.0` for containers)       |
 | `--stateless`                        | —                  | `false`     | Disable session management                    |
-| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`| `default`| Default workspace ID for isolating journal entries |
+| `--enable-hsts`                      | `ENABLE_HSTS`      | `false`     | Enable Strict-Transport-Security header       |
 | `--cors-origin <origins>`            | `CORS_ORIGIN`      | (blank)     | CORS allowed origins (comma-separated)        |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
 | `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
 | `--oauth-clock-tolerance <seconds>`  | —                  | `60`        | Clock skew tolerance for JWT validation       |
+| `--oauth-allow-plaintext-loopback`   | —                  | `false`     | Allow plain HTTP for loopback interfaces      |
+| `--trust-proxy`                      | `TRUST_PROXY`      | `false`     | Trust X-Forwarded-* headers                   |
+| `--public-origin <url>`              | `PUBLIC_ORIGIN`    | —           | Public server origin for OAuth redirect URIs  |
 | `--backup-interval <minutes>`        | —                  | `0`         | Automated backup interval (0 = off)           |
 | `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
 | `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |
 | `--rebuild-index-interval <minutes>` | —                  | `0`         | Vector index rebuild interval (0 = off)       |
 | `--digest-interval <minutes>`        | —                  | `0`         | Proactive analytics computation interval (0 = off) |
+| `--report-interval <minutes>`        | —                  | `0`         | Report webhook interval (0 = off)             |
+| `--report-webhook-url <url>`         | `REPORT_WEBHOOK_URL`| —          | Webhook URL for periodic reports              |
+| `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`| —         | Auth token for webhook                        |
+| `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`| `application/json` | Content-Type for webhook             |
 | `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`| `0` | Scheduled garbage collection interval (0 = off) |
+| `--archive-older-than-days <n>`      | —                  | —           | Archive entries older than days               |
+| `--prune-older-than-days <n>`        | —                  | —           | Soft-delete entries older than days           |
+| `--hard-delete-older-than-days <n>`  | —                  | —           | Hard-delete entries older than days           |
+| `--prune-importance-threshold <val>` | —                  | `0.15`      | Threshold for importance pruning              |
+| `--prune-dry-run`                    | —                  | `false`     | Dry run for auto-pruning                      |
+| `--prune-exclude-tags <tags>`        | —                  | —           | Tags to exclude from pruning                  |
 | `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
 | `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT` | `3`    | Number of commits to include in briefing      |
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`| `1`    | Session summaries in briefing                 |
@@ -310,14 +323,31 @@ src/transports/http/
 | `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`     | `0`   | PRs to list in briefing (0 = count only)       |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`    | `false`| Show PR status breakdown (open/merged/closed) |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`| `3`   | Milestones to list in briefing (0 = hide entirely) |
+| `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`| `0.2`| Min importance to show in briefing |
 | `--rules-file <path>`                | `RULES_FILE_PATH`       | —      | Path to user rules file for agent awareness   |
 | `--skills-dir <path>`                | `SKILLS_DIR_PATH`       | —      | Path to skills directory for agent awareness  |
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
-| `--db-path <path>`                   | `DB_PATH`               | —      | Custom SQLite database file path              |
-| `--team-db-path <path>`              | `TEAM_DB_PATH`          | —      | Shared team database file path                |
+| `--db <path>`                        | `DB_PATH`               | —      | Custom SQLite database file path              |
+| `--team-db <path>`                   | `TEAM_DB_PATH`          | —      | Shared team database file path                |
+| `--additional-team-dbs <paths>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (comma-separated)   |
+| `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `member`| Default role for new team members             |
+| `--team-admin <id>`                  | `TEAM_ADMIN`            | —      | Bootstrap admin ID for team database          |
+| `--audit-log <path>`                 | `AUDIT_LOG_PATH`        | —      | Enable audit logging to file                  |
+| `--no-audit-redact`                  | `NO_AUDIT_REDACT`       | `false`| Disable secret redaction in audit log         |
+| `--audit-reads`                      | `AUDIT_READS`           | `false`| Log read operations                           |
+| `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`    | `10MB` | Max audit log file size before rotation       |
 | `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`| `full` | Filter tools (`full`, `starter`, `essential`, `readonly`) |
+| `--default-project <project>`        | `DEFAULT_PROJECT`       | —      | Default project number for entries            |
+| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`  | `default`| Default workspace ID for isolating journal entries |
+| `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`    | `false`| Auto-rebuild vector index on startup          |
+| `--embedding-model <model>`          | `EMBEDDING_MODEL`       | —      | HuggingFace embedding model ID                |
+| `--metrics-export`                   | `METRICS_EXPORT`        | `false`| Enable Prometheus metrics export              |
+| `--persist-metrics`                  | `PERSIST_METRICS`       | `false`| Persist metrics across restarts               |
+| `--metrics-path <path>`              | `METRICS_PATH`          | `/metrics` | HTTP path for metrics export              |
+| `--config <path>`                    | `CONFIG`                | —      | Load configuration from JSON file             |
+| `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
 | `--code-mode-max-result <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
 | `--codemode-internal-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|

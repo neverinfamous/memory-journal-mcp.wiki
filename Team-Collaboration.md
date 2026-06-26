@@ -22,6 +22,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | Variable       | Description                             | Default                  |
 | -------------- | --------------------------------------- | ------------------------ |
 | `TEAM_DB_PATH`      | Absolute path to the team database file | _(none — team disabled)_ |
+| `ADDITIONAL_TEAM_DBS`| Comma-separated list of additional team database paths to load | _(none)_ |
 | `TEAM_AUTHOR`       | Override author name for team entries   | `git config user.name`   |
 | `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `denied`                 |
 | `TEAM_ADMIN`        | Bootstrap admins (comma-separated list) | _(none)_                 |

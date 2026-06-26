@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 103 MCP tools (modularized)
+│   ├── tools/                     # 105 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -193,7 +193,7 @@ src/ (TypeScript modules)
 │   │   ├── io/                   # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
 │   │   ├── admin/                # 11 admin tools
 │   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 44 team tools
+│   │   ├── team/                 # 43 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
 │   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
@@ -222,7 +222,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 48 MCP resources (modularized)
+│   ├── resources/                 # 60 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -248,11 +248,10 @@ src/ (TypeScript modules)
 │   │   └── staleness.ts          # 2 staleness resources
 │   └── prompts/                   # 27 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 6 workflow prompts
-│       ├── github.ts             # 3 GitHub prompts
+│       ├── workflow.ts           # 12 workflow prompts
+│       ├── github.ts             # 6 GitHub prompts
 │       ├── adversarial.ts        # 8 adversarial prompts
-│       ├── git.ts                # 2 git prompts
-│       └── optimizer.ts          # 1 optimizer prompt
+│       └── team.ts               # 1 team prompt
 ├── server/                         # Server infrastructure
 │   ├── mcp-server/                # MCP server setup
 │   │   ├── core.ts                # Server core logic
@@ -1178,6 +1177,20 @@ query ($login: String!, $first: Int!) {
   }
 }
 ```
+
+---
+
+## Architectural Rules (MCP Builder Standards)
+
+**Dual-Schema Pattern:**
+The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation (e.g., `.min(1)`) is enforced in the internal handler schema only.
+
+**Error Handling:**
+All handlers catch errors and return a structured object via `formatHandlerError()` (e.g., `{success: false, error, code, category}`). Never throw raw exceptions to the MCP client.
+
+**Limits:**
+- `DOCKER_README.md` must not exceed 25,000 characters.
+- `server.json` must use `:latest` for identifier.
 
 ---
 

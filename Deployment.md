@@ -53,7 +53,7 @@ Per the release process memory:
 1. Update `package.json` version
 2. Update `package-lock.json` (run `npm install`)
 3. Update `server.json` version field
-4. Update the OCI identifier tag in `server.json`
+4. Ensure the OCI identifier tag in `server.json` remains `:latest`
 
 ## Docker Scout gate
 
