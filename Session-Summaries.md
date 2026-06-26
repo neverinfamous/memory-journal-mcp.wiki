@@ -1,38 +1,63 @@
-# 📝 Session Summaries
+# 📝 Session Lifecycle (Briefings & Summaries)
 
-> **The Killer Feature of Memory Journal MCP.** Context fragmentation is the #1 productivity killer when pairing with AI. Session Summaries solve this by creating a highly structured, machine-actionable chain of context across every session, every branch, and every thread.
+> **The Killer Feature of Memory Journal MCP.** Context fragmentation is the #1 productivity killer when pairing with AI. The Session Lifecycle solves this by creating a highly structured, machine-actionable chain of context across every session, every branch, and every thread.
 
 ---
 
-## ✨ Why Session Summaries Matter
+## ✨ Why The Session Lifecycle Matters
 
 In traditional AI development, when you start a new chat thread, the AI starts with amnesia. You spend the first 10 minutes re-explaining the architecture, recent decisions, and the state of your pending branches.
 
-With **Session Summaries**, your agents proactively read the Memory Journal Briefing on startup, ingest the causal chain of past work, and pick up *exactly* where the last session left off. It turns disjointed chats into a continuous, intelligent pair-programming experience.
+By standardizing initialization (Briefings) and termination (Summaries), agents proactively read the current state on startup, ingest the causal chain of past work, and pick up *exactly* where the last session left off. It turns disjointed chats into a continuous, intelligent pair-programming experience.
+
+---
+
+## 📋 The Session Briefing
+
+When starting a new session, agents should always read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
+
+The briefing assembles a live contextual snapshot, including:
+- **Journal Health & Warnings**: Anti-hallucination guardrails and orchestration alerts.
+- **GitHub State**: Active PRs, CI monitor status, and issue counts.
+- **Recent Journal Context**: Extracts of pending tasks ("Unfinished / Blocked") and next steps directly from the previous Session Summary.
+- **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes.
+- **Active Workspace Details**: Active projects, environment configurations, and metrics.
 
 ---
 
 ## 🛠️ How to Create a Session Summary
 
-Agents should use the `create_entry` tool (or `team_create_entry` for shared workspaces) to record session summaries at the end of a productive session.
+At the end of a productive session, agents should record a session summary. You can create a personal summary or a team summary if you're collaborating in a shared workspace.
 
-### Required Fields & Metadata
+**Crucial Workflow Shift:** To eliminate shell quote-stripping issues with large JSON payloads, you MUST use the native CLI to save this entry, passing scratch files. Do **NOT** use the MCP tools (`create_entry` or `team_create_entry`) for this mutation.
+
+### Standard Session Summary
+```bash
+memory-journal-mcp entry create \
+  --file <scratch_dir>/session.md \
+  --metadata <scratch_dir>/metadata.json
+```
+
+### Team Session Summary
+If you are prompted to run the `team-session-summary` prompt for a shared workspace, simply append the `--team` flag:
+```bash
+memory-journal-mcp entry create --team \
+  --file <scratch_dir>/session.md \
+  --metadata <scratch_dir>/metadata.json
+```
+
+### Required Fields & Metadata (`metadata.json`)
 
 To ensure high-fidelity context retrieval, every session summary MUST define the following fields accurately:
 
-- `entry_type`: Must be exactly `"retrospective"`.
-- `tags`: Must include `"session-summary"`, alongside relevant domain or activity tags (e.g., `"architecture"`, `"refactor"`, `"core"`).
-- `project_number`: The strict numeric ID of the active workspace (found in the briefing).
-- `session_id`: Your Conversation ID to ensure this session's events are cleanly grouped.
-- `relationships`: An array of entry IDs linking back to related tasks, architectural plans, or preceding session summaries to maintain the Knowledge Graph. (Note: Do not call `link_entries` manually, relationships are created under the hood).
-- `auto_context`: A concise JSON payload providing machine-readable context (e.g., `{ "commits": ["abc1234", "def5678"] }`).
-
-### 📊 Required Heuristic Scoring
-
-All entries MUST define heuristic scores. This drives the Auto-Prune lifecycle and Trust Engine:
-- **`impact_score` (0.0 - 1.0):** What is the blast radius? (e.g., trivial changes = 0.2, major feature = 0.7, core architectural shift = 0.9).
-- **`trust_score` (0.0 - 1.0):** How verified is this? (e.g., draft/unverified = 0.4, partially verified = 0.7, rigorously tested/peer-reviewed = 0.9).
-- **`validation_status`**: `"passed"`, `"failed"`, or `"none"`.
+- `type`: Must be exactly `"retrospective"`.
+- `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`).
+- `project`: The strict numeric ID of the active workspace (found in the briefing).
+- `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
+- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
+- `validation_status`: `"passed"`, `"none"`, or `"failed"`.
+- `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
+- `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
 > You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.
@@ -41,21 +66,16 @@ All entries MUST define heuristic scores. This drives the Auto-Prune lifecycle a
 - **Content Max Length**: 50,000 characters per entry.
 - **Tag Max Length**: 100 characters per tag (up to 50 tags per entry).
 
-
 ---
 
-## 🏗️ The Golden Structure
+## 🏗️ The Golden Structure (`session.md`)
 
-For maximum readability and parsing efficiency by future agents, the content of a Session Summary MUST follow this EXACT structure. **Do not add extraneous headers, introductions, or top-level sections.**
+For maximum readability and parsing efficiency by future agents, the markdown content of a Session Summary MUST follow this EXACT structure. **Do not add extraneous headers, introductions, or top-level sections.**
 
 ```markdown
 ## Accomplished
 - [Concrete item 1 done this session]
 - [Concrete item 2 done this session]
-
-## Commits
-- [short-sha] - [Commit message]
-- [short-sha] - [Commit message]
 
 ## Unfinished / Blocked
 - [Remaining items, dependencies pending, or "None"]
@@ -66,7 +86,7 @@ For maximum readability and parsing efficiency by future agents, the content of 
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Do NOT omit any of the four required sections. Consistency is key to automated insights.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Do NOT omit any of the three required sections. Note that commits are now tracked exclusively in the `auto_context` metadata, NOT in the markdown body.
 
 ---
 
@@ -79,10 +99,3 @@ Do **NOT** create a session summary if:
 - The session was aborted or failed without producing actionable insights.
 
 *Keep the signal-to-noise ratio high!*
-
----
-
-## 🔗 Best Practices
-
-- **Chain Your Summaries:** Always populate `relationships` with the ID of the *previous* session summary. This builds a beautiful causal graph you can visualize later.
-- **Link Your Work:** If your session resolved a bug, link it to the issue ID. If it implemented an architecture plan, link it to the plan's entry ID.
