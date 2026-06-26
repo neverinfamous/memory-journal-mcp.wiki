@@ -16,9 +16,11 @@ If all five pass → `docker-publish.yml` runs → then `publish-npm.yml` runs.
 
 **Single-Instance Requirement**: `memory-journal-mcp` is designed for single-instance operation. If you run multiple instances (e.g., behind a load balancer), you **MUST** explicitly document and enforce single-writer / single-instance behavior for the `restore_backup` tool to prevent database corruption during an active restore operation.
 
+**Action Versioning Requirement**: All CI/CD Actions must be SHA-pinned (by digest, not version tag) according to MCP Builder Rules to prevent supply chain attacks.
+
 ## To trigger a release
 
-**Option A — Automatic (push to main or tag):** Simply merge/push a tag (e.g., `v7.3.0`) to `main`. _(Note: Pushing directly to main without a tag will just run the validation gates without publishing)._
+**Option A — Automatic (push to main or tag):** Simply merge/push a tag (e.g., `v8.0.1`) to `main`. _(Note: Pushing directly to main without a tag will just run the validation gates without publishing)._
 
 **Option B — Manual npm publish only (no Docker):** Go to Actions → "Publish to NPM" → Run workflow. Useful if Docker already published but npm failed.
 

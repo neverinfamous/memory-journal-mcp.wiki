@@ -32,7 +32,7 @@ The SQLite adapter dynamically computes a live `importance` score for each entry
 
 ### Automated Garbage Collection
 The `run_auto_prune` administrative tool scans the database for entries that have decayed beneath acceptable importance thresholds.
-- **Scheduling**: Can be triggered natively via the `AUTO_PRUNE_INTERVAL_MINUTES` configuration flag in the environment.
+- **Scheduling**: Can be triggered natively via the `--auto-prune-interval` CLI flag or the `AUTO_PRUNE_INTERVAL_MINUTES` configuration flag in the environment.
 - **Safety Locks**: The pruning engine is incredibly safe. Entries with `validation_status = 'passed'` or a defined `significance_type` are strictly immune to autonomous hard-deletion and will persist indefinitely unless manually removed.
 
 ---

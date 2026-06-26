@@ -357,7 +357,7 @@ export_entries({
 
 ## JSON Schema
 
-Complete JSON export schema:
+Complete JSON export schema (enforced by Zod validation):
 
 ```typescript
 interface JournalEntry {

@@ -712,30 +712,28 @@ create_entry({content: "Bug: Slow startup...",
 
 ```javascript
 // Bulk import historical decisions using batch_create_entries
-batch_create_entries({
-  entries: [
-    {
-      content: "Decision 1: Use TypeScript for all new microservices.",
-      entry_type: "project_decision",
-      tags: ["typescript", "architecture"],
-      is_personal: false,
-      project_number: 1,
-      impact_score: 0.8,
-      trust_score: 1.0,
-      validation_status: "passed"
-    },
-    {
-      content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
-      entry_type: "project_decision",
-      tags: ["mcp", "tooling"],
-      is_personal: false,
-      project_number: 1,
-      impact_score: 0.9,
-      trust_score: 1.0,
-      validation_status: "passed"
-    }
-  ]
-});
+batch_create_entries([
+  {
+    content: "Decision 1: Use TypeScript for all new microservices.",
+    entry_type: "project_decision",
+    tags: ["typescript", "architecture"],
+    is_personal: false,
+    project_number: 1,
+    impact_score: 0.8,
+    trust_score: 1.0,
+    validation_status: "passed"
+  },
+  {
+    content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
+    entry_type: "project_decision",
+    tags: ["mcp", "tooling"],
+    is_personal: false,
+    project_number: 1,
+    impact_score: 0.9,
+    trust_score: 1.0,
+    validation_status: "passed"
+  }
+]);
 ```
 
 ---

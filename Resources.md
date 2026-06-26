@@ -149,7 +149,7 @@ These resources surface configuration-provided context for AI agents. They gener
 
 **User Rules File**
 
-Returns the full content of the file specified by `RULES_FILE_PATH_PATH` (CLI: `--rules-file`) as `text/markdown`.
+Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rules-file`) as `text/markdown`.
 
 **Use for:**
 
@@ -185,7 +185,7 @@ MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /securi
 
 **Agent Skills Index**
 
-Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH_PATH`) override shipped skills with the same name.
+Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH`) override shipped skills with the same name.
 
 **Contains:**
 

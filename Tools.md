@@ -5,6 +5,8 @@ Complete reference of all **103 tools** organized by 11 tool groups. Each group 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
+>
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally.
 
 ---
 
@@ -24,7 +26,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support). |
+| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support, supports `idempotency_key`). |
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
@@ -42,7 +44,7 @@ Full-text, date-range, and semantic/vector search.
 
 | Tool                     | Description                                                                                                                                                                                              |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_entries`         | Search journal entries. Use `mode` (`auto`, `fts`, `semantic`, `hybrid`) to control strategy. FTS5 supports phrases `"exact match"` and prefix `auth*` (boolean NOT/OR/AND fall back to LIKE). Optional filters including `workspace_id`, `sort_by`, cursor pagination, `include_facets`, `include_highlights`, hybrid weights, `fuzzy_match` (typo tolerance), and `auto_correct`. |
+| `search_entries`         | Search journal entries. Use `mode` (`auto`, `fts`, `semantic`, `hybrid`) to control strategy. FTS5 full text search is used instead of LIKE. Optional filters including `workspace_id`, `sort_by`, cursor pagination, `include_facets`, `include_highlights`, hybrid weights, `fuzzy_match` (typo tolerance), and `auto_correct`. |
 | `search_by_date_range`   | Search journal entries within a date range with optional filters including `workspace_id`, `sort_by` (timestamp or importance), and cursor pagination.                                                                                                |
 | `semantic_search`        | Perform semantic/vector search on journal entries using AI embeddings. Optional `workspace_id` filter supported.                                                                                                                                   |
 | `get_vector_index_stats` | Get statistics about the semantic search vector index.                                                                                                                                                   |
@@ -99,9 +101,9 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
 | `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Supports `workspace_id` for scoping.                                                                                                    |
 | `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `workspace_id` for scoping.                                                                                                              |
-| `batch_create_entries` | Create multiple journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
-| `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
-| `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Supports `workspace_id` for scoping.                                                                                    |
+| `batch_create_entries` | Create multiple journal entries at once (Max 50). Requires array inputs. REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
+| `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
+| `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Requires array inputs. Supports `workspace_id` for scoping.                                                                                    |
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
 
@@ -170,7 +172,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators.                            |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `idempotency_key`). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
@@ -191,9 +193,9 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable).                                                                                                 |
 | `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
 | `team_merge_tags`   | Merge a source tag into a target tag in the team database.                                                                                                |
-| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
-| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
-| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). REQUIRED: `project_number`. |
+| `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). Requires array inputs. REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
+| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
+| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. |
 
 ### Analytics
 
@@ -282,7 +284,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 Code Mode (`mj_execute_code`) dramatically reduces token usage (70–90%) and is included by default in all presets.
 
-Code executes in a **sandboxed VM context** with:
+Code executes in a **sandboxed VM context** (using `@cloudflare/sandbox` or `isolated-vm`) with:
 
 - **Static code validation** — blocked patterns include `require()`, `process`, `eval()`, and filesystem access
 - **Rate limiting** — 60 executions per minute per client

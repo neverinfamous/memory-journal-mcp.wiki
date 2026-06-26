@@ -22,10 +22,10 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | Variable       | Description                             | Default                  |
 | -------------- | --------------------------------------- | ------------------------ |
 | `TEAM_DB_PATH`      | Absolute path to the team database file | _(none — team disabled)_ |
-| `ADDITIONAL_TEAM_DBS`| Comma-separated list of additional team database paths to load | _(none)_ |
+| `ADDITIONAL_TEAM_DBS`| JSON array string of additional team database paths to load | _(none)_ |
 | `TEAM_AUTHOR`       | Override author name for team entries   | `git config user.name`   |
 | `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `denied`                 |
-| `TEAM_ADMIN`        | Bootstrap admins (comma-separated list) | _(none)_                 |
+| `TEAM_ADMIN`        | Bootstrap admin author name             | _(none)_                 |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
 
@@ -41,7 +41,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
         "TEAM_DB_PATH": "./data/team.db",
         "TEAM_AUTHOR": "Alice",
         "TEAM_DEFAULT_ROLE": "viewer",
-        "TEAM_ADMIN": "Alice,Bob",
+        "TEAM_ADMIN": "Alice",
         "GITHUB_TOKEN": "ghp_..."
       }
     }
@@ -72,7 +72,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 - **Member**: Can create entries, update their own entries, and read all entries. Cannot delete entries or update other members' entries.
 - **Viewer**: Read-only access. Cannot create, update, or delete entries.
 
-**Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define initial administrators. For example, `TEAM_ADMIN="Alice,Bob"`.
+**Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
 
 **Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `denied`).
 
@@ -91,6 +91,8 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 ## 🛠️ Tools (39)
 
 > **Note:** The team database includes 39 tools across 10 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+>
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally.
 
 ### Core (4)
 
@@ -124,6 +126,7 @@ Create an entry in the team database with author attribution.
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
 | `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (do not manually call link_entries) |
+| `idempotency_key`   | string   | ❌       | Key to prevent duplicate entries on retry (idempotent create flag) |
 
 **Author Detection Priority:**
 

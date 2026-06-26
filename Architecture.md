@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (49    │  │  (103   │  │       (31       │   │    │
+│  │  │   (49    │  │  (103   │  │       (30       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -111,7 +111,7 @@ src/ (TypeScript modules)
 │   ├── security.ts                # Static code validation
 │   ├── type-generator.ts          # TypeScript declaration generator
 │   ├── sandbox-factory.ts         # Worker sandbox initialization
-│   ├── worker-sandbox.ts          # Worker-thread sandbox (prod)
+│   ├── worker-sandbox.ts          # isolated-vm sandbox (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
 │   ├── server-instructions.ts     # HELP_CONTENT map + generateInstructions() + composable segments
@@ -246,7 +246,7 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 31 MCP prompts (modularized)
+│   └── prompts/                   # 30 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # 12 workflow prompts
 │       ├── github.ts             # 6 GitHub prompts
@@ -429,7 +429,9 @@ export async function initializeDependencies(): Promise<void> {
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
 - Version-controlled schema migrations via `MigrationManager` (001 to 007) with self-healing legacy database retrofitting
-- Input validation via Zod schemas
+- Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
+- Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
+- Strict error handling with `ErrorCategory` enum (9 types) and `ErrorFieldsMixin` on all outputs
 - Tag auto-creation
 
 **Key Methods:**

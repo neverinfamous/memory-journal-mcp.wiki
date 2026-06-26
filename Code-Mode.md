@@ -2,7 +2,7 @@
 
 **Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 103 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
-Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **sandboxed worker thread** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
+Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in an **isolated-vm sandbox** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
@@ -312,10 +312,10 @@ Code Mode enforces **18 static validation rules** before execution:
 
 ## Technical Architecture
 
-Code Mode uses a **worker-thread sandbox** with RPC-bridge isolation:
+Code Mode uses an **isolated-vm sandbox** with RPC-bridge isolation:
 
 ```
-Main Thread                          Worker Thread (V8 Isolate)
+Main Thread                          isolated-vm (V8 Isolate)
 ───────────                          ──────────────────────────
 mj_execute_code handler              workerData: { source, methodList,
   │                                    timeoutMs, rpcPort }
@@ -333,17 +333,17 @@ mj_execute_code handler              workerData: { source, methodList,
 
 ### Key Implementation Details
 
-- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the Worker constructor — a `MessagePort` can only be transferred **once**
+- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the isolated-vm constructor — a `MessagePort` can only be transferred **once**
 - **Two message channels**: `hostPort.on('message')` handles RPC requests only; `worker.on('message')` receives completion results sent via `parentPort`
-- **Sandbox context**: `vm.createContext` inside the worker provides a secondary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
+- **Sandbox context**: `vm.createContext` inside the isolated-vm provides a secondary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the isolated-vm's global scope — do NOT inject them explicitly
 - **Frozen prototypes**: All built-in prototypes are frozen inside the vm context via `Object.freeze()` to prevent dynamic constructor chain escapes like `Error()['constructor']['constructor']('return process')()`
 - **Proxy nullified**: `Proxy: undefined` in the sandbox globals prevents meta-object protocol abuse
-- **Worker cleanup**: Before sending results, the worker calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
+- **Worker cleanup**: Before sending results, the isolated-vm calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
 - **Resource limits**: `maxOldGenerationSizeMb` (128MB default), `maxYoungGenerationSizeMb` (`max(8, memoryLimitMb/8)`), and hard timeout via `worker.terminate()` from the main thread
 - **Egress boundary**: Streaming `JSON.stringify` replacer aborts serialization mid-flight when byte count exceeds `CODE_MODE_MAX_RESULT_SIZE` (default 100KB), preventing OOM from oversized results
 
 > [!WARNING]
-> Do NOT use `microtaskMode: 'afterEvaluate'` on the worker-thread's `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
+> Do NOT use `microtaskMode: 'afterEvaluate'` on the isolated-vm's `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
 
 ---
 

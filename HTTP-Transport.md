@@ -329,9 +329,10 @@ src/transports/http/
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
+| `--workflow-summary`                 | `WORKFLOW_SUMMARY`      | `false`| Include detailed summary in workflow outputs  |
 | `--db <path>`                        | `DB_PATH`               | —      | Custom SQLite database file path              |
 | `--team-db <path>`                   | `TEAM_DB_PATH`          | —      | Shared team database file path                |
-| `--additional-team-dbs <paths>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (comma-separated)   |
+| `--additional-team-dbs <json>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (JSON format)   |
 | `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `member`| Default role for new team members             |
 | `--team-admin <id>`                  | `TEAM_ADMIN`            | —      | Bootstrap admin ID for team database          |
 | `--audit-log <path>`                 | `AUDIT_LOG_PATH`        | —      | Enable audit logging to file                  |
@@ -348,8 +349,8 @@ src/transports/http/
 | `--metrics-path <path>`              | `METRICS_PATH`          | `/metrics` | HTTP path for metrics export              |
 | `--config <path>`                    | `CONFIG`                | —      | Load configuration from JSON file             |
 | `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
-| `--code-mode-max-result <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
-| `--codemode-internal-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
+| `--codemode-max-result-size <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
+| `--codemode-internal-full-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|
 
 ---

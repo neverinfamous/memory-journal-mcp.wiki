@@ -784,10 +784,10 @@ Planned schema changes:
 ## Architectural Rules
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation `.min(1)` is enforced in the internal handler schema only. YAML text payloads are preferred for optimization.
+The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` (e.g., via Zod `.partial().passthrough()`) to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation using standard Zod validators (e.g., `z.object().min(1)`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is enforced in the internal handler schema only. YAML text payloads are preferred for optimization.
 
 ### Error Handling
-All handlers MUST catch errors and return a structured object via `formatHandlerError()` (e.g., `{success: false, error, code, category}`). Never throw raw exceptions to the MCP client.
+All handlers MUST catch errors and return a structured object conforming to the `ErrorFieldsMixin` using one of the 9 `ErrorCategory` enum types. Never throw raw exceptions to the MCP client.
 
 ### Distribution Limits
 - `DOCKER_README.md` must not exceed 25,000 characters.

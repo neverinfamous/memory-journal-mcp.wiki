@@ -65,7 +65,7 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 Conversely, you can pull massive troves of `.md` files _into_ the Memory Journal directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing YAML.
 
-It runs validation logic parsing strict `zod` patterns over the frontmatter. 
+It runs validation logic parsing strict Zod patterns over the frontmatter. 
 
 ```json
 {
