@@ -1,12 +1,12 @@
 # Tool Reference
 
-Complete reference of all **103 tools** organized by 11 tool groups. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **105 tools** organized by 11 tool groups (Core, Search, Analytics, Backup, Diagnostics, Batch, Team, Workflows, GitHub, Aliases, CodeMode). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally.
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 
 ---
 
@@ -16,7 +16,7 @@ Sandboxed JavaScript execution that exposes all 11 tool groups through the `mj.*
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts 'code' or 'source' as the script parameter). Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (path, filepath), `keep_count` (keep), `target_user` (user, assignee), `flag_type` (severity), `workspace_id` (team, project). |
+| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*`, `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts 'code' or 'source' as the script parameter). Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (path, filepath), `keep_count` (keep), `target_user` (user, assignee), `workspace_id` (team, project). |
 
 ---
 
@@ -265,7 +265,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 103   | All tools (default)      |
+| `full`               | 105   | All tools (default)      |
 | `starter`            | 16   | Core + search + codemode |
 | `essential`          | 10    | Minimal footprint        |
 | `readonly`           | 30    | Disable all mutations    |

@@ -11,7 +11,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
 - **Dedicated tools** — 39 tools across 10 sub-categories for team operations
-- **Team resources** — 2 read-only resources for browsing team data
+- **Team resources** — 2 read-only resources for browsing team data (out of 60 active resources)
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -92,7 +92,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 > **Note:** The team database includes 39 tools across 10 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally.
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 
 ### Core (4)
 
@@ -882,7 +882,10 @@ Returns the 10 most recent team entries, enriched with author information.
     }
   ],
   "count": 1,
-  "source": "team"
+  "source": "team",
+  "_meta": {
+    "tokenEstimate": 42
+  }
 }
 ```
 
@@ -907,7 +910,10 @@ Provides team database statistics including author breakdown.
     { "author": "Bob", "count": 15 },
     { "author": "Carol", "count": 7 }
   ],
-  "source": "team"
+  "source": "team",
+  "_meta": {
+    "tokenEstimate": 24
+  }
 }
 ```
 

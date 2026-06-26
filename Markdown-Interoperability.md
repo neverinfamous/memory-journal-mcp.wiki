@@ -65,7 +65,7 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 Conversely, you can pull massive troves of `.md` files _into_ the Memory Journal directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing YAML.
 
-It runs validation logic parsing strict Zod patterns over the frontmatter. 
+It runs dual-schema validation logic parsing strict Zod patterns over the frontmatter (strictly separating stringified input validation from strict internal domain type validation). 
 
 ```json
 {
@@ -84,7 +84,7 @@ When iterating over the directories, if the YAML frontmatter explicitly carries 
 ## 🛡️ Security Boundaries & Pathing
 
 All file access is aggressively strictly guarded.
-If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), the `assertSafeDirectoryPath` guard immediately forces an internal panic and safely exits the tool response boundary returning a structured `{success: false}` payload error. 
+If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), the `assertSafeDirectoryPath` guard immediately forces an internal panic and safely exits the tool response boundary by throwing a standard `McpError` with the exact JSON-RPC code. 
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

@@ -46,7 +46,6 @@
 
 ### 🤖 AI Integration
 
-
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
 - [Session Summaries](Session-Summaries)

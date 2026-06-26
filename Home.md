@@ -5,7 +5,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **103 MCP tools** (30 in readonly group) in 11 groups with configurable filtering
+- **105 MCP tools** in 11 groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox (using `@cloudflare/sandbox` or `isolated-vm`) via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
@@ -18,7 +18,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Database Encryption** - At-rest encryption via SQLCipher (`DB_ENCRYPTION_KEY`)
 - **OAuth 2.1 Support** - Built-in secure authentication for HTTP transport deployments
 - **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
-- **Deterministic Error Handling** - Every tool returns structured `{success, error, code, category, suggestion, recoverable}` responses (using 9 ErrorCategory types and ErrorFieldsMixin) — no raw exceptions
+- **Strict Error Handling** - Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g., `-32602` for InvalidParams) — no custom structured error responses.
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
 **Installation** (Node.js 24+):
@@ -63,7 +63,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 49 MCP resources
+- **[Resources Guide](Resources)** - 60 MCP resources
 - **[Prompts Guide](Prompts)** - 30 interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
@@ -95,7 +95,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 103 MCP tools**
+**🛠️ 105 MCP tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)

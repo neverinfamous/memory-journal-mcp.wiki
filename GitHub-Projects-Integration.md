@@ -139,7 +139,7 @@ Create an entry linked to a specific project:
    impact_score: 0.8,
    trust_score: 0.9,
    validation_status: "passed",
-   relationships: [{ target_id: 10, relationship_type: "implements" }],
+   relationships: [{ targetId: 10, relationType: "implements" }],
    project_number: 1, // Explicitly provide project number
    auto_context: JSON.stringify({ commits: ["abc1234"] }) // Provide session commits
  });

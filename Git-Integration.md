@@ -464,7 +464,10 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
       "html_url": "https://github.com/owner/repo/actions/runs/12345678"
     }
   ],
-  "related_journal_entries": []
+  "related_journal_entries": [],
+  "_meta": {
+    "tokenEstimate": 150
+  }
 }
 ```
 

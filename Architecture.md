@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (49    │  │  (103   │  │       (30       │   │    │
+│  │  │   (60    │  │  (105   │  │       (30       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 103 MCP tools (modularized)
+│   ├── tools/                     # 105 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -222,7 +222,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 49 MCP resources (modularized)
+│   ├── resources/                 # 60 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -858,7 +858,7 @@ CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
 
 To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
 - **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
-- **Token Estimation**: Resources embed a `_meta.tokenEstimate` property calculated via `gpt-tokenizer` to proactively inform agents of payload constraints before full transmission.
+- **Token Estimation**: Resources embed a `_meta.tokenEstimate` property calculated via the `Math.ceil(length / 4)` heuristic to proactively inform agents of payload constraints before full transmission.
 
 ### SQLite Configuration
 
@@ -934,34 +934,34 @@ try {
 
 ### Deterministic Structured Responses
 
-Every tool handler wraps its logic in a `try/catch` and uses `formatHandlerError()` to guarantee a deterministic response shape. The architecture dictates a strict class hierarchy for errors (`{Server}McpError` subclasses) alongside an `ErrorCategory` enum. Errors are decorated using the `ErrorFieldsMixin` to ensure consistent serialization.
+Every tool handler validates its logic and throws standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g., `-32602` for InvalidParams, `-32002` for ResourceNotFound). The architecture dictates a strict class hierarchy for errors (`{Server}McpError` subclasses) alongside an `ErrorCategory` enum. 
 
-Agents never see raw exceptions, stack traces, or silent failures — every error returns structured JSON with actionable context:
+Agents never see raw JavaScript exceptions or silent failures — every error is a structured JSON-RPC error with actionable context:
 
 ```typescript
-import { formatHandlerError } from "../utils/error-helpers.js";
+import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import { MemoryJournalMcpError, ErrorCategory } from "../types/error-types.js";
 
 export async function handleCreateEntry(args: Record<string, unknown>) {
-  try {
-    // ... business logic ...
-    return { success: true, entryId: id /* ... */ };
-  } catch (error) {
-    return formatHandlerError(error, "create_entry");
-    // → { success: false, error: "create_entry failed: <message>", code: "...", category: "...", suggestion: "...", recoverable: true/false }
+  // ... input validation ...
+  if (!args.content) {
+    throw new McpError(
+      ErrorCode.InvalidParams, // -32602
+      "create_entry failed: 'content' is required",
+    );
   }
+  // ... business logic ...
 }
 ```
 
 **Key guarantees:**
 
-- ✅ Every tool returns `{ success: true, ... }` or `{ success: false, error: "..." }`
-- ✅ No raw exceptions bubble to the MCP transport layer
+- ✅ Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes
 - ✅ No silent failures — every code path produces an explicit response
 - ✅ Error messages include the tool name and a human-readable description
 - ✅ GitHub tokens and credentials are automatically scrubbed from error messages
 
-**Why this matters for agents:** AI assistants can branch on `success` deterministically without parsing free-text error messages or guessing whether a tool call succeeded.
+**Why this matters for agents:** AI assistants receive explicit JSON-RPC error codes that trigger built-in agent error recovery loops.
 
 ### Graceful Degradation
 
@@ -1001,14 +1001,12 @@ db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
 
 ### Output Schema Compatibility
 
-Tools that declare `outputSchema` (Zod-validated response shapes) make all success-path fields optional and include `success` and `error` fields. This ensures the `formatHandlerError()` error shape always passes output validation:
+Tools strictly separate input and output validations.
 
 ```typescript
 const backupOutputSchema = z.object({
-  success: z.boolean().optional(),
-  error: z.string().optional(),
-  filename: z.string().optional(), // present on success
-  sizeBytes: z.number().optional(), // present on success
+  filename: z.string(), // present on success
+  sizeBytes: z.number(), // present on success
 });
 ```
 
@@ -1185,10 +1183,10 @@ query ($login: String!, $first: Int!) {
 ## Architectural Rules (MCP Builder Standards)
 
 **Dual-Schema Pattern:**
-The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation (e.g., `.min(1)`) is enforced in the internal handler schema only.
+All schemas strictly separate input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. No `argsSchema` for empty or zero-argument prompts.
 
 **Error Handling:**
-All handlers catch errors and return a structured object via `formatHandlerError()` (e.g., `{success: false, error, code, category}`). Never throw raw exceptions to the MCP client.
+Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams, `-32002` for ResourceNotFound). Never use custom `{success: false}` objects to mask JSON-RPC errors.
 
 **Limits:**
 - `DOCKER_README.md` must not exceed 25,000 characters.

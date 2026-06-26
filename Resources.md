@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 49 MCP resources available in Memory Journal.
+Complete guide to all 60 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -608,7 +608,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 ## Alias Resources
 
-To prevent errors when AI agents hallucinate URIs, the server dynamically registers **6 alias resources** that seamlessly map back to their canonical counterparts:
+To prevent errors when AI agents hallucinate URIs, the server dynamically registers **6 alias resources** that seamlessly map back to their canonical counterparts. Note that all alias resources explicitly use the custom `memory://` scheme, strictly avoiding standard HTTP syntax for local orchestration:
 
 | Alias URI | Mapped Canonical URI | Purpose |
 | --- | --- | --- |
