@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to the 27 interactive workflow prompts available in Memory Journal.
+Complete guide to the 31 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. They have been optimized to heavily rely on dynamic `memory://` resources rather than injecting thousands of tokens directly, saving you massive token costs.
 

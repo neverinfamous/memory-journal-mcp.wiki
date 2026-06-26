@@ -784,7 +784,7 @@ Planned schema changes:
 ## Architectural Rules
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation `.min(1)` is enforced in the internal handler schema only.
+The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation `.min(1)` is enforced in the internal handler schema only. YAML text payloads are preferred for optimization.
 
 ### Error Handling
 All handlers MUST catch errors and return a structured object via `formatHandlerError()` (e.g., `{success: false, error, code, category}`). Never throw raw exceptions to the MCP client.

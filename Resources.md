@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 60 MCP resources available in Memory Journal.
+Complete guide to all 49 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -45,7 +45,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Configurable via env vars / CLI flags:**
 
-`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `BRIEFING_IMPORTANCE_THRESHOLD`, `RULES_FILE`, `SKILLS_DIR`, `BRIEFING_WORKFLOWS`, `BRIEFING_WORKFLOW_STATUS`, `BRIEFING_COPILOT`, `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
+`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_COMMIT_COUNT` (commits shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `BRIEFING_IMPORTANCE_THRESHOLD`, `RULES_FILE_PATH`, `SKILLS_DIR_PATH`, `BRIEFING_WORKFLOW_COUNT`, `BRIEFING_WORKFLOW_STATUS`, `BRIEFING_COPILOT_REVIEWS`, `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
 
 ---
 
@@ -53,7 +53,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Server Behavioral Instructions**
 
-Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Useful when the agent needs the full, untruncated version of its operating procedures (server instruction injection may be truncated by some clients).
+Full behavioral guidance for the AI agent, identical to the initial system prompt instructions. Implements Adaptive Instruction Architecture (no static dump of tools, points to `memory://help` instead). Useful when the agent needs the full, untruncated version of its operating procedures (server instruction injection may be truncated by some clients).
 
 ---
 
@@ -149,7 +149,7 @@ These resources surface configuration-provided context for AI agents. They gener
 
 **User Rules File**
 
-Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rules-file`) as `text/markdown`.
+Returns the full content of the file specified by `RULES_FILE_PATH_PATH` (CLI: `--rules-file`) as `text/markdown`.
 
 **Use for:**
 
@@ -185,7 +185,7 @@ MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /securi
 
 **Agent Skills Index**
 
-Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH`) override shipped skills with the same name.
+Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH_PATH`) override shipped skills with the same name.
 
 **Contains:**
 

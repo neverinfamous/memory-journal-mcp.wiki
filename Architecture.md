@@ -47,7 +47,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (48    │  │  (103   │  │       (27       │   │    │
+│  │  │   (49    │  │  (103   │  │       (31       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -171,7 +171,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 105 MCP tools (modularized)
+│   ├── tools/                     # 103 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -222,7 +222,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 60 MCP resources (modularized)
+│   ├── resources/                 # 49 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -246,7 +246,7 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 27 MCP prompts (modularized)
+│   └── prompts/                   # 31 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # 12 workflow prompts
 │       ├── github.ts             # 6 GitHub prompts

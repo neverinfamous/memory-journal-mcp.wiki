@@ -368,10 +368,14 @@ interface JournalEntry {
   is_personal: boolean;
   tags: string[];
   significance_type: string | null;
+  impact_score: number;
+  trust_score: number;
+  validation_status: string;
   project_number?: number | null;
   project_owner?: string | null;
   issue_number?: number | null;
   pr_number?: number | null;
+  workspace_id?: string | null;
   auto_context: Record<string, unknown> | null; // e.g. SessionCommitContext or VersionedEnvelope
 }
 

@@ -3,8 +3,10 @@
 When running from source or npm, the following command-line options are available:
 
 ```bash
-memory-journal-mcp [options]
+memory-journal-mcp [command] [options]
 ```
+
+If no command is provided, it defaults to `serve` (starts the MCP server).
 
 | Option                       | Default               | Description                                         |
 | ---------------------------- | --------------------- | --------------------------------------------------- |
@@ -107,3 +109,62 @@ memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
 ```bash
 memory-journal-mcp --transport http --port 3000 --stateless
 ```
+
+---
+
+## Subcommands
+
+In addition to starting the server, the CLI provides several subcommands for local administration and scripting.
+
+> [!TIP]
+> **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
+
+### Exec
+
+Execute a Code Mode script locally without starting a server. This runs your script within the same execution environment as Code Mode tools.
+
+```bash
+memory-journal-mcp exec <file> [options]
+```
+
+### Admin
+
+Database administration utilities. These are powerful commands, so verify the target database before executing.
+
+```bash
+# Export the database to a timestamped backup file (optionally specify --dest <path>)
+memory-journal-mcp admin backup [--dest <path>]
+
+# Restore the database from a backup file (Overwrites the current DB!)
+memory-journal-mcp admin restore <file>
+
+# Optimize database query planner and flush WAL
+memory-journal-mcp admin vacuum
+
+# Run autonomous database pruning
+memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>]
+```
+
+### Entry
+
+Manage journal entries directly from the command line without needing an MCP client connection.
+
+```bash
+# Create a new journal entry
+memory-journal-mcp entry create -f <markdown_file> --metadata <json_file>
+
+# Update an existing journal entry
+memory-journal-mcp entry update --id <number> -f <markdown_file> --metadata <json_file>
+```
+
+**Common Entry Flags:**
+- `-f, --file <path>`: Load markdown content from a file (recommended over `-c` for long content)
+- `-c, --content <string>`: Raw markdown content string
+- `--title <title>`: Prepend an H1 to content
+- `-t, --type <type>`: Entry type
+- `--tags <tags>`: Comma-separated tags
+- `--metadata <path>`: Load unified metadata JSON from a file (overrides individual flags like tags, scores, relationships)
+- `--rel-file <path>`: Load relationships JSON from a file
+- `--auto-context-file <path>`: Load auto context JSON from a file
+- `--team`: Route to team database
+

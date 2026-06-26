@@ -55,6 +55,10 @@ Per the release process memory:
 3. Update `server.json` version field
 4. Ensure the OCI identifier tag in `server.json` remains `:latest`
 
+## Docker Hub Limitations
+
+**Important:** The `DOCKER_README.md` file must be strictly < 25,000 characters to successfully sync with Docker Hub. If it exceeds this limit, the Docker Hub sync step will fail. Keep the Docker-specific README concise and link out to the full wiki for detailed information.
+
 ## Docker Scout gate
 
 A security scan runs before any image is pushed. If Docker Scout finds critical/high CVEs with available fixes, the build fails and nothing publishes (neither Docker nor npm). You'll need to address the CVEs first.

@@ -86,7 +86,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 - `memory://briefing` (including `memory://briefing/{repo_name}`)
 - `memory://agent-context/{repo}`
 
-This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers, add entries, without needing to manually refresh.
+This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers or add entries, without needing to manually refresh.
 
 ## 🛠️ Tools (39)
 

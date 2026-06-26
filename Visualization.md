@@ -83,7 +83,7 @@ graph TD
 - `entry_id` (optional, integer): Root entry for visualization
 - `tags` (optional, array): Filter entries by tags
 - `relationship_type` (optional, string): Filter by relationship type
-- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
+- `depth` (optional, integer): Relationship traversal depth 1-5 (default: 2)
 - `limit` (optional, integer): Max entries to include (default: 20)
 
 ---

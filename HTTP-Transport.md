@@ -309,12 +309,12 @@ src/transports/http/
 | `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`| —         | Auth token for webhook                        |
 | `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`| `application/json` | Content-Type for webhook             |
 | `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`| `0` | Scheduled garbage collection interval (0 = off) |
-| `--archive-older-than-days <n>`      | —                  | —           | Archive entries older than days               |
-| `--prune-older-than-days <n>`        | —                  | —           | Soft-delete entries older than days           |
-| `--hard-delete-older-than-days <n>`  | —                  | —           | Hard-delete entries older than days           |
-| `--prune-importance-threshold <val>` | —                  | `0.15`      | Threshold for importance pruning              |
-| `--prune-dry-run`                    | —                  | `false`     | Dry run for auto-pruning                      |
-| `--prune-exclude-tags <tags>`        | —                  | —           | Tags to exclude from pruning                  |
+| `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS` | —           | Archive entries older than days               |
+| `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS` | —           | Soft-delete entries older than days           |
+| `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS` | —           | Hard-delete entries older than days           |
+| `--prune-importance-threshold <val>` | `PRUNE_IMPORTANCE_THRESHOLD` | `0.15`      | Threshold for importance pruning              |
+| `--prune-dry-run`                    | `PRUNE_DRY_RUN`    | `false`     | Dry run for auto-pruning                      |
+| `--prune-exclude-tags <tags>`        | `PRUNE_EXCLUDE_TAGS` | —           | Tags to exclude from pruning                  |
 | `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
 | `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT` | `3`    | Number of commits to include in briefing      |
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`| `1`    | Session summaries in briefing                 |
