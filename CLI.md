@@ -60,6 +60,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
 | `--briefing-pr-count`         | `0`                   | PRs to list in briefing (0 = count only) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs`             | `0`                   | Alias for `--briefing-pr-count` |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
@@ -83,6 +84,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
+| `--json`                     | `false`               | Format output as JSON (for specific commands) |
 
 ### Transport Examples
 
@@ -114,7 +116,7 @@ memory-journal-mcp --transport http --port 3000 --stateless
 
 ## Subcommands
 
-In addition to starting the server, the CLI provides several subcommands for local administration and scripting.
+In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Recently added agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.

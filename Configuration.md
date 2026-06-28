@@ -363,7 +363,7 @@ gh auth login
 
 ### Semantic Search
 
-**Included by default by default!**
+**Included by default!**
 
 Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 

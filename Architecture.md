@@ -20,6 +20,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 **Architecture Highlight:**
 
 - **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with native SQLite via better-sqlite3
+- **Decoupled Workflow Analytics** - Prompts logic for analytics is now fully decoupled from workflow mutations
+- **Token Footprint Optimized** - Removed raw git fallback instructions from prompt payloads to reduce overhead
 
 ---
 
@@ -82,7 +84,8 @@ Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular archit
 src/ (TypeScript modules)
 ├── cli/                            # CLI implementation
 │   ├── index.ts                   # CLI entry point
-│   ├── program-options.ts         # CLI flags and config
+│   ├── option-groups.ts           # CLI flags and option groups
+│   ├── program.ts                 # CLI program definition
 │   └── server-options-builder.ts  # Server options mapping
 ├── index.ts                        # Module exports
 ├── version.ts                      # Current package version
@@ -171,7 +174,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 105 MCP tools (modularized)
+│   ├── tools/                     # 103 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -222,7 +225,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 60 MCP resources (modularized)
+│   ├── resources/                 # 71 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -246,7 +249,7 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 30 MCP prompts (modularized)
+│   └── prompts/                   # 29 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # 12 workflow prompts
 │       ├── github.ts             # 6 GitHub prompts
