@@ -172,7 +172,7 @@ Restart Cursor or your MCP client.
 
 **5. Verify Installation**
 
-The server should start in ~2-3 seconds and show 105 tools (11 groups), 30 prompts, and 60 resources.
+The server should start in ~2-3 seconds and show 103 tools (11 groups), 29 prompts, and 71 resources.
 
 ### Docker Configuration Options
 
@@ -404,9 +404,9 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 
-- **105 tools**: create_entry, batch_create_entries, search_entries, semantic_search, cross_team_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, git_mine_commits, git_mine_file_history, get_copilot_reviews, team_create_entry, team_batch_create_entries, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, search_audit_log, update_configuration, import_external, team_import_external, etc.
-- **30 prompts**: prepare-standup, prepare-retro, weekly-digest, goal-tracker, session-summary, optimize-journal, issue-commander, pr-commander, actions-failure-digest, commit, quick-commit, adversarial-plan-review, adversarial-audit-code-quality, adversarial-audit-security, adversarial-audit-performance, adversarial-audit-seo, adversarial-audit-skill, adversarial-audit-workflow, mcp-heal, verify-work, team-session-summary.
-- **60 Resources**:
+- **103 tools**: create_entry, batch_create_entries, search_entries, semantic_search, cross_team_search, link_entries, backup_journal, get_kanban_board, move_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, create_github_milestone, get_repo_insights, git_mine_commits, git_mine_file_history, get_copilot_reviews, team_create_entry, team_batch_create_entries, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_merge_tags, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, search_audit_log, update_configuration, import_external, team_import_external, etc.
+- **29 prompts**: prepare-standup, prepare-retro, weekly-digest, goal-tracker, session-summary, optimize-journal, issue-commander, pr-commander, actions-failure-digest, commit, quick-commit, adversarial-plan-review, adversarial-audit-code-quality, adversarial-audit-security, adversarial-audit-performance, adversarial-audit-seo, adversarial-audit-skill, adversarial-audit-workflow, mcp-heal, verify-work, team-session-summary.
+- **71 Resources**:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.
   - **Template** (includes): `memory://agent-context/{repo}`, `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
 
@@ -470,7 +470,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "At session start, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
 - **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` to efficiently reorient yourself.
-- **Prompts**: All 30 workflow prompts are accessible via MCP prompts support.
+- **Prompts**: All 29 workflow prompts are accessible via MCP prompts support.
 
 ---
 
@@ -479,7 +479,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Configuration](Configuration)** - Customize your setup
-- **[Tools Reference](Tools)** - Explore all 105 tools
+- **[Tools Reference](Tools)** - Explore all 103 tools
 - **[Examples](Examples)** - See real-world usage patterns
 
 ---

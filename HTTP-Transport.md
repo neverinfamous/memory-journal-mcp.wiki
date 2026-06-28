@@ -349,6 +349,8 @@ src/transports/http/
 | `--metrics-path <path>`              | `METRICS_PATH`          | `/metrics` | HTTP path for metrics export              |
 | `--config <path>`                    | `CONFIG`                | —      | Load configuration from JSON file             |
 | `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
+| `--log-level <level>`                | `LOG_LEVEL`             | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
+| `--json`                             | —                       | `false`| Output structured JSON                        |
 | `--codemode-max-result-size <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
 | `--codemode-internal-full-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|

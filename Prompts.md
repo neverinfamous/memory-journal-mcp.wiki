@@ -1,6 +1,6 @@
 # Prompts Guide
 
-Complete guide to the 30 interactive workflow prompts available in Memory Journal.
+Complete guide to the 29 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. They have been optimized to heavily rely on dynamic `memory://` resources rather than injecting thousands of tokens directly, saving you massive token costs.
 
@@ -157,8 +157,4 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### 29. `mcp-heal`
 **PRIMARY USE:** Heal MCP server state or connection issues.
-**Arguments:** None
-
-### 30. `verify-work`
-**PRIMARY USE:** Verify the completeness and accuracy of work performed.
 **Arguments:** None

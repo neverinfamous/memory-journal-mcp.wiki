@@ -173,7 +173,10 @@ create_github_issue_with_entry({
   body: "Description...",
   tags: ["oauth", "security"],
   project_number: 5,       // Optional if repo exists in PROJECT_REGISTRY or DEFAULT_PROJECT_NUMBER is set
-  milestone_number: 2      // Optional: assign to milestone
+  milestone_number: 2,     // Optional: assign to milestone
+  impact_score: 0.5,
+  trust_score: 1.0,
+  validation_status: "passed"
 })
 
 # 2. Agent links work to journal

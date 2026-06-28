@@ -11,7 +11,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
 - **Dedicated tools** — 39 tools across 10 sub-categories for team operations
-- **Team resources** — 2 read-only resources for browsing team data (out of 60 active resources)
+- **Team resources** — 2 read-only resources for browsing team data (out of 71 active resources)
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -19,13 +19,13 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 ### Environment Variables
 
-| Variable       | Description                             | Default                  |
-| -------------- | --------------------------------------- | ------------------------ |
-| `TEAM_DB_PATH`      | Absolute path to the team database file | _(none — team disabled)_ |
-| `ADDITIONAL_TEAM_DBS`| JSON array string of additional team database paths to load | _(none)_ |
-| `TEAM_AUTHOR`       | Override author name for team entries   | `git config user.name`   |
-| `TEAM_DEFAULT_ROLE` | Default role for auto-created members   | `denied`                 |
-| `TEAM_ADMIN`        | Bootstrap admin author name             | _(none)_                 |
+| Variable | CLI Flag | Description | Default |
+| -------- | -------- | ----------- | ------- |
+| `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
+| `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON array string of additional team database paths to load | _(none)_ |
+| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `git config user.name` |
+| `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for auto-created members | `denied` |
+| `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
 

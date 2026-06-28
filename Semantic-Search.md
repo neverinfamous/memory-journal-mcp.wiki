@@ -93,6 +93,7 @@ semantic_search({
 - `project_number` (optional): Filter results by GitHub project number
 - `issue_number` (optional): Filter results by GitHub issue number
 - `pr_number` (optional): Filter results by GitHub PR number
+- `pr_status` (optional): Filter results by GitHub PR status
 - `workflow_run_id` (optional): Filter results by GitHub Actions workflow run ID
 - `tags` (optional): Filter results to include only these tags (array)
 - `entry_type` (optional): Filter results to a specific entry type

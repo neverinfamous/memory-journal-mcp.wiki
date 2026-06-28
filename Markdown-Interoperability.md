@@ -84,7 +84,7 @@ When iterating over the directories, if the YAML frontmatter explicitly carries 
 ## 🛡️ Security Boundaries & Pathing
 
 All file access is aggressively strictly guarded.
-If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), the `assertSafeDirectoryPath` guard immediately forces an internal panic and safely exits the tool response boundary by throwing a standard `McpError` with the exact JSON-RPC code. 
+If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), the `assertSafeDirectoryPath` guard immediately forces an internal panic and safely exits the tool response boundary by throwing a standard `McpError` with the exact JSON-RPC code. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable. 
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

@@ -1,6 +1,6 @@
 # Tool Reference
 
-Complete reference of all **105 tools** organized by 11 tool groups (Core, Search, Analytics, Backup, Diagnostics, Batch, Team, Workflows, GitHub, Aliases, CodeMode). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all **103 tools** organized by 11 tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
@@ -265,7 +265,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 | Filter               | Tools | Use Case                 |
 | -------------------- | ----- | ------------------------ |
-| `full`               | 105   | All tools (default)      |
+| `full`               | 103   | All tools (default)      |
 | `starter`            | 16   | Core + search + codemode |
 | `essential`          | 10    | Minimal footprint        |
 | `readonly`           | 30    | Disable all mutations    |
@@ -289,6 +289,6 @@ Code executes in a **sandboxed VM context** (using `@cloudflare/sandbox` or `iso
 - **Static code validation** — blocked patterns include `require()`, `process`, `eval()`, and filesystem access
 - **Rate limiting** — 60 executions per minute per client
 - **Hard timeouts** — configurable execution limit (default 30s)
-- **Result size limits** — output is capped at 100KB (configurable via `CODE_MODE_MAX_RESULT_SIZE`)
+- **Result size limits** — output is capped at 100KB (configurable via `CODE_MODE_MAX_RESULT_SIZE` environment variable or `--codemode-max-result-size` CLI flag)
 - **Full API access** — all 11 tool groups available via `mj.*`
 - **Alias fallbacks** — automatically resolves common tool name and parameter hallucinations

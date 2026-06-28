@@ -425,6 +425,7 @@ Explicitly link entries to specific project items:
 create_entry({
   content: "Closed issue #42",
   tags: ["bug-fix"],
+  issue_number: 42,
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",

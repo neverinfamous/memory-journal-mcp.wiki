@@ -1,6 +1,6 @@
 # Resources Reference
 
-Complete guide to all 60 MCP resources available in Memory Journal.
+Complete guide to all 71 MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -45,7 +45,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Configurable via env vars / CLI flags:**
 
-`BRIEFING_ENTRY_COUNT` (entries shown), `BRIEFING_COMMIT_COUNT` (commits shown), `BRIEFING_SUMMARY_COUNT` (session summaries shown), `BRIEFING_INCLUDE_TEAM` (team entries), `BRIEFING_MILESTONE_COUNT` (milestones shown), `BRIEFING_ISSUE_COUNT` / `BRIEFING_PR_COUNT` (list titles), `BRIEFING_PR_STATUS` (open/merged/closed breakdown), `BRIEFING_IMPORTANCE_THRESHOLD`, `RULES_FILE_PATH`, `SKILLS_DIR_PATH`, `BRIEFING_WORKFLOW_COUNT`, `BRIEFING_WORKFLOW_STATUS`, `BRIEFING_COPILOT_REVIEWS`, `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
+`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--rules-file`, `--skills-dir`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, `--workflow-summary` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
 
 ---
 

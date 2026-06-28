@@ -399,7 +399,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full 105-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full 103-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Benefits:**
 
@@ -545,7 +545,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 105 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 103 `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |
@@ -604,7 +604,7 @@ PRAGMA integrity_check;
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
 - **Metrics Tracked**: Tool execution counts, latencies (p50/p95/p99), and token estimates.
-- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag (served at `/metrics` by default).
+- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag (served at `/metrics` by default, customizable via `--metrics-path`).
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled.
 
 ---
@@ -658,7 +658,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, and garbage collection (via `--auto-prune-interval`) on configurable intervals. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 

@@ -390,7 +390,7 @@ Export journal entries as individual `.md` files with YAML frontmatter — ideal
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks.
+- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
@@ -436,7 +436,7 @@ Import `.md` files with YAML frontmatter back into the journal — enabling full
 
 **Parameters:**
 
-- `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
+- `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `limit` (optional, integer): Maximum entries to process (default: 100)
 - `project_number` (optional, integer): GitHub project number to associate with imported entries.
@@ -466,7 +466,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the journal.
 
 **Parameters:**
 
-- `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `ALLOWED_IO_ROOTS` environment variable.
+- `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
 - `source_format` (required, string): Source format (`notion`, `obsidian`, or `logseq`).
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`).
 - `limit` (optional, integer): Maximum files to process (default: 100).

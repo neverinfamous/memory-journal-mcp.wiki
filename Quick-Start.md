@@ -68,9 +68,9 @@ Add to `~/.cursor/mcp.json`:
 
 The server should show green/connected with:
 
-- 105 tools (11 groups)
-- 30 prompts
-- 60 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
+- 103 tools (11 groups)
+- 29 prompts
+- 71 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
 
@@ -88,6 +88,7 @@ This provides:
 - Test health and unreleased changes
 - GitHub status (if configured)
 - Quick access links to other resources
+- Highly customizable via CLI flags (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`)
 
 **Token-efficient**: ~350 tokens vs ~6.7K for full instructions.
 
@@ -322,17 +323,18 @@ get_entry_by_id({
   entry_id: 1,
   include_relationships: true,
 });
+```
 
 ### Code Mode
 
+Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`.
+
 ```javascript
-// Execute arbitrary JavaScript across all tools. 
 // Note: 'source' is now an alias for the 'code' parameter.
 // Codemode also includes robust alias fallbacks for new batch tools and parameters to handle common naming hallucinations.
 mj_execute_code({
   source: "const res = await mj.searchEntries('test'); return res;"
 });
-```
 ```
 
 ### Analytics
@@ -361,7 +363,6 @@ mine_git_commits({
   repo_path: "/path/to/repo",
   query: "architecture"
 });
-```
 ```
 
 ---
@@ -452,9 +453,9 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 **Learn More:**
 
-- **[Tools Reference](Tools)** - Complete guide to all 105 tools
+- **[Tools Reference](Tools)** - Complete guide to all 103 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
-- **[Prompts Guide](Prompts)** - All 30 workflow prompts
+- **[Prompts Guide](Prompts)** - All 29 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 
