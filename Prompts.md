@@ -1,5 +1,8 @@
 # Prompts Guide
 
+> [!TIP]
+> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+
 Complete guide to the 29 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. They have been optimized to heavily rely on dynamic `memory://` resources rather than injecting thousands of tokens directly, saving you massive token costs.

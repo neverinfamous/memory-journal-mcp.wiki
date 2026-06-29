@@ -1,5 +1,7 @@
 # Examples & Tutorials
 
+> **Value Proposition:** Discover how integrating Memory Journal transforms chaotic, ephemeral AI chats into a continuous, compounding knowledge base, dramatically accelerating development and reducing repetitive context-setting.
+
 Real-world usage patterns for managing project context in AI-assisted development workflows.
 
 ---

@@ -1,5 +1,8 @@
 # Markdown Interoperability
 
+> [!TIP]
+> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+
 Memory Journal is built to be an open ecosystem, inherently rejecting data lock-in. 
 
 While legacy options let you export the entire database to a single massive JSON blob, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.

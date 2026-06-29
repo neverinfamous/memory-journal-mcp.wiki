@@ -1,5 +1,8 @@
 # Quick Start Guide
 
+> [!IMPORTANT]
+> **Value Proposition:** Memory Journal MCP is your AI's persistent memory. It creates a highly structured, machine-actionable chain of context across every session and branch. Stop repeating yourself and give your AI the exact context it needs—automatically and seamlessly.
+
 Get up and running with Memory Journal in 2 minutes!
 
 **✨ Dynamic Context Management**: Once connected, AI agents automatically know when to query your project history and when to create entries - no manual prompting required.
@@ -70,7 +73,7 @@ The server should show green/connected with:
 
 - 103 tools (11 groups)
 - 29 prompts
-- 71 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
+- 49 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
 

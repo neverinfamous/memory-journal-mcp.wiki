@@ -1,5 +1,7 @@
 # Code Mode
 
+> **Value Proposition:** Code Mode collapses complex, multi-step agent interactions into a single, highly secure Javascript sandbox execution. This reduces token overhead by up to 90%, enabling AI agents to reason faster and orchestrate complex tasks without hitting context limits.
+
 **Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 103 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in an **isolated-vm sandbox** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:

@@ -2,6 +2,8 @@
 
 _New Feature_
 
+> **Value Proposition:** Reclaim your AI context window and eliminate token bloat. Tool filtering empowers you to strategically expose only the exact tools you need, bypassing strict client limits (like Windsurf's 100-tool cap) while dramatically accelerating response times and reducing API costs.
+
 Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
 
 ---

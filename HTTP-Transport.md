@@ -1,5 +1,8 @@
 # HTTP Transport
 
+> [!TIP]
+> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+
 HTTP transport configuration and reference for Memory Journal MCP Server.
 
 ---
@@ -288,10 +291,12 @@ src/transports/http/
 | `--transport http`                   | —                  | `stdio`     | Enable HTTP transport                         |
 | `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
 | `--server-host <host>`               | `MCP_HOST` or `HOST`| `localhost` | Bind address (`0.0.0.0` for containers)       |
-| `--stateless`                        | —                  | `false`     | Disable session management                    |
-| `--enable-hsts`                      | `ENABLE_HSTS`      | `false`     | Enable Strict-Transport-Security header       |
+| `--stateless`                        | `STATELESS`                  | `false`     | Disable session management                    |
+| `--enable-hsts`                      | `MCP_ENABLE_HSTS`      | `false`     | Enable Strict-Transport-Security header       |
 | `--cors-origin <origins>`            | `CORS_ORIGIN`      | (blank)     | CORS allowed origins (comma-separated)        |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
+| `--auth-token <token>`               | `MCP_AUTH_TOKEN`   | —           | Bearer token for authentication               |
+| `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`  | —           | Comma-separated required scopes               |
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
 | `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
@@ -340,14 +345,14 @@ src/transports/http/
 | `--audit-reads`                      | `AUDIT_READS`           | `false`| Log read operations                           |
 | `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`    | `10MB` | Max audit log file size before rotation       |
 | `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`| `full` | Filter tools (`full`, `starter`, `essential`, `readonly`) |
-| `--default-project <project>`        | `DEFAULT_PROJECT`       | —      | Default project number for entries            |
+| `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`       | —      | Default project number for entries            |
 | `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`  | `default`| Default workspace ID for isolating journal entries |
 | `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`    | `false`| Auto-rebuild vector index on startup          |
 | `--embedding-model <model>`          | `EMBEDDING_MODEL`       | —      | HuggingFace embedding model ID                |
 | `--metrics-export`                   | `METRICS_EXPORT`        | `false`| Enable Prometheus metrics export              |
 | `--persist-metrics`                  | `PERSIST_METRICS`       | `false`| Persist metrics across restarts               |
 | `--metrics-path <path>`              | `METRICS_PATH`          | `/metrics` | HTTP path for metrics export              |
-| `--config <path>`                    | `CONFIG`                | —      | Load configuration from JSON file             |
+| `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`                | —      | Load configuration from JSON file             |
 | `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
 | `--log-level <level>`                | `LOG_LEVEL`             | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
 | `--json`                             | —                       | `false`| Output structured JSON                        |

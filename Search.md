@@ -1,5 +1,8 @@
 # Search Guide
 
+> [!IMPORTANT]
+> **Value Proposition:** Memory Journal's Triple Search System combines full-text speed, temporal precision, and machine learning semantics. This empowers your AI to instantly retrieve the exact decisions and rationale it needs—no matter how you phrased the query or how long ago you wrote it.
+
 Complete guide to the triple search system for querying project context and providing AI with historical decisions.
 
 ---

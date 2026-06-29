@@ -1,5 +1,8 @@
 # Data Export
 
+> [!TIP]
+> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+
 Export project context and development history in JSON or Markdown formats for archival, analysis, or team sharing.
 
 ---

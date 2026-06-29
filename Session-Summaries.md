@@ -1,6 +1,7 @@
 # 📝 Session Lifecycle (Briefings & Summaries)
 
-> **The Killer Feature of Memory Journal MCP.** Context fragmentation is the #1 productivity killer when pairing with AI. The Session Lifecycle solves this by creating a highly structured, machine-actionable chain of context across every session, every branch, and every thread.
+> [!IMPORTANT]
+> **Value Proposition:** The Session Lifecycle is the killer feature of Memory Journal MCP. Context fragmentation is the #1 productivity killer when pairing with AI. This lifecycle solves it by creating a highly structured, machine-actionable chain of context across every session, every branch, and every thread.
 
 ---
 

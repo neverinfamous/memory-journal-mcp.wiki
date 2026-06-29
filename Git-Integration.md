@@ -1,5 +1,7 @@
 # Git Integration - Critical for AI Context Continuity
 
+> **Value Proposition:** Memory Journal's deep Git integration anchors abstract AI conversations to tangible codebase reality. By embedding repository state, active branches, and commit histories into journal entries, AI agents gain immediate temporal and spatial awareness of your development lifecycle.
+
 Auto-capture Git and GitHub context with every entry, enabling AI to understand the temporal and spatial context of your work.
 
 ---

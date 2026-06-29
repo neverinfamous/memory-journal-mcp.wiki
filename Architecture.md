@@ -1,5 +1,7 @@
 # Architecture
 
+> **Value Proposition:** Memory Journal MCP Server transforms fragmented AI interactions into a continuous, searchable knowledge graph. It provides persistent project memory across disconnected threads, ensuring context is never lost.
+
 System design and implementation details for Memory Journal MCP Server - A project context management system for AI-assisted development.
 
 ---
@@ -49,7 +51,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (60    │  │  (105   │  │       (30       │   │    │
+│  │  │   (49    │  │  (103   │  │       (29       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -225,11 +227,11 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 71 MCP resources (modularized)
+│   ├── resources/                 # 49 MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
-│   │   │   ├── index.ts         # 23 core resources
+│   │   │   ├── index.ts         # Core resources
 │   │   │   ├── agent-context.ts # Agent context resource
 │   │   │   ├── health.ts        # Health check resource
 │   │   │   ├── instructions.ts  # Server instructions resource

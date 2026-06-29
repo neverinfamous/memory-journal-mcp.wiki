@@ -2,6 +2,8 @@
 
 _Recently Redesigned_
 
+> **Value Proposition:** Unlock multiplayer knowledge management by establishing a secure, isolated team journal. Maintain robust access control, attribute every decision to its author, and sync organizational memory in real-time without compromising your personal journal's privacy.
+
 ## Overview
 
 Memory Journal supports team collaboration through a **dedicated team database** with separate tools, resources, and author attribution. Team entries live in their own SQLite database, completely independent from your personal journal.
@@ -11,7 +13,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Author attribution** — Every team entry records who created it
 - **Dedicated tools** — 39 tools across 10 sub-categories for team operations
-- **Team resources** — 2 read-only resources for browsing team data (out of 71 active resources)
+- **Team resources** — 2 read-only resources for browsing team data (out of 49 active resources)
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 

@@ -1,5 +1,8 @@
 # 🛠️ Memory Journal MCP Server - Documentation Wiki
 
+> [!TIP]
+> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+
 Welcome to the complete documentation for Memory Journal MCP Server!
 
 ### Key Highlights
@@ -63,7 +66,7 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 71 MCP resources
+- **[Resources Guide](Resources)** - 49 MCP resources
 - **[Prompts Guide](Prompts)** - 29 interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns

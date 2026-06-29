@@ -1,5 +1,7 @@
 # Configuration
 
+> **Value Proposition:** Memory Journal MCP Server provides extensive, granular configuration options, allowing you to tailor performance, storage, tool availability, and agent behavior precisely to your team's workflow and security requirements.
+
 Configure Memory Journal MCP Server for project context management in AI-assisted development workflows.
 
 ---

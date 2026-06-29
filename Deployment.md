@@ -1,5 +1,7 @@
 # Deployment Instructions for memory-journal-mcp
 
+> **Value Proposition:** Memory Journal's robust CI/CD pipeline guarantees a secure, zero-downtime deployment process, heavily gated by automated security scanning and end-to-end validation, ensuring enterprise-grade reliability with every release.
+
 ## How deployment works
 
 The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*` tag. It runs five gates in parallel, then deploys if all pass:

@@ -1,5 +1,7 @@
 # CLI Reference
 
+> **Value Proposition:** The Memory Journal CLI empowers developers to seamlessly manage, administer, and troubleshoot their project's memory directly from the terminal, bypassing the need for an AI agent to perform routine database operations.
+
 When running from source or npm, the following command-line options are available:
 
 ```bash
@@ -157,6 +159,9 @@ memory-journal-mcp entry create -f <markdown_file> --metadata <json_file>
 
 # Update an existing journal entry
 memory-journal-mcp entry update --id <number> -f <markdown_file> --metadata <json_file>
+
+> [!NOTE]
+> **YAML Frontmatter Support:** The `entry create` and `entry update` commands fully support parsing YAML frontmatter embedded directly inside the markdown file (`-f`). Frontmatter metadata will override CLI flags automatically.
 ```
 
 **Common Entry Flags:**

@@ -1,5 +1,8 @@
 # Entry Relationships - Building Knowledge Graphs for AI Context
 
+> [!IMPORTANT]
+> **Value Proposition:** Transform flat notes into a traverseable knowledge graph. By explicitly linking decisions, implementations, and bug fixes, you give AI the ability to trace the complete causal chain of your architecture—enabling deeply contextual answers and preventing repeated mistakes.
+
 Build a knowledge graph by linking project entries with typed relationships, enabling AI to understand how your work connects and evolves.
 
 ---

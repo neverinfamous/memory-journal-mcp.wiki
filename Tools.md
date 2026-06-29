@@ -1,5 +1,7 @@
 # Tool Reference
 
+> **Value Proposition:** Equip your AI with an uncompromising arsenal of 103 specialized tools. Execute complex multi-step workflows, orchestrate isolated team contexts, and navigate deeply interconnected knowledge graphs with unparalleled precision and token efficiency.
+
 Complete reference of all **103 tools** organized by 11 tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
@@ -26,7 +28,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support, supports `idempotency_key`). |
+| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support, supports `idempotency_key`, `workspace_id`, `trust_score`, and `impact_score`). |
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
@@ -172,7 +174,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `idempotency_key`). |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `idempotency_key`, `workspace_id`, `trust_score`, and `impact_score`). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
