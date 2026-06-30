@@ -3,7 +3,7 @@
 > [!TIP]
 > **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
 
-Complete guide to the 29 interactive workflow prompts available in Memory Journal.
+Complete guide to the 28 interactive workflow prompts available in Memory Journal.
 
 These prompts enable AI to access your complete project context across fragmented threads. They have been optimized to heavily rely on dynamic `memory://` resources rather than injecting thousands of tokens directly, saving you massive token costs.
 
@@ -114,50 +114,42 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **PRIMARY USE:** High-integrity procedure for committing code changes. Runs quality gates and records context automatically.
 **Arguments:** None
 
-### 21. `quick-commit`
-**PRIMARY USE:** Fast procedure for trivial changes bypassing validation gates.
-**Arguments:** None
-
----
-
-## Adversarial & Auditing Workflows
-
-### 22. `adversarial-plan-review`
+### 21. `adversarial-plan-review`
 **PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
 **Arguments:**
 - `topic` (required): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
 
-### 23. `adversarial-audit-code-quality`
+### 22. `adversarial-audit-code-quality`
 **PRIMARY USE:** Perform an exhaustive code quality audit focusing on maintainability and SOLID principles.
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 
-### 24. `adversarial-audit-security`
+### 23. `adversarial-audit-security`
 **PRIMARY USE:** Perform an adversarial security audit focusing on injection vectors and boundaries.
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 
-### 25. `adversarial-audit-performance`
+### 24. `adversarial-audit-performance`
 **PRIMARY USE:** Perform an algorithmic complexity and allocation audit on the target.
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 
-### 26. `adversarial-audit-seo`
+### 25. `adversarial-audit-seo`
 **PRIMARY USE:** Evaluate documentation or markup for SEO structure, drift, and limits.
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 
-### 27. `adversarial-audit-skill`
+### 26. `adversarial-audit-skill`
 **PRIMARY USE:** Review existing agent skills against current capabilities.
 **Arguments:**
 - `target` (optional): Skill name or path
 
-### 28. `adversarial-audit-workflow`
+### 27. `adversarial-audit-workflow`
 **PRIMARY USE:** Review multi-agent or complex workflows for logic gaps.
 **Arguments:**
 - `target` (optional): Workflow name or path
 
-### 29. `mcp-heal`
+### 28. `mcp-heal`
 **PRIMARY USE:** Heal MCP server state or connection issues.
 **Arguments:** None

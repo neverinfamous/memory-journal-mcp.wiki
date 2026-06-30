@@ -72,7 +72,7 @@ Add to `~/.cursor/mcp.json`:
 The server should show green/connected with:
 
 - 103 tools (11 groups)
-- 29 prompts
+- 28 prompts
 - 49 resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
 ### Step 4: Initialize Session Context (New Feature)
@@ -330,7 +330,12 @@ get_entry_by_id({
 
 ### Code Mode
 
-Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`.
+> [!TIP]
+> **Value Proposition:** Code Mode acts as an intelligent API wrapper, giving your AI full programmatic access to your memory store. With built-in Autonomous Healing, it seamlessly intercepts and recovers from runtime errors, ensuring your AI workflows never break mid-execution.
+
+Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`. 
+
+**New:** The Code Mode result proxy now automatically intercepts errors and prepends an `"AUTONOMOUS HEALING"` prefix, allowing AI agents to recognize and heal errors autonomously.
 
 ```javascript
 // Note: 'source' is now an alias for the 'code' parameter.
@@ -458,7 +463,7 @@ Set `auto_context: true` (default) to automatically capture Git/GitHub state wit
 
 - **[Tools Reference](Tools)** - Complete guide to all 103 tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
-- **[Prompts Guide](Prompts)** - All 29 workflow prompts
+- **[Prompts Guide](Prompts)** - All 28 workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
 

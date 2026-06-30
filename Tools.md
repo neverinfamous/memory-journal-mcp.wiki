@@ -28,7 +28,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support, supports `idempotency_key`, `workspace_id`, `trust_score`, and `impact_score`). |
+| `create_entry`         | Create a new journal entry with context and tags (v2.1.0: GitHub Actions support, supports `idempotency_key`, `workspace_id`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
@@ -97,7 +97,7 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | Tool                   | Description                                                                                                                                                            |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `update_configuration` | Dynamically update the running server configuration (e.g., briefing depth, token limits) without restarting.                                                           |
-| `update_entry`         | Update an existing journal entry (content, type, tags, and 14 metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Supports `workspace_id` for scoping. |
+| `update_entry`         | Update an existing journal entry (content, type, tags, and 16 metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Supports `workspace_id` for scoping. |
 | `delete_entry`         | Delete a journal entry (soft delete with timestamp). Supports `workspace_id` for scoping.                                                                                                                   |
 | `restore_entry`        | Restore a soft-deleted journal entry. Supports `workspace_id` for scoping.                                                                                                                                  |
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
@@ -174,7 +174,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `idempotency_key`, `workspace_id`, `trust_score`, and `impact_score`). |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `idempotency_key`, `workspace_id`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
@@ -191,7 +191,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                | Description                                                                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `team_update_entry` | Update a team entry (content, type, tags, and 14 metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. |
+| `team_update_entry` | Update a team entry (content, type, tags, and 16 metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. |
 | `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable).                                                                                                 |
 | `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
 | `team_merge_tags`   | Merge a source tag into a target tag in the team database.                                                                                                |

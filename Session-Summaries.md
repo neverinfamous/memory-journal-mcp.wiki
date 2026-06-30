@@ -18,7 +18,7 @@ By standardizing initialization (Briefings) and termination (Summaries), agents 
 When starting a new session, agents should always read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
 
 The briefing assembles a live contextual snapshot, including:
-- **Journal Health & Warnings**: Anti-hallucination guardrails and orchestration alerts.
+- **Journal Health & Guardrails**: Anti-hallucination guardrails and orchestration alerts. Specifically, Session Briefing Guardrails are injected to instruct agents to stop and run the `mcp-heal` prompt when terminal bugs or orchestration failures are encountered.
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: Extracts of pending tasks ("Unfinished / Blocked") and next steps directly from the previous Session Summary.
 - **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes.

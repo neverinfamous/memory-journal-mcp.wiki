@@ -730,11 +730,13 @@ Generate a Mermaid diagram of team entry relationships.
 
 **Parameters:**
 
-| Parameter  | Type   | Required | Description                              |
-| ---------- | ------ | -------- | ---------------------------------------- |
-| `entry_id` | number | ❌       | Root entry for visualization             |
-| `tag`      | string | ❌       | Filter entries by tag                    |
-| `depth`    | number | ❌       | Traversal depth 1–5 (default: 2)         |
+| Parameter           | Type     | Required | Description                              |
+| ------------------- | -------- | -------- | ---------------------------------------- |
+| `entry_id`          | number   | ❌       | Root entry for visualization             |
+| `tags`              | string[] | ❌       | Filter entries by tags                   |
+| `relationship_type` | string   | ❌       | Filter by relationship type              |
+| `depth`             | number   | ❌       | Traversal depth 1–5 (default: 2)         |
+| `limit`             | number   | ❌       | Max entries to include (default: 20)     |
 
 ### IO (4)
 

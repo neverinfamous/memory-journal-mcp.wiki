@@ -268,6 +268,7 @@ Code Mode provides several built-in quality-of-life enhancements for agents:
 - **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
 - **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
 - **URI-Aware Error Handling:** If an agent hallucinates a call to `readResource('memory://...')` inside the sandbox, the pipeline catches the error, parses the URI, and returns a descriptive error message suggesting the exact `mj.*` API alternative they should use instead.
+- **Autonomous Healing:** The result proxy intercepts specific API errors and prefixes them with "AUTONOMOUS HEALING:" to actively trigger the agent's self-correction loops when missing context or encountering schema violations.
 
 ---
 

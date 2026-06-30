@@ -32,7 +32,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Test health indicators (unit, E2E, coverage from README badges)
 - Unreleased change summary (from `UNRELEASED.md`)
 - Analytics metrics (repo health, relationship density, and team context)
-- **Behavioral Guidance** (condensed)
+- **Behavioral Guidance & Guardrails** (condensed instructions, plus explicit guardrails to stop agents and run `mcp-heal` when bugs are encountered)
 - Local time (timestamp for chronological grounding)
 - Links to other key resources
 

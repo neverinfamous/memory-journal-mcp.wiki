@@ -300,16 +300,16 @@ src/transports/http/
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
 | `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
-| `--oauth-clock-tolerance <seconds>`  | —                  | `60`        | Clock skew tolerance for JWT validation       |
-| `--oauth-allow-plaintext-loopback`   | —                  | `false`     | Allow plain HTTP for loopback interfaces      |
+| `--oauth-clock-tolerance <seconds>`  | `OAUTH_CLOCK_TOLERANCE` | `60`        | Clock skew tolerance for JWT validation       |
+| `--oauth-allow-plaintext-loopback`   | `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` | `false`     | Allow plain HTTP for loopback interfaces      |
 | `--trust-proxy`                      | `TRUST_PROXY`      | `false`     | Trust X-Forwarded-* headers                   |
 | `--public-origin <url>`              | `PUBLIC_ORIGIN`    | —           | Public server origin for OAuth redirect URIs  |
-| `--backup-interval <minutes>`        | —                  | `0`         | Automated backup interval (0 = off)           |
-| `--keep-backups <count>`             | —                  | `5`         | Max backups retained during cleanup           |
-| `--vacuum-interval <minutes>`        | —                  | `0`         | Database optimize interval (0 = off)          |
-| `--rebuild-index-interval <minutes>` | —                  | `0`         | Vector index rebuild interval (0 = off)       |
-| `--digest-interval <minutes>`        | —                  | `0`         | Proactive analytics computation interval (0 = off) |
-| `--report-interval <minutes>`        | —                  | `0`         | Report webhook interval (0 = off)             |
+| `--backup-interval <minutes>`        | `BACKUP_INTERVAL`  | `0`         | Automated backup interval (0 = off)           |
+| `--keep-backups <count>`             | `KEEP_BACKUPS`     | `5`         | Max backups retained during cleanup           |
+| `--vacuum-interval <minutes>`        | `VACUUM_INTERVAL`  | `0`         | Database optimize interval (0 = off)          |
+| `--rebuild-index-interval <minutes>` | `REBUILD_INDEX_INTERVAL` | `0`         | Vector index rebuild interval (0 = off)       |
+| `--digest-interval <minutes>`        | `DIGEST_INTERVAL`  | `0`         | Proactive analytics computation interval (0 = off) |
+| `--report-interval <minutes>`        | `REPORT_INTERVAL`  | `0`         | Report webhook interval (0 = off)             |
 | `--report-webhook-url <url>`         | `REPORT_WEBHOOK_URL`| —          | Webhook URL for periodic reports              |
 | `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`| —         | Auth token for webhook                        |
 | `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`| `application/json` | Content-Type for webhook             |
@@ -334,14 +334,14 @@ src/transports/http/
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
-| `--workflow-summary`                 | `WORKFLOW_SUMMARY`      | `false`| Include detailed summary in workflow outputs  |
+| `--workflow-summary`                 | `MEMORY_JOURNAL_WORKFLOW_SUMMARY`      | `false`| Include detailed summary in workflow outputs  |
 | `--db <path>`                        | `DB_PATH`               | —      | Custom SQLite database file path              |
 | `--team-db <path>`                   | `TEAM_DB_PATH`          | —      | Shared team database file path                |
 | `--additional-team-dbs <json>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (JSON format)   |
 | `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `member`| Default role for new team members             |
 | `--team-admin <id>`                  | `TEAM_ADMIN`            | —      | Bootstrap admin ID for team database          |
 | `--audit-log <path>`                 | `AUDIT_LOG_PATH`        | —      | Enable audit logging to file                  |
-| `--no-audit-redact`                  | `NO_AUDIT_REDACT`       | `false`| Disable secret redaction in audit log         |
+| `--no-audit-redact`                  | `AUDIT_REDACT`          | `false`| Disable secret redaction in audit log         |
 | `--audit-reads`                      | `AUDIT_READS`           | `false`| Log read operations                           |
 | `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`    | `10MB` | Max audit log file size before rotation       |
 | `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`| `full` | Filter tools (`full`, `starter`, `essential`, `readonly`) |
@@ -356,8 +356,8 @@ src/transports/http/
 | `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
 | `--log-level <level>`                | `LOG_LEVEL`             | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
 | `--json`                             | —                       | `false`| Output structured JSON                        |
-| `--codemode-max-result-size <bytes>`     | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
-| `--codemode-internal-full-access`         | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
+| `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
+| `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|
 
 ---

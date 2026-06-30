@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Memory Journal MCP Server transforms fragmented AI interactions into a continuous, searchable knowledge graph. It provides persistent project memory across disconnected threads, ensuring context is never lost.
 
-System design and implementation details for Memory Journal MCP Server - A project context management system for AI-assisted development.
+System design and implementation details for Memory Journal MCP Server — an enterprise-grade project context management system engineered to supercharge AI-assisted development with persistent, scalable memory.
 
 ---
 
@@ -51,7 +51,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (49    │  │  (103   │  │       (29       │   │    │
+│  │  │   (49    │  │  (103   │  │       (28       │   │    │
 │  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
@@ -251,9 +251,9 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 29 MCP prompts (modularized)
+│   └── prompts/                   # 28 MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 12 workflow prompts
+│       ├── workflow.ts           # 11 workflow prompts
 │       ├── github.ts             # 6 GitHub prompts
 │       ├── adversarial.ts        # 8 adversarial prompts
 │       └── team.ts               # 1 team prompt
@@ -349,7 +349,8 @@ This creates a navigable project history that semantic search can traverse.
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` and AST extraction logic to filter out noise and guarantee that only semantically critical information reaches the briefing prompt.
-- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) to prompt agents to run `mj-mcp-optimize` when health drops.
+- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` to prompt agents to run `mj-mcp-optimize` when health drops.
+- **Session Briefing Guardrails**: Preprocessing layer validates context structures, actively stopping agents and directing them to run the `mcp-heal` prompt when schema inconsistencies or bugs are encountered.
 
 ## Core Components
 

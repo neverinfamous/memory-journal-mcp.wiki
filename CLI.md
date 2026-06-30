@@ -2,7 +2,7 @@
 
 > **Value Proposition:** The Memory Journal CLI empowers developers to seamlessly manage, administer, and troubleshoot their project's memory directly from the terminal, bypassing the need for an AI agent to perform routine database operations.
 
-When running from source or npm, the following command-line options are available:
+Unlock total administrative control with the Memory Journal CLI. When running from source or npm, you can leverage the following comprehensive options to precisely orchestrate your environment:
 
 ```bash
 memory-journal-mcp [command] [options]

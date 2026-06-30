@@ -2,6 +2,7 @@
 
 _Added recently_
 
+> [!TIP]
 > **Value Proposition:** By deeply integrating with GitHub Projects, Memory Journal elevates AI context from code-level minutiae to strategic business goals. AI agents can seamlessly orchestrate Kanban boards, triage cross-repository issues, and track milestone velocity directly from the context window.
 
 ## Overview

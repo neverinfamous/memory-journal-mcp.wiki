@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Memory Journal MCP Server provides extensive, granular configuration options, allowing you to tailor performance, storage, tool availability, and agent behavior precisely to your team's workflow and security requirements.
 
-Configure Memory Journal MCP Server for project context management in AI-assisted development workflows.
+Configure Memory Journal MCP Server to precisely align with your enterprise security requirements, optimizing project context management for peak AI-assisted development performance.
 
 ---
 
@@ -423,6 +423,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 **All environment variables:**
 
 - `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`). Also set via `--log-level` CLI flag.
+- `NODE_ENV` - Node environment (e.g. `production` or `development`)
+- `DEBUG` - Enable verbose debug logging for specific modules
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
 - `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
@@ -430,6 +432,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
+- `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
 - `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and io tools (default: none / fail-closed)
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
