@@ -44,7 +44,7 @@ The `run_auto_prune` administrative tool scans the database for entries that hav
 
 Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt strictly requires a 'Commits' section and the `auto_context` payload to securely bind session activity to the knowledge graph.
 
-When retrieving historical context to construct these retrospectives, agents execute `mj_get_recent_entries` utilizing the `sort_by: "importance"` parameter. Because of the heuristic scoring rules, this guarantees that critical architectural context (`impact_score: 0.9`) and successfully verified implementations (`validation_status: "passed"`) surface to the absolute top of the context window, bypassing trivial or unverified scratchpad notes.
+When retrieving historical context to construct these retrospectives, agents execute `get_recent_entries` utilizing the `sort_by: "importance"` parameter. Because of the heuristic scoring rules, this guarantees that critical architectural context (`impact_score: 0.9`) and successfully verified implementations (`validation_status: "passed"`) surface to the absolute top of the context window, bypassing trivial or unverified scratchpad notes.
 
 ---
 
@@ -53,7 +53,7 @@ When retrieving historical context to construct these retrospectives, agents exe
 For exhaustive database cleanup, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through safe, manual soft-deletion of low-value entries (Orphans).
 
 ### Code Mode Batching
-Instead of repeatedly calling `mj_search_entries` over RPC (which hits serialization limits), the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). By injecting a raw JavaScript snippet that executes directly against the sandboxed SQLite adapter, the agent can perform 500+ read iterations locally in milliseconds.
+Instead of repeatedly calling `search_entries` over RPC (which hits serialization limits), the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). By injecting a raw JavaScript snippet that executes directly against the sandboxed SQLite adapter, the agent can perform 500+ read iterations locally in milliseconds.
 
 ### Orphan Detection
 The optimization script zeroes in on "Orphans"—entries with `0` active relationships. Because of the aforementioned Recency Boost, brand new orphans will still score around `0.15`. The script safely strips this boost by calculating the *true base importance* (`importance - importanceBreakdown.recency`). If the base importance is exactly `0.0` and it has no relationships, it is flagged as a safe candidate for batch soft-deletion via `batch_delete_entries`.

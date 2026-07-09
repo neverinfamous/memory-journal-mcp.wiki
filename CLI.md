@@ -149,6 +149,15 @@ memory-journal-mcp admin vacuum
 memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>]
 ```
 
+### Project
+
+Manage registered GitHub Projects for cross-workspace memory tracking.
+
+```bash
+# Initialize or register a new project dynamically
+memory-journal-mcp project create --number <project_number> --owner <owner> --repo <repo>
+```
+
 ### Entry
 
 Manage journal entries directly from the command line without needing an MCP client connection.

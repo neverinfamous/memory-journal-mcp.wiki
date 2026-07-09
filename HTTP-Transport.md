@@ -80,7 +80,7 @@ Returns server metadata and available endpoints:
 ```json
 {
   "name": "memory-journal-mcp",
-  "version": "8.0.1",
+  "version": "x.x.x",
   "status": "running",
   "protocols": [
     "Streamable HTTP (MCP 2025-03-26)",

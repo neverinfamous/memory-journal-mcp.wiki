@@ -22,7 +22,7 @@ Memory Journal integrates with GitHub Projects to provide AI with **project-leve
 
 When you create a journal entry, Memory Journal allows you to explicitly link it to a project:
  
- - Provide `project_number` based on your registry or known GitHub Project
+ - Provide `project_number` based on your registered projects or known GitHub Project
  - Link entries to issue/PR numbers
  - AI agents can fetch project status to summarize project context
 
@@ -75,7 +75,7 @@ Set the `GITHUB_TOKEN` environment variable:
 
 ```bash
 export GITHUB_TOKEN="ghp_your_token_here"
-export PROJECT_REGISTRY='{"my-repo":{"path":"/app/repo","project_number":1}}'  # Optional: Auto-routes issues and Kanban boards
+# Projects can be dynamically registered via the `memory-journal-mcp project create` CLI command or the Code Mode `mj.admin.registerProject` method, which auto-routes issues and Kanban boards.
 ```
 
 **Windows PowerShell:**
@@ -230,7 +230,7 @@ get_entry_by_id({
 
 ## Context Bundle Structure
 
-When requested via `get_github_context` (which uses your `PROJECT_REGISTRY`), the context bundle includes GitHub Projects information:
+When requested via `get_github_context` (which uses your dynamically registered projects), the context bundle includes GitHub Projects information:
  
  ```json
  {

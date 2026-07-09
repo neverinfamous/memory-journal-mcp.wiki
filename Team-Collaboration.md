@@ -11,9 +11,10 @@ Memory Journal supports team collaboration through a **dedicated team database**
 ### Key Concepts
 
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
+- **Workspace isolation** — Like personal journals, team entries are scoped to specific projects. You must bootstrap a workspace (via `memory-journal-mcp project create` or `mj.admin.registerProject`) before collaborating to ensure proper context routing.
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — 39 tools across 10 sub-categories for team operations
-- **Team resources** — 2 read-only resources for browsing team data (out of 49 active resources)
+- **Dedicated tools** — Multiple tools across sub-categories for team operations
+- **Team resources** — Read-only resources for browsing team data
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
 
@@ -26,7 +27,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON array string of additional team database paths to load | _(none)_ |
 | `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `git config user.name` |
-| `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for auto-created members | `denied` |
+| `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for auto-created members | `member` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
@@ -64,7 +65,7 @@ volumes:
 ```
 
 > [!NOTE]
-> If `TEAM_DB_PATH` is not set, all 39 team tools and 2 team resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
+> If `TEAM_DB_PATH` is not set, all team tools and resources return structured errors indicating team collaboration is disabled. No other functionality is affected.
 
 ## 🛡️ Role-Based Access Control (RBAC)
 
@@ -76,7 +77,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
 
-**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `denied`).
+**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `member`).
 
 ## 🔔 Real-Time Subscriptions
 
@@ -90,9 +91,9 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers or add entries, without needing to manually refresh.
 
-## 🛠️ Tools (39)
+## 🛠️ Tools
 
-> **Note:** The team database includes 39 tools across 10 categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+> **Note:** The team database includes multiple tools across categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 
@@ -108,7 +109,7 @@ Create an entry in the team database with author attribution.
 | ------------------- | -------- | -------- | ------------------------------------------------ |
 | `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
-| `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)      |
+| `entry_type`        | string   | ❌       | Entry type (default: `project_decision`)      |
 | `tags`              | string[] | ❌       | Tags to attach                                   |
 | `significance_type` | string   | ❌       | Significance marker                              |
 | `project_owner`     | string   | ❌       | Link to GitHub project owner                     |
@@ -266,6 +267,8 @@ Search team entries by text, tags, or both.
 | `include_highlights` | boolean | ❌ | Include search snippets |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
+| `fts_weight` | number | ❌ | Weight multiplier for FTS in hybrid mode |
+| `semantic_weight` | number | ❌ | Weight multiplier for semantic search in hybrid mode |
 
 If neither `query` nor `tags` is provided, falls back to returning recent entries.
 

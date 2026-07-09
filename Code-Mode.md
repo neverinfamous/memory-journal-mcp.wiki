@@ -2,9 +2,9 @@
 
 > **Value Proposition:** Code Mode collapses complex, multi-step agent interactions into a single, highly secure Javascript sandbox execution. This reduces token overhead by up to 90%, enabling AI agents to reason faster and orchestrate complex tasks without hitting context limits.
 
-**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to all 103 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a revolutionary approach that provides access to over 100 tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
-Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in an **isolated-vm sandbox** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
+Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **worker_threads sandbox** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
@@ -14,7 +14,7 @@ Instead of spending thousands of tokens on back-and-forth tool calls, AI agents 
 - **Rate limiting** — 60 executions per minute per client
 - **Hard timeouts** — configurable execution limit (default 30s)
 - **Egress boundary enforcement** — result serialization aborted mid-flight when exceeding configurable limit (default 100KB)
-- **Full API access** — all 11 tool groups are available via `mj.*` (e.g., `mj.core.createEntry()`, `mj.search.searchEntries()`, `mj.github.getGithubIssues()`)
+- **Full API access** — multiple tool groups are available via `mj.*` (e.g., `mj.core.createEntry()`, `mj.search.searchEntries()`, `mj.github.getGithubIssues()`)
 
 ---
 
@@ -69,7 +69,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | `exportEntries` (legacy alias)                                                                 | `mj.export.exportEntries({ format: "json" })`               |
-| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
@@ -126,6 +126,7 @@ mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete
 mj.admin.config({ tool_filter: "all" }); // mj.admin.updateConfiguration()
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
+mj.admin.registerProject({ project_number: 1, owner: "neverinfamous", repo: "memory-journal-mcp" }); // mj.admin.registerProject()
 
 // GitHub
 mj.github.issues();           // mj.github.getGithubIssues()
@@ -314,10 +315,10 @@ Code Mode enforces **18 static validation rules** before execution:
 
 ## Technical Architecture
 
-Code Mode uses an **isolated-vm sandbox** with RPC-bridge isolation:
+Code Mode uses a **worker_threads sandbox** with RPC-bridge isolation:
 
 ```
-Main Thread                          isolated-vm (V8 Isolate)
+Main Thread                          worker_threads (node:vm context)
 ───────────                          ──────────────────────────
 mj_execute_code handler              workerData: { source, methodList,
   │                                    timeoutMs, rpcPort }
@@ -335,17 +336,17 @@ mj_execute_code handler              workerData: { source, methodList,
 
 ### Key Implementation Details
 
-- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the isolated-vm constructor — a `MessagePort` can only be transferred **once**
+- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the Worker constructor — a `MessagePort` can only be transferred **once**
 - **Two message channels**: `hostPort.on('message')` handles RPC requests only; `worker.on('message')` receives completion results sent via `parentPort`
-- **Sandbox context**: `vm.createContext` inside the isolated-vm provides a secondary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the isolated-vm's global scope — do NOT inject them explicitly
+- **Sandbox context**: `vm.createContext` inside the worker provides a primary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
 - **Frozen prototypes**: All built-in prototypes are frozen inside the vm context via `Object.freeze()` to prevent dynamic constructor chain escapes like `Error()['constructor']['constructor']('return process')()`
 - **Proxy nullified**: `Proxy: undefined` in the sandbox globals prevents meta-object protocol abuse
-- **Worker cleanup**: Before sending results, the isolated-vm calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
+- **Worker cleanup**: Before sending results, the worker calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
 - **Resource limits**: `maxOldGenerationSizeMb` (128MB default), `maxYoungGenerationSizeMb` (`max(8, memoryLimitMb/8)`), and hard timeout via `worker.terminate()` from the main thread
 - **Egress boundary**: Streaming `JSON.stringify` replacer aborts serialization mid-flight when byte count exceeds `CODE_MODE_MAX_RESULT_SIZE` (default 100KB), preventing OOM from oversized results
 
 > [!WARNING]
-> Do NOT use `microtaskMode: 'afterEvaluate'` on the isolated-vm's `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
+> Do NOT use `microtaskMode: 'afterEvaluate'` on `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
 
 ---
 
@@ -378,7 +379,7 @@ Code Mode (`codemode` group) is **automatically included in all tool filtering p
 
 By default, Code Mode respects your `--tool-filter` setting. If you run `--tool-filter starter`, only `core`, `search`, and `codemode` tools are available inside the `mj.*` API — calls to other groups (e.g., `mj.admin.*`) return structured errors.
 
-Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`) to bypass this restriction inside the sandbox. This is useful when you want a minimal tool listing (e.g., `codemode` only) for token savings while still granting the agent access to all 11 tool groups via `mj.*`:
+Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`) to bypass this restriction inside the sandbox. This is useful when you want a minimal tool listing (e.g., `codemode` only) for token savings while still granting the agent access to multiple tool groups via `mj.*`:
 
 ```json
 {
@@ -401,7 +402,7 @@ Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to all 103 tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool that provides access to over 100 tools' worth of capability through the `mj.*` API:
 
 ```json
 {
@@ -414,7 +415,7 @@ Run with **only Code Mode enabled** — a single tool that provides access to al
 }
 ```
 
-This exposes just `mj_execute_code`. The agent writes JavaScript against the typed `mj.*` SDK — composing operations across all 11 tool groups and returning exactly the data it needs — in one execution. This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/) pioneered by Cloudflare for their entire API: fixed token cost regardless of how many capabilities exist.
+This exposes just `mj_execute_code`. The agent writes JavaScript against the typed `mj.*` SDK — composing operations across multiple tool groups and returning exactly the data it needs — in one execution. This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/) pioneered by Cloudflare for their entire API: fixed token cost regardless of how many capabilities exist.
 
 ---
 

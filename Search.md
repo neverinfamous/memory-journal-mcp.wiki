@@ -1,15 +1,15 @@
 # Search Guide
 
 > [!IMPORTANT]
-> **Value Proposition:** Memory Journal's Triple Search System combines full-text speed, temporal precision, and machine learning semantics. This empowers your AI to instantly retrieve the exact decisions and rationale it needs—no matter how you phrased the query or how long ago you wrote it.
+> **Value Proposition:** Memory Journal's Search System combines full-text speed, temporal precision, machine learning semantics, and hybrid ranking. This empowers your AI to instantly retrieve the exact decisions and rationale it needs—no matter how you phrased the query or how long ago you wrote it.
 
-Complete guide to the triple search system for querying project context and providing AI with historical decisions.
+Complete guide to the search system for querying project context and providing AI with historical decisions.
 
 ---
 
-## Triple Search System
+## Search System
 
-Memory Journal provides three complementary search methods designed to help AI find relevant context across your project history:
+Memory Journal provides four complementary search methods designed to help AI find relevant context across your project history:
 
 1. **Full-Text Search** - Find exact keywords (e.g., "Redis caching decision")
 2. **Date Range Search** - Find context from specific time periods (e.g., "what did we decide in Q3?")
@@ -454,8 +454,7 @@ semantic_search({ query: "optimization techniques" });
 > Full-text search uses FTS5 with BM25 relevance ranking. Phrase search (`"exact phrase"`) and prefix matching (`optim*`) are supported. Boolean operators (`AND`/`OR`/`NOT`) are **not supported**. Queries with special FTS5 characters fall back to LIKE matching.
 
 **Size limits:**
-- **Max Content Length:** 50,000 characters per entry.
-- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+See [Schema](Schema) for all size and length constraints.
 
 **For advanced matching needs**, use `semantic_search` which finds conceptually related content using ML embeddings:
 

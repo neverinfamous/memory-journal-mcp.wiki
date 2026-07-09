@@ -8,8 +8,8 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **103 MCP tools** in 11 groups with configurable filtering
-- **Code Mode** — execute multi-step operations in a secure sandbox (using `@cloudflare/sandbox` or `isolated-vm`) via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
+- **Over 100 MCP tools** in multiple groups with configurable filtering
+- **Code Mode** — execute multi-step operations in a secure sandbox (using `worker_threads` context) via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
@@ -24,7 +24,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Strict Error Handling** - Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g., `-32602` for InvalidParams) — no custom structured error responses.
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
-**Installation** (Node.js 24+):
+**Installation** (Node.js 24+, recommend Node.js 26.x LTS):
 
 ```bash
 npm install -g memory-journal-mcp
@@ -40,7 +40,7 @@ npm install -g memory-journal-mcp
 - **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
-- **[Tools Reference](Tools)** - Complete guide to all 103 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to over 100 MCP tools
 - **[Performance](Performance)** - Optimization and best practices
 - **[Capacity Planning](Capacity-Planning)** - Database size and scaling
 
@@ -66,8 +66,8 @@ npm install -g memory-journal-mcp
 
 ### AI Integration
 
-- **[Resources Guide](Resources)** - 49 MCP resources
-- **[Prompts Guide](Prompts)** - 28 interactive MCP prompts
+- **[Resources Guide](Resources)** - Multiple MCP resources
+- **[Prompts Guide](Prompts)** - Multiple interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Workflows](Workflows)** - Shipped GitHub Commander workflows (now native MCP prompts)
@@ -98,7 +98,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ 103 MCP tools**
+**🛠️ Over 100 MCP tools**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)
@@ -116,7 +116,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
 - **Agent Workflows** (Shipped `github-commander` workflows now available as native MCP prompts)
 
-**🎯 28 MCP prompts**
+**🎯 Multiple MCP prompts**
 
 - mcp-heal
 - verify-work

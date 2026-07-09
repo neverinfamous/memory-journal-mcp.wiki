@@ -15,6 +15,7 @@
 - [HTTP Transport](HTTP-Transport)
 - [Tool Filtering](Tool-Filtering)
 - [Code Mode](Code-Mode)
+- [Workspace Management](Workspace-Management)
 - [Tools Reference](Tools)
 - [Performance](Performance)
 - [Capacity Planning](Capacity-Planning)

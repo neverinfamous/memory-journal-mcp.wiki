@@ -259,13 +259,13 @@ Surface additional agent context as companion resources alongside the briefing:
 
 ### Repo-Scoped Briefings
 
-In multi-repo setups using `PROJECT_REGISTRY`, agents can request a briefing scoped to a specific repository:
+In multi-repo setups using dynamic project registration, agents can request a briefing scoped to a specific repository:
 
 ```
 memory://briefing/{repo}
 ```
 
-This resolves the repository via `PROJECT_REGISTRY`, runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
+This resolves the repository dynamically (registered via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method), runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
 > **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
 
@@ -433,10 +433,10 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
-- `PROJECT_REGISTRY` - JSON object mapping repository names to file paths and project numbers, enabling automated multi-project context loading (e.g., `{"my-repo": {"path": "/app/repo", "project_number": 5}}`)
+- `PROJECT_REGISTRY` - *(Legacy)* JSON object mapping repository names to file paths and project numbers. Prefer registering projects dynamically via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and io tools (default: none / fail-closed)
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
-- `GITHUB_REPO_PATH` - *(Removed — use PROJECT_REGISTRY instead)* Path to a git repository for auto-detecting owner/repo
+- `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
 - `MCP_CORS_ORIGIN` (or `CORS_ORIGIN`) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
@@ -502,15 +502,15 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
-**Multi-Project Workflows**: For agents to seamlessly support multiple projects, provide **`PROJECT_REGISTRY`**.
+**Multi-Project Workflows**: For agents to seamlessly support multiple projects, register projects using the `memory-journal-mcp project create` CLI command or the Code Mode `mj.admin.registerProject` method.
 
 #### Dynamic Context Resolution & Auto-Detection
 
 When executing GitHub tools (issues, PRs, context, etc.), the server resolves repository context in this order:
 
-1. **Dynamic Project Routing**: If the agent passes a `repo` string that matches a key in your `PROJECT_REGISTRY`, the server dynamically mounts the physical directory mapped to that project. It executes git commands locally and automatically infers the `owner`.
+1. **Dynamic Project Routing**: If the agent passes a `repo` string that matches a registered project, the server dynamically mounts the physical directory mapped to that project. It executes git commands locally and automatically infers the `owner`.
 2. **Explicit Override**: If the agent provides both `owner` and `repo` explicitly, those values override auto-detection for API calls.
-3. **Missing Context**: Without `PROJECT_REGISTRY` or explicit parameters, the server blocks execution and returns `{requiresUserInput: true}` to prompt the agent.
+3. **Missing Context**: Without a registered project or explicit parameters, the server blocks execution and returns `{requiresUserInput: true}` to prompt the agent.
 
 ---
 

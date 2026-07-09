@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Value Proposition:** Resources are the read-only eyes of your AI. They provide instant, token-efficient snapshots of your project's health, statistics, and Git state. By surfacing deep analytical context natively, your AI understands the holistic state of your workspace instantly.
 
-Complete guide to all 49 MCP resources available in Memory Journal.
+Complete guide to all MCP resources available in Memory Journal.
 
 Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
 
@@ -290,6 +290,7 @@ Diagnostic information about the server instance.
 - Vector search index status
 - Backup count and location
 - Uptime and version info
+- Tool filter configuration
 
 ---
 

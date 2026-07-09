@@ -1,8 +1,8 @@
 # Tool Reference
 
-> **Value Proposition:** Equip your AI with an uncompromising arsenal of 103 specialized tools. Execute complex multi-step workflows, orchestrate isolated team contexts, and navigate deeply interconnected knowledge graphs with unparalleled precision and token efficiency.
+> **Value Proposition:** Equip your AI with an uncompromising arsenal of over 100 specialized tools. Execute complex multi-step workflows, orchestrate isolated team contexts, and navigate deeply interconnected knowledge graphs with unparalleled precision and token efficiency.
 
-Complete reference of all **103 tools** organized by 11 tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
@@ -14,7 +14,7 @@ Complete reference of all **103 tools** organized by 11 tool groups (CodeMode, C
 
 ## codemode (1 tool)
 
-Sandboxed JavaScript execution that exposes all 11 tool groups through the `mj.*` API.
+Sandboxed JavaScript execution that exposes all tool groups through the `mj.*` API.
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -108,6 +108,7 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Requires array inputs. Supports `workspace_id` for scoping.                                                                                    |
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
+| `register_project`     | Initialize or register a GitHub Project dynamically for cross-workspace memory tracking. |
 
 ---
 
@@ -265,14 +266,14 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `--tool-filter`):
 
-| Filter               | Tools | Use Case                 |
-| -------------------- | ----- | ------------------------ |
-| `full`               | 103   | All tools (default)      |
-| `starter`            | 16   | Core + search + codemode |
-| `essential`          | 10    | Minimal footprint        |
-| `readonly`           | 30    | Disable all mutations    |
-| `-github`            | 93    | Exclude a group          |
-| `-github,-analytics` | 91    | Exclude multiple groups  |
+| Filter               | Use Case                 |
+| -------------------- | ------------------------ |
+| `full`               | All tools (default)      |
+| `starter`            | Core + search + codemode |
+| `essential`          | Minimal footprint        |
+| `readonly`           | Disable all mutations    |
+| `-github`            | Exclude a group          |
+| `-github,-analytics` | Exclude multiple groups  |
 
 **Filter Syntax:** `shortcut` or `group` or `tool_name` (whitelist mode) · `-group` (disable group) · `-tool` (disable tool) · `+tool` (re-enable after group disable)
 

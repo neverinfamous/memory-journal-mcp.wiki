@@ -402,13 +402,13 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full 103-tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the 6 core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
-**Benefits:**
+**Learn More:**
 
-- **Faster AI responses** - Smaller context = faster processing
-- **Reduced API costs** - Fewer tokens = lower bills
-- **Stay under client limits** - Essential for Windsurf (100-tool limit)
+- **[Tools Reference](Tools)** - Complete guide to all available tools
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
+- **[Prompts Guide](Prompts)** - All available workflow prompts
 - **Better tool selection** - AI makes better choices with fewer options
 
 **[Complete Tool Filtering Guide →](Tool-Filtering)**
@@ -548,7 +548,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch Cache
 
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all 103 `ToolDefinition` objects on every call.
+`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all `ToolDefinition` objects on every call.
 
 | Benchmark            | Before      | After       | Speedup  |
 | -------------------- | ----------- | ----------- | -------- |

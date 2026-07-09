@@ -26,6 +26,18 @@ The briefing assembles a live contextual snapshot, including:
 
 ---
 
+## 🚀 Bootstrapping a Workspace
+
+Before you can effectively record session summaries for a project, the workspace must be registered. Workspaces are not implicitly created; they must be explicitly bootstrapped to establish the tracking metadata and boundaries.
+
+You can bootstrap a workspace using:
+- **CLI:** `memory-journal-mcp project create --name "my-project" --path "/path/to/repo"`
+- **MCP Code Mode:** `mj.admin.registerProject({ name: "my-project", path: "/path/to/repo" })`
+
+Once bootstrapped, the `workspace_id` is automatically tracked and injected into your session briefings.
+
+---
+
 ## 🛠️ How to Create a Session Summary
 
 At the end of a productive session, agents should record a session summary. You can create a personal summary or a team summary if you're collaborating in a shared workspace.
@@ -64,8 +76,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 > You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.
 
 ### 📏 Size Limits
-- **Content Max Length**: 50,000 characters per entry.
-- **Tag Max Length**: 100 characters per tag (up to 50 tags per entry).
+See [Schema](Schema) for all size and length constraints.
 
 ---
 

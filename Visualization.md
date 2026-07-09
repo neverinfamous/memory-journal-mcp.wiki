@@ -400,8 +400,7 @@ visualize_relationships({
 - Decrease for focused feature views
 
 **5. Data Limits**
-- **Max Content Length:** 50,000 characters per entry.
-- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+See [Schema](Schema) for all size and length constraints.
 
 ### Performance Considerations
 

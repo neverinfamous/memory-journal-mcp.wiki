@@ -88,7 +88,7 @@ CREATE TABLE memory_journal (
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
-| `workspace_id`      | TEXT    | No       | Workspace ID for data isolation (default: 'default')             |
+| `workspace_id`      | TEXT    | No       | Workspace ID for data isolation. Bound to automated project registration via `memory-journal-mcp project create` or `registerProject` (default: 'default')             |
 | `trust_score`       | REAL    | No       | Content trust/veracity score (0.0 - 1.0)                         |
 | `validation_status` | TEXT    | No       | Code verification state (passed, none, failed)        |
 | `impact_score`      | REAL    | No       | Blast radius/significance multiplier (0.0+)                      |

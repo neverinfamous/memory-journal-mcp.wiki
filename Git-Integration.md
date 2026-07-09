@@ -50,7 +50,7 @@ create_entry({
 
 **Captured context fields:**
 
-- `project_number` - Links entry to a specific repository via `PROJECT_REGISTRY`
+- `project_number` - Links entry to a specific dynamically registered repository
 - `issue_number` / `pr_number` - Links entry to GitHub issues or pull requests
 - `workflow_run_id` - Links entry to a specific CI/CD workflow run
 - `auto_context` - A JSON string tracking session commits
@@ -174,7 +174,7 @@ create_github_issue_with_entry({
   title: "Add OAuth support",
   body: "Description...",
   tags: ["oauth", "security"],
-  project_number: 5,       // Optional if repo exists in PROJECT_REGISTRY or DEFAULT_PROJECT_NUMBER is set
+  project_number: 5,       // Optional if repo is dynamically registered or DEFAULT_PROJECT_NUMBER is set
   milestone_number: 2,     // Optional: assign to milestone
   impact_score: 0.5,
   trust_score: 1.0,

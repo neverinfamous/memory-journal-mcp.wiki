@@ -117,7 +117,7 @@ semantic_search({
 - **Speed:** Fast (50-100ms per embedding)
 - **Size:** ~23MB (pure JS, no native deps)
 - **Quality:** Excellent for semantic similarity
-- **Content Limits:** Entries are capped at 50,000 chars. Tag length is capped at 100 chars. (Note: Embedding model has a 256 token context window, so only the beginning of long entries directly affects the embedding.)
+- **Content Limits:** See [Schema](Schema) for all size and length constraints. (Note: Embedding model has a 256 token context window, so only the beginning of long entries directly affects the embedding.)
 
 **Process:**
 

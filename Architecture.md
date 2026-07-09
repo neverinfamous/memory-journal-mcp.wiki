@@ -51,8 +51,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │   (49    │  │  (103   │  │       (28       │   │    │
-│  │  │  read)   │  │  tools) │  │     prompts)      │   │    │
+│  │  │  (many   │  │ (over    │  │    (multiple    │   │    │
+│  │  │  read)   │  │  100)   │  │     prompts)      │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
 │            │                                                 │
@@ -176,7 +176,7 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # 103 MCP tools (modularized)
+│   ├── tools/                     # over 100 MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -196,7 +196,7 @@ src/ (TypeScript modules)
 │   │   ├── analytics.ts          # 2 analytics tools
 │   │   ├── relationships.ts      # 2 relationship tools
 │   │   ├── io/                   # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
-│   │   ├── admin/                # 11 admin tools
+│   │   ├── admin/                # multiple admin tools
 │   │   ├── backup.ts             # 4 backup tools
 │   │   ├── team/                 # 43 team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
@@ -227,7 +227,7 @@ src/ (TypeScript modules)
 │   │       ├── milestone-tools.ts # 5 milestone tools
 │   │       ├── insights-tools.ts # 1 insights tool
 │   │       └── copilot-tools.ts  # 1 Copilot reviews tool
-│   ├── resources/                 # 49 MCP resources (modularized)
+│   ├── resources/                 # multiple MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
 │   │   ├── core/                 # Core resources
@@ -251,9 +251,9 @@ src/ (TypeScript modules)
 │   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
 │   │   ├── templates.ts          # 6 template resources
 │   │   └── staleness.ts          # 2 staleness resources
-│   └── prompts/                   # 28 MCP prompts (modularized)
+│   └── prompts/                   # multiple MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # 11 workflow prompts
+│       ├── workflow.ts           # multiple workflow prompts
 │       ├── github.ts             # 6 GitHub prompts
 │       ├── adversarial.ts        # 8 adversarial prompts
 │       └── team.ts               # 1 team prompt
@@ -1038,7 +1038,7 @@ npm install -g memory-journal-mcp
 writenotenow/memory-journal-mcp:latest
     │
     ├── Alpine Linux base (minimal)
-    ├── Node.js 24
+    ├── Node.js 24+ (recommend Node.js 26.x LTS)
     ├── All dependencies included
     └── Non-root user execution
 
