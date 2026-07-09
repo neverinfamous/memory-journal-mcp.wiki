@@ -31,7 +31,7 @@ The briefing assembles a live contextual snapshot, including:
 Before you can effectively record session summaries for a project, the workspace must be registered. Workspaces are not implicitly created; they must be explicitly bootstrapped to establish the tracking metadata and boundaries.
 
 You can bootstrap a workspace using:
-- **CLI:** `memory-journal-mcp project create --name "my-project" --path "/path/to/repo"`
+- **CLI:** `memory-journal-mcp project create "my-project" --path "/path/to/repo" [--db <path>]`
 - **MCP Code Mode:** `mj.admin.registerProject({ name: "my-project", path: "/path/to/repo" })`
 
 Once bootstrapped, the `workspace_id` is automatically tracked and injected into your session briefings.

@@ -147,6 +147,58 @@ memory-journal-mcp admin vacuum
 
 # Run autonomous database pruning
 memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>]
+
+# Search operational telemetry audit logs
+memory-journal-mcp admin audit [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>]
+
+# Rebuild semantic search vector index
+memory-journal-mcp admin rebuild-index [--team]
+```
+
+### Search
+
+Search journal entries, returning results in JSON format optimized for agents.
+
+```bash
+memory-journal-mcp search <query> [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team]
+```
+
+### IO
+
+Import and export database entries.
+
+```bash
+# Export database entries to a JSON file
+memory-journal-mcp io export-json [--dest <path>]
+
+# Export entries to a directory of markdown files
+memory-journal-mcp io export-markdown --dir <path>
+
+# Import entries from a directory of markdown files
+memory-journal-mcp io import-markdown --dir <path>
+
+# Import entries from external knowledge bases (Notion/Obsidian)
+memory-journal-mcp io import-external --dir <path> --format <notion|obsidian>
+```
+
+### Visualize
+
+Generate a Mermaid relationship graph from journal entries.
+
+```bash
+memory-journal-mcp visualize [--out <path>] [--team]
+```
+
+### Analytics
+
+Database analytics and cross-project insights.
+
+```bash
+# Get basic database statistics
+memory-journal-mcp analytics stats [--team]
+
+# Get cross-project insights
+memory-journal-mcp analytics insights [--team]
 ```
 
 ### Project
@@ -155,10 +207,10 @@ Manage projects in the memory-journal-mcp global registry.
 
 ```bash
 # Register a new project in the global registry
-memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>]
+memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--config <path>] [--skip-init]
 
 # Update an existing project in the registry
-memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>]
+memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
 
 # Remove a project from the registry
 memory-journal-mcp project remove <name>
