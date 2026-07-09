@@ -151,11 +151,20 @@ memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>]
 
 ### Project
 
-Manage registered GitHub Projects for cross-workspace memory tracking.
+Manage projects in the memory-journal-mcp global registry.
 
 ```bash
-# Initialize or register a new project dynamically
-memory-journal-mcp project create --number <project_number> --owner <owner> --repo <repo>
+# Register a new project in the global registry
+memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>]
+
+# Update an existing project in the registry
+memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>]
+
+# Remove a project from the registry
+memory-journal-mcp project remove <name>
+
+# List all registered projects
+memory-journal-mcp project list
 ```
 
 ### Entry

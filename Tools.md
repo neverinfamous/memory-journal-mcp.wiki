@@ -90,7 +90,7 @@ Export and import journal data in multiple formats, including Markdown roundtrip
 
 ---
 
-## admin (12 tools + Code Mode)
+## admin (16 tools + Code Mode)
 
 Entry mutations, vector index management, tag maintenance, pruning, and audit log search.
 
@@ -108,7 +108,11 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Requires array inputs. Supports `workspace_id` for scoping.                                                                                    |
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
-| `register_project`     | Initialize or register a GitHub Project dynamically for cross-workspace memory tracking. |
+| `register_project`     | Register a new project in the global registry. This is required before the agent can switch context to this repository. |
+| `update_project`       | Update the details (path, number, or name) of an existing project in the registry.                                                                                     |
+| `delete_project`       | Remove a project from the global registry.                                                                                                                             |
+| `get_project`          | Get details of a specific registered project.                                                                                                                          |
+| `list_projects`        | List all registered projects.                                                                                                                                          |
 
 ---
 

@@ -69,7 +69,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | `exportEntries` (legacy alias)                                                                 | `mj.export.exportEntries({ format: "json" })`               |
-| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
@@ -126,7 +126,11 @@ mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete
 mj.admin.config({ tool_filter: "all" }); // mj.admin.updateConfiguration()
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
-mj.admin.registerProject({ project_number: 1, owner: "neverinfamous", repo: "memory-journal-mcp" }); // mj.admin.registerProject()
+mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo" }); // mj.admin.registerProject()
+mj.admin.updateProject({ name: "my-project", project_number: 2 }); // mj.admin.updateProject()
+mj.admin.deleteProject({ name: "my-project" }); // mj.admin.deleteProject()
+mj.admin.getProject({ name: "my-project" }); // mj.admin.getProject()
+mj.admin.listProjects(); // mj.admin.listProjects()
 
 // GitHub
 mj.github.issues();           // mj.github.getGithubIssues()
