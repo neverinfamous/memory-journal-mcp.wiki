@@ -7,7 +7,7 @@ Complete installation instructions for Memory Journal MCP Server - Project conte
 
 ## Prerequisites
 
-- **MCP Client**: Cursor IDE, Claude Desktop, or any MCP-compatible client
+- **MCP Client**: Antigravity IDE, Cursor, Claude Desktop, or any MCP-compatible client
 - **Node.js 24+** (recommend Node.js 26.x LTS) (for npm installation)
 - **Docker** (for Docker installation)
 
@@ -23,7 +23,7 @@ Memory Journal solves this by providing **persistent project memory** that makes
 
 ---
 
-## ⚡ Cursor IDE (Fastest)
+## ⚡ Antigravity IDE / Cursor (Fastest)
 
 ### One-Click Installation
 
@@ -93,7 +93,7 @@ Add to your `~/.cursor/mcp.json` (or equivalent for your MCP client):
 
 **3. Restart Your Client**
 
-Restart Cursor or your MCP client. The server should appear in your MCP servers list.
+Restart your MCP client. The server should appear in your MCP servers list.
 
 **4. Verify Installation**
 
@@ -171,7 +171,7 @@ Add to your `~/.cursor/mcp.json`:
 
 **4. Restart Your Client**
 
-Restart Cursor or your MCP client.
+Restart your MCP client.
 
 **5. Verify Installation**
 
@@ -413,7 +413,7 @@ The server should provide:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.
   - **Template** (includes): `memory://agent-context/{repo}`, `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
 
-**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`). Note: Static resources appear in the listing; template resources require parameters and are accessed directly by URI.
+**Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with the specific server name. Note: Static resources appear in the listing; template resources require parameters and are accessed directly by URI.
 
 ---
 
@@ -464,9 +464,8 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 ### Client Compatibility Notes
 
-**Cursor IDE:**
-
-- **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with `server: "user-memory-journal-mcp"` (Cursor prefixes server names with `user-`).
+**MCP Clients:**
+- **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with the client-specific server name prefix.
 
 **Google AntiGravity IDE:**
 

@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Equip your AI with an uncompromising arsenal of over 100 specialized tools. Execute complex multi-step workflows, orchestrate isolated team contexts, and navigate deeply interconnected knowledge graphs with unparalleled precision and token efficiency.
 
-Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). The `Team` group contains nested sub-categories (like Members and Vector) to provide a complete collaboration suite. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
 > **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >

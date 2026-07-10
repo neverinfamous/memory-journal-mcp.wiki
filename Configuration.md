@@ -8,9 +8,9 @@ Configure Memory Journal MCP Server to precisely align with your enterprise secu
 
 ## MCP Client Configuration
 
-### Cursor IDE
+### Antigravity IDE
 
-Edit `~/.cursor/mcp.json`:
+Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini/mcp.json`):
 
 **npm Installation:**
 
@@ -426,7 +426,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
 - `DEBUG` - Enable verbose debug logging for specific modules
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
-- `DB_PATH` - Custom database path (default: /app/data/memory_journal.db)
+- `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
 - `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
 - `DB_ENCRYPTION_KEY` - Encryption key for SQLCipher encrypted databases (at-rest encryption)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
@@ -722,7 +722,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 **GitHub Projects return empty arrays:**
 
 - **Check token scope:** Token must have `read:project` or `project` scope
-- **Verify in Cursor MCP config:** `env.GITHUB_TOKEN` is set correctly
+- **Verify in MCP config:** `env.GITHUB_TOKEN` is set correctly
 - **Test token:** Run `gh api graphql -f query='{ viewer { login } }'` to verify
 - **Note:** Old REST API endpoints return HTTP 410 (deprecated)
 
