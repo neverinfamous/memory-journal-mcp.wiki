@@ -612,7 +612,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 ## Alias Resources
 
-To prevent errors when AI agents hallucinate URIs, the server dynamically registers **6 alias resources** that seamlessly map back to their canonical counterparts. Note that all alias resources explicitly use the custom `memory://` scheme, strictly avoiding standard HTTP syntax for local orchestration:
+To prevent errors when AI agents hallucinate URIs, the server dynamically registers **several alias resources** that seamlessly map back to their canonical counterparts. Note that all alias resources explicitly use the custom `memory://` scheme, strictly avoiding standard HTTP syntax for local orchestration:
 
 | Alias URI | Mapped Canonical URI | Purpose |
 | --- | --- | --- |

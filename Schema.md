@@ -1,7 +1,7 @@
 # Database Schema
 
 > [!IMPORTANT]
-> **Value Proposition:** Memory Journal's schema is meticulously designed for high-performance AI retrieval. With native FTS5, vector search, and deeply indexed multi-tenant relationships, your AI can pull precise context from tens of thousands of entries in milliseconds.
+> **Value Proposition:** Memory Journal's schema is designed for efficient AI retrieval. By utilizing native FTS5, vector search, and indexed relationships, your AI can reliably pull context from large datasets.
 
 Complete reference for Memory Journal's SQLite database schema - the persistent storage layer for project context.
 

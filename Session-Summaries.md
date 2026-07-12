@@ -1,7 +1,7 @@
 # 📝 Session Lifecycle (Briefings & Summaries)
 
 > [!IMPORTANT]
-> **Value Proposition:** The Session Lifecycle is the killer feature of Memory Journal MCP. Context fragmentation is the #1 productivity killer when pairing with AI. This lifecycle solves it by creating a highly structured, machine-actionable chain of context across every session, every branch, and every thread.
+> **Value Proposition:** The Session Lifecycle maintains context across conversations by creating a structured, machine-actionable chain of context for every session, branch, and thread.
 
 ---
 
@@ -70,7 +70,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
 - `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
-- `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.
+- `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
 > You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.

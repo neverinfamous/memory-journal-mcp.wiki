@@ -485,7 +485,7 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 **Returns:** Lightweight context for mid-thread agent reorientation as YAML.
 
 **Why Use This?**
-During long threads, agents may lose their `project_number` or workspace details. Querying `get-context-bundle` or `memory://briefing` uses too many tokens. `memory://agent-context/{repo}` is a low-token alternative that returns only the essential routing parameters.
+During long threads, agents may lose their `project_number` or workspace details. Querying `memory://briefing` uses too many tokens. `memory://agent-context/{repo}` is a low-token alternative that returns only the essential routing parameters.
 
 **Output:**
 ```yaml
@@ -502,13 +502,13 @@ Instructions: Use your Conversation ID as the session_id for all tool calls.
 
 ---
 
-### `get-context-bundle`
+### `memory://briefing`
 
 Get comprehensive project context as JSON.
 
 **Usage:**
 
-Select the `get-context-bundle` prompt from your MCP client's prompt menu, or invoke it programmatically.
+Read the `memory://briefing` resource from your MCP client, or invoke it programmatically.
 
 **Output:**
 
@@ -722,7 +722,7 @@ git show a3b5c7d
 
 **Generate context bundle:**
 
-Use the `get-context-bundle` MCP prompt from your client.
+Read the `memory://briefing` MCP resource from your client.
 
 **Shows:**
 

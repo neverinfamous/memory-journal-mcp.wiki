@@ -328,7 +328,7 @@ src/transports/http/
 | `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`     | `0`   | PRs to list in briefing (0 = count only)       |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`    | `false`| Show PR status breakdown (open/merged/closed) |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`| `3`   | Milestones to list in briefing (0 = hide entirely) |
-| `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`| `0.2`| Min importance to show in briefing |
+| `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`| `0.3`| Min importance to show in briefing |
 | `--rules-file <path>`                | `RULES_FILE_PATH`       | —      | Path to user rules file for agent awareness   |
 | `--skills-dir <path>`                | `SKILLS_DIR_PATH`       | —      | Path to skills directory for agent awareness  |
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
@@ -338,7 +338,7 @@ src/transports/http/
 | `--db <path>`                        | `DB_PATH`               | —      | Custom SQLite database file path              |
 | `--team-db <path>`                   | `TEAM_DB_PATH`          | —      | Shared team database file path                |
 | `--additional-team-dbs <json>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (JSON format)   |
-| `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `member`| Default role for new team members             |
+| `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `denied`| Default role for new team members             |
 | `--team-admin <id>`                  | `TEAM_ADMIN`            | —      | Bootstrap admin ID for team database          |
 | `--audit-log <path>`                 | `AUDIT_LOG_PATH`        | —      | Enable audit logging to file                  |
 | `--no-audit-redact`                  | `AUDIT_REDACT`          | `false`| Disable secret redaction in audit log         |

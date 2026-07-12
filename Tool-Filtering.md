@@ -2,18 +2,18 @@
 
 _New Feature_
 
-> **Value Proposition:** Reclaim your AI context window and eliminate token bloat. Tool filtering empowers you to strategically expose only the exact tools you need, bypassing strict client limits (like Windsurf's 100-tool cap) while dramatically accelerating response times and reducing API costs.
+> **Value Proposition:** Tool filtering enables you to expose only the necessary tools, reducing token overhead and staying within client tool limits.
 
-Some MCP clients have tool limits (e.g., Windsurf's 100-tool limit). Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
+Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
 
 ---
 
 ## Overview
 
-The Memory Journal MCP Server exposes **over 100 tools** by default. While this is modest compared to some servers, some MCP clients:
+The Memory Journal MCP Server exposes **many tools** by default. While this provides comprehensive functionality, some MCP clients:
 
-- Have hard limits on tool count (Windsurf: 100 tools)
-- Become unstable with too many tools (Cursor: warnings at ~80, issues past ~120)
+- Have hard limits on tool count
+- Become unstable with too many tools
 - Consume more tokens sending tool definitions
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
@@ -144,7 +144,7 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `analytics`     | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
 | `relationships` | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
 | `io`            | export_entries, export_markdown, import_markdown, import_external                                                                                                                                                                                                                                                                                    |
-| `admin`         | update_configuration, update_entry, delete_entry, restore_entry, rebuild_vector_index, add_to_vector_index, merge_tags, search_audit_log, batch_create_entries, batch_update_entries, batch_delete_entries, run_auto_prune, register_project                                                                                                                                                                   |
+| `admin`         | update_configuration, update_entry, delete_entry, restore_entry, rebuild_vector_index, add_to_vector_index, merge_tags, search_audit_log, batch_create_entries, batch_update_entries, batch_delete_entries, run_auto_prune, register_project, update_project, delete_project, get_project, list_projects                                                                                                                                                                   |
 | `github`        | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, add_kanban_item, delete_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights, get_copilot_reviews |
 | `git`           | get_commit_history, search_commits, get_release_info, get_unreleased_commits, analyze_commit_patterns, check_entry_staleness |
 | `backup`        | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
@@ -163,7 +163,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | `starter`   | `core`, `search`, `codemode`                                                                               |
 | `essential` | `core`, `codemode`                                                                                         |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode` |
-| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `git`, `codemode`                                       |
+| `readonly`  | `search`, `analytics`, `relationships`, `io`, `git`, `codemode`                                       |
 | `codemode`  | `codemode`                                                                                                 |
 
 ### Usage

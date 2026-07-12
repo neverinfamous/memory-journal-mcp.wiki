@@ -51,8 +51,8 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │        Handler Layer (handlers/)                     │    │
 │  │  ┌─────────┐  ┌─────────┐  ┌──────────────────┐   │    │
 │  │  │ Resources│  │  Tools  │  │      Prompts      │   │    │
-│  │  │  (many   │  │ (over    │  │    (multiple    │   │    │
-│  │  │  read)   │  │  100)   │  │     prompts)      │   │    │
+│  │  │(dynamic) │  │ (suite) │  │    (workflow)     │   │    │
+│  │  │          │  │         │  │                   │   │    │
 │  │  └─────────┘  └─────────┘  └──────────────────┘   │    │
 │  └─────────┬─────────────────────────────────────────┘     │
 │            │                                                 │
@@ -176,12 +176,12 @@ src/ (TypeScript modules)
 │       ├── insights.ts            # Repo traffic/insights
 │       └── repository.ts          # Repo metadata
 ├── handlers/                       # MCP protocol handlers
-│   ├── tools/                     # over 100 MCP tools (modularized)
+│   ├── tools/                     # comprehensive MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
-│   │   ├── core/                 # 8 core tools
-│   │   ├── search/               # 6 search tools
+│   │   ├── core/                 # core tools
+│   │   ├── search/               # search tools
 │   │   │   ├── index.ts          # Barrel
 │   │   │   ├── fts.ts            # FTS5 search
 │   │   │   ├── hybrid.ts         # Hybrid search
@@ -193,40 +193,40 @@ src/ (TypeScript modules)
 │   │   │   ├── search-entries.ts # Core search logic
 │   │   │   ├── semantic-search.ts # Semantic search
 │   │   │   └── helpers.ts        # Search helpers
-│   │   ├── analytics.ts          # 2 analytics tools
-│   │   ├── relationships.ts      # 2 relationship tools
-│   │   ├── io/                   # 4 IO tools (export_entries, export_markdown, import_markdown, import_external)
+│   │   ├── analytics.ts          # analytics tools
+│   │   ├── relationships.ts      # relationship tools
+│   │   ├── io/                   # IO tools (export_entries, export_markdown, import_markdown, import_external)
 │   │   ├── admin/                # multiple admin tools
-│   │   ├── backup.ts             # 4 backup tools
-│   │   ├── team/                 # 43 team tools
+│   │   ├── backup.ts             # backup tools
+│   │   ├── team/                 # team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
 │   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
-│   │   │   ├── core-tools.ts     # 4 core tools (create, get_by_id, get_recent, list_tags)
-│   │   │   ├── search-tools.ts   # 3 search tools (search, search_by_date_range, list_deleted)
-│   │   │   ├── admin-tools/      # 7 admin tools (update, delete, restore, merge, batch ops)
-│   │   │   ├── analytics-tools.ts # 3 analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
-│   │   │   ├── relationship-tools.ts # 2 relationship tools (link, visualize)
-│   │   │   ├── export-tools.ts   # 1 export tool (export_entries)
-│   │   │   ├── io-tools.ts       # 3 IO tools (export_markdown, import_markdown, team_import_external)
-│   │   │   ├── backup-tools.ts   # 2 backup tools (backup, list_backups)
-│   │   │   ├── vector-tools.ts   # 4 vector tools (semantic_search, stats, rebuild, add)
-│   │   │   ├── member-tools.ts   # 5 member mgmt tools (add, remove, update_role, list, get)
-│   │   │   ├── alias-tools.ts    # 5 author alias mgmt tools
+│   │   │   ├── core-tools.ts     # core tools (create, get_by_id, get_recent, list_tags)
+│   │   │   ├── search-tools.ts   # search tools (search, search_by_date_range, list_deleted)
+│   │   │   ├── admin-tools/      # admin tools (update, delete, restore, merge, batch ops)
+│   │   │   ├── analytics-tools.ts # analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
+│   │   │   ├── relationship-tools.ts # relationship tools (link, visualize)
+│   │   │   ├── export-tools.ts   # export tools (export_entries)
+│   │   │   ├── io-tools.ts       # IO tools (export_markdown, import_markdown, team_import_external)
+│   │   │   ├── backup-tools.ts   # backup tools (backup, list_backups)
+│   │   │   ├── vector-tools.ts   # vector tools (semantic_search, stats, rebuild, add)
+│   │   │   ├── member-tools.ts   # member mgmt tools (add, remove, update_role, list, get)
+│   │   │   ├── alias-tools.ts    # author alias mgmt tools
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
-│   │   ├── codemode/             # 1 Code Mode tool
-│   │   ├── git.ts                # 6 git tools
+│   │   ├── codemode/             # Code Mode tools
+│   │   ├── git.ts                # git tools
 │   │   ├── github.ts             # Barrel (re-exports from github/)
-│   │   └── github/               # 18 GitHub tools
+│   │   └── github/               # GitHub tools
 │   │       ├── schemas.ts        # GitHub output schemas
 │   │       ├── helpers.ts        # resolveOwner, resolveOwnerRepo
-│   │       ├── read-tools.ts     # 5 read tools
+│   │       ├── read-tools.ts     # read tools
 │   │       ├── mutation-tools.ts # Backward-compat barrel (re-exports kanban + issue tools)
-│   │       ├── issue-tools.ts   # 2 issue lifecycle tools (create/close with entry)
-│   │       ├── kanban-tools.ts   # 4 Kanban tools
-│   │       ├── milestone-tools.ts # 5 milestone tools
-│   │       ├── insights-tools.ts # 1 insights tool
-│   │       └── copilot-tools.ts  # 1 Copilot reviews tool
+│   │       ├── issue-tools.ts   # issue lifecycle tools (create/close with entry)
+│   │       ├── kanban-tools.ts   # Kanban tools
+│   │       ├── milestone-tools.ts # milestone tools
+│   │       ├── insights-tools.ts # insights tools
+│   │       └── copilot-tools.ts  # Copilot reviews tool
 │   ├── resources/                 # multiple MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource()
 │   │   ├── registration.ts       # Central registry
@@ -244,19 +244,19 @@ src/ (TypeScript modules)
 │   │   │       ├── insights-section.ts  # Insights section
 │   │   │       ├── system-section.ts    # System section
 │   │   │       └── user-message.ts      # User rules/skills section
-│   │   ├── graph.ts              # 3 graph resources
-│   │   ├── github.ts             # 4 GitHub resources
-│   │   ├── insights.ts           # 2 insights resources
-│   │   ├── team.ts               # 5 team resources
-│   │   ├── help.ts               # 2 help resources (memory://help, memory://help/{group})
-│   │   ├── templates.ts          # 6 template resources
-│   │   └── staleness.ts          # 2 staleness resources
+│   │   ├── graph.ts              # graph resources
+│   │   ├── github.ts             # GitHub resources
+│   │   ├── insights.ts           # insights resources
+│   │   ├── team.ts               # team resources
+│   │   ├── help.ts               # help resources (memory://help, memory://help/{group})
+│   │   ├── templates.ts          # template resources
+│   │   └── staleness.ts          # staleness resources
 │   └── prompts/                   # multiple MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # multiple workflow prompts
-│       ├── github.ts             # 6 GitHub prompts
-│       ├── adversarial.ts        # 8 adversarial prompts
-│       └── team.ts               # 1 team prompt
+│       ├── github.ts             # GitHub prompts
+│       ├── adversarial.ts        # adversarial prompts
+│       └── team.ts               # team prompts
 ├── server/                         # Server infrastructure
 │   ├── mcp-server/                # MCP server setup
 │   │   ├── core.ts                # Server core logic

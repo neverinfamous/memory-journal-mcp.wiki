@@ -1,10 +1,10 @@
 # Tool Reference
 
-> **Value Proposition:** Equip your AI with an uncompromising arsenal of over 100 specialized tools. Execute complex multi-step workflows, orchestrate isolated team contexts, and navigate deeply interconnected knowledge graphs with unparalleled precision and token efficiency.
+> **Value Proposition:** Provide AI agents with specialized tools to execute workflows, orchestrate team contexts, and navigate knowledge graphs.
 
 Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). The `Team` group contains nested sub-categories (like Members and Vector) to provide a complete collaboration suite. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
-> **5 tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
+> **Tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
@@ -12,7 +12,7 @@ Complete reference of all tools organized by multiple tool groups (CodeMode, Cor
 
 ---
 
-## codemode (1 tool)
+## codemode
 
 Sandboxed JavaScript execution that exposes all tool groups through the `mj.*` API.
 
@@ -22,7 +22,7 @@ Sandboxed JavaScript execution that exposes all tool groups through the `mj.*` A
 
 ---
 
-## core (9 tools + Code Mode)
+## core
 
 Entry lifecycle — create, retrieve, tags, and test.
 
@@ -40,7 +40,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 ---
 
-## search (6 tools + Code Mode)
+## search
 
 Full-text, date-range, and semantic/vector search.
 
@@ -55,7 +55,7 @@ Full-text, date-range, and semantic/vector search.
 
 ---
 
-## analytics (2 tools + Code Mode)
+## analytics
 
 Statistics, cross-project insights, and analytics.
 
@@ -66,7 +66,7 @@ Statistics, cross-project insights, and analytics.
 
 ---
 
-## relationships (2 tools + Code Mode)
+## relationships
 
 Link entries and visualize knowledge graphs.
 
@@ -77,7 +77,7 @@ Link entries and visualize knowledge graphs.
 
 ---
 
-## io (4 tools + Code Mode)
+## io
 
 Export and import journal data in multiple formats, including Markdown roundtripping.
 
@@ -90,7 +90,7 @@ Export and import journal data in multiple formats, including Markdown roundtrip
 
 ---
 
-## admin (16 tools + Code Mode)
+## admin
 
 Entry mutations, vector index management, tag maintenance, pruning, and audit log search.
 
@@ -116,7 +116,7 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 
 ---
 
-## github (18 tools + Code Mode)
+## github
 
 GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights, issue lifecycle, and Copilot Reviews.
 
@@ -143,7 +143,7 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ---
 
-## git (6 tools + Code Mode)
+## git
 
 Git integration — Commit history, search, release tracking, and advanced git mining.
 
@@ -158,7 +158,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 
 ---
 
-## backup (4 tools + Code Mode)
+## backup
 
 Database backup, restore, and retention management.
 
@@ -171,7 +171,7 @@ Database backup, restore, and retention management.
 
 ---
 
-## team (39 tools + Code Mode)
+## team
 
 Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 

@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Discover how integrating Memory Journal transforms chaotic, ephemeral AI chats into a continuous, compounding knowledge base, dramatically accelerating development and reducing repetitive context-setting.
 
-Explore powerful, real-world usage patterns that demonstrate how Memory Journal elevates AI-assisted development workflows to unprecedented levels of productivity.
+Explore powerful, real-world usage patterns that demonstrate how Memory Journal elevates AI-assisted development workflows to new levels of productivity.
 
 ---
 
@@ -71,7 +71,7 @@ AI now has: Your recent work, decisions made, blockers encountered
 **2. Get full project state for AI:**
 
 ```
-Use the get-context-bundle prompt to show current project status
+Read the memory://briefing resource to show current project status
 ```
 
 AI receives: Git branch, recent commits, open issues, project state
@@ -99,6 +99,7 @@ create_entry({content:
   significance_type: "decision",
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -116,6 +117,7 @@ create_entry({content:
   tags: ["postgresql", "implementation", "performance"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -131,6 +133,7 @@ create_entry({content:
   tags: ["mongodb", "failed-approach", "performance"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -179,6 +182,7 @@ create_entry({
   tags: ["sprint-15", "planning", "goals"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -199,6 +203,7 @@ create_entry({content:
   tags: ["sprint-15", "visualization", "research"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -214,6 +219,7 @@ create_entry({content:
   tags: ["sprint-15", "visualization", "complete"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -258,6 +264,7 @@ create_entry({content:
   tags: ["feature-request", "visualization", "planning"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -274,6 +281,7 @@ create_entry({content:
   tags: ["visualization", "research", "mermaid"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -294,6 +302,7 @@ create_entry({content:
   significance_type: "breakthrough",
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -313,6 +322,7 @@ create_entry({content:
   tags: ["visualization", "testing", "optimization"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -332,6 +342,7 @@ create_entry({content:
   tags: ["visualization", "documentation", "wiki"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -383,6 +394,7 @@ create_entry({content:
   tags: ["pattern", "typescript", "performance", "best-practice"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -507,6 +519,7 @@ create_entry({content:
   tags: ["pr-123", "performance", "code-review"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -531,6 +544,7 @@ create_entry({content:
   tags: ["bug", "database", "concurrency"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -547,6 +561,7 @@ create_entry({content:
   tags: ["bug", "database", "investigation"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -566,6 +581,7 @@ create_entry({content:
   tags: ["bug", "database", "fix", "concurrency"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed",
@@ -648,6 +664,7 @@ create_entry({content: "Spec: Lazy loading system...",
   entry_type: "planning",
   tags: ["spec"],
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -659,6 +676,7 @@ create_entry({content: "Implemented lazy loading...",
   entry_type: "technical_achievement",
   tags: ["implementation"],
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -672,6 +690,7 @@ create_entry({content: "Documented lazy loading pattern...",
   entry_type: "other",
   tags: ["documentation"],
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -692,6 +711,7 @@ create_entry({content: "Bug: Slow startup...",
   entry_type: "bug_fix",
   tags: ["bug"],
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -721,6 +741,7 @@ batch_create_entries([
     tags: ["typescript", "architecture"],
     is_personal: false,
     project_number: 1,
+    auto_context: JSON.stringify({ commits: ["abc1234"] }),
     impact_score: 0.8,
     trust_score: 1.0,
     validation_status: "passed"
@@ -731,6 +752,7 @@ batch_create_entries([
     tags: ["mcp", "tooling"],
     is_personal: false,
     project_number: 1,
+    auto_context: JSON.stringify({ commits: ["abc1234"] }),
     impact_score: 0.9,
     trust_score: 1.0,
     validation_status: "passed"
@@ -756,6 +778,7 @@ create_entry({content:
   workflow_name: "CI Tests",
   workflow_status: "completed",
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -859,6 +882,7 @@ create_entry({content:
   tags: ["kanban", "backup", "complete"],
   is_personal: false,
   project_number: 1,
+  auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"

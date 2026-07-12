@@ -8,7 +8,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 ### Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
-- **Over 100 MCP tools** in multiple groups with configurable filtering
+- **Comprehensive MCP Tool Suite** in multiple groups with configurable filtering
 - **Code Mode** — execute multi-step operations in a secure sandbox (using `worker_threads` context) via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
@@ -40,7 +40,7 @@ npm install -g memory-journal-mcp
 - **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
-- **[Tools Reference](Tools)** - Complete guide to over 100 MCP tools
+- **[Tools Reference](Tools)** - Complete guide to the comprehensive MCP Tool Suite
 - **[Performance](Performance)** - Optimization and best practices
 - **[Capacity Planning](Capacity-Planning)** - Database size and scaling
 
@@ -98,7 +98,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - Automatic triggers for creating entries at the right moments
 - Proactive knowledge graph building through relationship suggestions
 
-**🛠️ Over 100 MCP tools**
+**🛠️ Comprehensive MCP Tool Suite**
 
 - Complete CRUD operations
 - Triple search system (full-text + date + semantic)
@@ -112,7 +112,7 @@ Memory Journal is a **project context management system** designed to solve the 
 - **Git Mining Tools** for comprehensive history analysis
 - **Repository insights** (stars, traffic, referrers)
 - Data export & import (JSON/Markdown, External Import for Notion/Obsidian/Logseq)
-- **Team Collaboration** (39 tools — team CRUD, admin, analytics, vector, insights, relationships, IO, backup, RBAC, member management, and author aliases)
+- **Team Collaboration** (team CRUD, admin, analytics, vector, insights, relationships, IO, backup, RBAC, member management, and author aliases)
 - **Cross-Team Search** - Seamlessly discover knowledge across multiple team databases
 - **Agent Workflows** (Shipped `github-commander` workflows now available as native MCP prompts)
 

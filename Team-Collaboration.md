@@ -2,7 +2,7 @@
 
 _Recently Redesigned_
 
-> **Value Proposition:** Unlock multiplayer knowledge management by establishing a secure, isolated team journal. Maintain robust access control, attribute every decision to its author, and sync organizational memory in real-time without compromising your personal journal's privacy.
+> **Value Proposition:** Support team knowledge management with a secure, isolated team journal. Maintain access control, attribute decisions to authors, and sync shared memory independently of personal journals.
 
 ## Overview
 
@@ -97,7 +97,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 
-### Core (4)
+### Core
 
 #### team_create_entry
 
@@ -245,7 +245,7 @@ List all tags used in the team database with usage counts.
 }
 ```
 
-### Search (3)
+### Search
 
 #### team_search
 
@@ -324,7 +324,7 @@ List all recently soft-deleted team entries that can be restored.
 | `limit`        | number | ❌       | Max results (default: 50) |
 | `workspace_id` | string | ❌       | Filter by workspace ID    |
 
-### Admin (7)
+### Admin
 
 #### team_batch_create_entries
 
@@ -457,7 +457,7 @@ Merge a source tag into a target tag across all team entries.
 }
 ```
 
-### Identity & Aliases (5)
+### Identity & Aliases
 
 Tools for managing author identities and consolidating attributions. Requires `admin` role.
 
@@ -512,7 +512,7 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 | ------------------ | ------ | -------- | ------------------------------ |
 | `canonical_author` | string | ✅       | The canonical author name      |
 
-### Analytics (3)
+### Analytics
 
 #### team_get_statistics
 
@@ -612,7 +612,7 @@ team_get_collaboration_matrix({
 }
 ```
 
-### Vector Search (4)
+### Vector Search
 
 #### team_semantic_search
 
@@ -712,7 +712,7 @@ Add or re-index a specific team entry in the vector index.
 }
 ```
 
-### Relationships (2)
+### Relationships
 
 #### team_link_entries
 
@@ -741,7 +741,7 @@ Generate a Mermaid diagram of team entry relationships.
 | `depth`             | number   | ❌       | Traversal depth 1–5 (default: 2)         |
 | `limit`             | number   | ❌       | Max entries to include (default: 20)     |
 
-### IO (4)
+### IO
 
 #### team_export_entries
 
@@ -769,7 +769,7 @@ team_export_entries({
 });
 ```
 
-### Backup (2)
+### Backup
 
 #### team_backup
 
@@ -814,7 +814,7 @@ List all available team database backup files.
 }
 ```
 
-### Members (5)
+### Members
 
 Tools for managing team members and Role-Based Access Control (RBAC).
 

@@ -1,7 +1,7 @@
 # Semantic Search - Conceptual Context Discovery
 
 > [!IMPORTANT]
-> **Value Proposition:** Stop fighting keyword mismatch. Semantic search uses local machine learning embeddings to understand the *meaning* of your entries, allowing your AI to instantly connect related architectures, bugs, and concepts—even if they share zero vocabulary.
+> **Value Proposition:** Semantic search uses local machine learning embeddings to understand the *meaning* of your entries, allowing AI agents to connect related architectures, bugs, and concepts based on conceptual similarity.
 
 ML-powered similarity search enabling AI to find conceptually related work even when exact keywords don't match.
 

@@ -17,7 +17,7 @@ Memory Journal achieves:
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
 - **<1s semantic search** (reliable on first load after recent fixes)
-- **No performance degradation** from v2.x refactoring (all async operations maintained)
+- **No performance degradation** from recent architectural refactoring (all async operations maintained)
 
 ---
 

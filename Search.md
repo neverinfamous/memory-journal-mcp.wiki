@@ -1,7 +1,7 @@
 # Search Guide
 
 > [!IMPORTANT]
-> **Value Proposition:** Memory Journal's Search System combines full-text speed, temporal precision, machine learning semantics, and hybrid ranking. This empowers your AI to instantly retrieve the exact decisions and rationale it needs—no matter how you phrased the query or how long ago you wrote it.
+> **Value Proposition:** Memory Journal's search system combines full-text search, temporal filtering, semantic matching, and hybrid ranking. This allows your AI to effectively retrieve past decisions and project context across different query types.
 
 Complete guide to the search system for querying project context and providing AI with historical decisions.
 
