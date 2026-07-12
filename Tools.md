@@ -1,6 +1,6 @@
 # Tool Reference
 
-> **Value Proposition:** Provide AI agents with specialized tools to execute workflows, orchestrate team contexts, and navigate knowledge graphs.
+> **Value Proposition:** Equip AI agents with a comprehensive, specialized toolkit to seamlessly execute workflows, orchestrate collaborative team contexts, and navigate complex knowledge graphs with precision.
 
 Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). The `Team` group contains nested sub-categories (like Members and Vector) to provide a complete collaboration suite. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
 
@@ -297,5 +297,5 @@ Code executes in a **sandboxed VM context** (using `@cloudflare/sandbox` or `iso
 - **Rate limiting** — 60 executions per minute per client
 - **Hard timeouts** — configurable execution limit (default 30s)
 - **Result size limits** — output is capped at 100KB (configurable via `CODE_MODE_MAX_RESULT_SIZE` environment variable or `--codemode-max-result-size` CLI flag)
-- **Full API access** — all 11 tool groups available via `mj.*`
+- **Full API access** — all tool groups available via `mj.*`
 - **Alias fallbacks** — automatically resolves common tool name and parameter hallucinations

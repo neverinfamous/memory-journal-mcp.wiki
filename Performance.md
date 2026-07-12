@@ -1,7 +1,7 @@
 # Performance
 
 > [!TIP]
-> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+> **Value Proposition:** Memory Journal delivers sub-second project memory retrieval. It ensures your AI workflow remains blazingly fast and highly responsive, providing deep historical context without the latency penalty.
 
 Optimization strategies and best practices for Memory Journal MCP Server.
 
@@ -402,7 +402,7 @@ Reduce context window consumption by disabling unused tools:
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
 ```
 
-**Token savings:** From the full tool set (~7,500 tokens baseline), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full tool set (~7K tokens baseline), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
 
 **Learn More:**
 

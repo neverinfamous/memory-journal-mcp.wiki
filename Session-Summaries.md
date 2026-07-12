@@ -7,9 +7,7 @@
 
 ## ✨ Why The Session Lifecycle Matters
 
-In traditional AI development, when you start a new chat thread, the AI starts with amnesia. You spend the first 10 minutes re-explaining the architecture, recent decisions, and the state of your pending branches.
-
-By standardizing initialization (Briefings) and termination (Summaries), agents proactively read the current state on startup, ingest the causal chain of past work, and pick up *exactly* where the last session left off. It turns disjointed chats into a continuous, intelligent pair-programming experience.
+Traditional AI interactions lack persistence, requiring developers to repeatedly re-establish architectural context. The Session Lifecycle solves this by maintaining a continuous, machine-actionable chain of context—empowering agents to immediately resume complex tasks with full historical awareness.
 
 ---
 
@@ -66,8 +64,8 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `type`: Must be exactly `"retrospective"`.
 - `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`).
 - `project`: The strict numeric ID of the active workspace (found in the briefing).
-- `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
-- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
+- `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
+- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
 - `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
 - `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.

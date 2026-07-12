@@ -162,8 +162,6 @@ These settings provide:
 
 ## Automated Scheduler (HTTP Only)
 
-_Added recently_
-
 Long-running HTTP/SSE server processes can run periodic maintenance jobs automatically. All intervals default to `0` (disabled). Stdio transport ignores these options.
 
 | CLI Flag                             | Default | Description                         |
@@ -311,7 +309,7 @@ This resolves the repository dynamically (registered via `memory-journal-mcp pro
 
 ### Explicit Context Capture
 
-As of v3.0.0+, Git context is passed explicitly by the agent using the `auto_context` payload to avoid slow implicit synchronous commands.
+Git context is passed explicitly by the agent using the `auto_context` payload to avoid slow implicit synchronous commands.
 
 **Passing context:**
 
@@ -493,6 +491,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STALENESS_ACTIVE_HOURS` - Hours before an entry is no longer considered 'active' (default: `24`)
 - `STALENESS_RECENT_DAYS` - Days before an entry is no longer considered 'recent' (default: `7`)
 - `STALENESS_STALE_DAYS` - Days after which an entry is considered 'stale' (default: `30`)
+
+> **Note**: `STALENESS_ACTIVE_HOURS`, `STALENESS_RECENT_DAYS`, and `STALENESS_STALE_DAYS` do not currently have CLI flag mappings.
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)

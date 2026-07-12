@@ -1,7 +1,7 @@
 # Markdown Interoperability
 
 > [!TIP]
-> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+> **Value Proposition:** Memory Journal prevents data lock-in by natively syncing your project memory with standard Markdown files. Seamlessly integrate with Obsidian, Logseq, or Git-backed CMS workflows with perfect lossless round-tripping.
 
 Memory Journal is built to be an open ecosystem, inherently rejecting data lock-in. 
 

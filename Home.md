@@ -9,12 +9,12 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **Comprehensive MCP Tool Suite** in multiple groups with configurable filtering
-- **Code Mode** — execute multi-step operations in a secure sandbox (using `worker_threads` context) via `mj.*` API (up to 90% token savings, includes `setTimeout`, `sleep` support, alias fallbacks for new batch tools to prevent hallucinations, and `source` alias for `code`)
+- **Code Mode** — Securely execute multi-step operations in a sandboxed environment (`worker_threads`) via the `mj.*` API. Dramatically reduces token consumption while supporting async patterns and safe batch operations.
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
 - **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID`
-- **GitHub Commander** - Shipped workflow skills for PR review, triage, and audits
+- **GitHub Commander** - Native MCP prompts for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
 - **Auto-Prune Lifecycle Management** - Automated archiving and soft-deletion based on age and importance score
@@ -118,20 +118,19 @@ Memory Journal is a **project context management system** designed to solve the 
 
 **🎯 Multiple MCP prompts**
 
-- mcp-heal
-- verify-work
-- Daily standups
-- Sprint retrospectives
-- Weekly digests
-- Period analysis
-- Goal tracking
-- Context bundles
-- Project status summaries
-- Milestone tracking
-- PR summary with journal activity
-- Code review preparation
-- PR retrospective analysis
-- Team session summary
+- `mcp-heal`
+- `verify-work`
+- `prepare-standup`
+- `prepare-retro`
+- `weekly-digest`
+- `goal-tracker`
+- `session-summary`
+- `project-status-summary`
+- `project-milestone-tracker`
+- `pr-summary`
+- `code-review-prep`
+- `pr-retrospective`
+- `team-session-summary`
 
 **🔗 Entry Relationships**
 
@@ -203,7 +202,7 @@ Each page includes code examples, screenshots, and best practices.
 
 ## 🔗 External Resources
 
-- **[📰 v2.0.0 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
+- **[📰 Release Article](https://adamic.tech/articles/memory-journal-mcp-server)** - Modular architecture, team collaboration
 - **[📋 Complete Changelog](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)** - Full version history
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images

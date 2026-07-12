@@ -361,26 +361,23 @@ CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_
 
 ---
 
-### `embeddings` (Legacy)
+### `vec_journal_entries`
 
-Legacy vector embeddings for semantic search (active embeddings use sqlite-vec `vec0` virtual table).
+Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table.
 
 ```sql
-CREATE TABLE embeddings (
+CREATE VIRTUAL TABLE vec_journal_entries USING vec0(
     entry_id INTEGER PRIMARY KEY,
-    embedding TEXT NOT NULL,
-    model_name TEXT NOT NULL,
-    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+    embedding FLOAT[384]
 );
 ```
 
 **Columns:**
 
-| Column       | Type    | Nullable | Description                                 |
-| ------------ | ------- | -------- | ------------------------------------------- |
-| `entry_id`   | INTEGER | No       | Primary key, reference to memory_journal.id |
-| `embedding`  | TEXT    | No       | Binary vector data (384 dimensions)         |
-| `model_name` | TEXT    | No       | Model name (e.g., 'all-MiniLM-L6-v2')       |
+| Column      | Type       | Description                                 |
+| ----------- | ---------- | ------------------------------------------- |
+| `entry_id`  | INTEGER    | Primary key, reference to memory_journal.id |
+| `embedding` | FLOAT[384] | Binary vector data (384 dimensions)         |
 
 **Storage:**
 
@@ -390,7 +387,7 @@ CREATE TABLE embeddings (
 
 **Cascading Deletes:**
 
-- Deleting an entry removes its embedding
+- Managed manually via application logic when entries are deleted.
 
 ---
 

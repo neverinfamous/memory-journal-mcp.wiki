@@ -93,7 +93,7 @@ This provides:
 - Quick access links to other resources
 - Highly customizable via CLI flags (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`)
 
-**Token-efficient**: ~350 tokens vs ~6.7K for full instructions.
+**Token-efficient**: ~350 tokens vs ~7K for full instructions.
 
 > **Mid-thread Context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` instead of the briefing. This provides a hyper-efficient way to reorient yourself without consuming unnecessary tokens.
 

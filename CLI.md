@@ -2,7 +2,7 @@
 
 > **Value Proposition:** The Memory Journal CLI empowers developers to seamlessly manage, administer, and troubleshoot their project's memory directly from the terminal, bypassing the need for an AI agent to perform routine database operations.
 
-Unlock total administrative control with the Memory Journal CLI. When running from source or npm, you can leverage the following comprehensive options to precisely orchestrate your environment:
+The Memory Journal CLI provides complete administrative control for managing and configuring your environment:
 
 ```bash
 memory-journal-mcp [command] [options]
@@ -54,7 +54,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`) |
 | `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
 | `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
-| `--briefing-importance-threshold <threshold>` | (none) | Min importance score (0.0 to 1.0) for an entry to be included in briefing (env: `BRIEFING_IMPORTANCE_THRESHOLD`) |
+| `--briefing-importance-threshold <threshold>` | `0.3` | Min importance score (0.0 to 1.0) for an entry to be included in briefing (env: `BRIEFING_IMPORTANCE_THRESHOLD`) |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing (env: `BRIEFING_ENTRY_COUNT`) |
 | `--briefing-commits <n>`     | `3`                   | Number of commits to include in the briefing context (env: `BRIEFING_COMMIT_COUNT`) |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing (env: `BRIEFING_SUMMARY_COUNT`) |
@@ -118,7 +118,7 @@ memory-journal-mcp --transport http --port 3000 --stateless
 
 ## Subcommands
 
-In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Recently added agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
+In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.

@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Memory Journal MCP Server transforms fragmented AI interactions into a continuous, searchable knowledge graph. It provides persistent project memory across disconnected threads, ensuring context is never lost.
 
-System design and implementation details for Memory Journal MCP Server — an enterprise-grade project context management system engineered to supercharge AI-assisted development with persistent, scalable memory.
+System design and implementation details for Memory Journal MCP Server — an enterprise-grade project context management system built to accelerate AI-assisted development with persistent, scalable memory.
 
 ---
 
@@ -21,7 +21,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 **Architecture Highlight:**
 
-- **v3.0.0 TypeScript Rewrite** - Complete ground-up rewrite in TypeScript with native SQLite via better-sqlite3
+- **Modern TypeScript Architecture** - Complete ground-up rewrite in TypeScript with native SQLite via better-sqlite3
 - **Decoupled Workflow Analytics** - Prompts logic for analytics is now fully decoupled from workflow mutations
 - **Token Footprint Optimized** - Removed raw git fallback instructions from prompt payloads to reduce overhead
 
@@ -127,7 +127,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts         # DatabaseAdapter interface
 │   │   ├── schema.ts             # SQL DDL
 │   │   └── entry-columns.ts      # Column definitions
-│   ├── migrations/                # Versioned database migrations (001-007)
+│   ├── migrations/                # Version-controlled migrations
 │   │   ├── 001-init.ts ... 007-add-team-author.ts
 │   │   ├── migration.ts          # Migration interface contract
 │   │   ├── migration-list.ts     # Sequential migration chain array registry
@@ -437,7 +437,7 @@ export async function initializeDependencies(): Promise<void> {
 - Version-controlled schema migrations via `MigrationManager` (001 to 007) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
-- Strict error handling with `ErrorCategory` enum (9 types) and `ErrorFieldsMixin` on all outputs
+- Strict error handling with `ErrorCategory` enum and `ErrorFieldsMixin` on all outputs
 - Tag auto-creation
 
 **Key Methods:**
@@ -1047,7 +1047,7 @@ Volume Mount: ./data ──► /app/data
 
 ---
 
-## v3.0.0 TypeScript Rewrite Details
+## Modern TypeScript Architecture Details
 
 ### What Changed
 

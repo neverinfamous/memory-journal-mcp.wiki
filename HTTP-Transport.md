@@ -1,7 +1,7 @@
 # HTTP Transport
 
 > [!TIP]
-> **Value Proposition:** Memory Journal provides persistent, searchable project memory, eliminating AI context amnesia. By maintaining a continuous knowledge graph of your development history, it ensures every AI conversation is fully informed, saving time and preventing repeated work.
+> **Value Proposition:** Memory Journal provides robust HTTP and SSE transport layers for secure interoperability and deployment flexibility, seamlessly scaling from local daemon processes to globally distributed serverless environments.
 
 HTTP transport configuration and reference for Memory Journal MCP Server.
 

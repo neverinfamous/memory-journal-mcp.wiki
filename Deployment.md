@@ -1,6 +1,6 @@
 # Deployment Instructions for memory-journal-mcp
 
-> **Value Proposition:** Memory Journal's robust CI/CD pipeline guarantees a secure, zero-downtime deployment process, heavily gated by automated security scanning and end-to-end validation, ensuring enterprise-grade reliability with every release.
+> **Value Proposition:** Memory Journal's robust CI/CD pipeline incorporates automated security scanning and end-to-end validation to ensure reliable and secure releases.
 
 ## How deployment works
 

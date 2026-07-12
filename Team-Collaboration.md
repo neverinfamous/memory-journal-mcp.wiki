@@ -2,7 +2,7 @@
 
 _Recently Redesigned_
 
-> **Value Proposition:** Support team knowledge management with a secure, isolated team journal. Maintain access control, attribute decisions to authors, and sync shared memory independently of personal journals.
+> **Value Proposition:** Empower your team with a secure, isolated shared journal. Enforce robust role-based access control, precisely attribute decisions, and synchronize collective memory seamlessly without mixing personal knowledge.
 
 ## Overview
 
@@ -93,7 +93,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 ## 🛠️ Tools
 
-> **Note:** The team database includes multiple tools across categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_list_members`, `team_get_member`), IO import/export tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`), recovery tools (`team_list_deleted_entries`, `team_restore_entry`), and batch admin operations (`team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`).
+> **Note:** The team database includes multiple tools across categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools, IO import/export tools, recovery tools, and batch admin operations.
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 
@@ -128,7 +128,7 @@ Create an entry in the team database with author attribution.
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
-| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (do not manually call link_entries) |
+| `relationships`     | object[] | ❌       | Array of `{target_id, type}` (do not manually call link_entries) |
 | `idempotency_key`   | string   | ❌       | Key to prevent duplicate entries on retry (idempotent create flag) |
 
 **Author Detection Priority:**
@@ -427,7 +427,7 @@ team_update_entry({
 
 #### team_delete_entry
 
-Permanently delete a team entry.
+Soft-delete a team entry (marks as deleted, preservable).
 
 **Parameters:**
 
@@ -626,7 +626,6 @@ Search team entries using ML-powered semantic similarity.
 | `entry_id`             | integer | ❌       | Find entries related to this ID                   |
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
-| `is_personal`          | boolean | ❌       | Filter by personal vs project                     |
 | `project_number`       | integer | ❌       | Filter by GitHub Project (Required for cross-tenant search) |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 

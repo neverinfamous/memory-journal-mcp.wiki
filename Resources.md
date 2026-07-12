@@ -104,6 +104,7 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 **Importance Formula:**
 
 - Significance Type (30%) + Relationship Count (35%) + Causal Relationships (20%) + Recency (15%)
+*(Note: `impact` and `trust` scores serve purely as analytical metadata and do not factor into runtime importance scoring.)*
 
 **Usage:**
 

@@ -28,9 +28,9 @@ The system uses machine learning embeddings to understand concepts in your entri
 
 ## Installation
 
-### Included by Default!
+### Zero-Dependency Architecture
 
-**No installation needed!** Semantic search is included by default using @huggingface/transformers (pure JavaScript).
+Semantic search is natively integrated using a zero-dependency architecture (pure JavaScript via `@huggingface/transformers`). This eliminates complex vector database provisioning while delivering on-device ML embedding capabilities out of the box.
 
 ```bash
 npm install -g memory-journal-mcp
@@ -47,6 +47,8 @@ docker pull writenotenow/memory-journal-mcp:latest
 ---
 
 ## Using Semantic Search
+
+Semantic search and Hybrid RRF are available natively through the primary `search_entries` tool (via the `mode` parameter), or directly via `semantic_search`.
 
 ### Basic Usage
 
@@ -363,11 +365,9 @@ const recent_results = search_by_date_range({
 Embeddings stored in SQLite:
 
 ```sql
-CREATE TABLE embeddings (
+CREATE VIRTUAL TABLE vec_journal_entries USING vec0(
     entry_id INTEGER PRIMARY KEY,
-    embedding TEXT,
-    model_name TEXT,
-    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+    embedding FLOAT[384]
 );
 ```
 

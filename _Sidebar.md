@@ -1,6 +1,6 @@
 # Memory Journal MCP
 
-> **Value Proposition:** A persistent external memory for AI agents, designed to maintain context and support multi-agent alignment.
+> **Value Proposition:** Deploy a powerful, persistent external memory system for AI agents, engineered to preserve deep context and effortlessly synchronize multi-agent workflows.
 
 **[🏠 Home](Home)**
 

@@ -27,7 +27,7 @@ This transforms disconnected notes into a **spatiotemporal knowledge graph** of 
 
 ---
 
-## Explicit Context Capture (v3.0.0+)
+## Explicit Context Capture
 
 Memory Journal v3.0.0 shifted from slow, implicit Git auto-capture to **explicit context passing** by the AI agent. Agents must proactively supply context parameters when creating an entry.
 
@@ -251,9 +251,9 @@ gh auth login
 
 ```json
 {
-  "github_issues": {
+  "githubIssues": {
     "count": 2,
-    "recent_issues": [
+    "recentIssues": [
       {
         "number": 15,
         "title": "Add visual relationship mapping",
@@ -312,17 +312,17 @@ create_entry({
 
 ```json
 {
-  "current_pr": {
+  "currentPr": {
     "number": 21,
     "title": "GitHub Issues & Pull Requests Integration",
     "state": "OPEN",
     "author": "neverinfamous",
-    "created_at": "2025-10-28T10:30:00Z",
+    "createdAt": "2025-10-28T10:30:00Z",
     "draft": false
   },
-  "github_pull_requests": {
+  "githubPullRequests": {
     "count": 3,
-    "recent_prs": [
+    "recentPrs": [
       {
         "number": 21,
         "title": "GitHub Issues & Pull Requests Integration",
@@ -396,18 +396,18 @@ create_entry({
 
 ```json
 {
-  "ci_status": "passing",
-  "github_workflow_runs": [
+  "ciStatus": "passing",
+  "githubWorkflowRuns": [
     {
       "id": 12345678,
       "name": "CI Tests",
-      "head_branch": "main",
-      "head_sha": "abc123",
+      "headBranch": "main",
+      "headSha": "abc123",
       "status": "completed",
       "conclusion": "success",
       "event": "push",
-      "run_number": 42,
-      "html_url": "https://github.com/owner/repo/actions/runs/12345678"
+      "runNumber": 42,
+      "htmlUrl": "https://github.com/owner/repo/actions/runs/12345678"
     }
   ]
 }
@@ -454,22 +454,22 @@ memory://actions/recent?branch=main&workflow=CI&limit=5
 ```json
 {
   "repository": "owner/repo",
-  "ci_status": "passing",
-  "run_count": 5,
+  "ciStatus": "passing",
+  "runCount": 5,
   "runs": [
     {
       "id": 12345678,
       "name": "CI",
       "status": "completed",
       "conclusion": "success",
-      "head_branch": "main",
-      "head_sha": "abc1234",
+      "headBranch": "main",
+      "headSha": "abc1234",
       "event": "push",
-      "created_at": "2025-11-26T10:00:00Z",
-      "html_url": "https://github.com/owner/repo/actions/runs/12345678"
+      "createdAt": "2025-11-26T10:00:00Z",
+      "htmlUrl": "https://github.com/owner/repo/actions/runs/12345678"
     }
   ],
-  "related_journal_entries": [],
+  "relatedJournalEntries": [],
   "_meta": {
     "tokenEstimate": 150
   }
@@ -514,27 +514,31 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ```json
 {
-  "repo_name": "memory-journal-mcp",
-  "repo_path": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
+  "repoName": "memory-journal-mcp",
+  "repoPath": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
   "branch": "phase3-issues-prs-integration",
-  "last_commit": {
+  "lastCommit": {
     "hash": "a1187e8",
     "message": "Update README and DOCKER_README with v2.0.0 GitHub Issues & PRs"
   },
-  "github_issues": {
+  "githubIssues": {
     "count": 2,
-    "recent_issues": [...]
+    "recentIssues": [...]
   },
-  "current_pr": {
+  "currentPr": {
     "number": 21,
     "title": "GitHub Issues & Pull Requests Integration",
     "state": "OPEN",
     "author": "neverinfamous"
   },
-  "github_pull_requests": {
+  "githubPullRequests": {
     "count": 3,
-    "recent_prs": [...]
+    "recentPrs": [...]
   },
+  "milestones": [],
+  "workflowRuns": [],
+  "entries": [],
+  "summaries": [],
   "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
   "timestamp": "2025-10-28T16:45:30.123456"
 }

@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Memory Journal MCP Server leverages local file-based storage for unmatched speed, privacy, and simplicity. It scales easily for the entire lifecycle of your projects without the overhead of cloud databases.
 
-When integrating Memory Journal MCP Server into your enterprise development workflows, mastering its database growth mechanics empowers you to make strategic, highly-informed decisions for long-term scalability and unparalleled performance.
+When integrating Memory Journal MCP Server into your enterprise development workflows, mastering its database growth mechanics allows you to effectively plan for long-term scalability and maintain optimal performance.
 
 Memory Journal is built on top of `better-sqlite3` and `sqlite-vec`. Because it uses a file-based database on your local disk, it easily scales to handle the lifespans of most software projects without the overhead of a dedicated database server.
 

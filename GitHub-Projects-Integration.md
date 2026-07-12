@@ -61,6 +61,11 @@ View and manage GitHub Projects v2 as Kanban boards:
 - **`delete_kanban_item`** - Remove an item from the Kanban board
 - **`memory://kanban/{n}`** - Access Kanban data as MCP resource
 
+### ⚡ **Additional Capabilities**
+
+- **GitHub Actions Integration** - Workflow run tracking and CI status
+- **GraphQL API** - Native integration for all Projects v2 operations
+
 ## Configuration
 
 ### Authentication
@@ -215,8 +220,8 @@ get_entry_by_id({
 {
   "id": 42,
   "content": "...",
-  "project_number": 1,
-  "project_context": {
+  "projectNumber": 1,
+  "projectContext": {
     "projects": [
       {
         "number": 1,
@@ -341,7 +346,7 @@ If GitHub Projects features fail:
 
 ```json
 {
-  "github_projects_error": "GitHub Projects error: Authentication required"
+  "githubProjectsError": "GitHub Projects error: Authentication required"
 }
 ```
 
@@ -562,11 +567,6 @@ All advanced GitHub Projects features are available. See:
 - **Custom Fields** - Support for project custom fields
 - **Smart Recommendations** - Suggest project links based on content
 - **Multi-Repository** - Track work across multiple repos in same project
-
-**Already Shipped:**
-
-- ✅ **GitHub Actions Integration** - Workflow run tracking and CI status (Available)
-- ✅ **GraphQL API** - Used for all Projects v2 operations
 
 ## Related Documentation
 

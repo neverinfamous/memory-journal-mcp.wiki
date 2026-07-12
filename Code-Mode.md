@@ -2,13 +2,13 @@
 
 > **Value Proposition:** Code Mode collapses complex, multi-step agent interactions into a single, highly secure Javascript sandbox execution. This reduces token overhead by up to 90%, enabling AI agents to reason faster and orchestrate complex tasks without hitting context limits.
 
-**Code Mode** (`mj_execute_code`) is a highly optimized approach that provides access to a comprehensive suite of tools through a single JavaScript sandbox, eliminating the massive token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
+**Code Mode** (`mj_execute_code`) is a highly optimized approach that provides access to a comprehensive suite of tools through a single JavaScript sandbox, eliminating significant token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
 
 Instead of spending thousands of tokens on back-and-forth tool calls, AI agents use a single execution to reason faster. Code executes in a **worker_threads sandbox** with multiple layers of security. All `mj.*` API calls execute against the journal within the sandbox, providing:
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
-- **Static code validation** — 18 regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
+- **Static code validation** — strict regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
 - **Proxy constructor nullified** — `Proxy: undefined` in the sandbox prevents meta-object protocol abuse
 - **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Rate limiting** — 60 executions per minute per client
@@ -283,7 +283,7 @@ Code Mode enforces strict security:
 
 ### Blocked Operations
 
-Code Mode enforces **18 static validation rules** before execution:
+Code Mode enforces **comprehensive static validation rules** before execution:
 
 | Pattern | Purpose |
 | --- | --- |

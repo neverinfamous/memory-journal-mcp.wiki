@@ -2,7 +2,7 @@
 
 _New Feature_
 
-> **Value Proposition:** Tool filtering enables you to expose only the necessary tools, reducing token overhead and staying within client tool limits.
+> **Value Proposition:** Maximize context window efficiency and prevent client overload by selectively exposing only necessary tools, ensuring agents remain fast, focused, and reliable.
 
 Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
 
@@ -136,21 +136,21 @@ This is useful for scripted or automated clients that need a minimal, precise se
 
 ## Available Groups
 
-| Group           | Tools                                                                                                                                                                                                                                                                                                                                |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `codemode`      | mj_execute_code 🌟 **Recommended** (includes alias fallbacks for robust execution)                                                                                                                                                                                                                                                                                                   |
-| `core`          | create_entry, get_entry_by_id, get_recent_entries, get_entry_history, test_simple, test_error_handling, trigger_progress, list_tags, mark_anchors_stale                                                                                                                                                                                                                   |
-| `search`        | search_entries, search_by_date_range, semantic_search, get_vector_index_stats, list_deleted_entries, cross_team_search                                                                                                                                                                                                                                  |
-| `analytics`     | get_statistics, get_cross_project_insights                                                                                                                                                                                                                                                                                           |
-| `relationships` | link_entries, visualize_relationships                                                                                                                                                                                                                                                                                                |
-| `io`            | export_entries, export_markdown, import_markdown, import_external                                                                                                                                                                                                                                                                                    |
-| `admin`         | update_configuration, update_entry, delete_entry, restore_entry, rebuild_vector_index, add_to_vector_index, merge_tags, search_audit_log, batch_create_entries, batch_update_entries, batch_delete_entries, run_auto_prune, register_project, update_project, delete_project, get_project, list_projects                                                                                                                                                                   |
-| `github`        | get_github_issues, get_github_prs, get_github_issue, get_github_pr, get_github_context, get_kanban_board, move_kanban_item, add_kanban_item, delete_kanban_item, create_github_issue_with_entry, close_github_issue_with_entry, get_github_milestones, get_github_milestone, create_github_milestone, update_github_milestone, delete_github_milestone, get_repo_insights, get_copilot_reviews |
-| `git`           | get_commit_history, search_commits, get_release_info, get_unreleased_commits, analyze_commit_patterns, check_entry_staleness |
-| `backup`        | backup_journal, list_backups, restore_backup, cleanup_backups                                                                                                                                                                                                                                                                        |
-| `team`          | team_create_entry, team_get_recent, team_search, team_get_entry_by_id, team_list_tags, team_search_by_date_range, team_update_entry, team_delete_entry, team_restore_entry, team_list_deleted_entries, team_merge_tags, team_batch_create_entries, team_batch_update_entries, team_batch_delete_entries, team_get_statistics, team_link_entries, team_visualize_relationships, team_export_entries, team_export_markdown, team_import_markdown, team_import_external, team_backup, team_list_backups, team_semantic_search, team_get_vector_index_stats, team_rebuild_vector_index, team_add_to_vector_index, team_get_cross_project_insights, team_get_collaboration_matrix, team_add_member, team_remove_member, team_update_member_role, team_list_members, team_get_member, team_add_author_alias, team_remove_author_alias, team_list_author_aliases, team_resolve_author, team_consolidate_authors |
+| Group           | Description                                                                                             |
+| --------------- | ------------------------------------------------------------------------------------------------------- |
+| `codemode`      | Sandboxed JavaScript execution 🌟 **Recommended**. See [Code Mode](Code-Mode) for details.                |
+| `core`          | Core entry lifecycle tools (create, read, tags, test).                                                  |
+| `search`        | Full-text, date-range, and semantic/vector search capabilities.                                         |
+| `analytics`     | Statistics and cross-project insights.                                                                  |
+| `relationships` | Link entries and visualize knowledge graphs.                                                            |
+| `io`            | Export/import journal data in JSON and Markdown formats.                                                |
+| `admin`         | Entry mutations, vector index management, pruning, and global configuration.                            |
+| `github`        | GitHub integration (Issues, PRs, milestones, Kanban boards).                                            |
+| `git`           | Git integration (commit history, release info, advanced mining).                                        |
+| `backup`        | Database backup and restoration.                                                                        |
+| `team`          | Shared collaborative team database functions.                                                           |
 
-**Total: over 100 tools across multiple groups (Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team, CodeMode)**
+> For a complete list of individual tools within each group, refer to the **[Tools Reference](Tools)**.
 
 ---
 
@@ -171,7 +171,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 Meta-groups enable **whitelist mode** — only the specified groups are active:
 
 ```bash
-# Start with starter preset (core + search + codemode = 15 tools)
+# Start with starter preset (core + search + codemode)
 MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"
 
 # Starter minus a specific tool
@@ -267,7 +267,7 @@ Tool filtering works with **all MCP-compliant clients**:
 | ----------------- | -------- | ------------------------- |
 | Cursor            | ✅ Works | Recommended for clarity   |
 | Claude Desktop    | ✅ Works | Full compatibility        |
-| Windsurf          | ✅ Works | Useful for 100-tool limit |
+| Windsurf          | ✅ Works | Useful for tool limits    |
 | Other MCP Clients | ✅ Works | Standard MCP protocol     |
 
 The filtering happens server-side, so no client-specific code is needed.
@@ -280,14 +280,14 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 ### Token Savings by Configuration
 
-| Configuration      | Filter                                                                   | Est. Token Savings               |
-| ------------------ | ------------------------------------------------------------------------ | -------------------------------- |
-| **Full** (default) | _(none)_                                                                 | Baseline (~16,000 tokens)        |
-| **No Admin**       | `-admin`                                                                 | ~12% (~1,920 tokens/request)     |
-| **No GitHub**      | `-github`                                                                | ~17% (~2,700 tokens/request)     |
-| **Focused**        | `-admin,-github`                                                         | ~29% (~4,620 tokens/request)     |
-| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`             | ~85% (~13,500 tokens/request)    |
-| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`     | **~91%** (~14,500 tokens/request)|
+| Configuration      | Filter                                                                   | Token Savings    |
+| ------------------ | ------------------------------------------------------------------------ | ---------------- |
+| **Full** (default) | _(none)_                                                                 | Baseline         |
+| **No Admin**       | `-admin`                                                                 | ~12% reduction   |
+| **No GitHub**      | `-github`                                                                | ~17% reduction   |
+| **Focused**        | `-admin,-github`                                                         | ~29% reduction   |
+| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`             | ~85% reduction   |
+| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`     | **~91% reduction** |
 
 ### Real-World Impact
 
@@ -299,7 +299,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 ### Why This Matters
 
-1. **MCP Client Limits** - Windsurf has a 100-tool limit; Cursor warns at ~80 tools
+1. **MCP Client Limits** - Certain clients have strict tool limits or show warnings for high tool counts.
 2. **Faster AI Responses** - Smaller context = faster processing
 3. **Reduced API Costs** - Fewer tokens = lower bills
 4. **Cleaner Tool Lists** - AI can focus on relevant tools

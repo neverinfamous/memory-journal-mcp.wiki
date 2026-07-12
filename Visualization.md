@@ -1,6 +1,6 @@
 # Relationship Visualization - Show AI How Work Connects
 
-> **Value Proposition:** Generate Mermaid diagrams to visualize knowledge graphs. This enables AI agents and users to understand relationships, causal networks, and architectural dependencies across project history.
+> **Value Proposition:** Transform complex project histories into intuitive, visual knowledge graphs. Empower AI agents and users to instantly grasp intricate relationships, causal networks, and architectural evolution at a glance.
 
 Generate Mermaid diagrams to visualize knowledge graphs, enabling AI to see how decisions, implementations, and results connect across your project history.
 

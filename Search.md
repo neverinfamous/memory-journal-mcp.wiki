@@ -16,7 +16,7 @@ Memory Journal provides four complementary search methods designed to help AI fi
 3. **Semantic Search** - Find conceptually similar work (e.g., find "authentication" when searching for "user login")
 4. **Hybrid Search (RRF)** - Combines Full-Text and Semantic using Reciprocal Rank Fusion for high-precision discovery.
 
-**Why This Matters for AI:** Different types of questions need different search approaches. Combined, these methods ensure AI can always find relevant context, regardless of how you phrase the query. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
+**Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal guarantees that your AI consistently surfaces accurate architectural context, regardless of how the query is phrased. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
 > **Cross-Database Search:** When `TEAM_DB_PATH` is configured, searches automatically merge team results with a `source` marker, giving you results from both your personal journal and the team database in a single seamless query.
@@ -351,6 +351,8 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
+*(Note: `impact` and `trust` scores serve purely as analytical metadata and do not factor into runtime importance ranking.)*
+
 The score is computed **inline via SQL** for FTS and date-range queries (zero N+1 overhead). For semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
@@ -590,7 +592,7 @@ In addition to the built-in search tools, you can use the **[Adamic AI Search](h
 
 - **Coverage:** All tools across MySQL MCP, PostgreSQL MCP, and Memory Journal MCP
 - **Intelligent Search:** AI-powered semantic search across GitHub wikis, Gists, and documentation
-- **Quick Access:** Search all three MCP servers in one place
+- **Quick Access:** Search across all supported MCP servers in the ecosystem
 - **Real-World Examples:** Find usage patterns and best practices
 
 **Use AI Search for:**
