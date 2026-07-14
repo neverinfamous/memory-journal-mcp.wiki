@@ -470,7 +470,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 **Google AntiGravity IDE:**
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
-- **Session start**: Add to user rules: "At session start, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
+- **Session start**: Add to user rules: "When the user executes the `load-briefing` prompt, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
 - **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` to efficiently reorient yourself.
 - **Prompts**: All workflow prompts are accessible via MCP prompts support.
 

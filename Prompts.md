@@ -29,6 +29,10 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **PRIMARY USE:** Track progress on goals and milestones from significant journal entries.
 **Arguments:** None
 
+### `load-briefing`
+**PRIMARY USE:** Triggers the AI to load the `memory://briefing` resource and provide a structured project summary at the start of a session.
+**Arguments:** None
+
 ### `optimize-journal`
 **PRIMARY USE:** Bootstraps an interactive session to clean up orphans, deduplicate entries, and optimize the vector index.
 **Arguments:** None

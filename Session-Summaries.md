@@ -13,7 +13,7 @@ Traditional AI interactions lack persistence, requiring developers to repeatedly
 
 ## 📋 The Session Briefing
 
-When starting a new session, agents should always read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
+When starting a new session, users can trigger the `load-briefing` prompt to have the agent read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
 
 The briefing assembles a live contextual snapshot, including:
 - **Journal Health & Guardrails**: Anti-hallucination guardrails and orchestration alerts. Specifically, Session Briefing Guardrails are injected to instruct agents to stop and run the `mcp-heal` prompt when terminal bugs or orchestration failures are encountered.

@@ -77,10 +77,10 @@ The server should show green/connected with:
 
 ### Step 4: Initialize Session Context (New Feature)
 
-For AI clients that don't auto-inject server instructions (or where injection is truncated), read the briefing resource at session start:
+For AI clients that don't auto-inject server instructions (or where injection is truncated), you can use the `load-briefing` prompt to initialize the session:
 
 ```
-Read `memory://briefing/{repo_name}` (or fallback natively to `memory://briefing` if no specific target can be inferred) for project context.
+Load the `memory://briefing/{repo_name}` (or fallback natively to `memory://briefing` if no specific target can be inferred) for project context.
 ```
 
 This provides:

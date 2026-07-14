@@ -71,7 +71,7 @@ AI now has: Your recent work, decisions made, blockers encountered
 **2. Get full project state for AI:**
 
 ```
-Read the memory://briefing resource to show current project status
+Use the load-briefing prompt to show current project status
 ```
 
 AI receives: Git branch, recent commits, open issues, project state

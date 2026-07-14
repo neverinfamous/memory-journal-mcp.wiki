@@ -43,8 +43,8 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Usage:**
 
-- **AI Agents:** Read this first to ground yourself in the project context. If no specific workspace context is available, this resource safely falls back to the first entry in your `PROJECT_REGISTRY`.
-- **Users:** Auto-read via "At session start..." rules.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. If no specific workspace context is available, this resource safely falls back to the first entry in your `PROJECT_REGISTRY`.
+- **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
 
