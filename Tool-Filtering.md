@@ -163,8 +163,7 @@ Meta-groups are shortcuts that expand to multiple tool groups at once. Use them 
 | `starter`   | `core`, `search`, `codemode`                                                                               |
 | `essential` | `core`, `codemode`                                                                                         |
 | `full`      | `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode` |
-| `readonly`  | `search`, `analytics`, `relationships`, `io`, `git`, `codemode`                                       |
-| `codemode`  | `codemode`                                                                                                 |
+| `readonly`  | `core`, `search`, `analytics`, `relationships`, `io`, `git`, `codemode`                                       |
 
 ### Usage
 

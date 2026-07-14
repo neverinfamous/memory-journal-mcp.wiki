@@ -867,7 +867,7 @@ Get details about a specific team member by their author name.
 
 
 
-## 📡 Resources (2)
+## 📡 Resources
 
 ### memory://team/recent
 

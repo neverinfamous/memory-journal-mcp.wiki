@@ -407,7 +407,7 @@ You should see: `✅ Minimal entry created #1`
 
 The server should provide:
 
-- **A comprehensive suite of tools**: Such as `create_entry`, `search_entries`, `semantic_search`, and GitHub integrations. [View all 40+ tools in the Tools Reference](Tools).
+- **A comprehensive suite of tools**: Such as `create_entry`, `search_entries`, `semantic_search`, and GitHub integrations. [View all tools in the Tools Reference](Tools).
 - **Multiple prompts**: Such as `prepare-standup`, `session-summary`, and `issue-commander`. [View all workflow prompts in the Prompts Guide](Prompts).
 - **Multiple Resources**:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.

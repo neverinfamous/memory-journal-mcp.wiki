@@ -118,19 +118,7 @@ Memory Journal is a **project context management system** designed to solve the 
 
 **🎯 Multiple MCP prompts**
 
-- `mcp-heal`
-- `verify-work`
-- `prepare-standup`
-- `prepare-retro`
-- `weekly-digest`
-- `goal-tracker`
-- `session-summary`
-- `project-status-summary`
-- `project-milestone-tracker`
-- `pr-summary`
-- `code-review-prep`
-- `pr-retrospective`
-- `team-session-summary`
+Includes workflow, adversarial audit, GitHub commander, and entry management prompts.
 
 **🔗 Entry Relationships**
 
