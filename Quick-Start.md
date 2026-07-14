@@ -75,7 +75,7 @@ The server should show green/connected with:
 - A diverse set of prompts
 - Numerous resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
-### Step 4: Initialize Session Context (New Feature)
+### Step 4: Initialize Session Context
 
 For AI clients that don't auto-inject server instructions (or where injection is truncated), you can use the `load-briefing` prompt to initialize the session:
 
@@ -184,7 +184,7 @@ visualize_relationships({
 
 **Output:** Mermaid diagram showing connected entries!
 
-### Backup Your Journal (New Feature)
+### Backup Your Journal
 
 ```javascript
 // Create a named backup
@@ -220,7 +220,7 @@ What's Next:
 - Continue monitoring system performance
 ```
 
-### Check Server Health (New Feature)
+### Check Server Health
 
 Read the health resource:
 
@@ -335,7 +335,7 @@ get_entry_by_id({
 
 Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`. 
 
-**New:** The Code Mode result proxy now automatically intercepts errors and prepends an `"AUTONOMOUS HEALING"` prefix, allowing AI agents to recognize and heal errors autonomously.
+The Code Mode result proxy now automatically intercepts errors and prepends an `"AUTONOMOUS HEALING"` prefix, allowing AI agents to recognize and heal errors autonomously.
 
 ```javascript
 // Note: 'source' is now an alias for the 'code' parameter.

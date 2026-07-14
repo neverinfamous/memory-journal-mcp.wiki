@@ -68,7 +68,7 @@ npm install -g memory-journal-mcp
 
 - **[Resources Guide](Resources)** - Multiple MCP resources
 - **[Prompts Guide](Prompts)** - Multiple interactive MCP prompts
-- **[Session Summaries](Session-Summaries)** - The killer feature for context continuity
+- **[Session Summaries](Session-Summaries)** - The flagship feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 - **[Agent Workflows](Workflows)** - Shipped GitHub Commander workflows (now native MCP prompts)
 
@@ -88,7 +88,7 @@ npm install -g memory-journal-mcp
 
 Memory Journal is a **project context management system** designed to solve the fragmented AI context problem in large-scale development. When working with AI assistance across multiple threads and sessions, context is constantly lost. Memory Journal maintains a persistent, searchable knowledge graph of your project work, decisions, and progress - ensuring every AI conversation has access to your complete development history.
 
-**Think of it as:** Long-term memory for AI-assisted development, bridging the gap between disconnected threads and enabling context continuity across your entire project lifecycle.
+**At its core, Memory Journal acts as:** Long-term memory for AI-assisted development, bridging the gap between disconnected threads and enabling context continuity across your entire project lifecycle.
 
 ### Key Features
 

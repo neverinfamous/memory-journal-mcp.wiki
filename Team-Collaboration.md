@@ -768,6 +768,52 @@ team_export_entries({
 });
 ```
 
+#### team_export_markdown
+
+Export team journal to a structured directory of Markdown files.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                          |
+| ---------------- | -------- | -------- | ---------------------------------------------------- |
+| `output_dir`     | string   | ❌       | Target directory for .md files                       |
+| `start_date`     | string   | ❌       | Start date filter (YYYY-MM-DD)                       |
+| `end_date`       | string   | ❌       | End date filter (YYYY-MM-DD)                         |
+| `tags`           | string[] | ❌       | Filter by tags                                       |
+| `project_number` | number   | ❌       | GitHub Project number                                |
+| `limit`          | number   | ❌       | Max entries to export (default: 100, max: 500)       |
+| `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
+
+#### team_import_markdown
+
+Import team entries from a structured directory of Markdown files.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                          |
+| ---------------- | -------- | -------- | ---------------------------------------------------- |
+| `source_dir`     | string   | ❌       | Directory containing .md files to import             |
+| `dry_run`        | boolean  | ❌       | Parse and validate without writing (default: false)  |
+| `project_number` | number   | ❌       | GitHub Project number                                |
+| `limit`          | number   | ❌       | Max files to process (default: 100, max: 500)        |
+| `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
+
+#### team_import_external
+
+Import knowledge management exports (Notion, Obsidian, Logseq) into the team journal.
+
+**Parameters:**
+
+| Parameter            | Type     | Required | Description                                          |
+| -------------------- | -------- | -------- | ---------------------------------------------------- |
+| `source_dir`         | string   | ❌       | Directory containing files to import                 |
+| `source_format`      | string   | ❌       | Source format (notion, obsidian, logseq)             |
+| `dry_run`            | boolean  | ❌       | Parse and validate without writing (default: false)  |
+| `project_number`     | number   | ❌       | GitHub Project number                                |
+| `limit`              | number   | ❌       | Max files to process (default: 100, max: 500)        |
+| `default_entry_type` | string   | ❌       | Default entry type to use for imported files         |
+| `workspace_id`       | string   | ❌       | Filter by workspace ID                               |
+
 ### Backup
 
 #### team_backup

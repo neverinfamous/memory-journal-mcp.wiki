@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Memory Journal MCP Server transforms fragmented AI interactions into a continuous, searchable knowledge graph. It provides persistent project memory across disconnected threads, ensuring context is never lost.
 
-System design and implementation details for Memory Journal MCP Server — an enterprise-grade project context management system built to accelerate AI-assisted development with persistent, scalable memory.
+Explore the enterprise-grade architecture powering Memory Journal, designed to provide seamless context retention.
 
 ---
 
@@ -78,7 +78,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 ## Modular Architecture
 
-Memory Journal v3.0.0 is a complete TypeScript rewrite with clean modular architecture:
+Memory Journal latest version is a complete TypeScript rewrite with clean modular architecture:
 
 ### Module Organization
 
@@ -310,7 +310,7 @@ src/ (TypeScript modules)
 - **Testability**: Each module can be tested independently
 - **Reusability**: Modules can be used outside the MCP context
 - **Performance**: No degradation, all async operations maintained
-- **Compatibility**: 100% backward compatible with v2.x databases
+- **Compatibility**: 100% backward compatible with legacy Python databases
 - **Type Safety**: True TypeScript strict compliance with zero errors
 
 ### Dynamic Server Instructions
@@ -1051,13 +1051,13 @@ Volume Mount: ./data ──► /app/data
 
 ### What Changed
 
-**Before (v2.x Python):**
+**Before (legacy Python):**
 
 - Python with sqlite3 and optional FAISS/sentence-transformers
 - Native dependencies required compilation on some platforms
 - Separate PyPI distribution
 
-**After (v3.0.0 TypeScript):**
+**After (modern TypeScript rewrite):**
 
 - Native SQLite via better-sqlite3, zero WASM dependencies
 - better-sqlite3 (native SQLite), sqlite-vec (vector search), @huggingface/transformers (embeddings)
@@ -1136,7 +1136,7 @@ export function getDbManager(): DatabaseManager {
 ## latest version Technical Improvements
 
 > [!NOTE]
-> These improvements were originally implemented in the Python v2.x codebase. The v3.0.0 TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).
+> These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).
 
 ### Windows Platform Fixes
 

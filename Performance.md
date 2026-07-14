@@ -1,7 +1,7 @@
 # Performance
 
 > [!TIP]
-> **Value Proposition:** Memory Journal delivers sub-second project memory retrieval. It ensures your AI workflow remains blazingly fast and highly responsive, providing deep historical context without the latency penalty.
+> **Value Proposition:** Memory Journal delivers sub-second project memory retrieval. It ensures your AI workflow remains exceptionally fast and highly responsive, providing deep historical context without the latency penalty.
 
 Optimization strategies and best practices for Memory Journal MCP Server.
 
@@ -17,7 +17,7 @@ Memory Journal achieves:
 - **<10ms entry creation** (typical)
 - **<50ms full-text search** (for 1000 entries)
 - **<1s semantic search** (reliable on first load after recent fixes)
-- **No performance degradation** from recent architectural refactoring (all async operations maintained)
+- **Engineered for consistent asynchronous performance and stable execution latency.**
 
 ---
 

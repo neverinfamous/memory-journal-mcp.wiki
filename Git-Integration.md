@@ -519,7 +519,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
   "branch": "phase3-issues-prs-integration",
   "lastCommit": {
     "hash": "a1187e8",
-    "message": "Update README and DOCKER_README with v2.0.0 GitHub Issues & PRs"
+    "message": "Update README and DOCKER_README with GitHub Issues & PRs"
   },
   "githubIssues": {
     "count": 2,

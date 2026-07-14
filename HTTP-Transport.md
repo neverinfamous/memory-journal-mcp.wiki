@@ -9,14 +9,14 @@ HTTP transport configuration and reference for Memory Journal MCP Server.
 
 ## Protocol Support
 
-Memory Journal supports **two MCP transport protocols** simultaneously when running in HTTP mode:
+Memory Journal supports **both major MCP transport protocols** simultaneously when running in HTTP mode:
 
 | Protocol            | Spec Version | Endpoints                    | Session Management      |
 | ------------------- | ------------ | ---------------------------- | ----------------------- |
 | **Streamable HTTP** | 2025-03-26   | `POST/GET/DELETE /mcp`       | `mcp-session-id` header |
 | **Legacy SSE**      | 2024-11-05   | `GET /sse`, `POST /messages` | `sessionId` query param |
 
-**Why both?** Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions).
+**Why both?** By supporting dual protocols natively, Memory Journal seamlessly bridges modern stateless serverless environments with stateful, long-running deployments. Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions).
 
 > [!NOTE]
 > Legacy SSE is only available in **stateful mode**. Stateless mode only supports Streamable HTTP.

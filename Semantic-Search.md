@@ -444,7 +444,7 @@ Embeddings generated automatically when:
 
 ### "Semantic search unavailable"
 
-**In latest version:** This error should not occur as semantic search is included by default.
+**By default,** This error should not occur as semantic search is included by default.
 
 **If you see this error:**
 

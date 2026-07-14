@@ -45,12 +45,17 @@ Modern AI agents can perform advanced operations using `memory-journal-mcp` nati
 "Run the `/issue-triage` workflow on the top priority ticket in our Kanban board and document the fix."
 ```
 
-**4. Cross-Project Context:**
+**4. Semantic Commit Workflows:**
+```
+Prompt: /mcp:memory-journal-mcp:commit validation=lint
+```
+
+**5. Cross-Project Context:**
 ```
 "Check the kanban board for 'repo2', find the blocking issue, and link it to the recent CI failure in 'repo1'."
 ```
 
-**5. Batch Operations (Data Migration & Bulking):**
+**6. Batch Operations (Data Migration & Bulking):**
 ```
 "Extract all the architecture decision records from the /docs folder and use batch_create_entries to ingest them into the journal with the appropriate tags."
 ```

@@ -67,6 +67,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
+  Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
 - `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
 - `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.
 

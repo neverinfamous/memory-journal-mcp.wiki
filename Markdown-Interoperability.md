@@ -3,9 +3,9 @@
 > [!TIP]
 > **Value Proposition:** Memory Journal prevents data lock-in by natively syncing your project memory with standard Markdown files. Seamlessly integrate with Obsidian, Logseq, or Git-backed CMS workflows with perfect lossless round-tripping.
 
-Memory Journal is built to be an open ecosystem, inherently rejecting data lock-in. 
+Memory Journal is built to be an open ecosystem, designed to permanently eliminate data lock-in. 
 
-While legacy options let you export the entire database to a single massive JSON blob, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.
+While legacy options let you export the entire database to a single monolithic JSON exports, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.
 
 This means your journal entries can natively live inside your Obsidian Vault, Logseq folder, or Git-backed CMS—and be losslessly imported right back into the MCP server when you move between environments.
 
@@ -30,7 +30,7 @@ You execute the command by defining an `output_dir` (e.g., `../my-vault` or `C:\
 ```
 
 **Results:**
-The system renders a localized file named after an SEO-friendly slug of the entry's timestamp and content tag mapping, outputting semantic Markdown. Example file generated: `2026-04-08-auth-spec-planning.md`.
+The system renders a localized file named after a semantically formatted, readable slug of the entry's timestamp and content tag mapping, outputting semantic Markdown. Example file generated: `2026-04-08-auth-spec-planning.md`.
 
 Inside the file, everything is structurally preserved:
 

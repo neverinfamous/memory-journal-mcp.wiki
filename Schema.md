@@ -771,9 +771,8 @@ cleanup_backups({ keep_count: 5 });
 Planned schema changes:
 
 1. **Attachments table** - File attachments
-2. **Versions table** - Entry version history (Implemented via `entry_revisions` table)
-3. **Metadata table** - Schema version tracking
-4. **Collections table** - User-defined collections
+2. **Metadata table** - Schema version tracking
+3. **Collections table** - User-defined collections
 
 ### Backward Compatibility
 

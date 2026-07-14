@@ -22,7 +22,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Contains:**
 
-- Server version and surface area (tool/resource/prompt counts)
+- Server version and surface area (available capabilities)
 - Project name and recent activity summary
 - Latest journal entry snapshots
 - Latest session summary snapshot (`latestSessionSummary`)
@@ -36,7 +36,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Local time (timestamp for chronological grounding)
 - Links to other key resources
 
-**New Feature:**
+**Advanced Capabilities:**
 
 - Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
 - Includes `templateResources` listing for discoverability.
