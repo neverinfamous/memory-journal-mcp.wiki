@@ -1,13 +1,11 @@
 # GitHub Projects Integration Guide
 
-_Added recently_
-
 > [!TIP]
 > **Value Proposition:** By deeply integrating with GitHub Projects, Memory Journal elevates AI context from code-level minutiae to strategic business goals. AI agents can seamlessly orchestrate Kanban boards, triage cross-repository issues, and track milestone velocity directly from the context window.
 
 ## Overview
 
-Memory Journal integrates with GitHub Projects to provide AI with **project-level context** beyond individual repository state. This enables AI to understand:
+Elevate your AI's understanding with seamless GitHub Projects integration. Go beyond individual repository state and bring high-level business goals directly into the context window. This enables AI to understand:
 
 - **What projects** you're working on across multiple repositories
 - **What project items** (issues, PRs) are currently active

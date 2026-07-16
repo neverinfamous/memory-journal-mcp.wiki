@@ -93,7 +93,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 ## 🛠️ Tools
 
-> **Note:** The team database includes multiple tools across categories, mirroring the standard journal tools but specifically scoped to team collaboration. In addition to the core CRUD and search tools detailed below, the team tools include Role-Based Access Control (RBAC) tools, IO import/export tools, recovery tools, and batch admin operations.
+> **Note:** Equip your AI workforce with a comprehensive suite of team-specific tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
 

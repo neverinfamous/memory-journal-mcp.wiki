@@ -5,7 +5,7 @@
 
 Complete guide to all MCP resources available in Memory Journal.
 
-Resources provide read-only access to project context, statistics, visualizations, and server health. AI agents can read these resources to understand the current state of the project.
+Resources act as the read-only eyes of your AI. They provide instant, token-efficient snapshots of your project's health, statistics, and Git state, allowing agents to ingest the holistic state of your workspace instantly.
 
 > [!NOTE]
 > **Resource Annotations**: Resources support MCP 2025-03-26 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.

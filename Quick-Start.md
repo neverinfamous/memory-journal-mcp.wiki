@@ -69,9 +69,9 @@ Add to `~/.cursor/mcp.json`:
 
 ### Step 3: Restart Cursor (10 seconds)
 
-The server should show green/connected with:
+The server will show green/connected, instantly unlocking:
 
-- A comprehensive suite of tools
+- An expansive, multi-dimensional suite of tools
 - A diverse set of prompts
 - Numerous resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 

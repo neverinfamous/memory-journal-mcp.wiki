@@ -78,7 +78,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 ## Modular Architecture
 
-Memory Journal latest version is a complete TypeScript rewrite with clean modular architecture:
+Memory Journal is built on a modern, modular TypeScript architecture:
 
 ### Module Organization
 

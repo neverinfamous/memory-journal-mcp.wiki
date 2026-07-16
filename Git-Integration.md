@@ -29,7 +29,7 @@ This transforms disconnected notes into a **spatiotemporal knowledge graph** of 
 
 ## Explicit Context Capture
 
-Memory Journal v3.0.0 shifted from slow, implicit Git auto-capture to **explicit context passing** by the AI agent. Agents must proactively supply context parameters when creating an entry.
+Modern versions of Memory Journal use **explicit context passing** by the AI agent. Agents must proactively supply context parameters when creating an entry.
 
 ### Required & Optional Parameters
 

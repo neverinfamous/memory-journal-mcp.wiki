@@ -10,11 +10,7 @@ Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` envi
 
 ## Overview
 
-The Memory Journal MCP Server exposes **many tools** by default. While this provides comprehensive functionality, some MCP clients:
-
-- Have hard limits on tool count
-- Become unstable with too many tools
-- Consume more tokens sending tool definitions
+The Memory Journal MCP Server is a powerhouse, exposing a vast array of specialized tools out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
 

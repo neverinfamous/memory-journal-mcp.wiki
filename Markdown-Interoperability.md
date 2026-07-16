@@ -5,7 +5,7 @@
 
 Memory Journal is built to be an open ecosystem, designed to permanently eliminate data lock-in. 
 
-While legacy options let you export the entire database to a single monolithic JSON exports, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.
+While legacy options let you export the entire database to a single monolithic JSON export, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.
 
 This means your journal entries can natively live inside your Obsidian Vault, Logseq folder, or Git-backed CMS—and be losslessly imported right back into the MCP server when you move between environments.
 

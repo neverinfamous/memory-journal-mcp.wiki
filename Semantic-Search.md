@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Value Proposition:** Semantic search uses local machine learning embeddings to understand the *meaning* of your entries, allowing AI agents to connect related architectures, bugs, and concepts based on conceptual similarity.
 
-ML-powered similarity search enabling AI to find conceptually related work even when exact keywords don't match.
+Unleash local, zero-dependency ML similarity search. Empower your AI to instantly connect conceptually related architectures, bugs, and implementations—even when terminology shifts over time.
 
 **Primary Use Case:** Find past decisions and implementations by **concept** rather than exact wording - critical when you can't remember the exact terms you used.
 

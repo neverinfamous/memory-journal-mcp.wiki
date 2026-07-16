@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Equip AI agents with a comprehensive, specialized toolkit to seamlessly execute workflows, orchestrate collaborative team contexts, and navigate complex knowledge graphs with precision.
 
-Complete reference of all tools organized by multiple tool groups (CodeMode, Core, Search, Analytics, Relationships, IO, Admin, GitHub, Git, Backup, Team). The `Team` group contains nested sub-categories (like Members and Vector) to provide a complete collaboration suite. Each group automatically includes Code Mode (`mj_execute_code`) for token-efficient operations.
+Explore the definitive reference for the Memory Journal toolkit. Systematically organized into distinct domains—from high-speed CRUD operations to ML-powered semantic search and multi-agent team synchronization—every tool is strictly validated and designed for maximal agent autonomy.
 
 > **Tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >

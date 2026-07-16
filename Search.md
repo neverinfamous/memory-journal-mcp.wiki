@@ -9,7 +9,7 @@ Complete guide to the search system for querying project context and providing A
 
 ## Search System
 
-Memory Journal provides four complementary search methods designed to help AI find relevant context across your project history:
+Memory Journal empowers your AI with four complementary search engines—fusing exact FTS5 keyword matching, temporal filtering, and ML-powered semantic retrieval to guarantee precise context discovery:
 
 1. **Full-Text Search** - Find exact keywords (e.g., "Redis caching decision")
 2. **Date Range Search** - Find context from specific time periods (e.g., "what did we decide in Q3?")

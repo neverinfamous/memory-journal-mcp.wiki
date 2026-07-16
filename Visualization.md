@@ -2,7 +2,7 @@
 
 > **Value Proposition:** Transform complex project histories into intuitive, visual knowledge graphs. Empower AI agents and users to instantly grasp intricate relationships, causal networks, and architectural evolution at a glance.
 
-Generate Mermaid diagrams to visualize knowledge graphs, enabling AI to see how decisions, implementations, and results connect across your project history.
+Unlock a new dimension of context. Visual knowledge graphs empower AI agents not just to read history, but to instantly *see* the structural dependencies of your entire project ecosystem, accelerating onboarding and deeply contextualizing architectural decisions.
 
 ---
 
