@@ -50,7 +50,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and a required **Commits** section. Mandates passing `auto_context` payload, validation, and heuristic scoring (trust/impact) metrics.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and a required **Commits** section. Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`
