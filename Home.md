@@ -70,7 +70,6 @@ npm install -g memory-journal-mcp
 - **[Prompts Guide](Prompts)** - Multiple interactive MCP prompts
 - **[Session Summaries](Session-Summaries)** - The flagship feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
-- **Agent Workflows** - Shipped GitHub Commander workflows (now native MCP prompts)
 
 ### Enterprise & Architecture
 
