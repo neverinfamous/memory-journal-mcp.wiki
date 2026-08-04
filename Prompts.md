@@ -116,7 +116,11 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `commit`
 **PRIMARY USE:** High-integrity procedure for committing code changes. Runs quality gates and records context automatically.
-**Arguments:** validation (none | lint | full)
+**Arguments:** validation (lint | none | full)
+
+### `quickcommit`
+**PRIMARY USE:** Quick commit workflow for configuration, documentation, Markdown, and text files. Skips validation gates and commits directly.
+**Arguments:** None
 
 ### `adversarial-plan-review`
 **PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
