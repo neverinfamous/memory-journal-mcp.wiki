@@ -1,5 +1,6 @@
 # Relationship Visualization - Show AI How Work Connects
 
+> [!IMPORTANT]
 > **Value Proposition:** Transform complex project histories into intuitive, visual knowledge graphs. Empower AI agents and users to instantly grasp intricate relationships, causal networks, and architectural evolution at a glance.
 
 Unlock a new dimension of context. Visual knowledge graphs empower AI agents not just to read history, but to instantly *see* the structural dependencies of your entire project ecosystem, accelerating onboarding and deeply contextualizing architectural decisions.
@@ -63,7 +64,7 @@ graph TD
     E50 -->|references| E51
     E56 ==>|implements| E55
     E57 -.->|clarifies| E55
-    E55 -->>|evolves_from| E50
+    E55 -->|evolves_from| E50
 
     style E50 fill:#FFF3E0
     style E51 fill:#FFF3E0
@@ -76,7 +77,7 @@ graph TD
 
 - Blue nodes: Personal entries
 - Orange nodes: Project entries
-- `-->` references | `==>` implements/resolved | `-.->` clarifies/caused | `-->>` evolves_from | `--x` blocked_by
+- `-->` references/evolves_from | `==>` implements/resolved | `-.->` clarifies/caused | `--x` blocked_by
 
 ````
 
@@ -85,8 +86,10 @@ graph TD
 - `entry_id` (optional, integer): Root entry for visualization
 - `tags` (optional, array): Filter entries by tags
 - `relationship_type` (optional, string): Filter by relationship type
-- `depth` (optional, integer): Relationship traversal depth 1-5 (default: 2)
+- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
 - `limit` (optional, integer): Max entries to include (default: 20)
+- `project_number` (optional, integer): Filter entries by GitHub Project number
+- `workspace_id` (optional, string): Filter entries by workspace ID
 
 ---
 
@@ -187,7 +190,7 @@ The visualization uses different arrow styles for different relationship types:
 | `references`   | `-->`  | General connection  | Blog post → research notes |
 | `implements`   | `==>`  | Implementation      | Code → specification       |
 | `clarifies`    | `-.->` | Explanation         | Docs → complex feature     |
-| `evolves_from` | `-->>` | Iteration           | V2 → V1                    |
+| `evolves_from` | `-->`  | Iteration           | V2 → V1                    |
 | `response_to`  | `<-->` | Reply               | Answer → question          |
 | `blocked_by`   | `--x`  | Blocked by (causal) | Fix → blocker              |
 | `resolved`     | `==>`  | Resolved (causal)   | Fix → bug                  |
@@ -280,7 +283,7 @@ create_entry({
   is_personal: false,
   project_number: 1,
   relationships: [
-    { target_id: 40, type: "implements" }
+    { targetId: 40, relationType: "implements" }
   ]
 });
 // Returns: Entry #42
@@ -294,7 +297,7 @@ create_entry({
   is_personal: false,
   project_number: 1,
   relationships: [
-    { target_id: 42, type: "clarifies" }
+    { targetId: 42, relationType: "clarifies" }
   ]
 });
 // Returns: Entry #43

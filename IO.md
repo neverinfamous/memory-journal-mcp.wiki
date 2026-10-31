@@ -37,23 +37,25 @@ export_entries({
 **Output:**
 
 ```json
-[
-  {
-    "id": 42,
-    "entry_type": "technical_achievement",
-    "content": "Implemented lazy loading for ML dependencies...",
-    "timestamp": "2025-10-04 16:45:30",
-    "is_personal": false,
-    "tags": ["performance", "optimization", "ml"],
-    "significance_type": "breakthrough",
-    "auto_context": {
-      "repo_name": "memory-journal-mcp",
-      "branch": "main",
-      ...
+{
+  "format": "json",
+  "entries": [
+    {
+      "id": 42,
+      "entryType": "technical_achievement",
+      "content": "Implemented lazy loading for ML dependencies...",
+      "timestamp": "2025-10-04 16:45:30",
+      "isPersonal": false,
+      "tags": ["performance", "optimization", "ml"],
+      "significanceType": "breakthrough",
+      "workspaceId": "default",
+      "sessionId": "session-123",
+      "autoContext": "{\"commits\":[\"5ee4651\"]}"
     }
-  },
-  ...
-]
+  ],
+  "count": 1,
+  "truncated": false
+}
 ```
 
 ---
@@ -68,34 +70,13 @@ export_entries({
 
 **Output:**
 
-```markdown
-# Memory Journal Export
-
-Export Date: 2025-10-04
-Total Entries: 54
-
----
-
-## Entry #42 - 2025-10-04 16:45:30
-
-**Type:** technical_achievement  
-**Personal:** False  
-**Tags:** performance, optimization, ml  
-**Significance:** breakthrough
-
-Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!
-
-**Context:**
-
-- Repository: memory-journal-mcp
-- Branch: main
-- Commit: 5ee4651 - Add relationship visualization
-
----
-
-## Entry #41 - 2025-10-04 14:20:15
-
-...
+```json
+{
+  "format": "markdown",
+  "content": "# Memory Journal Export\n\n## [42] technical_achievement (2025-10-04 16:45:30)\n**Tags:** performance, optimization, ml\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---\n\n",
+  "count": 1,
+  "truncated": false
+}
 ```
 
 ---
@@ -181,18 +162,25 @@ export_entries({
 **Structure:**
 
 ```json
-[
-  {
-    "id": integer,
-    "entry_type": string,
-    "content": string,
-    "timestamp": string (ISO 8601),
-    "is_personal": boolean,
-    "tags": [string],
-    "significance_type": string | null,
-    "auto_context": object | null
-  }
-]
+{
+  "format": "json",
+  "entries": [
+    {
+      "id": integer,
+      "entryType": string,
+      "content": string,
+      "timestamp": string (ISO 8601),
+      "isPersonal": boolean,
+      "tags": [string],
+      "significanceType": string | null,
+      "workspaceId": string | null,
+      "sessionId": string | null,
+      "autoContext": string | null
+    }
+  ],
+  "count": integer,
+  "truncated": boolean
+}
 ```
 
 **Benefits:**
@@ -215,30 +203,13 @@ export_entries({
 
 **Structure:**
 
-```markdown
-# Memory Journal Export
-
-Export Date: YYYY-MM-DD
-Total Entries: N
-
----
-
-## Entry #ID - TIMESTAMP
-
-**Type:** entry_type
-**Personal:** True/False
-**Tags:** tag1, tag2, tag3
-**Significance:** significance_type
-
-CONTENT
-
-**Context:**
-
-- Repository: repo_name
-- Branch: branch_name
-- Commit: hash - message
-
----
+```json
+{
+  "format": "markdown",
+  "content": "# Memory Journal Export\n\n## [ID] entryType (TIMESTAMP)\n**Tags:** tag1, tag2, tag3\n\nCONTENT\n\n---\n\n",
+  "count": integer,
+  "truncated": boolean
+}
 ```
 
 **Benefits:**
@@ -267,7 +238,6 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  is_personal: false,
 });
 ```
 
@@ -360,36 +330,49 @@ export_entries({
 
 ## JSON Schema
 
-Complete JSON export schema (enforced by Zod validation):
+Complete JSON export schema (enforced by Zod `EntryOutputSchema` validation):
 
 ```typescript
-interface JournalEntry {
+interface JournalEntryOutput {
   id: number;
-  entry_type: string;
+  entryType: string;
   content: string;
   timestamp: string; // ISO 8601
-  is_personal: boolean;
-  tags: string[];
-  significance_type: string | null;
-  impact_score: number;
-  trust_score: number;
-  validation_status: string;
-  project_number?: number | null;
-  project_owner?: string | null;
-  issue_number?: number | null;
-  pr_number?: number | null;
-  workspace_id?: string | null;
-  auto_context: Record<string, unknown> | null; // e.g. SessionCommitContext or VersionedEnvelope
+  isPersonal: boolean;
+  tags?: string[];
+  significanceType?: string | null;
+  impactScore?: number | null;
+  trustScore?: number | null;
+  validationStatus?: "passed" | "none" | "failed" | null;
+  projectNumber?: number | null;
+  projectOwner?: string | null;
+  issueNumber?: number | null;
+  issueUrl?: string | null;
+  prNumber?: number | null;
+  prUrl?: string | null;
+  prStatus?: string | null;
+  workflowRunId?: number | null;
+  workflowName?: string | null;
+  workflowStatus?: string | null;
+  workspaceId?: string | null;
+  sessionId?: string | null;
+  author?: string | null;
+  autoContext?: string | null;
 }
 
-type ExportData = JournalEntry[];
+interface ExportJsonResponse {
+  format: "json";
+  entries: JournalEntryOutput[];
+  count: number;
+  truncated: boolean;
+}
 ```
 
 ---
 
 ## Markdown File Export (`export_markdown`)
 
-Export journal entries as individual `.md` files with YAML frontmatter — ideal for archival, documentation systems, and Obsidian/Notion imports.
+Export journal entries as individual `.md` files with strict JSON frontmatter enclosed in `---` fences — ideal for archival, documentation systems, and round-trip journal synchronization.
 
 **Parameters:**
 
@@ -416,13 +399,16 @@ export_markdown({
 
 ```markdown
 ---
-mj_id: 1
-entry_type: technical_achievement
-timestamp: 2026-04-08T12:00:00Z
-source: memory-journal-mcp
-tags:
-  - milestone
-  - performance
+{
+  "mj_id": 1,
+  "entry_type": "technical_achievement",
+  "timestamp": "2026-04-08T12:00:00Z",
+  "tags": [
+    "milestone",
+    "performance"
+  ],
+  "source": "memory-journal-mcp"
+}
 ---
 
 Implemented lazy loading for ML dependencies...
@@ -435,7 +421,7 @@ Implemented lazy loading for ML dependencies...
 
 ## Markdown File Import (`import_markdown`)
 
-Import `.md` files with YAML frontmatter back into the journal — enabling full round-trip interoperability.
+Import `.md` files with strict JSON frontmatter enclosed in `---` fences back into the journal — enabling full round-trip interoperability.
 
 **Parameters:**
 
@@ -458,7 +444,7 @@ import_markdown({
 **Import rules:**
 
 - Files without `mj_id` frontmatter are created as new entries
-- Files with `mj_id` are matched to existing entries; skipped unless `overwrite: true`
+- Files with `mj_id` are matched to existing entries and automatically updated/upserted (unless `dry_run: true`)
 - Malformed frontmatter causes the file to be skipped (reported in `skipped` count)
 
 ---
@@ -514,7 +500,6 @@ export_entries({
 ```javascript
 export_entries({
   format: "markdown",
-  is_personal: true,
   start_date: "2025-01-01",
   end_date: "2025-12-31",
 });
@@ -563,7 +548,6 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   end_date: "2025-10-31",
-  is_personal: false,
 });
 ```
 

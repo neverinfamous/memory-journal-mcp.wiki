@@ -8,7 +8,7 @@ Explore the definitive reference for the Memory Journal toolkit. Systematically 
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
 
 ---
 
@@ -291,11 +291,11 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or CLI: `-
 
 Code Mode (`mj_execute_code`) dramatically reduces token usage (70–90%) and is included by default in all presets.
 
-Code executes in a **sandboxed VM context** (using `@cloudflare/sandbox` or `isolated-vm`) with:
+Code executes in a hardened **`worker_threads` + `vm.createContext` sandbox** (managed by a pre-warmed worker pool) with:
 
-- **Static code validation** — blocked patterns include `require()`, `process`, `eval()`, and filesystem access
-- **Rate limiting** — 60 executions per minute per client
-- **Hard timeouts** — configurable execution limit (default 30s)
-- **Result size limits** — output is capped at 100KB (configurable via `CODE_MODE_MAX_RESULT_SIZE` environment variable or `--codemode-max-result-size` CLI flag)
-- **Full API access** — all tool groups available via `mj.*`
-- **Alias fallbacks** — automatically resolves common tool name and parameter hallucinations
+- **V8 engine restrictions & frozen prototypes** — `codeGeneration: { strings: false, wasm: false }`, `Proxy: undefined`, and `Object.freeze()` on all built-in prototypes and `mj.*` API namespaces
+- **Static code validation** — blocked patterns include `require()`, `import()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, `__proto__`, `constructor.constructor`, and filesystem/network access (50KB max code size)
+- **RPC allowlist** — host-side validation restricts workers to authorized `mj.*` methods
+- **Rate limiting & hard timeouts** — 60 executions per minute per client and configurable execution timeout (default 30s)
+- **Egress boundary with auto-compaction** — result payloads are capped at 100KB by default (configurable via `CODE_MODE_MAX_RESULT_SIZE` or `--codemode-max-result-size`) with automatic collection compaction (`compactOversizedResult`)
+- **Full API access & autonomous healing** — all tool groups available via `mj.*` with built-in tool, parameter, and syntax recovery

@@ -28,10 +28,15 @@ In addition to decimal scores, entries carry explicit categorical statuses:
 To maintain high performance, the journal uses an automated garbage collection system.
 
 ### Importance Calculation
-The SQLite adapter dynamically computes a live `importance` score for each entry. The formula evaluates:
-1. The base `impact_score` and `trust_score`.
-2. A **Recency Boost** (usually `+0.15`), which temporarily elevates newly created entries so they remain in immediate context regardless of their long-term value.
-3. Categorical Penalties (e.g., entries with `validation_status: "failed"` are severely penalized).
+The SQLite adapter (`src/database/sqlite-adapter/entries/importance.ts`) dynamically computes a live `importance` score for each entry using four weighted base components:
+1. **Significance / Impact (`30%`)**: `Math.max(impact_score, significance_type ? 1.0 : 0.0) * 0.30` (or `0.5` for `significance_type` in batch/SQL scoring).
+2. **Relationships (`35%`)**: `Math.min(rel_count / 5, 1.0) * 0.35`, reaching its maximum at 5 linked entries.
+3. **Causal Relationships (`20%`)**: `Math.min(causal_count / 3, 1.0) * 0.20` for `blocked_by`, `resolved`, and `caused` links, reaching its maximum at 3 causal links.
+4. **Recency (`15%`)**: `Math.max(0, 1 - daysSince / 90) * 0.15`, which provides up to a `+0.15` boost for newly created entries and decays linearly over a 90-day window.
+
+The sum of these four weighted components (`baseScore`) is then multiplied by `anchorMultiplier * trustMultiplier`:
+- **`anchorMultiplier`**: `0.1` if any linked code anchor is `invalidated`, `0.8` if `stale`, or `1.0` otherwise.
+- **`trustMultiplier`**: `0.5 + trust_score + validationMultiplier` (where `validation_status: "passed"` adds `+0.5` and `"failed"` subtracts `-0.4`).
 
 ### Automated Garbage Collection
 The `run_auto_prune` administrative tool scans the database for entries that have decayed beneath acceptable importance thresholds.
@@ -42,7 +47,7 @@ The `run_auto_prune` administrative tool scans the database for entries that hav
 
 ## 3. Session Summary Filtering
 
-Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt strictly requires a 'Commits' section and the `auto_context` payload to securely bind session activity to the knowledge graph.
+Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt structures summaries around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus a `## Commits` section when validated via the direct MCP tool `CreateEntrySchema`), alongside the `auto_context.commits` payload to securely bind session activity to the knowledge graph.
 
 When retrieving historical context to construct these retrospectives, agents execute `get_recent_entries` utilizing the `sort_by: "importance"` parameter. Because of the heuristic scoring rules, this guarantees that critical architectural context (`impact_score: 0.9`) and successfully verified implementations (`validation_status: "passed"`) surface to the absolute top of the context window, bypassing trivial or unverified scratchpad notes.
 
@@ -50,10 +55,10 @@ When retrieving historical context to construct these retrospectives, agents exe
 
 ## 4. The Optimize Journal Workflow
 
-For exhaustive database cleanup, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through safe, manual soft-deletion of low-value entries (Orphans).
+For exhaustive database maintenance, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through an automated pre-flight backup, unassigned workspace repair, and a comprehensive **7-dimension audit** (including orphan detection, stale/invalidated anchors, duplicate consolidation, tag normalization, and vector index synchronization).
 
 ### Code Mode Batching
-Instead of repeatedly calling `search_entries` over RPC (which hits serialization limits), the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). By injecting a raw JavaScript snippet that executes directly against the sandboxed SQLite adapter, the agent can perform 500+ read iterations locally in milliseconds.
+Instead of repeatedly calling `search_entries` over the top-level MCP tool transport, the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). The JavaScript snippet executes inside an isolated `worker_threads` + `vm.createContext` sandbox and communicates with the host via an allowlisted `MessageChannel` RPC bridge (`mj.*` API). This keeps all intermediate loop data and filtering logic inside the sandbox so only the final compacted summary is returned to the LLM context window.
 
 ### Orphan Detection
 The optimization script zeroes in on "Orphans"—entries with `0` active relationships. Because of the aforementioned Recency Boost, brand new orphans will still score around `0.15`. The script safely strips this boost by calculating the *true base importance* (`importance - importanceBreakdown.recency`). If the base importance is exactly `0.0` and it has no relationships, it is flagged as a safe candidate for batch soft-deletion via `batch_delete_entries`.

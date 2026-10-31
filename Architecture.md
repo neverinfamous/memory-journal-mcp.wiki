@@ -116,7 +116,8 @@ src/ (TypeScript modules)
 │   ├── security.ts                # Static code validation
 │   ├── type-generator.ts          # TypeScript declaration generator
 │   ├── sandbox-factory.ts         # Worker sandbox initialization
-│   ├── worker-sandbox.ts          # isolated-vm sandbox (prod)
+│   ├── param-normalizer.ts        # Global argument normalization & anti-hallucination
+│   ├── worker-sandbox.ts          # worker_threads V8 isolate sandbox & pre-warmed pool (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
 │   ├── server-instructions.ts     # HELP_CONTENT map + generateInstructions() + composable segments
@@ -128,7 +129,7 @@ src/ (TypeScript modules)
 │   │   ├── schema.ts             # SQL DDL
 │   │   └── entry-columns.ts      # Column definitions
 │   ├── migrations/                # Version-controlled migrations
-│   │   ├── 001-init.ts ... 007-add-team-author.ts
+│   │   ├── 001-init.ts ... 013-add-session-id.ts
 │   │   ├── migration.ts          # Migration interface contract
 │   │   ├── migration-list.ts     # Sequential migration chain array registry
 │   │   └── migration-manager.ts  # Transactional runner & self-healing legacy retrofitting
@@ -291,7 +292,7 @@ src/ (TypeScript modules)
 │   ├── maintenance-lock.ts        # Background maintenance lock
 │   ├── query-helpers.ts           # Shared query helpers
 │   ├── request-context.ts         # Request context storage
-│   ├── error-helpers.ts           # formatHandlerErrorResponse()
+│   ├── error-helpers.ts           # formatHandlerError()
 │   ├── github-helpers.ts          # GitHub utility functions
 │   ├── progress-utils.ts          # Progress notifications
 │   ├── resource-annotations.ts   # Resource annotation presets (HIGH/MEDIUM/LOW_PRIORITY, ASSISTANT_FOCUSED)
@@ -356,7 +357,7 @@ The system employs advanced preprocessing to construct the `memory://briefing` r
 
 ### 1. MCP Server Layer
 
-**File:** `src/server/mcp-server.ts` + `src/server/registration.ts`
+**File:** `src/server/mcp-server/` (`core.ts`, `initialization.ts`, `tool-registration.ts`) + `src/server/registration.ts`
 
 **Responsibilities:**
 
@@ -368,30 +369,24 @@ The system employs advanced preprocessing to construct the `memory://briefing` r
 **Key Setup:**
 
 ```typescript
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { McpServer, StdioServerTransport } from "@modelcontextprotocol/server";
 
 // Create MCP server with capabilities
-const server = new Server(
+const server = new McpServer(
   { name: "memory-journal-mcp", version: "<current>" },
   {
     capabilities: {
-      tools: {},
-      resources: { subscribe: false },
-      prompts: {},
+      resources: { subscribe: true, listChanged: true },
+      tools: { listChanged: true },
+      prompts: { listChanged: true },
     },
   },
 );
 
-// Register tool handlers
-server.setRequestHandler(ListToolsRequestSchema, async () => ({
-  tools: getFilteredTools(), // Returns Tool[] with annotations
-}));
-
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-  return await handleToolCall(name, args ?? {});
-});
+// Register tool, resource, and prompt handlers
+registerTools(server, getFilteredTools());
+registerResources(server);
+registerPrompts(server);
 
 // Start server
 const transport = new StdioServerTransport();
@@ -434,7 +429,7 @@ export async function initializeDependencies(): Promise<void> {
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 007) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 013) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` enum and `ErrorFieldsMixin` on all outputs
@@ -508,7 +503,7 @@ export async function getProjectContext(): Promise<ProjectContext> {
 
 ### 3. Vector Search Layer
 
-**File:** `src/vector/vector-search-manager.ts`
+**File:** `src/vector/vector-search-manager/`
 
 **Class:** `VectorSearchManager`
 
@@ -785,7 +780,8 @@ CREATE TABLE memory_journal (
     workspace_id TEXT DEFAULT 'default',
     trust_score REAL DEFAULT 0.5,
     validation_status TEXT DEFAULT 'none', -- Exactly 'passed', 'none', or 'failed'
-    impact_score REAL DEFAULT 0.0
+    impact_score REAL DEFAULT 0.0,
+    session_id TEXT
 );
 ```
 
@@ -842,17 +838,17 @@ CREATE TABLE embeddings (
 **Full-text search (FTS5):**
 
 > [!NOTE]
-> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`memory_journal_fts`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete.
+> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, delete, and soft-delete.
 
 ```sql
--- FTS5 virtual table (managed by migrateSchema):
-CREATE VIRTUAL TABLE memory_journal_fts USING fts5(
+-- FTS5 virtual table (managed by schema migrations):
+CREATE VIRTUAL TABLE fts_content USING fts5(
   content, tokenize='porter unicode61'
 );
--- Triggers: memory_journal_ai, memory_journal_au, memory_journal_ad
+-- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 --
 -- Search uses FTS5 MATCH with BM25 ranking:
--- SELECT ... FROM memory_journal_fts WHERE memory_journal_fts MATCH ?
+-- SELECT ... FROM fts_content WHERE fts_content MATCH ?
 -- With fallback to LIKE for queries containing unsafe FTS5 characters
 ```
 
@@ -940,34 +936,35 @@ try {
 
 ### Deterministic Structured Responses
 
-Every tool handler validates its logic and throws standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g., `-32602` for InvalidParams, `-32002` for ResourceNotFound). The architecture dictates a strict class hierarchy for errors (`{Server}McpError` subclasses) alongside an `ErrorCategory` enum. 
+Every tool handler validates its inputs and wraps execution in `try/catch`, converting any `MemoryJournalMcpError` (or unexpected error) into a deterministic structured response via `formatHandlerError(err)`. The architecture defines a strict class hierarchy for errors (`MemoryJournalMcpError` subclasses) alongside an `ErrorCategory` taxonomy and `ErrorFieldsMixin` on all tool output schemas.
 
-Agents never see raw JavaScript exceptions or silent failures — every error is a structured JSON-RPC error with actionable context:
+Agents never see raw JavaScript exceptions, unhandled protocol crashes, or silent failures — every error is returned as a structured payload with actionable recovery guidance:
 
 ```typescript
-import { McpError, ErrorCode } from "@modelcontextprotocol/sdk/types.js";
-import { MemoryJournalMcpError, ErrorCategory } from "../types/error-types.js";
+import { ValidationError } from "../types/error-types.js";
+import { formatHandlerError } from "../utils/error-helpers.js";
 
 export async function handleCreateEntry(args: Record<string, unknown>) {
-  // ... input validation ...
-  if (!args.content) {
-    throw new McpError(
-      ErrorCode.InvalidParams, // -32602
-      "create_entry failed: 'content' is required",
-    );
+  try {
+    if (!args.content) {
+      throw new ValidationError("create_entry failed: 'content' is required");
+    }
+    // ... business logic ...
+  } catch (err) {
+    return formatHandlerError(err);
+    // Returns: { success: false, error, code, category, suggestion, recoverable }
   }
-  // ... business logic ...
 }
 ```
 
 **Key guarantees:**
 
-- ✅ Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes
-- ✅ No silent failures — every code path produces an explicit response
-- ✅ Error messages include the tool name and a human-readable description
+- ✅ Handlers return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP exceptions
+- ✅ No silent failures — every code path produces an explicit, schema-validated response
+- ✅ Error responses include error codes, categories, and actionable `suggestion` text for autonomous agent recovery
 - ✅ GitHub tokens and credentials are automatically scrubbed from error messages
 
-**Why this matters for agents:** AI assistants receive explicit JSON-RPC error codes that trigger built-in agent error recovery loops.
+**Why this matters for agents:** AI assistants receive deterministic structured error payloads with explicit `suggestion` and `recoverable` fields that drive autonomous self-healing without terminating the MCP tool execution loop.
 
 ### Graceful Degradation
 
@@ -1192,7 +1189,7 @@ query ($login: String!, $first: Int!) {
 All schemas strictly separate input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. No `argsSchema` for empty or zero-argument prompts.
 
 **Error Handling:**
-Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams, `-32002` for ResourceNotFound). Never use custom `{success: false}` objects to mask JSON-RPC errors.
+All tool handlers catch domain and validation errors (`MemoryJournalMcpError` subclasses) and return deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError(err)`—never throwing raw MCP protocol exceptions. Every tool output schema mixes in `ErrorFieldsMixin` so error payloads pass strict output validation.
 
 **Limits:**
 - `DOCKER_README.md` must not exceed 25,000 characters.

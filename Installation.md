@@ -28,7 +28,7 @@ Memory Journal solves this by providing **persistent project memory** that makes
 ### One-Click Installation
 
 > [!NOTE]
-> The one-click install uses Docker. Ensure Docker is running before clicking.
+> You can configure the server using either `npx` (requires Node.js 24+) or `Docker` (requires Docker running).
 
 Add to your `~/.cursor/mcp.json`:
 
@@ -396,12 +396,12 @@ After installation, verify the server is running:
 Try creating a simple entry:
 
 ```javascript
-create_entry_minimal({
+create_entry({
   content: "Testing Memory Journal installation",
 });
 ```
 
-You should see: `✅ Minimal entry created #1`
+You should see a response confirming the entry was created (e.g., `id: 1`).
 
 ### Check Available Capabilities
 

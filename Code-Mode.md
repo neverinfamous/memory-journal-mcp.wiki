@@ -319,38 +319,40 @@ Code Mode enforces **comprehensive static validation rules** before execution:
 
 ## Technical Architecture
 
-Code Mode uses a **worker_threads sandbox** with RPC-bridge isolation:
+Code Mode uses a **pre-warmed `worker_threads` sandbox pool** (`WorkerSandboxPool`) with per-execution `MessageChannel` RPC-bridge isolation:
 
 ```
-Main Thread                          worker_threads (node:vm context)
-───────────                          ──────────────────────────
-mj_execute_code handler              workerData: { source, methodList,
-  │                                    timeoutMs, rpcPort }
-  ├─ Security validation               │
-  ├─ Build API bindings                 ├─ Build mj.* proxy from methodList
-  ├─ Serialize method names             ├─ vm.createContext (secondary sandbox)
-  ├─ Spawn Worker ──transferList──►     ├─ Execute: (async () => { code })()
-  │                                     │
-  ├─ hostPort.on('message')  ◄──RPC──  ├─ rpcPort.postMessage(RpcRequest)
-  │    └─ dispatch tool handler         │    └─ await RpcResponse
-  │    └─ hostPort.postMessage(result)  │
-  │                                     ├─ rpcPort.close()
-  └─ worker.on('message') ◄──result──  └─ parentPort.postMessage(result)
+Main Thread (WorkerSandboxPool)      Persistent Worker (node:vm context)
+───────────────────────────────      ───────────────────────────────────
+mj_execute_code handler              new Worker(getWorkerScriptPath(),
+  │                                    { workerData: {}, resourceLimits })
+  ├─ Security validation               │ (15s lifecycle sweep: age/idle/rewarm)
+  ├─ Build API bindings & schemaList   │
+  ├─ Create MessageChannel()           │
+  ├─ postMessage(EXECUTE, [workerPort])├─ Receive EXECUTE + rpcPort
+  │                                    ├─ Build frozen mj.* proxy from methodList
+  │                                    ├─ vm.createContext (frozen prototypes,
+  │                                    │    Proxy: undefined, codeGen disabled)
+  ├─ hostPort.on('message')  ◄──RPC──  ├─ Execute: (async () => { code })()
+  │    └─ validate against allowlist   │    └─ rpcPort.postMessage(RpcRequest)
+  │    └─ dispatch tool handler        │    └─ await RpcResponse
+  │    └─ hostPort.postMessage(result) │
+  │                                    ├─ Egress check + compactOversizedResult()
+  │                                    ├─ rpcPort.close() (worker stays in pool)
+  └─ worker.on('message') ◄──RESULT──  └─ parentPort.postMessage({ type: 'RESULT' })
 ```
 
 ### Key Implementation Details
 
-- **MessagePort transfer**: The `workerPort` is passed via `workerData.rpcPort` with `transferList: [workerPort]` in the Worker constructor — a `MessagePort` can only be transferred **once**
-- **Two message channels**: `hostPort.on('message')` handles RPC requests only; `worker.on('message')` receives completion results sent via `parentPort`
-- **Sandbox context**: `vm.createContext` inside the worker provides a primary isolation layer — with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level. Built-in constructors (`Promise`, `JSON`, `Math`, etc.) inherit from the worker's global scope — do NOT inject them explicitly
-- **Frozen prototypes**: All built-in prototypes are frozen inside the vm context via `Object.freeze()` to prevent dynamic constructor chain escapes like `Error()['constructor']['constructor']('return process')()`
-- **Proxy nullified**: `Proxy: undefined` in the sandbox globals prevents meta-object protocol abuse
-- **Worker cleanup**: Before sending results, the worker calls `rpcPort.unref()` and `rpcPort.close()` to allow clean exit
-- **Resource limits**: `maxOldGenerationSizeMb` (128MB default), `maxYoungGenerationSizeMb` (`max(8, memoryLimitMb/8)`), and hard timeout via `worker.terminate()` from the main thread
-- **Egress boundary**: Streaming `JSON.stringify` replacer aborts serialization mid-flight when byte count exceeds `CODE_MODE_MAX_RESULT_SIZE` (default 100KB), preventing OOM from oversized results
+- **Pre-warmed worker pool (`WorkerSandboxPool`)**: Maintains persistent worker threads (`new Worker(getWorkerScriptPath(), { workerData: {}, resourceLimits })`) with 15s lifecycle sweeps for age-based recycling (`maxWorkerAgeMs`), idle eviction (`idleTimeoutMs`), and automatic pool re-warming to `minInstances`
+- **Per-execution `MessageChannel`**: Each `WorkerSandbox.execute()` call creates a fresh `new MessageChannel()` (`{ port1: hostPort, port2: workerPort }`) and sends `{ type: 'EXECUTE', id, code, methodList, schemaList, timeoutMs, maxResultSize, rpcPort: workerPort, contextObj, readonlyMode }` with `[workerPort]` in the transfer list
+- **Two message channels & pool reuse**: `hostPort.on('message')` handles RPC requests for the active execution; upon completion, the worker closes `rpcPort` and sends `{ type: 'RESULT', id, result }` via `parentPort.postMessage(...)` while staying alive in the pool for subsequent calls
+- **Sandbox context**: `vm.createContext` inside the worker runs with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level, `Proxy: undefined` to prevent meta-object protocol abuse, and `Object.freeze()` on all built-in prototypes and `mj.*` API namespaces to prevent constructor chain escapes
+- **Resource limits**: `maxOldGenerationSizeMb` (128MB default), `maxYoungGenerationSizeMb` (`max(8, memoryLimitMb/8)`), and hard timeout enforcement that terminates hung workers and triggers pool replenishment
+- **Egress boundary & auto-compaction**: Streaming `JSON.stringify` replacer aborts serialization mid-flight when byte count exceeds `CODE_MODE_MAX_RESULT_SIZE` (default 100KB) and runs `compactOversizedResult()` to automatically compact large object/array collections instead of failing outright
 
 > [!WARNING]
-> Do NOT use `microtaskMode: 'afterEvaluate'` on `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely. This option is safe only in the VM-only sandbox used for dev/test.
+> Do NOT use `microtaskMode: 'afterEvaluate'` on `vm.createContext` — it prevents async function Promises from resolving, causing the worker to hang indefinitely.
 
 ---
 
@@ -371,7 +373,7 @@ Code Mode replaces multiple sequential tool calls with a single execution:
 > For maximum savings, use `--tool-filter codemode` to run with Code Mode as your only tool. See the section below for configuration.
 
 > [!NOTE]
-> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. However, AntiGravity does not currently support MCP server instructions. For optimal Code Mode usage in AntiGravity, manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) to the agent in your prompt or user rules.
+> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. If your MCP client does not surface server instructions automatically (such as AntiGravity), agents can read the `memory://instructions` or `memory://help` resources at runtime, or you can manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) in your prompt or user rules.
 
 ---
 
@@ -432,16 +434,6 @@ If you prefer individual tool calls, exclude codemode:
   "args": ["--tool-filter", "starter,-codemode"]
 }
 ```
-
----
-
-## AntiGravity Users
-
-> **Important:** AntiGravity does not currently support automatic MCP server instructions.
-
-For optimal Code Mode usage in AntiGravity, manually provide the contents of [`src/constants/server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) to the agent in your prompt or user rules.
-
-This ensures the AI understands the full `mj.{group}.{method}()` API, response structures, and tool-specific gotchas available in Code Mode.
 
 ---
 

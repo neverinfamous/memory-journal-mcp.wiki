@@ -19,7 +19,7 @@ Memory Journal empowers your AI with four complementary search engines—fusing 
 **Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal guarantees that your AI consistently surfaces accurate architectural context, regardless of how the query is phrased. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
-> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, searches automatically merge team results with a `source` marker, giving you results from both your personal journal and the team database in a single seamless query.
+> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, searches automatically merge team results with a `source` marker, giving you results from both your personal journal and the team database in a single seamless query. You can also use `cross_team_search` to query across multiple configured team databases simultaneously.
 
 ---
 
@@ -146,6 +146,16 @@ search_entries({ query: "PostgreSQL connection pooling" });
 ### `search_by_date_range` Tool
 
 Filter entries by date with additional criteria.
+
+**Parameters:**
+
+- `start_date` (required): Start date (`YYYY-MM-DD`)
+- `end_date` (required): End date (`YYYY-MM-DD`)
+- `entry_type`, `tags`, `is_personal`, `workspace_id`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
+- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `limit` (optional): Max results (default: 50)
+- `cursor` (optional): Pagination cursor
+- `include_team`, `include_archived` (optional): Boolean flags
 
 **Basic Usage:**
 
@@ -342,18 +352,16 @@ search_by_date_range({
 
 ### How It Works
 
-When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (0.0–1.0) based on four factors:
+When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (0.0–1.0) based on four core factors modified by anchor and trust multipliers:
 
 | Factor               | Weight | Calculation                       |
 | -------------------- | ------ | --------------------------------- |
-| Significance Type    | 30%    | 1.0 if `significanceType` is set  |
+| Significance / Impact| 30%    | Combines `significanceType` and `impact_score` |
 | Relationship Count   | 35%    | min(relationshipCount / 5, 1.0)   |
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-*(Note: `impact` and `trust` scores serve purely as analytical metadata and do not factor into runtime importance ranking.)*
-
-The score is computed **inline via SQL** for FTS and date-range queries (zero N+1 overhead). For semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 

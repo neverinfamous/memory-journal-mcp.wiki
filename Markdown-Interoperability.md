@@ -13,7 +13,7 @@ This means your journal entries can natively live inside your Obsidian Vault, Lo
 
 ## The Concept: Files as the Source of Truth
 
-The system uses standard **YAML Frontmatter** layered on top of markdown body text to map exact SQL shapes. This standard relies on the same universally recognized attributes mapped to the JSON API, eliminating friction.
+The system uses **strict JSON frontmatter** enclosed in `---` fences layered on top of markdown body text to map exact SQL shapes. This standard relies on the same universally recognized attributes mapped to the JSON API, eliminating friction.
 
 ### ⬇️ Exporting a Vault (`export_markdown`)
 
@@ -30,28 +30,31 @@ You execute the command by defining an `output_dir` (e.g., `../my-vault` or `C:\
 ```
 
 **Results:**
-The system renders a localized file named after a semantically formatted, readable slug of the entry's timestamp and content tag mapping, outputting semantic Markdown. Example file generated: `2026-04-08-auth-spec-planning.md`.
+The system renders a localized file named using the deterministic `{id}-{slug}.md` pattern derived from the entry ID and content slug. Example file generated: `813-session-summary-markdown-interoperability.md`.
 
-Inside the file, everything is structurally preserved:
+Inside the file, everything is structurally preserved as strict JSON frontmatter enclosed in `---` fences:
 
-```yaml
+```markdown
 ---
-mj_id: 813
-timestamp: 2026-04-08T13:19:43.775Z
-entry_type: retrospective
-tags:
-  - session-summary
-  - testing
-  - markdown-interoperability
-is_personal: true
-significance_type: null
-project_number: null
-issue_number: null
-pr_number: null
-trust_score: 1.0
-validation_status: passed
-impact_score: 0.8
-auto_context: true
+{
+  "mj_id": 813,
+  "entry_type": "retrospective",
+  "timestamp": "2026-04-08T13:19:43.775Z",
+  "tags": [
+    "session-summary",
+    "testing",
+    "markdown-interoperability"
+  ],
+  "significance": "milestone",
+  "author": "Alice",
+  "relationships": [
+    {
+      "to_entry_id": 810,
+      "relationship_type": "implements"
+    }
+  ],
+  "source": "memory-journal-mcp"
+}
 ---
 
 Session Summary: Markdown Interoperability Testing (Phase 3)
@@ -66,9 +69,9 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 ### ⬆️ Importing a Vault (`import_markdown`)
 
-Conversely, you can pull massive troves of `.md` files _into_ the Memory Journal directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing YAML.
+Conversely, you can pull massive troves of `.md` files _into_ the Memory Journal directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter.
 
-It runs dual-schema validation logic parsing strict Zod patterns over the frontmatter (strictly separating stringified input validation from strict internal domain type validation). 
+It runs dual-schema validation logic parsing strict Zod patterns over the JSON frontmatter (strictly separating input validation from strict internal domain type validation). 
 
 ```json
 {
@@ -80,14 +83,14 @@ It runs dual-schema validation logic parsing strict Zod patterns over the frontm
 > **Dry Run Warning:** Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
 
 #### Resolving Updates vs. Creates
-When iterating over the directories, if the YAML frontmatter explicitly carries an `mj_id:` integer metric mapping matching the local host, the system fires an **Update** instead of an **Insert**. This ensures no data is duplicated across roundtrip exports and imports.
+When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry, the system fires an **Update** instead of an **Insert**. This ensures no data is duplicated across roundtrip exports and imports.
 
 ---
 
 ## 🛡️ Security Boundaries & Pathing
 
-All file access is aggressively strictly guarded.
-If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), the `assertSafeDirectoryPath` guard immediately forces an internal panic and safely exits the tool response boundary by throwing a standard `McpError` with the exact JSON-RPC code. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable. 
+All file access is strictly guarded.
+If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable. 
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 
@@ -111,11 +114,13 @@ const integrationTest = await mj.io.importMarkdown({
 
 This exact workflow scales structurally into the *Team Collaborative* capabilities mapping, guaranteeing equivalent feature parity. 
 
-You can map an environment with `team_export_markdown` and `team_import_markdown`. The only differential is that the YAML Frontmatter cleanly manages resolution parsing on the `author` attribution metric inherently across the multi-client network.
+You can map an environment with `team_export_markdown` and `team_import_markdown`. The JSON frontmatter cleanly manages resolution parsing on the `author` attribution metric inherently across the multi-client network, while `import_external` and `team_import_external` parse external Obsidian, Notion, and Logseq YAML frontmatter.
 
-| Scope    | Tool                   | Description                                                |
-| -------- | ---------------------- | ---------------------------------------------------------- |
-| Standard | `export_markdown`      | Dumps SQLite to `.md` with yaml-frontmatter                |
-| Standard | `import_markdown`      | Recursively imports and upserts `.md` directories to DB    |
-| Team     | `team_export_markdown` | Dumps the shared Team DB array                             |
-| Team     | `team_import_markdown` | Upserts `.md` collections resolving `author` configuration |
+| Scope    | Tool                   | Description                                                                   |
+| -------- | ---------------------- | ----------------------------------------------------------------------------- |
+| Standard | `export_markdown`      | Dumps SQLite entries to `.md` files with `---`-fenced JSON frontmatter        |
+| Standard | `import_markdown`      | Recursively imports and upserts `.md` directories with JSON frontmatter to DB |
+| Standard | `import_external`      | Imports external Obsidian/Notion/Logseq `.md` files with YAML frontmatter     |
+| Team     | `team_export_markdown` | Dumps the shared Team DB entries to `.md` files with JSON frontmatter         |
+| Team     | `team_import_markdown` | Upserts `.md` collections resolving `author` configuration                    |
+| Team     | `team_import_external` | Imports external Obsidian/Notion/Logseq `.md` files into the shared Team DB   |

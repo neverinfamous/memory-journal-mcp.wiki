@@ -31,10 +31,21 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `load-briefing`
 **PRIMARY USE:** Triggers the AI to load the `memory://briefing` resource and provide a structured project summary at the start of a session.
-**Arguments:** None
+**Arguments:**
+- `projects` (optional): Optional comma-separated project names or registry project numbers
 
 ### `optimize-journal`
 **PRIMARY USE:** Bootstraps an interactive session to clean up orphans, deduplicate entries, and optimize the vector index.
+**Arguments:**
+- `lookback` (optional): Days to look back (default: 30)
+- `limit` (optional): Maximum entries to analyze
+- `project` (optional): Filter by project number or name
+- `autoRun` (optional): Automatically execute safe optimizations
+- `mode` (optional): Optimization mode
+- `targetDimension` (optional): Target optimization dimension
+
+### `project-setup`
+**PRIMARY USE:** Guide for initializing and registering a new project in the memory-journal-mcp global registry.
 **Arguments:** None
 
 ---
@@ -70,9 +81,9 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ## GitHub Commander Workflows
 
 ### `issue-commander`
-**PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}` resources.
+**PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
 **Arguments:**
-- `project_number` (required): GitHub Project number
+- `project_number` (optional): GitHub Project number
 - `workflow_type` (optional): `triage | milestone | roadmap` (default: triage)
 
 ### `project-status-summary`
@@ -88,7 +99,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `pr-commander`
 **PRIMARY USE:** Comprehensive context for pull requests (summaries, review prep, retrospectives).
 **Arguments:**
-- `pr_number` (required): Pull request number
+- `pr_number` (optional): Pull request number
 - `workflow_type` (optional): `summary | review | deps | changelog` (default: summary)
 
 ### `pr-summary`
@@ -125,7 +136,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-plan-review`
 **PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
 **Arguments:**
-- `topic` (required): The feature, change, or system being planned
+- `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
 
 ### `adversarial-audit-code-quality`
@@ -159,5 +170,5 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `target` (optional): Workflow name or path
 
 ### `mcp-heal`
-**PRIMARY USE:** Heal MCP server state or connection issues.
+**PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.
 **Arguments:** None

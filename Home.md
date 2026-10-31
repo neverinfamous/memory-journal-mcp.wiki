@@ -9,7 +9,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **Expansive MCP Tool Suite** with intelligent configurable filtering
-- **Code Mode** — Unleash sandboxed multi-step operations in a sandboxed environment (`worker_threads`) via the `mj.*` API. Dramatically reduces token consumption while supporting async patterns and safe batch operations.
+- **Code Mode** — Execute multi-step workflows in a hardened `worker_threads` + `vm.createContext` sandbox via the `mj.*` API, featuring a pre-warmed worker pool, frozen prototypes, RPC allowlisting, and a 100KB egress boundary with auto-compaction to cut token consumption by up to 90%.
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
@@ -21,7 +21,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Database Encryption** - At-rest encryption via SQLCipher (`DB_ENCRYPTION_KEY`)
 - **OAuth 2.1 Support** - Built-in secure authentication for HTTP transport deployments
 - **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
-- **Strict Error Handling** - Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g., `-32602` for InvalidParams) — no custom structured error responses.
+- **Structured Error Handling** — Every tool handler returns deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP exceptions—empowering AI agents with actionable self-healing suggestions.
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
 **Installation** (Node.js 24+, recommend Node.js 26.x LTS):

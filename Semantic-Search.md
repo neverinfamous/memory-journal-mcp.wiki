@@ -97,8 +97,7 @@ semantic_search({
 - `workspace_id` (optional): Filter results to a specific workspace ID
 - `project_number` (optional): Filter results by GitHub project number
 - `issue_number` (optional): Filter results by GitHub issue number
-- `pr_number` (optional): Filter results by GitHub PR number
-- `pr_status` (optional): Filter results by GitHub PR status
+- `pr_number` (optional): Filter results by GitHub PR number (Note: `pr_status` filtering is available on `search_entries` with `mode: "semantic"`)
 - `workflow_run_id` (optional): Filter results by GitHub Actions workflow run ID
 - `tags` (optional): Filter results to include only these tags (array)
 - `entry_type` (optional): Filter results to a specific entry type
@@ -275,7 +274,7 @@ semantic_search({
 | **Matches**  | Concepts         | Keywords         |
 | **Query**    | Natural language | Keywords         |
 | **Speed**    | Slower (~200ms)  | Faster (<50ms)   |
-| **Setup**    | Requires ML deps | Built-in         |
+| **Setup**    | Built-in (lazy-loaded ML) | Built-in |
 | **Best for** | Discovery        | Specific terms   |
 
 ---

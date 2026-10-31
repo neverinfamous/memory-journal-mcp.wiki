@@ -171,7 +171,7 @@ create_entry({
 
 #### Quick Entry with Project
 
-> **Note:** `create_entry_minimal` only accepts `content`. To link an entry to a project, use `create_entry`:
+> **Note:** To link a quick entry to a project, pass `project_number` to `create_entry`:
 
 ```javascript
 create_entry({
@@ -216,42 +216,39 @@ get_entry_by_id({
 
 ```json
 {
-  "id": 42,
-  "content": "...",
-  "projectNumber": 1,
-  "projectContext": {
-    "projects": [
-      {
-        "number": 1,
-        "name": "memory-journal-mcp",
-        "url": "https://github.com/users/username/projects/1"
-      }
-    ]
+  "success": true,
+  "entry": {
+    "id": 42,
+    "content": "...",
+    "projectNumber": 1,
+    "projectName": "memory-journal-mcp"
+  },
+  "relationships": [],
+  "importance": 0.72,
+  "importanceBreakdown": {
+    "significance": 0.24,
+    "relationships": 0,
+    "causal": 0,
+    "recency": 0.15,
+    "trustModifier": 1.85
   }
 }
 ```
 
 ## Context Bundle Structure
 
-When requested via `get_github_context` (which uses your dynamically registered projects), the context bundle includes GitHub Projects information:
+When requested via `get_github_context` (which inspects your active or dynamically registered repository), the response returns live repository, issue, and pull request context:
  
  ```json
  {
    "repoName": "memory-journal-mcp",
    "branch": "main",
    "commit": "abc12345",
-   "projects": [
-     {
-       "number": 1,
-       "name": "memory-journal-mcp",
-       "url": "https://github.com/users/neverinfamous/projects/1",
-       "state": "OPEN"
-     }
-   ],
+   "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git",
    "issues": [],
    "pullRequests": [],
-   "workflowRuns": [],
-   "milestones": []
+   "issueCount": 0,
+   "prCount": 0
  }
  ```
 
@@ -402,8 +399,8 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 **Solutions:**
 
 1. GitHub API calls timeout after 5 seconds (no indefinite waiting)
-2. Omit `auto_context` parameter if not needed
-3. Use `create_entry_minimal` for faster entries
+2. Omit `issue_number` / `pr_number` when offline to skip external URL resolution
+3. Use `batch_create_entries` when creating multiple entries at once
 
 ## Best Practices
 
@@ -576,7 +573,7 @@ All advanced GitHub Projects features are available. See:
 
 ## References
 
-- [GitHub Projects API Documentation](https://docs.github.com/en/rest/projects)
+- [GitHub Projects v2 GraphQL API Documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects)
 - [GitHub Personal Access Tokens](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
 - [GitHub CLI Authentication](https://cli.github.com/manual/gh_auth_login)
 - [Issue #15 - GitHub Projects Integration](https://github.com/neverinfamous/memory-journal-mcp/issues/15)

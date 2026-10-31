@@ -29,8 +29,8 @@ The briefing assembles a live contextual snapshot, including:
 Before you can effectively record session summaries for a project, the workspace must be registered. Workspaces are not implicitly created; they must be explicitly bootstrapped to establish the tracking metadata and boundaries.
 
 You can bootstrap a workspace using:
-- **CLI:** `memory-journal-mcp project create "my-project" --path "/path/to/repo" [--db <path>]`
-- **MCP Code Mode:** `mj.admin.registerProject({ name: "my-project", path: "/path/to/repo" })`
+- **CLI:** `memory-journal-mcp project create "my-project" --path "/path/to/repo" --number 123 [--db <path>]`
+- **MCP Code Mode:** `mj.admin.registerProject({ project_name: "my-project", path: "/path/to/repo", project_number: 123 })`
 
 Once bootstrapped, the `workspace_id` is automatically tracked and injected into your session briefings.
 
@@ -40,36 +40,52 @@ Once bootstrapped, the `workspace_id` is automatically tracked and injected into
 
 At the end of a productive session, agents should record a session summary. You can create a personal summary or a team summary if you're collaborating in a shared workspace.
 
-**Crucial Workflow Shift:** To eliminate shell quote-stripping issues with large JSON payloads, you MUST use the native CLI to save this entry, passing scratch files. Do **NOT** use the MCP tools (`create_entry` or `team_create_entry`) for this mutation.
+### Option 1: MCP Code Mode / MCP Tool (Recommended)
+Execute directly in Code Mode via `mj.core.createEntry` (or `create_entry` / `team_create_entry`):
+```javascript
+await mj.core.createEntry({
+  content: "## Accomplished\n- ...\n\n## Unfinished / Blocked\n- None\n\n## Context for Next Session\n- ...",
+  entry_type: "retrospective",
+  tags: ["session-summary", "architecture"],
+  auto_context: { type: "session-commits", commits: ["<sha>"], branch: "main" },
+  impact_score: 0.8,
+  trust_score: 0.9,
+  validation_status: "passed",
+  // share_with_team: true // for team session summaries
+});
+```
 
-### Standard Session Summary
+### Option 2: CLI Scratch File (YAML Frontmatter or `--metadata`)
+Write a markdown file (with YAML frontmatter or a companion `--metadata` JSON file) to your scratch directory, then execute:
+
+**Standard Session Summary:**
 ```bash
 memory-journal-mcp entry create \
   --file <scratch_dir>/session.md \
-  --metadata <scratch_dir>/metadata.json
+  [--metadata <scratch_dir>/metadata.json]
 ```
 
-### Team Session Summary
+**Team Session Summary:**
 If you are prompted to run the `team-session-summary` prompt for a shared workspace, simply append the `--team` flag:
 ```bash
 memory-journal-mcp entry create --team \
   --file <scratch_dir>/session.md \
-  --metadata <scratch_dir>/metadata.json
+  [--metadata <scratch_dir>/metadata.json]
 ```
 
-### Required Fields & Metadata (`metadata.json`)
+### Required Fields & Metadata (`metadata.json` / YAML Frontmatter)
 
 To ensure high-fidelity context retrieval, every session summary MUST define the following fields accurately:
 
 - `type`: Must be exactly `"retrospective"`.
 - `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`).
-- `project`: The strict numeric ID of the active workspace (found in the briefing).
-- `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
-- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested). *(Note: serves purely as analytical metadata and does not factor into runtime importance scoring.)*
+- `project`: The numeric ID or repository name of the active workspace (optional, auto-resolved from the active workspace).
+- `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
+- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
   Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
 - `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
-- `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolves"}]`). Always link to the previous session summary to maintain the causal chain.
+- `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolved"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
 > You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.

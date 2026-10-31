@@ -1,10 +1,11 @@
 # Deployment Instructions for memory-journal-mcp
 
+> [!TIP]
 > **Value Proposition:** Memory Journal's robust CI/CD pipeline incorporates automated security scanning and end-to-end validation to ensure reliable and secure releases.
 
 ## How deployment works
 
-The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*` tag. It runs five gates in parallel, then deploys if all pass:
+The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*.*.*` tag. It runs five gates in parallel, then deploys when triggered by a version tag or release dispatch:
 
 1. **Lint + Tests** (`lint-and-test.yml`)
 2. **CodeQL** (`codeql.yml`)
@@ -12,7 +13,7 @@ The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `ma
 4. **Trivy security scan** (`security-update.yml`)
 5. **E2E Validation** (`e2e.yml`)
 
-If all five pass → `docker-publish.yml` runs → then `publish-npm.yml` runs.
+Pushing to `main` runs the five quality gates. Pushing a `v*.*.*` tag (or running `workflow_dispatch` with `publish_release: true`) triggers `docker-publish.yml` once all five gates pass, which then chains `publish-npm.yml`.
 
 ## Deployment Architecture Constraints
 
@@ -24,7 +25,7 @@ If all five pass → `docker-publish.yml` runs → then `publish-npm.yml` runs.
 
 ## To trigger a release
 
-**Option A — Automatic (push to main or tag):** Simply merge/push a tag (e.g., `vx.x.x`) to `main`. _(Note: Pushing directly to main without a tag will just run the validation gates without publishing)._
+**Option A — Automatic (push a tag or workflow dispatch):** Push a version tag matching `v*.*.*` (e.g., `vx.x.x`) or run `gatekeeper.yml` via `workflow_dispatch` with `publish_release: true`. _(Note: Pushing directly to `main` without a `v*.*.*` tag runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
 
 **Option B — Manual npm publish only (no Docker):** Go to Actions → "Publish to NPM" → Run workflow. Useful if Docker already published but npm failed.
 

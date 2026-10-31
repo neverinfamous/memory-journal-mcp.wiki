@@ -44,18 +44,20 @@ memory-journal-mcp --transport http --port 3000 --stateless
 # Stateful
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000
+  --transport http --port 3000 --server-host 0.0.0.0
 
 # Stateless
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000 --stateless
+  --transport http --port 3000 --server-host 0.0.0.0 --stateless
 ```
 
 > [!NOTE]
-> The official Docker image natively binds to `0.0.0.0` to accept connections from outside the container.
+> The default bind address is `localhost`. To accept connections from outside the container, pass `--server-host 0.0.0.0` (or `-e MCP_HOST=0.0.0.0`). Binding to `0.0.0.0` enforces a fail-closed security check and requires either `--auth-token` (`MCP_AUTH_TOKEN`) or `--oauth-enabled` (`OAUTH_ENABLED=true`).
 
 ---
 
@@ -63,14 +65,14 @@ docker run --rm -p 3000:3000 \
 
 | Endpoint                                   | Description                                       | Mode     |
 | ------------------------------------------ | ------------------------------------------------- | -------- |
-| `GET /`                                    | Server info (name, version, protocols, endpoints) | Both     |
+| `GET /`                                    | Server info (name, version, description, endpoints) | Both     |
 | `POST /mcp`                                | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
 | `GET /mcp`                                 | SSE stream for server-to-client notifications     | Stateful |
 | `DELETE /mcp`                              | Session termination                               | Stateful |
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
-| `GET /health`                              | Health check (`{ status: "ok", timestamp }`)      | Both     |
-| `GET /metrics`                             | Prometheus metrics export (if configured)         | Both     |
+| `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
+| `GET /metrics`                             | Prometheus metrics export (when enabled)          | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata              | Both     |
 
 ### Root Info (`GET /`)
@@ -81,25 +83,23 @@ Returns server metadata and available endpoints:
 {
   "name": "memory-journal-mcp",
   "version": "x.x.x",
-  "status": "running",
-  "protocols": [
-    "Streamable HTTP (MCP 2025-03-26)",
-    "Legacy SSE (MCP 2024-11-05)"
-  ],
+  "description": "Project context management for AI-assisted development",
   "endpoints": {
-    "POST /mcp": "Streamable HTTP endpoint",
-    "GET /mcp": "SSE stream (stateful)",
+    "POST /mcp": "JSON-RPC requests (Streamable HTTP, MCP 2025-03-26)",
+    "GET /mcp": "SSE stream for server-to-client notifications",
     "DELETE /mcp": "Session termination",
     "GET /sse": "Legacy SSE connection (MCP 2024-11-05)",
     "POST /messages": "Legacy SSE message endpoint",
-    "GET /health": "Health check"
-  }
+    "GET /health": "Health check",
+    "GET /metrics": "Prometheus metrics export (if enabled)"
+  },
+  "documentation": "https://github.com/neverinfamous/memory-journal-mcp"
 }
 ```
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication, no rate limiting):
+Always public (no authentication required):
 
 ```json
 {
@@ -133,7 +133,7 @@ Optionally, when `--enable-hsts` is set:
 
 - **100 requests per minute per IP** (sliding window)
 - Returns `429 Too Many Requests` when exceeded
-- Health check (`GET /health`) is exempt
+- Health check (`GET /health`) bypasses authentication for liveness probes while still being subject to global per-IP rate limiting
 
 ### CORS
 
@@ -263,21 +263,19 @@ The HTTP transport is implemented as a modular directory:
 
 ```
 src/transports/http/
-  types.ts      — Configuration, constants, rate limiting types
-  security.ts   — CORS, security headers, rate limiting, client IP
-  handlers.ts   — Health check, root info, auth middleware
-  server/       — HTTP server implementations
-    index.ts    — HttpTransport class
-    stateful.ts — Streamable HTTP (session management)
-    stateless.ts — Stateless HTTP (serverless)
-    legacy-sse.ts — SSE transport (MCP 2024-11-05)
-  index.ts      — Barrel re-export
+  types.ts          — Configuration, constants, rate limiting types
+  security.ts       — CORS, security headers, rate limiting, client IP
+  handlers.ts       — Health check, root info, Prometheus metrics, auth middleware
+  server/           — HTTP server implementations
+    index.ts        — HttpTransport class (Streamable HTTP stateful/stateless + Express routing)
+    legacy-sse.ts   — LegacySSEServerTransport (MCP 2024-11-05)
+  index.ts          — Barrel re-export
 ```
 
 **Key design decisions:**
 
 - **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
-- **Dual-protocol** — Both `StreamableHTTPServerTransport` and `SSEServerTransport` share the same Express app
+- **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
 - **Built-in rate limiting** — Zero-dependency sliding window with automatic cleanup
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation** — Each protocol maintains its own session map; cross-protocol access is blocked
@@ -286,79 +284,86 @@ src/transports/http/
 
 ## Configuration Reference
 
-| CLI Flag                             | Env Variable       | Default     | Description                                   |
-| ------------------------------------ | ------------------ | ----------- | --------------------------------------------- |
-| `--transport http`                   | —                  | `stdio`     | Enable HTTP transport                         |
-| `--port <number>`                    | `PORT`             | `3000`      | HTTP port                                     |
-| `--server-host <host>`               | `MCP_HOST` or `HOST`| `localhost` | Bind address (`0.0.0.0` for containers)       |
-| `--stateless`                        | `STATELESS`                  | `false`     | Disable session management                    |
-| `--enable-hsts`                      | `MCP_ENABLE_HSTS`      | `false`     | Enable Strict-Transport-Security header       |
-| `--cors-origin <origins>`            | `CORS_ORIGIN`      | (blank)     | CORS allowed origins (comma-separated)        |
-| `--oauth-enabled`                    | `OAUTH_ENABLED`    | `false`     | Enable OAuth 2.1 authentication               |
-| `--auth-token <token>`               | `MCP_AUTH_TOKEN`   | —           | Bearer token for authentication               |
-| `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`  | —           | Comma-separated required scopes               |
-| `--oauth-issuer <url>`               | `OAUTH_ISSUER`     | —           | OAuth issuer URL                              |
-| `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`   | —           | Expected JWT audience claim                   |
-| `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`   | —           | JWKS endpoint for token verification          |
-| `--oauth-clock-tolerance <seconds>`  | `OAUTH_CLOCK_TOLERANCE` | `60`        | Clock skew tolerance for JWT validation       |
-| `--oauth-allow-plaintext-loopback`   | `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` | `false`     | Allow plain HTTP for loopback interfaces      |
-| `--trust-proxy`                      | `TRUST_PROXY`      | `false`     | Trust X-Forwarded-* headers                   |
-| `--public-origin <url>`              | `PUBLIC_ORIGIN`    | —           | Public server origin for OAuth redirect URIs  |
-| `--backup-interval <minutes>`        | `BACKUP_INTERVAL`  | `0`         | Automated backup interval (0 = off)           |
-| `--keep-backups <count>`             | `KEEP_BACKUPS`     | `5`         | Max backups retained during cleanup           |
-| `--vacuum-interval <minutes>`        | `VACUUM_INTERVAL`  | `0`         | Database optimize interval (0 = off)          |
-| `--rebuild-index-interval <minutes>` | `REBUILD_INDEX_INTERVAL` | `0`         | Vector index rebuild interval (0 = off)       |
-| `--digest-interval <minutes>`        | `DIGEST_INTERVAL`  | `0`         | Proactive analytics computation interval (0 = off) |
-| `--report-interval <minutes>`        | `REPORT_INTERVAL`  | `0`         | Report webhook interval (0 = off)             |
-| `--report-webhook-url <url>`         | `REPORT_WEBHOOK_URL`| —          | Webhook URL for periodic reports              |
-| `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`| —         | Auth token for webhook                        |
-| `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`| `application/json` | Content-Type for webhook             |
-| `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`| `0` | Scheduled garbage collection interval (0 = off) |
-| `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS` | —           | Archive entries older than days               |
-| `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS` | —           | Soft-delete entries older than days           |
-| `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS` | —           | Hard-delete entries older than days           |
-| `--prune-importance-threshold <val>` | `PRUNE_IMPORTANCE_THRESHOLD` | `0.15`      | Threshold for importance pruning              |
-| `--prune-dry-run`                    | `PRUNE_DRY_RUN`    | `false`     | Dry run for auto-pruning                      |
-| `--prune-exclude-tags <tags>`        | `PRUNE_EXCLUDE_TAGS` | —           | Tags to exclude from pruning                  |
-| `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`  | `3`    | Journal entries in briefing                   |
-| `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT` | `3`    | Number of commits to include in briefing      |
-| `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`| `1`    | Session summaries in briefing                 |
-| `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM` | `false`| Include team DB entries in briefing            |
-| `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`  | `0`   | Issues to list in briefing (0 = count only)    |
-| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`     | `0`   | PRs to list in briefing (0 = count only)       |
-| `--briefing-pr-status`               | `BRIEFING_PR_STATUS`    | `false`| Show PR status breakdown (open/merged/closed) |
-| `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`| `3`   | Milestones to list in briefing (0 = hide entirely) |
-| `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`| `0.3`| Min importance to show in briefing |
-| `--rules-file <path>`                | `RULES_FILE_PATH`       | —      | Path to user rules file for agent awareness   |
-| `--skills-dir <path>`                | `SKILLS_DIR_PATH`       | —      | Path to skills directory for agent awareness  |
-| `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`| `0`   | Workflow runs to list in briefing (0 = status only) |
-| `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`| `false`| Show workflow status breakdown in briefing  |
-| `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`| `false`| Aggregate Copilot review state in briefing  |
-| `--workflow-summary`                 | `MEMORY_JOURNAL_WORKFLOW_SUMMARY`      | `false`| Include detailed summary in workflow outputs  |
-| `--db <path>`                        | `DB_PATH`               | —      | Custom SQLite database file path              |
-| `--team-db <path>`                   | `TEAM_DB_PATH`          | —      | Shared team database file path                |
-| `--additional-team-dbs <json>`      | `ADDITIONAL_TEAM_DBS`   | —      | Additional team databases (JSON format)   |
-| `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`     | `denied`| Default role for new team members             |
-| `--team-admin <id>`                  | `TEAM_ADMIN`            | —      | Bootstrap admin ID for team database          |
-| `--audit-log <path>`                 | `AUDIT_LOG_PATH`        | —      | Enable audit logging to file                  |
-| `--no-audit-redact`                  | `AUDIT_REDACT`          | `false`| Disable secret redaction in audit log         |
-| `--audit-reads`                      | `AUDIT_READS`           | `false`| Log read operations                           |
-| `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`    | `10MB` | Max audit log file size before rotation       |
-| `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`| `full` | Filter tools (`full`, `starter`, `essential`, `readonly`) |
-| `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`       | —      | Default project number for entries            |
-| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`  | `default`| Default workspace ID for isolating journal entries |
-| `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`    | `false`| Auto-rebuild vector index on startup          |
-| `--embedding-model <model>`          | `EMBEDDING_MODEL`       | —      | HuggingFace embedding model ID                |
-| `--metrics-export`                   | `METRICS_EXPORT`        | `false`| Enable Prometheus metrics export              |
-| `--persist-metrics`                  | `PERSIST_METRICS`       | `false`| Persist metrics across restarts               |
-| `--metrics-path <path>`              | `METRICS_PATH`          | `/metrics` | HTTP path for metrics export              |
-| `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`                | —      | Load configuration from JSON file             |
-| `--dump-config`                      | —                       | `false`| Print resolved configuration and exit         |
-| `--log-level <level>`                | `LOG_LEVEL`             | `info` | Logging level (`debug`, `info`, `warn`, `error`) |
-| `--json`                             | —                       | `false`| Output structured JSON                        |
-| `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`| `102400` | Max bytes returned by code execution          |
-| `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`| `false`| Grant Code Mode full un-sandboxed internals   |
-| `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`      | —      | Comma-separated paths allowed for I/O operations|
+| CLI Flag                             | Env Variable                      | Default               | Description                                                |
+| ------------------------------------ | --------------------------------- | --------------------- | ---------------------------------------------------------- |
+| `--transport <type>`                 | `TRANSPORT`                       | `stdio`               | Transport type (`stdio` or `http`)                         |
+| `--http`                             | —                                 | —                     | Alias for `--transport http`                               |
+| `--stdio`                            | —                                 | —                     | Alias for `--transport stdio`                              |
+| `--port <number>`                    | `PORT`                            | `3000`                | HTTP port                                                  |
+| `--server-host <host>`               | `MCP_HOST` or `HOST`              | `localhost`           | Bind address (`0.0.0.0` for containers)                    |
+| `--stateless`                        | `STATELESS`                       | `false`               | Disable session management                                 |
+| `--enable-hsts`                      | `MCP_ENABLE_HSTS`                 | `false`               | Enable Strict-Transport-Security header                    |
+| `--cors-origin <origins>`            | `CORS_ORIGIN`                     | (blank)               | CORS allowed origins (comma-separated)                     |
+| `--oauth-enabled`                    | `OAUTH_ENABLED`                   | `false`               | Enable OAuth 2.1 authentication                            |
+| `--auth-token <token>`               | `MCP_AUTH_TOKEN`                  | —                     | Bearer token for authentication                            |
+| `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`                 | —                     | Comma-separated required scopes                            |
+| `--oauth-issuer <url>`               | `OAUTH_ISSUER`                    | —                     | OAuth issuer URL                                           |
+| `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`                  | —                     | Expected JWT audience claim                                |
+| `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`                  | —                     | JWKS endpoint for token verification                       |
+| `--oauth-clock-tolerance <seconds>`  | `OAUTH_CLOCK_TOLERANCE`           | `60`                  | Clock skew tolerance for JWT validation                    |
+| `--oauth-allow-plaintext-loopback`   | `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`  | `false`               | Allow plain HTTP for loopback interfaces                   |
+| `--trust-proxy`                      | `TRUST_PROXY`                     | `false`               | Trust X-Forwarded-* headers                                |
+| `--public-origin <url>`              | `PUBLIC_ORIGIN`                   | —                     | Public server origin for OAuth redirect URIs               |
+| `--backup-interval <minutes>`        | `BACKUP_INTERVAL`                 | `0`                   | Automated backup interval (0 = off)                        |
+| `--keep-backups <count>`             | `KEEP_BACKUPS`                    | `5`                   | Max backups retained during cleanup                        |
+| `--vacuum-interval <minutes>`        | `VACUUM_INTERVAL`                 | `0`                   | Database optimize interval (0 = off)                       |
+| `--rebuild-index-interval <minutes>` | `REBUILD_INDEX_INTERVAL`          | `0`                   | Vector index rebuild interval (0 = off)                    |
+| `--digest-interval <minutes>`        | `DIGEST_INTERVAL`                 | `0`                   | Proactive analytics computation interval (0 = off)         |
+| `--report-interval <minutes>`        | `REPORT_INTERVAL`                 | `0`                   | Report webhook interval (0 = off)                          |
+| `--report-webhook-url <url>`         | `REPORT_WEBHOOK_URL`              | —                     | Webhook URL for periodic reports                           |
+| `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`             | —                     | Auth token for webhook                                     |
+| `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`             | `slack`               | Content-Type for webhook                                   |
+| `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`     | `0`                   | Scheduled garbage collection interval (0 = off)            |
+| `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS`         | `14`                  | Archive entries older than days                            |
+| `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS`           | `30`                  | Soft-delete entries older than days                        |
+| `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS`     | `0`                   | Hard-delete entries older than days                        |
+| `--prune-importance-threshold <val>` | `PRUNE_IMPORTANCE_THRESHOLD`      | `0.15`                | Threshold for importance pruning                           |
+| `--prune-dry-run`                    | `PRUNE_DRY_RUN`                   | `false`               | Dry run for auto-pruning                                   |
+| `--prune-exclude-tags <tags>`        | `PRUNE_EXCLUDE_TAGS`              | —                     | Tags to exclude from pruning                               |
+| `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`            | `3`                   | Journal entries in briefing                                |
+| `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT`           | `3`                   | Number of commits to include in briefing                   |
+| `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
+| `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM`           | `false`               | Include team DB entries in briefing                        |
+| `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = count only)                |
+| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`               | `0`                   | PRs to list in briefing (0 = count only)                   |
+| `--briefing-pr-status`               | `BRIEFING_PR_STATUS`              | `false`               | Show PR status breakdown (open/merged/closed)              |
+| `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
+| `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |
+| `--rules-file <path>`                | `RULES_FILE_PATH`                 | —                     | Path to user rules file for agent awareness                |
+| `--skills-dir <path>`                | `SKILLS_DIR_PATH`                 | —                     | Path to skills directory for agent awareness               |
+| `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`         | `0`                   | Workflow runs to list in briefing (0 = status only)        |
+| `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`        | `false`               | Show workflow status breakdown in briefing                 |
+| `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`        | `false`               | Aggregate Copilot review state in briefing                 |
+| `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Include detailed summary in workflow outputs               |
+| `--db <path>`                        | `DB_PATH`                         | `./memory_journal.db` | Custom SQLite database file path                           |
+| `--database <path>`                  | `DB_PATH`                         | `./memory_journal.db` | Alias for `--db <path>`                                    |
+| `--team-db <path>`                   | `TEAM_DB_PATH`                    | —                     | Shared team database file path                             |
+| `--team-database <path>`             | `TEAM_DB_PATH`                    | —                     | Alias for `--team-db <path>`                               |
+| `--additional-team-dbs <json>`       | `ADDITIONAL_TEAM_DBS`             | —                     | Additional team databases (JSON format)                    |
+| `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`               | `denied`              | Default role for new team members                          |
+| `--team-admin <id>`                  | `TEAM_ADMIN`                      | —                     | Bootstrap admin ID for team database                       |
+| `--audit-log <path>`                 | `AUDIT_LOG_PATH`                  | —                     | Enable audit logging to file                               |
+| `--no-audit-redact`                  | `AUDIT_REDACT`                    | `true`                | Disable secret redaction in audit log                      |
+| `--audit-reads`                      | `AUDIT_READS`                     | `false`               | Log read operations                                        |
+| `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`              | `10MB`                | Max audit log file size before rotation                    |
+| `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`  | `full`                | Filter tools (`full`, `starter`, `essential`, `readonly`)  |
+| `--max-tool-input-elements <count>`  | `MAX_TOOL_INPUT_ELEMENTS`         | `25000`               | Max elements allowed in tool input arrays/objects          |
+| `--no-agent-healing`                 | `MCP_AGENT_HEALING`               | `true`                | Disable autonomous agent self-healing error guidance       |
+| `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
+| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | `default`             | Default workspace ID for isolating journal entries         |
+| `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`              | `false`               | Auto-rebuild vector index on startup                       |
+| `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | —                     | HuggingFace embedding model ID                             |
+| `--metrics-export <format>`          | `METRICS_EXPORT`                  | —                     | Enable Prometheus metrics export                           |
+| `--persist-metrics`                  | `PERSIST_METRICS`                 | `false`               | Persist metrics across restarts                            |
+| `--metrics-path <path>`              | `METRICS_PATH`                    | `/metrics`            | File path for persisted metrics JSON state                 |
+| `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | —                     | Standalone HTTP port for `/metrics` endpoint               |
+| `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from JSON file                          |
+| `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
+| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warn`, `error`)           |
+| `--json`                             | —                                 | `false`               | Output structured JSON                                     |
+| `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`       | `102400`              | Max bytes returned by code execution                       |
+| `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Grant Code Mode full un-sandboxed internals                |
+| `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`                | —                     | Comma-separated paths allowed for I/O operations           |
 
 ---
 

@@ -14,11 +14,13 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | ---------------------------- | --------------------- | --------------------------------------------------- |
 | `--config <path>`            | (none)                | Path to configuration file (.yaml, .yml, .json) (env: `MEMORY_JOURNAL_CONFIG`) |
 | `--dump-config`              | `false`               | Print effective configuration and exit |
-| `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http`                   |
-| `--port <number>`            | `3000`                | HTTP port (for http transport)                      |
+| `--transport <type>`         | `stdio`               | Transport type: `stdio` or `http` (env: `TRANSPORT`) |
+| `--stdio`                    | `false`               | Shortcut for `--transport stdio`                    |
+| `--http`                     | `false`               | Shortcut for `--transport http`                     |
+| `--port <number>`            | `3000`                | HTTP port (for http transport) (env: `PORT`)        |
 | `--server-host <host>`       | `localhost`           | HTTP bind address (env: `MCP_HOST` or `HOST`)  |
 | `--stateless`                | `false`               | Use stateless HTTP mode (no session management) (env: `STATELESS`) |
-| `--db <path>`                | `./memory_journal.db` | Database path (env: `DB_PATH`)                      |
+| `--db <path>`, `--database <path>` | `./memory_journal.db` | Database path (env: `DB_PATH`)                |
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") (env: `MEMORY_JOURNAL_MCP_TOOL_FILTER`) |
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
@@ -27,10 +29,9 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
-
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes (env: `CODE_MODE_MAX_RESULT_SIZE`) |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
-| `--team-db <path>`           | (none)                | Path to team database file (enables team tools) (env: `TEAM_DB_PATH`) |
+| `--team-db <path>`, `--team-database <path>` | (none) | Path to team database file (enables team tools) (env: `TEAM_DB_PATH`) |
 | `--additional-team-dbs <json>` | (none)            | Additional team database mappings as JSON (env: `ADDITIONAL_TEAM_DBS`) |
 | `--team-default-role <role>` | `denied`              | Default role for unrecognized team authors (env: `TEAM_DEFAULT_ROLE`) |
 | `--team-admin <name>`        | (none)                | Bootstrap this author as admin (headless mode) (env: `TEAM_ADMIN`) |
@@ -70,11 +71,9 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only) (env: `BRIEFING_WORKFLOW_COUNT`) |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`) |
-
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
-
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned (env: `PRUNE_IMPORTANCE_THRESHOLD`) |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
@@ -86,6 +85,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--no-agent-healing`         | healing=true          | Disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING=false`) |
 | `--max-tool-input-elements <count>` | `25000`        | Maximum number of array/object elements allowed in tool input arguments (`0` = disabled, env: `MAX_TOOL_INPUT_ELEMENTS`) |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
+| `--metrics-port <port>`      | (none)                | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
 | `--json`                     | `false`               | Format output as JSON (for specific commands) |
@@ -165,6 +165,14 @@ Search journal entries, returning results in JSON format optimized for agents.
 memory-journal-mcp search <query> [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team]
 ```
 
+### Session
+
+Search or list journal entries associated with sessions, returning results in JSON format optimized for agents.
+
+```bash
+memory-journal-mcp session [query] [--mode <mode>] [--limit <number>] [--team]
+```
+
 ### IO
 
 Import and export database entries.
@@ -214,7 +222,8 @@ memory-journal-mcp project create <name> --path <absolute_path> [--number <githu
 # Update an existing project in the registry
 memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
 
-# Remove a project from the registry
+# Remove a project from the registry (`delete` or `remove`)
+memory-journal-mcp project delete <name>
 memory-journal-mcp project remove <name>
 
 # List all registered projects
@@ -231,10 +240,10 @@ memory-journal-mcp entry create -f <markdown_file> --metadata <json_file>
 
 # Update an existing journal entry
 memory-journal-mcp entry update --id <number> -f <markdown_file> --metadata <json_file>
+```
 
 > [!NOTE]
 > **YAML Frontmatter Support:** The `entry create` and `entry update` commands fully support parsing YAML frontmatter embedded directly inside the markdown file (`-f`). Frontmatter metadata will override CLI flags automatically.
-```
 
 **Common Entry Flags:**
 - `-f, --file <path>`: Load markdown content from a file (recommended over `-c` for long content)

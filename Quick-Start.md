@@ -247,7 +247,7 @@ get_recent_entries({
 
 ```javascript
 // Minimal entry
-create_entry_minimal({
+create_entry({
   content: "Quick note about the API refactor",
 });
 
@@ -258,7 +258,7 @@ create_entry({
   is_personal: false,
   tags: ["api", "refactor", "breaking-change"],
   significance_type: "milestone",
-  auto_context: true, // Captures Git info
+  auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] }), // Captures Git info
   impact_score: 0.9,
   trust_score: 1.0,
   validation_status: "passed",
@@ -362,14 +362,15 @@ export_entries({
   start_date: "2025-10-01",
   tags: ["milestone"],
 });
+```
 
 ### Git Mining
 
 ```javascript
 // Use the comprehensive suite of Git mining tools to extract knowledge from repository history
-mine_git_commits({
-  repo_path: "/path/to/repo",
-  query: "architecture"
+search_commits({
+  query: "architecture",
+  limit: 10,
 });
 ```
 
@@ -446,12 +447,12 @@ Use the semantic search tool or `codemode` for related entries, or explore conne
 
 ### Auto-Context Capture (Critical for AI Context)
 
-Set `auto_context: true` (default) to automatically capture Git/GitHub state with every entry:
+Pass `auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] })` (or a plain object in Code Mode) to explicitly attach Git/GitHub state with an entry:
 
 - **Repository context** - Repo name, path, working directory
 - **Branch information** - Current branch (e.g., `feature/redis-caching`)
-- **Commit details** - Latest commit hash and message
-- **GitHub integration** - Open issues, PR status (if `gh` CLI installed)
+- **Commit details** - Relevant commit hashes and messages
+- **GitHub integration** - Linked issues and PR context
 
 **Why this matters:** AI can understand WHEN and WHERE work happened, making context reconstruction much more accurate across fragmented threads.
 

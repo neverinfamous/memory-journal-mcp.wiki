@@ -157,22 +157,25 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 **Anti-pattern (causes locking):**
 
 ```typescript
-async function updateEntry(...) {
+function updateEntry(...) {
   const db1 = getDb();
-  db1.run("UPDATE memory_journal ...");
+  db1.prepare("UPDATE memory_journal ...").run(...);
   // Nested connection - causes lock!
-  await autoCreateTags(tags); // Opens separate db handle
+  autoCreateTags(tags); // Opens separate db handle
 }
 ```
 
-**Correct pattern:**
+**Correct pattern (`better-sqlite3` synchronous transaction):**
 
 ```typescript
-async function updateEntry(...) {
+function updateEntry(...) {
   const db = getDb();
-  db.run("UPDATE memory_journal ...");
-  // Use same connection
-  db.run("INSERT OR IGNORE INTO tags ...");
+  const tx = db.transaction(() => {
+    db.prepare("UPDATE memory_journal ...").run(...);
+    // Use same synchronous connection inside transaction
+    db.prepare("INSERT OR IGNORE INTO tags ...").run(...);
+  });
+  tx();
   // No nested connections = no locks
 }
 ```
@@ -192,17 +195,15 @@ async function updateEntry(...) {
 ```typescript
 // Batch insert all tags at once — INSERT OR IGNORE prevents race conditions
 const placeholders = tags.map(() => "(?, 0)").join(", ");
-db.run(
+db.prepare(
   `INSERT OR IGNORE INTO tags (name, usage_count) VALUES ${placeholders}`,
-  tags,
-);
+).run(...tags);
 
 // Batch lookup all tag IDs in one query
 const inClause = tags.map(() => "?").join(", ");
-const result = db.exec(
+const result = db.prepare(
   `SELECT id, name FROM tags WHERE name IN (${inClause})`,
-  tags,
-);
+).all(...tags);
 ```
 
 **Benefits:**
@@ -396,10 +397,12 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 
 ### Tool Filtering
 
-Reduce context window consumption by disabling unused tools:
+Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode`:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+# Or use built-in presets:
+MEMORY_JOURNAL_MCP_TOOL_FILTER="essential" # or "codemode"
 ```
 
 **Token savings:** From the full tool set (full baseline token footprint), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
@@ -453,12 +456,12 @@ search_entries({ query: "...", limit: 50 }); // Slower
 
 ### For Faster Entry Creation
 
-**1. Disable auto_context if not needed:**
+**1. Omit external GitHub URL resolution when offline:**
 
 ```javascript
 create_entry({
-  content: "...",
-  auto_context: false, // Skips Git subprocess
+  content: "Note",
+  // Omitting issue_number / pr_number skips GitHub URL resolution
 });
 ```
 
@@ -564,7 +567,7 @@ Cache invalidates when context parameters change (`db`, `github`, `vectorManager
 
 ### Consolidated Statistics Queries
 
-`getStatistics()` reduced from 5 sequential `db.exec()` calls to 3 using multi-statement `exec()` and `SUM(CASE ...)` aggregation.
+`getStatistics()` reduced from 5 sequential `db.prepare(...).all()` queries to 3 using consolidated `SUM(CASE ...)` aggregation.
 
 ### Simplified Vector Index Rebuild
 
@@ -607,8 +610,8 @@ PRAGMA integrity_check;
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
 - **Metrics Tracked**: Tool execution counts, latencies (p50/p95/p99), and token estimates.
-- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag (served at `/metrics` by default, customizable via `--metrics-path`).
-- **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled.
+- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag — exposed at `/metrics` on the HTTP transport or on a standalone HTTP port via `--metrics-port` (`MJ_METRICS_PORT`).
+- **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
 ---
 

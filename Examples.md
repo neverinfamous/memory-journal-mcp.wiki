@@ -1,5 +1,6 @@
 # Examples & Tutorials
 
+> [!IMPORTANT]
 > **Value Proposition:** Transforms ephemeral AI conversations into a persistent, compounding knowledge base, streamlining development and reducing repetitive context-setting.
 
 Explore powerful, real-world usage patterns that demonstrate how Memory Journal elevates AI-assisted development workflows to new levels of productivity.
@@ -42,7 +43,7 @@ Modern AI agents can perform advanced operations using `memory-journal-mcp` nati
 
 **3. GitHub Commander Integration:**
 ```
-"Run the `/issue-triage` workflow on the top priority ticket in our Kanban board and document the fix."
+"Run the `issue-commander` workflow on the top priority ticket in our Kanban board and document the fix."
 ```
 
 **4. Semantic Commit Workflows:**
@@ -247,13 +248,16 @@ visualize_relationships({
 **Generate retro:**
 
 ```
-Use the prepare-retro prompt with days=14
+Use the prepare-retro prompt
 ```
 
 **Analyze the period:**
 
-```
-Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-14
+```javascript
+search_by_date_range({
+  start_date: "2025-10-01",
+  end_date: "2025-10-14"
+});
 ```
 
 ---
@@ -421,8 +425,8 @@ semantic_search({
 
 **Find related to a specific entry:**
 
-```
-Use the find-related prompt with query="visualization patterns"
+```javascript
+semantic_search({ entry_id: 50, limit: 5 });
 ```
 
 **Visualize knowledge connections:**
@@ -458,8 +462,12 @@ Use the goal-tracker prompt
 
 **3. Analyze period:**
 
-```
-Use the analyze-period prompt for start_date:2025-07-01 end_date:2025-09-30
+```javascript
+search_by_date_range({
+  start_date: "2025-07-01",
+  end_date: "2025-09-30",
+  sort_by: "importance"
+});
 ```
 
 **4. Export for review:**
@@ -489,7 +497,7 @@ visualize_relationships({
 **Prepare context bundle:**
 
 ```
-Use the get-context-bundle prompt
+Use the load-briefing prompt (or read memory://briefing)
 ```
 
 **Export recent work:**
@@ -499,7 +507,7 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   tags: ["sprint-15"],
-  entry_types: ["technical_achievement", "project_decision"],
+  entry_type: "technical_achievement",
 });
 ```
 
@@ -653,8 +661,12 @@ Use the weekly-digest prompt
 
 **Monthly review:**
 
-```
-Use the analyze-period prompt for start_date:2025-10-01 end_date:2025-10-31
+```javascript
+get_statistics({
+  start_date: "2025-10-01",
+  end_date: "2025-10-31",
+  group_by: "week"
+});
 ```
 
 ---
@@ -739,30 +751,32 @@ create_entry({content: "Bug: Slow startup...",
 
 ```javascript
 // Bulk import historical decisions using batch_create_entries
-batch_create_entries([
-  {
-    content: "Decision 1: Use TypeScript for all new microservices.",
-    entry_type: "project_decision",
-    tags: ["typescript", "architecture"],
-    is_personal: false,
-    project_number: 1,
-    auto_context: JSON.stringify({ commits: ["abc1234"] }),
-    impact_score: 0.8,
-    trust_score: 1.0,
-    validation_status: "passed"
-  },
-  {
-    content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
-    entry_type: "project_decision",
-    tags: ["mcp", "tooling"],
-    is_personal: false,
-    project_number: 1,
-    auto_context: JSON.stringify({ commits: ["abc1234"] }),
-    impact_score: 0.9,
-    trust_score: 1.0,
-    validation_status: "passed"
-  }
-]);
+batch_create_entries({
+  entries: [
+    {
+      content: "Decision 1: Use TypeScript for all new microservices.",
+      entry_type: "project_decision",
+      tags: ["typescript", "architecture"],
+      is_personal: false,
+      project_number: 1,
+      auto_context: JSON.stringify({ commits: ["abc1234"] }),
+      impact_score: 0.8,
+      trust_score: 1.0,
+      validation_status: "passed"
+    },
+    {
+      content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
+      entry_type: "project_decision",
+      tags: ["mcp", "tooling"],
+      is_personal: false,
+      project_number: 1,
+      auto_context: JSON.stringify({ commits: ["abc1234"] }),
+      impact_score: 0.9,
+      trust_score: 1.0,
+      validation_status: "passed"
+    }
+  ]
+});
 ```
 
 ---
@@ -951,11 +965,7 @@ Check your knowledge graph regularly:
 
 ```javascript
 // Weekly: See what you've been working on
-visualize_relationships({ tags: ["current-sprint"],
-  impact_score: 0.5,
-  trust_score: 1.0,
-  validation_status: "passed"
-});
+visualize_relationships({ tags: ["current-sprint"] });
 
 // Monthly: Review project progress
 visualize_relationships({ tags: ["project-x"], limit: 50 });

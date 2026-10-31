@@ -1,5 +1,6 @@
 # Git Integration - Critical for AI Context Continuity
 
+> [!TIP]
 > **Value Proposition:** Memory Journal's deep Git integration anchors abstract AI conversations to tangible codebase reality. By embedding repository state, active branches, and commit histories into journal entries, AI agents gain immediate temporal and spatial awareness of your development lifecycle.
 
 Seamlessly capture Git and GitHub context with every entry, empowering AI to instantly grasp the rich temporal and spatial history of your enterprise workflows.
@@ -8,7 +9,7 @@ Seamlessly capture Git and GitHub context with every entry, empowering AI to ins
 
 ## Overview
 
-Memory Journal automatically captures Git/GitHub state when creating entries, providing **critical context** for AI to understand:
+Memory Journal links Git/GitHub state to journal entries and exposes live repository inspection via `get_github_context`, `memory://briefing/{repo}`, and `memory://agent-context/{repo}`, providing **critical context** for AI to understand:
 
 - **Which repository** and **branch** work was done in
 - **What commit** was current at the time
@@ -53,7 +54,7 @@ create_entry({
 - `project_number` - Links entry to a specific dynamically registered repository
 - `issue_number` / `pr_number` - Links entry to GitHub issues or pull requests
 - `workflow_run_id` - Links entry to a specific CI/CD workflow run
-- `auto_context` - A JSON string tracking session commits
+- `auto_context` - A JSON string tracking session commits (or an object when passed via Code Mode `mj.core.createEntry`)
 
 ---
 
@@ -138,21 +139,21 @@ When a commit contains these references, the `memory://commits/{project_number}/
 
 Memory Journal provides a **hybrid approach** to GitHub management, combining MCP server tools with agent-native `gh` CLI capabilities:
 
-| Capability              | MCP Server                                     | Agent (gh CLI)                   |
-| ----------------------- | ---------------------------------------------- | -------------------------------- |
-| **List issues/PRs**     | ✅ `get_github_issues`, `get_github_prs`       | ✅ `gh issue list`, `gh pr list` |
-| **Get details**         | ✅ `get_github_issue`, `get_github_pr`         | ✅ `gh issue view`, `gh pr view` |
-| **Repository context**  | ✅ `get_github_context`                        | ✅ `gh repo view`                |
-| **Kanban boards**       | ✅ `get_kanban_board`, `move_kanban_item`      | Limited                          |
-| **Create issue**        | ✅ `create_github_issue_with_entry`            | ✅ `gh issue create`             |
-| **Close issue**         | ✅ `close_github_issue_with_entry`             | ✅ `gh issue close`              |
-| **Reopen/Update issue** | ❌                                             | ✅ `gh issue reopen/edit`        |
-| **Comment on issue**    | ❌                                             | ✅ `gh issue comment`            |
-| **Create PR**           | ❌                                             | ✅ `gh pr create`                |
-| **Merge/close PR**      | ❌                                             | ✅ `gh pr merge/close`           |
-| **Milestones**          | ✅ `get/create/update/delete_github_milestone` | ✅ `gh api`                      |
-| **Releases**            | ❌                                             | ✅ `gh release create`           |
-| **Project management**  | ❌                                             | ✅ `gh project`                  |
+| Capability              | MCP Server                                                                       | Agent (gh CLI)                   |
+| ----------------------- | -------------------------------------------------------------------------------- | -------------------------------- |
+| **List issues/PRs**     | ✅ `get_github_issues`, `get_github_prs`                                         | ✅ `gh issue list`, `gh pr list` |
+| **Get details**         | ✅ `get_github_issue`, `get_github_pr`                                           | ✅ `gh issue view`, `gh pr view` |
+| **Repository context**  | ✅ `get_github_context`, `get_repo_insights`, `get_copilot_reviews`              | ✅ `gh repo view`                |
+| **Kanban boards**       | ✅ `get_kanban_board`, `move_kanban_item`, `add_kanban_item`, `delete_kanban_item` | Limited                          |
+| **Create issue**        | ✅ `create_github_issue_with_entry`                                              | ✅ `gh issue create`             |
+| **Close issue**         | ✅ `close_github_issue_with_entry`                                               | ✅ `gh issue close`              |
+| **Reopen/Update issue** | ❌                                                                               | ✅ `gh issue reopen/edit`        |
+| **Comment on issue**    | ❌                                                                               | ✅ `gh issue comment`            |
+| **Create PR**           | ❌                                                                               | ✅ `gh pr create`                |
+| **Merge/close PR**      | ❌                                                                               | ✅ `gh pr merge/close`           |
+| **Milestones**          | ✅ `get/create/update/delete_github_milestone`                                   | ✅ `gh api`                      |
+| **Releases**            | ❌                                                                               | ✅ `gh release create`           |
+| **Project management**  | ❌                                                                               | ✅ `gh project`                  |
 
 #### Why This Design?
 
@@ -427,49 +428,36 @@ create_entry({
 
 ### Overview
 
-Two MCP resources expose GitHub Actions as first-class queryable data, enabling AI to "see" CI health directly.
+MCP resources `memory://actions/recent` and `memory://actions/recent/{+repo}` expose recent CI/CD workflow-linked journal entries and GitHub Actions activity as first-class queryable data, enabling AI to inspect CI health directly.
 
+### `memory://actions/recent` & `memory://actions/recent/{+repo}`
 
-
-### `memory://actions/recent`
-
-**Returns:** JSON with recent workflow runs and CI status.
-
-**Query Parameters:**
-
-- `branch` - Filter by branch name
-- `workflow` - Filter by workflow name (case-insensitive)
-- `commit` - Filter by commit SHA
-- `pr` - Filter by PR number
-- `limit` - Max results (default: 10)
+**Returns:** JSON with recent workflow-linked entries and CI metadata.
 
 **Example Request:**
 
 ```
-memory://actions/recent?branch=main&workflow=CI&limit=5
+memory://actions/recent
+memory://actions/recent/memory-journal-mcp
 ```
 
 **Example Response:**
 
 ```json
 {
-  "repository": "owner/repo",
-  "ciStatus": "passing",
-  "runCount": 5,
-  "runs": [
+  "entries": [
     {
-      "id": 12345678,
-      "name": "CI",
-      "status": "completed",
-      "conclusion": "success",
-      "headBranch": "main",
-      "headSha": "abc1234",
-      "event": "push",
-      "createdAt": "2025-11-26T10:00:00Z",
-      "htmlUrl": "https://github.com/owner/repo/actions/runs/12345678"
+      "id": 108,
+      "entryType": "bug_fix",
+      "content": "Fixed flaky test - mocked external API calls",
+      "timestamp": "2026-03-05T10:00:00Z",
+      "workflowRunId": 12345678,
+      "workflowName": "CI Tests",
+      "workflowStatus": "completed"
     }
   ],
-  "relatedJournalEntries": [],
+  "count": 1,
+  "source": "memory://actions/recent",
   "_meta": {
     "tokenEstimate": 150
   }
@@ -554,37 +542,22 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ## Execution
 
-### Git Command Execution
+### Git Inspection vs Entry Creation
 
-Git operations run synchronously via `child_process` to capture context:
+Live Git and GitHub inspection is performed by `get_github_context`, `memory://briefing/{repo}`, and `memory://agent-context/{repo}` (whereas `create_entry` does not spawn `git` subprocesses directly, instead accepting `auto_context` as a JSON string—or an object in Code Mode):
 
 ```typescript
-import { execSync } from "child_process";
-
-function getGitContext(): GitContext | null {
-  try {
-    const repoName = execSync("git rev-parse --show-toplevel", {
-      encoding: "utf-8",
-      stdio: ["pipe", "pipe", "pipe"],
-    }).trim();
-
-    const branch = execSync("git rev-parse --abbrev-ref HEAD", {
-      encoding: "utf-8",
-      stdio: ["pipe", "pipe", "pipe"],
-    }).trim();
-
-    return { repoName, branch };
-  } catch {
-    return null; // Not in a Git repository
-  }
+// Live inspection in GitHubIntegration (used by get_github_context & briefing resources)
+async function getGitContext(repoPath: string): Promise<GitContext> {
+  // Inspects repository name, current branch, commit hash/message, and remote URL
 }
 ```
 
 **Benefits:**
 
-- Simple and reliable
-- Graceful failure when not in a Git repo
-- Fast execution (Git commands complete in milliseconds)
+- Entry creation remains sub-10ms without blocking on shell subprocesses
+- Graceful fallback when not in a Git repo
+- Fast on-demand inspection via `get_github_context` and briefing resources
 
 ---
 
@@ -594,54 +567,36 @@ function getGitContext(): GitContext | null {
 
 **Not in Git repository:**
 
-```typescript
-try {
-  const gitContext = getGitContext();
-} catch {
-  // Continue without Git context
-  const gitContext = null;
-}
-```
+If `get_github_context` or `memory://briefing` is invoked outside a Git repository, Git fields gracefully degrade to `null` or empty values without throwing unhandled errors.
 
-**`gh` CLI not installed:**
+**`gh` CLI / `GITHUB_TOKEN` not configured:**
 
-```typescript
-try {
-  const issues = execSync("gh issue list --json number,title,state", {
-    encoding: "utf-8",
-  });
-} catch {
-  // Continue without GitHub issues
-  const issues = null;
-}
-```
-
-**Result:** Entry still created, just without Git context.
+If GitHub authentication is unavailable, issue and PR lists degrade gracefully while local journal operations continue uninterrupted.
 
 ---
 
 ## Performance Considerations
 
-### Git Command Timing
+### Git Inspection Timing (`get_github_context` / `memory://briefing`)
 
-| Command                  | Typical Time |
+| Operation                | Typical Time |
 | ------------------------ | ------------ |
 | `git rev-parse` (repo)   | 5-10ms       |
 | `git rev-parse` (branch) | 5-10ms       |
 | `git log -1` (commit)    | 10-20ms      |
-| `gh issue list`          | 100-500ms    |
-| **Total**                | **50-100ms** |
+| GitHub API / `gh` calls  | 100-500ms    |
+| **Total (uncached)**     | **50-100ms** |
 
 **Impact on entry creation:**
 
-- Without auto_context: 5-10ms
-- With auto_context: 50-100ms
+- `create_entry` does not spawn `git` subprocesses (~5-10ms execution)
+- `auto_context` is passed explicitly as a JSON string (or object in Code Mode)
 
 ---
 
 ### Optimization Tips
 
-**1. Disable for personal entries:**
+**1. Omit `auto_context` for personal entries:**
 
 ```javascript
 create_entry({
@@ -656,15 +611,14 @@ create_entry({
 
 **2. Batch entry creation:**
 
-- Git context is per-entry
-- Consider creating fewer, more detailed entries
+- Use `batch_create_entries` when recording multiple entries at once
 
-**3. Use `create_entry_minimal` for testing:**
+**3. Omit issue/PR URL resolution for fast test entries:**
 
 ```javascript
-create_entry_minimal({
+create_entry({
   content: "Test entry",
-  // No Git operations
+  // Omitting issue_number / pr_number skips external GitHub URL resolution
 });
 ```
 
@@ -829,15 +783,15 @@ gh auth login
 
 **Symptoms:**
 
-- Entry creation takes >1 second
-- UI feels sluggish
+- `get_github_context` or `memory://briefing` takes >1 second
+- Context inspection feels sluggish
 
 **Solutions:**
 
-- Disable auto_context: `auto_context: false`
-- Use `create_entry_minimal` for testing
-- Check Git repository size (large repos are slower)
-- Disable `gh` issue capture (slowest operation)
+- Omit `issue_number` / `pr_number` on `create_entry` when offline to skip URL resolution
+- Reduce briefing counts (`--briefing-issues 0`, `--briefing-prs 0`, `--briefing-workflows 0`)
+- Check Git repository size (large repos are slower to inspect)
+- Verify `GITHUB_TOKEN` is set to avoid slower `gh` CLI fallbacks
 
 ---
 

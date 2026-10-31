@@ -143,6 +143,7 @@ CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, tim
 - `adversarial_review`
 - `plan_refinement`
 - `copilot_validation`
+- `plan_finalized`
 - `milestone`
 - `other`
 
@@ -786,10 +787,10 @@ Planned schema changes:
 The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` (e.g., via Zod `.partial().passthrough()`) to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation using standard Zod validators (e.g., `z.object().min(1)`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is enforced in the internal handler schema only. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
 
 ### Error Handling
-All handlers MUST catch errors and throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams, `-32002` for ResourceNotFound). Never throw raw exceptions to the MCP client.
+All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.
 
 ### Token Estimation
-All resources dynamically compute and return `_meta.tokenEstimate` within their JSON response blocks using the `Math.ceil(length / 4)` heuristic.
+All resources dynamically compute and return `_meta.tokenEstimate` within their JSON response blocks using the content-type-aware token estimator (`token-estimator.ts`: 4.0 bytes/token for prose, 2.8 bytes/token for JSON, and 3.2 bytes/token for code).
 
 ### Distribution Limits
 - `DOCKER_README.md` must remain under Docker Hub's 25,000 character hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.

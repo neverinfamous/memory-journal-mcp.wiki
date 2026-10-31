@@ -1,5 +1,6 @@
 # Configuration
 
+> [!TIP]
 > **Value Proposition:** Memory Journal MCP Server provides extensive, granular configuration options, allowing you to tailor performance, storage, tool availability, and agent behavior precisely to your team's workflow and security requirements.
 
 Configure Memory Journal MCP Server to precisely align with your enterprise security requirements, optimizing project context management for peak AI-assisted development performance.
@@ -222,7 +223,7 @@ Control how many journal entries appear in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
-| `BRIEFING_IMPORTANCE_THRESHOLD` | (none) | `0.3` | Min importance score for graph context |
+| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score for graph context |
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
 | `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
@@ -237,7 +238,7 @@ Control how much GitHub state is surfaced in the briefing.
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = count only) |
-| `BRIEFING_PR_COUNT` | `--briefing-pr-count` | `0` | PRs to list with titles (`0` = count only) |
+| `BRIEFING_PR_COUNT` | `--briefing-pr-count` / `--briefing-prs` | `0` | PRs to list with titles (`0` = count only) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
@@ -427,7 +428,10 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
 - `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
 - `DB_ENCRYPTION_KEY` - Encryption key for SQLCipher encrypted databases (at-rest encryption)
+- `TRANSPORT` - Transport type: `stdio` or `http` (CLI: `--transport`, `--stdio`, `--http`; default: `stdio`)
+- `PORT` - HTTP server port when running in HTTP transport mode (CLI: `--port`; default: `3000`)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
+- `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
@@ -460,7 +464,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
 - `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
 - `REPORT_CONTENT_TYPE` - Webhook payload format: `slack`, `discord`, or `json` (CLI: `--report-content-type`; default: `slack`)
-- `CODE_MODE_MAX_RESULT_SIZE` - Maximum size in bytes across `mj_execute_code` stdout/stderr buffers (default: `102400` / 100KB)
+- `CODE_MODE_MAX_RESULT_SIZE` - Maximum serialized JSON result payload size in bytes for `mj_execute_code` (CLI: `--codemode-max-result-size`; default: `102400` / 100KB)
 - `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for an entry to be included in the briefing graph context (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_COMMIT_COUNT` - Number of commits to include in the briefing context (default: `3`)
@@ -482,6 +486,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
+- `MJ_METRICS_PORT` - Dedicated port for exposing Prometheus `/metrics` endpoint (CLI: `--metrics-port`)
 - `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)

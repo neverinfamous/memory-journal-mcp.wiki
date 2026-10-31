@@ -1,7 +1,6 @@
 # Team Collaboration
 
-_Recently Redesigned_
-
+> [!TIP]
 > **Value Proposition:** Empower your team with a secure, isolated shared journal. Enforce robust role-based access control, precisely attribute decisions, and synchronize collective memory seamlessly without mixing personal knowledge.
 
 ## Overview
@@ -26,8 +25,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON array string of additional team database paths to load | _(none)_ |
-| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `git config user.name` |
-| `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for auto-created members | `member` |
+| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `authCtx.claims.sub` / OS `USERNAME` or `USER` |
+| `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
 > ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
@@ -77,7 +76,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
 
-**Automatic Member Creation**: If a user is not in the system, they are automatically added when they first interact, receiving the role defined in `TEAM_DEFAULT_ROLE` (defaults to `member`).
+**Fail-Closed Default Role**: Once `team_members` has at least one registered member, unrecognized users receive the role defined in `TEAM_DEFAULT_ROLE` (defaults to `denied`, enforcing fail-closed access control unless explicitly configured otherwise).
 
 ## 🔔 Real-Time Subscriptions
 
@@ -95,7 +94,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 > **Note:** Equip your AI workforce with a comprehensive suite of team-specific tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers throw standard `@modelcontextprotocol/sdk/types.js` `McpError` exceptions with exact JSON-RPC codes (e.g. `-32602` for InvalidParams).
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` responses via `formatHandlerError()`.
 
 ### Core
 
@@ -108,6 +107,7 @@ Create an entry in the team database with author attribution.
 | Parameter           | Type     | Required | Description                                      |
 | ------------------- | -------- | -------- | ------------------------------------------------ |
 | `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
+| `workspace_id`      | string   | ✅       | Workspace ID for data isolation                  |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
 | `entry_type`        | string   | ❌       | Entry type (default: `project_decision`)      |
 | `tags`              | string[] | ❌       | Tags to attach                                   |
@@ -119,7 +119,6 @@ Create an entry in the team database with author attribution.
 | `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
 | `project_number`    | number   | ❌       | Link to GitHub Project                           |
-| `workspace_id`      | string   | ❌       | Workspace ID for data isolation                  |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed    |
@@ -129,14 +128,14 @@ Create an entry in the team database with author attribution.
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
 | `relationships`     | object[] | ❌       | Array of `{target_id, type}` (do not manually call link_entries) |
-| `idempotency_key`   | string   | ❌       | Key to prevent duplicate entries on retry (idempotent create flag) |
 
-**Author Detection Priority:**
+**Author Resolution (`resolveAuthor()`) & Principal Binding:**
 
-1. Explicit `author` parameter (if provided)
+1. Explicit `author` parameter (if provided; when OAuth is active, must match `authCtx.claims.sub` or `TEAM_AUTHOR` to prevent spoofing)
 2. `TEAM_AUTHOR` environment variable
-3. `git config user.name`
-4. `"unknown"` (fallback)
+3. `authCtx.claims.sub` (authenticated OAuth / bearer principal)
+4. OS `USERNAME` or `USER` environment variable
+5. `"unknown"` (fallback)
 
 **Example:**
 
@@ -174,14 +173,14 @@ Retrieve recent entries from the team database.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                         |
-| --------- | ------ | -------- | ----------------------------------- |
-| `limit`   | number | ❌       | Max entries to return (default: 10) |
-| `sort_by` | string | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importance_score` |
-| `cursor`  | string | ❌       | Pagination cursor                   |
-| `project_number`| number | ❌     | Filter by GitHub Project |
-| `workspace_id` | string | ❌       | Filter by Workspace ID |
-| `include_archived` | boolean | ❌  | Include archived entries (default: false) |
+| Parameter          | Type    | Required | Description                                                                                      |
+| ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
+| `project_number`   | number  | ✅       | Filter by GitHub Project                                                                         |
+| `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
+| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importance_score` |
+| `cursor`           | string  | ❌       | Pagination cursor                                                                                |
+| `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
+| `include_archived` | boolean | ❌       | Include archived entries (default: false)                                                        |
 
 **Example:**
 
@@ -776,11 +775,11 @@ Export team journal to a structured directory of Markdown files.
 
 | Parameter        | Type     | Required | Description                                          |
 | ---------------- | -------- | -------- | ---------------------------------------------------- |
-| `output_dir`     | string   | ❌       | Target directory for .md files                       |
+| `output_dir`     | string   | ✅       | Target directory for .md files                       |
+| `project_number` | number   | ✅       | GitHub Project number                                |
 | `start_date`     | string   | ❌       | Start date filter (YYYY-MM-DD)                       |
 | `end_date`       | string   | ❌       | End date filter (YYYY-MM-DD)                         |
 | `tags`           | string[] | ❌       | Filter by tags                                       |
-| `project_number` | number   | ❌       | GitHub Project number                                |
 | `limit`          | number   | ❌       | Max entries to export (default: 100, max: 500)       |
 | `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
 
@@ -792,9 +791,9 @@ Import team entries from a structured directory of Markdown files.
 
 | Parameter        | Type     | Required | Description                                          |
 | ---------------- | -------- | -------- | ---------------------------------------------------- |
-| `source_dir`     | string   | ❌       | Directory containing .md files to import             |
+| `source_dir`     | string   | ✅       | Directory containing .md files to import             |
+| `project_number` | number   | ✅       | GitHub Project number                                |
 | `dry_run`        | boolean  | ❌       | Parse and validate without writing (default: false)  |
-| `project_number` | number   | ❌       | GitHub Project number                                |
 | `limit`          | number   | ❌       | Max files to process (default: 100, max: 500)        |
 | `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
 
@@ -806,10 +805,10 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the team jou
 
 | Parameter            | Type     | Required | Description                                          |
 | -------------------- | -------- | -------- | ---------------------------------------------------- |
-| `source_dir`         | string   | ❌       | Directory containing files to import                 |
-| `source_format`      | string   | ❌       | Source format (notion, obsidian, logseq)             |
+| `source_dir`         | string   | ✅       | Directory containing files to import                 |
+| `source_format`      | string   | ✅       | Source format (notion, obsidian, logseq)             |
+| `project_number`     | number   | ✅       | GitHub Project number                                |
 | `dry_run`            | boolean  | ❌       | Parse and validate without writing (default: false)  |
-| `project_number`     | number   | ❌       | GitHub Project number                                |
 | `limit`              | number   | ❌       | Max files to process (default: 100, max: 500)        |
 | `default_entry_type` | string   | ❌       | Default entry type to use for imported files         |
 | `workspace_id`       | string   | ❌       | Filter by workspace ID                               |
@@ -869,10 +868,12 @@ Add a new member to the team with a specified role. Requires admin privileges.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                                  |
-| --------- | ------ | -------- | -------------------------------------------- |
-| `author`  | string | ✅       | The author name to add                       |
-| `role`    | string | ❌       | Role: `viewer`, `member`, `admin` (default: `viewer`) |
+| Parameter      | Type   | Required | Description                                  |
+| -------------- | ------ | -------- | -------------------------------------------- |
+| `author`       | string | ✅       | The author name to add                       |
+| `role`         | string | ✅       | Role: `viewer`, `member`, `admin`            |
+| `display_name` | string | ❌       | Optional display name for the team member    |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_remove_member
 
@@ -1093,16 +1094,15 @@ If you encounter `"no such column"` errors after upgrading, the server automatic
 
 ### Author Shows as "unknown"
 
-**Cause:** Neither `TEAM_AUTHOR` env var nor `git config user.name` is set.
+**Cause:** `resolveAuthor()` could not find an explicit `author`, `TEAM_AUTHOR`, `authCtx.claims.sub`, or OS `USERNAME` / `USER` environment variable.
 
 **Solution:**
 
 ```bash
-# Option 1: Set env var
+# Option 1: Set TEAM_AUTHOR env var (recommended)
 export TEAM_AUTHOR="Your Name"
 
-# Option 2: Configure Git
-git config --global user.name "Your Name"
+# Option 2: Pass --team-author CLI flag or authenticate with OAuth (claims.sub)
 ```
 
 ## 📚 Related Documentation

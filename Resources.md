@@ -8,7 +8,7 @@ Complete guide to all MCP resources available in Memory Journal.
 Resources act as the read-only eyes of your AI. They provide instant, token-efficient snapshots of your project's health, statistics, and Git state, allowing agents to ingest the holistic state of your workspace instantly.
 
 > [!NOTE]
-> **Resource Annotations**: Resources support MCP 2025-03-26 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
+> **Resource Annotations**: Resources support MCP 2025-11-25 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
 
 ---
 
@@ -104,7 +104,7 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 **Importance Formula:**
 
 - Significance Type (30%) + Relationship Count (35%) + Causal Relationships (20%) + Recency (15%)
-*(Note: `impact` and `trust` scores serve purely as analytical metadata and do not factor into runtime importance scoring.)*
+*(Note: While `memory://significant` uses a fast inline query, the canonical importance engine factors `impact_score`, `trust_score`, `validation_status`, and `entry_anchors` into runtime importance.)*
 
 **Usage:**
 
@@ -147,7 +147,7 @@ Returns the 5 most recent generated report snapshots and their webhook delivery 
 
 ## Agent Awareness Resources
 
-These resources surface configuration-provided context for AI agents. They generally return `{ configured: false }` when the corresponding env var is not set (with the exception of `memory://skills` which can surface shipped skills without configuration).
+These resources surface configuration-provided context for AI agents. Note that `memory://rules` and `memory://workflows` return a protocol error when the corresponding env var is not set, whereas `memory://skills` surfaces shipped skills without configuration (and returns `{ configured: false }` only if neither shipped nor user skills are available).
 
 ### `memory://rules`
 
@@ -160,7 +160,7 @@ Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rul
 - AI agents checking active coding standards and project rules.
 - Verifying which rules file is in effect for the current session.
 
-**When not configured:** Returns `{ configured: false, message: "..." }`.
+**When not configured:** Returns a protocol error (`ConfigurationError`).
 
 ---
 
@@ -181,7 +181,7 @@ Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMM
 MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /security-audit: security scan
 ```
 
-**When not configured:** Returns `{ configured: false, message: "..." }`.
+**When not configured:** Returns a protocol error (`ConfigurationError`).
 
 ---
 
@@ -193,11 +193,10 @@ Scans the package's shipped skills/ directory and the directory specified by `SK
 
 **Contains:**
 
-- `configured`: `true` when the directory is found
+- `configured`: `true` when skills are discovered
 - `count`: Number of skills discovered
-- `skills[]`: Array of `{ name, path, excerpt, source }` objects (`source` is `'shipped'` or `'user'`)
-- `skillsDir`: Path to user skills directory (if configured)
-- `shippedSkillsDir`: Path to shipped skills directory (if found)
+- `skills[]`: Array of `{ name, excerpt, source }` objects (`source` is `'shipped'` or `'user'`; host paths are stripped for security)
+- `_meta`: `{ tokenEstimate }`
 
 **Use for:**
 
@@ -484,6 +483,18 @@ Detailed reference for a specific tool group.
 
 ---
 
+### `memory://tools/available`
+
+**Tools Catalog**
+
+Lists all available tools across enabled groups with their metadata and annotations.
+
+**Usage:**
+
+- Inspect the complete catalog of enabled tools in a single resource read.
+
+---
+
 
 ---
 
@@ -504,12 +515,12 @@ These resources require parameters in the URI.
 - Use when explicitly switching contexts in a multi-project setup via `PROJECT_REGISTRY`.
 - Bypasses any auto-detection routing logic, ensuring you get the exact CI and issue context for the requested project.
 
-### `memory://agent-context/{repo}`
+### `memory://agent-context/{repo}` / `memory://agent-id/{repo}`
 
 **Agent Context**
 
 - Lightweight context for mid-thread agent reorientation. Returns project number, workspace ID, and session rules.
-- Example: `memory://agent-context/my-repo`
+- Example: `memory://agent-context/my-repo` or `memory://agent-id/my-repo`
 
 **Usage:**
 
@@ -623,4 +634,6 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | `memory://status` | `memory://health` | Safe fallback for server health checks |
 | `memory://server` | `memory://health` | Safe fallback for server health checks |
 | `memory://tools` | `memory://help` | Safe fallback for tool group indexes |
+| `memory://agent-id` | `memory://agent-context/{repo}` | Safe fallback for lightweight agent context |
+| `memory://agent-context` | `memory://agent-context/{repo}` | Safe fallback for lightweight agent context |
 

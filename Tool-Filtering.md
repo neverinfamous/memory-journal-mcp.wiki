@@ -213,7 +213,7 @@ Users can still create new entries and link entries but cannot update or delete 
 Only keep essential CRUD operations:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 ### Lightweight Mode
@@ -221,7 +221,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-gi
 Keep core and search, disable everything else:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 ### Admin Tools with Specific Exceptions
@@ -248,9 +248,9 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
-3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns an error message: `"Tool 'X' is disabled by filtering configuration"`
+3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured `TOOL_NOT_FOUND` error response (`"Tool 'X' is disabled by filtering configuration"`) with a suggestion to use Code Mode (`mj_execute_code`) or adjust the tool filter.
 
-4. **Caching**: Filter configuration is cached at startup. Restart the server to apply changes.
+4. **Startup & Dynamic Updates**: CLI flags and environment variables are applied at startup. At runtime, you can dynamically update the active tool filter via `update_configuration({ tool_filter: "..." })`, which re-evaluates enabled tools and emits `notifications/tools/list_changed` without restarting the server.
 
 ---
 
@@ -331,7 +331,7 @@ Automated systems only need core operations, search, and analytics.
 ### 4. Lightweight Desktop Client
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 Minimal tool set for basic journaling without advanced features.
@@ -347,7 +347,7 @@ No filtering - use all tools for maximum capability.
 ### Filter Not Working
 
 1. **Check environment variable name**: Must be exactly `MEMORY_JOURNAL_MCP_TOOL_FILTER`
-2. **Restart server**: Filter is cached at startup
+2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
 3. **Check syntax**: Rules must start with `-` or `+`
 4. **Check logs**: Look for filter warnings in stderr
 
@@ -355,7 +355,7 @@ No filtering - use all tools for maximum capability.
 
 1. **Check spelling**: Tool and group names are case-sensitive
 2. **Check order**: Enable (`+`) after disable (`-`) = enabled
-3. **Clear cache**: Restart the MCP server
+3. **Refresh or restart**: Call `update_configuration` to emit `notifications/tools/list_changed`, or restart the MCP server if changing CLI/env config
 
 ### All Tools Disabled
 
