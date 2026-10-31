@@ -547,6 +547,19 @@ Built-in security:
 
 ## Advanced Configuration
 
+### Multi-Tenant Workspaces (`workspace_id`)
+
+Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
+
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id`, the server automatically resolves the workspace in priority order:
+  1. Explicit `workspace_id` (canonicalized against `PROJECT_REGISTRY` aliases).
+  2. Explicit `project_number` mapped to its registered project key in `PROJECT_REGISTRY`.
+  3. Content and tag keyword matching against registered projects and known project aliases.
+  4. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
+  5. Fallback to `DEFAULT_WORKSPACE_ID` (`--default-workspace-id`, default: `default`).
+- **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
+- **Immutability**: Once an entry is created, its `workspace_id` is permanently bound and cannot be mutated.
+
 ### Multiple Databases
 
 Run multiple instances with different databases:
