@@ -83,6 +83,8 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--no-audit-redact`          | redact=true           | Disable redaction of tool arguments in audit entries (env: `AUDIT_REDACT=false`) |
 | `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin (env: `AUDIT_READS`) |
 | `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation (env: `AUDIT_LOG_MAX_SIZE`) |
+| `--no-agent-healing`         | healing=true          | Disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING=false`) |
+| `--max-tool-input-elements <count>` | `25000`        | Maximum number of array/object elements allowed in tool input arguments (`0` = disabled, env: `MAX_TOOL_INPUT_ELEMENTS`) |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
