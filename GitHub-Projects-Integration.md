@@ -57,7 +57,7 @@ View and manage GitHub Projects v2 as Kanban boards:
 - **`move_kanban_item`** - Move items between Status columns
 - **`add_kanban_item`** - Add a new item to the Kanban board
 - **`delete_kanban_item`** - Remove an item from the Kanban board
-- **`memory://kanban/{n}`** - Access Kanban data as MCP resource
+- **`memory://kanban/{n}`** (and `memory://kanban/{repo}/{n}`) - Access Kanban data as MCP resource (cached for 5 minutes with automatic invalidation on item mutations)
 
 ### ⚡ **Additional Capabilities**
 
@@ -110,7 +110,7 @@ set GITHUB_TOKEN=ghp_your_token_here
 
 #### Option 2: GitHub CLI Fallback
 
-If `GITHUB_TOKEN` is not available, Memory Journal will attempt to use GitHub CLI (`gh`):
+For manual terminal workflows outside the MCP server (which uses `@octokit/graphql` authenticated via `GITHUB_TOKEN`), agents can also use the GitHub CLI (`gh`):
 
 ```bash
 # Authenticate with gh CLI
@@ -313,7 +313,7 @@ gh project item-list PROJECT_NUMBER --owner username --format json --limit 5
 
 ### Timeout Protection
 
-All GitHub API calls have aggressive timeouts:
+All `memory://github/status` context and Kanban queries use a 10-second `AbortController` timeout (`status: "ok" | "degraded" | "failed"`, `failures: ["context" | "kanban"]`):
 
 - **API requests**: 5 seconds
 - **CLI commands**: 5 seconds
@@ -341,7 +341,7 @@ If GitHub Projects features fail:
 
 ```json
 {
-  "githubProjectsError": "GitHub Projects error: Authentication required"
+  "status": "degraded", "failures": ["kanban"]
 }
 ```
 
@@ -516,11 +516,14 @@ get_kanban_board({ project_number: 5 });
 
 ```
 memory://kanban/5
+memory://kanban/memory-journal-mcp/5
 ```
 
 
 
-### Move Items on the Board
+### Move, Add, or Delete Items on the Board
+
+Kanban board queries are cached in a bounded LRU cache (5-minute TTL, up to 100 items per board with a `truncated` indicator) and automatically invalidated whenever items are moved, added, or deleted (`move_kanban_item`, `add_kanban_item`, `delete_kanban_item`):
 
 ```javascript
 // Move an item to "Done"

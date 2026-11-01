@@ -30,7 +30,7 @@ Before you can effectively record session summaries for a project, the workspace
 
 You can bootstrap a workspace using:
 - **CLI:** `memory-journal-mcp project create "my-project" --path "/path/to/repo" --number 123 [--db <path>]`
-- **MCP Code Mode:** `mj.admin.registerProject({ project_name: "my-project", path: "/path/to/repo", project_number: 123 })`
+- **MCP Code Mode:** `mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo", project_number: 123 })`
 
 Once bootstrapped, the `workspace_id` is automatically tracked and injected into your session briefings.
 
@@ -113,7 +113,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Do NOT omit any of the three required sections. Note that commits are now tracked exclusively in the `auto_context` metadata, NOT in the markdown body.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Do NOT omit any of the three required sections. Note that when calling the direct MCP tool `create_entry` (or `team_create_entry`), `CreateEntrySchema` also requires a `## Commits` header if `auto_context` contains commits; in Code Mode (`mj.core.createEntry`), the `## Commits` section is auto-healed from `auto_context.commits` automatically.
 
 ---
 

@@ -18,7 +18,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
 - **Auto-Prune Lifecycle Management** - Automated archiving and soft-deletion based on age and importance score
-- **Database Encryption** - At-rest encryption via SQLCipher (`DB_ENCRYPTION_KEY`)
+- **Database Encryption** - At-rest encryption via SQLCipher (`MJ_DB_ENCRYPTION_KEY` / `DB_ENCRYPTION_KEY`)
 - **OAuth 2.1 Support** - Built-in secure authentication for HTTP transport deployments
 - **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
 - **Structured Error Handling** — Every tool handler returns deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP exceptions—empowering AI agents with actionable self-healing suggestions.
@@ -37,6 +37,7 @@ npm install -g memory-journal-mcp
 - **[Quick Start](Quick-Start)** - Get up and running in 2 minutes
 - **[Installation](Installation)** - npm, Docker, and source installation
 - **[Configuration](Configuration)** - Database paths, security, environment variables
+- **[CLI Reference](CLI)** - Command-line interface and subcommands
 - **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
@@ -74,6 +75,8 @@ npm install -g memory-journal-mcp
 ### Enterprise & Architecture
 
 - **[Architecture](Architecture)** - System design and implementation
+- **[Maintenance & Optimization](Maintenance-and-Optimization)** - Database tuning, pruning, and lifecycle management
+- **[Deployment](Deployment)** - CI/CD pipeline and release architecture
 - **[Database Schema](Schema)** - Tables, relationships, and indexes
 - **[Team Collaboration](Team-Collaboration)** - Separate team database with RBAC
 
@@ -194,7 +197,7 @@ Each page includes code examples, screenshots, and best practices.
 - **[GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)** - Source code
 - **[Docker Hub](https://hub.docker.com/r/writenotenow/memory-journal-mcp)** - Container images
 - **[npm Package](https://www.npmjs.com/package/memory-journal-mcp)** - Node.js package
-- **[MCP Registry](https://registry.modelcontextprotocol.io/)** - Official listing
+- **[MCP Registry](https://registry.modelcontextprotocol.io/v0/servers?search=io.github.neverinfamous/memory-journal-mcp)** - Official listing
 - **[AI Documentation Search](https://search.adamic.tech)** - Search all tools across all MCP servers
 - **[Issues & Support](https://github.com/neverinfamous/memory-journal-mcp/issues)** - Bug reports
 

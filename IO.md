@@ -73,7 +73,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "# Memory Journal Export\n\n## [42] technical_achievement (2025-10-04 16:45:30)\n**Tags:** performance, optimization, ml\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---\n\n",
+  "content": "# Memory Journal Export\n\n## [42] technical_achievement - 2025-10-04 16:45:30\n\n**Tags:** performance, optimization, ml\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---\n\n",
   "count": 1,
   "truncated": false
 }
@@ -82,6 +82,9 @@ export_entries({
 ---
 
 ## Filtered Exports
+
+> [!NOTE]
+> `export_entries` also accepts `limit` (default: `100`, max: `5000`), `project_number`, and `workspace_id`. Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached).
 
 ### By Date Range
 
@@ -206,7 +209,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "# Memory Journal Export\n\n## [ID] entryType (TIMESTAMP)\n**Tags:** tag1, tag2, tag3\n\nCONTENT\n\n---\n\n",
+  "content": "# Memory Journal Export\n\n## [ID] entryType - TIMESTAMP\n\n**Tags:** tag1, tag2, tag3\n\nCONTENT\n\n---\n\n",
   "count": integer,
   "truncated": boolean
 }
@@ -316,13 +319,22 @@ export_entries({
 3. Create file (e.g., `export.md`)
 4. Paste and save
 
-**Script (future enhancement):**
+**Direct file output (using `export_markdown`):**
 
 ```javascript
-// Planned feature
+// Write entries directly to disk as .md files with JSON frontmatter
+export_markdown({
+  output_dir: "./exports/journal-2025-10",
+  start_date: "2025-10-01",
+});
+```
+
+```javascript
+// Note: export_entries returns an in-memory JSON or Markdown payload; use export_markdown to write files directly to disk.
 export_entries({
   format: "markdown",
-  output_file: "./exports/journal-2025-10.md",
+> [!TIP]
+> `export_entries` returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
 });
 ```
 
@@ -381,7 +393,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
 - `entry_types` (optional, array): Filter by entry types
-- `limit` (optional, integer): Maximum entries to export (default: 100)
+- `limit` (optional, integer): Maximum entries to export (default: 100, max: 500)
 - `project_number` (optional, integer): GitHub project number to associate with exported entries.
 - `workspace_id` (optional, string): Workspace isolation identifier.
 
@@ -427,7 +439,7 @@ Import `.md` files with strict JSON frontmatter enclosed in `---` fences back in
 
 - `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
-- `limit` (optional, integer): Maximum entries to process (default: 100)
+- `limit` (optional, integer): Maximum entries to process (default: 100, max: 500)
 - `project_number` (optional, integer): GitHub project number to associate with imported entries.
 - `workspace_id` (optional, string): Workspace isolation identifier.
 
@@ -445,7 +457,7 @@ import_markdown({
 
 - Files without `mj_id` frontmatter are created as new entries
 - Files with `mj_id` are matched to existing entries and automatically updated/upserted (unless `dry_run: true`)
-- Malformed frontmatter causes the file to be skipped (reported in `skipped` count)
+- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`)
 
 ---
 
@@ -458,7 +470,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the journal.
 - `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
 - `source_format` (required, string): Source format (`notion`, `obsidian`, or `logseq`).
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`).
-- `limit` (optional, integer): Maximum files to process (default: 100).
+- `limit` (optional, integer): Maximum files to process (default: 100, max: 500).
 - `default_entry_type` (optional, string): Fallback entry type if heuristics cannot determine one.
 - `project_number` (optional, integer): GitHub project number to associate with imported entries.
 - `workspace_id` (optional, string): Workspace isolation identifier.
@@ -705,8 +717,8 @@ Parse with JavaScript for analysis:
 import { readFileSync } from "fs";
 
 const data = JSON.parse(readFileSync("export.json", "utf-8"));
-const typeCounts = data.reduce((acc, entry) => {
-  acc[entry.entry_type] = (acc[entry.entry_type] || 0) + 1;
+const typeCounts = data.entries.reduce((acc, entry) => {
+  acc[entry.entryType] = (acc[entry.entryType] || 0) + 1;
   return acc;
 }, {});
 console.log(typeCounts);
@@ -721,7 +733,10 @@ Planned features:
 1. **Direct file output (in-response)**
 
    ```javascript
-   export_entries({ output_file: "./export.md" });
+   ```javascript
+   // Implemented via export_markdown / team_export_markdown
+   export_markdown({ output_dir: "./exports" });
+   ```
    ```
 
 2. **Custom templates**

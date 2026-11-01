@@ -296,8 +296,9 @@ node dist/cli.js --transport http --port 3000 --stateless
 ```bash
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000
+  --transport http --port 3000 --server-host 0.0.0.0
 ```
 
 **Docker (stateless):**
@@ -305,12 +306,13 @@ docker run --rm -p 3000:3000 \
 ```bash
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
-  --transport http --port 3000 --stateless
+  --transport http --port 3000 --server-host 0.0.0.0 --stateless
 ```
 
 > [!NOTE]
-> The official Docker image natively binds to `0.0.0.0`. If running from source, you must specify `--server-host 0.0.0.0` to accept remote connections.
+> Binding to `0.0.0.0` (public interface) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled`). The server fails closed if exposed on `0.0.0.0` without authentication.
 
 ### Stateful vs Stateless Modes
 
@@ -342,6 +344,8 @@ docker run --rm -p 3000:3000 \
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |
+| `GET`    | `/metrics`  | Prometheus metrics export (when enabled)         | Both     |
+| `GET`    | `/.well-known/oauth-protected-resource` | RFC 9728 Protected Resource Metadata | Both |
 
 ### Session Management
 
@@ -471,7 +475,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Add to user rules: "When the user executes the `load-briefing` prompt, infer `repo_name` from your workspace and read `memory://briefing/{repo_name}`. If no target can be inferred, fallback natively to `memory://briefing`."
-- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` to efficiently reorient yourself.
+- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` (or `memory://agent-id`) to efficiently reorient yourself.
 - **Prompts**: All workflow prompts are accessible via MCP prompts support.
 
 ---

@@ -62,7 +62,24 @@ semantic_search({
 **Output:**
 
 ```
-🔍 Semantic Search Results for: 'strategies for improving application performance'
+```json
+{
+  "query": "strategies for improving application performance",
+  "entries": [
+    {
+      "id": 42,
+      "entryType": "technical_achievement",
+      "content": "Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!",
+      "timestamp": "2025-10-04 16:45:30",
+      "isPersonal": false,
+      "similarity": 0.687
+    }
+  ],
+  "count": 1
+}
+```
+
+**Human-Readable Summary:**
 Found 3 semantically similar entries:
 
 **Entry #42** (similarity: 0.687)
@@ -364,7 +381,8 @@ const recent_results = search_by_date_range({
 Embeddings stored in SQLite:
 
 ```sql
-CREATE VIRTUAL TABLE vec_journal_entries USING vec0(
+CREATE VIRTUAL TABLE vec_embeddings USING vec0(
+    chunk_size=256,
     entry_id INTEGER PRIMARY KEY,
     embedding FLOAT[384]
 );
@@ -538,6 +556,7 @@ When semantic search returns no results, a `hint` field is included by default t
 
 - **Empty index:** "No entries in vector index. Use rebuild_vector_index to index existing entries."
 - **No matches:** Includes current threshold and suggests lowering it
+- **Low-confidence matches (`QUALITY_FLOOR = 0.5`):** When results are returned but all similarity scores are below `0.5`, a quality gate `hint` is attached warning that matches have low semantic confidence.
 
 **Suppress hints (programmatic use):**
 
@@ -597,7 +616,11 @@ async function semanticSearch(
 
   // sqlite-vec nearest neighbor search
   const results = this.db.prepare(`
-    SELECT entry_id, distance FROM vec_journal_entries
+    SELECT entry_id, distance FROM vec_embeddings
+    WHERE embedding MATCH ? AND k = ? ORDER BY distance
+  `).all(new Float32Array(queryEmbedding), limit);
+
+  // Convert cosine distance to similarity: Math.max(0, Math.round((1 - distance) * 1000) / 1000)
     WHERE embedding MATCH ? ORDER BY distance LIMIT ?
   `).all(queryEmbedding, limit);
 

@@ -145,6 +145,7 @@ CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, tim
 - `copilot_validation`
 - `plan_finalized`
 - `milestone`
+- `maintenance`
 - `other`
 
 **Significance Types:**
@@ -362,12 +363,22 @@ CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_
 
 ---
 
-### `vec_journal_entries`
+### `vec_embeddings`
+
+Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table (configured with `chunk_size=256`).
+
+```sql
+CREATE VIRTUAL TABLE vec_embeddings USING vec0(
+    chunk_size=256,
+    entry_id INTEGER PRIMARY KEY,
+    embedding FLOAT[384]
+);
+```
 
 Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table.
 
 ```sql
-CREATE VIRTUAL TABLE vec_journal_entries USING vec0(
+-- Note: Legacy vec_journal_entries table was replaced by vec_embeddings (chunk_size=256)
     entry_id INTEGER PRIMARY KEY,
     embedding FLOAT[384]
 );
@@ -498,7 +509,12 @@ Tracks the applied schema migrations for version control.
 
 ```sql
 CREATE TABLE schema_migrations (
-    version INTEGER PRIMARY KEY,
+CREATE TABLE schema_migrations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    version INTEGER UNIQUE NOT NULL,
+    name TEXT NOT NULL,
+    applied_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
     name TEXT NOT NULL,
     applied_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -521,6 +537,9 @@ Tracks metadata and state for the vector index rebuild operations.
 ```sql
 CREATE TABLE vector_metadata (
     key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
+    key TEXT PRIMARY KEY,
     value TEXT NOT NULL,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -532,7 +551,7 @@ CREATE TABLE vector_metadata (
 | ------------ | ------- | -------- | -------------------------------------------- |
 | `key`        | TEXT    | No       | Primary key (e.g., 'last_indexed_entry_id')  |
 | `value`      | TEXT    | No       | Stored value                                 |
-| `updated_at` | TEXT    | No       | Last update timestamp                        |
+| `value`      | TEXT    | No       | Stored value                                 |
 
 ---
 
@@ -559,8 +578,13 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 
 -- Full-text search uses FTS5 MATCH with BM25 ranking:
-SELECT mj.* FROM memory_journal mj
-JOIN fts_content fts ON mj.rowid = fts.rowid
+-- Full-text search uses FTS5 MATCH with CROSS JOIN (forcing virtual table scan first) and BM25 ranking:
+SELECT e.* FROM fts_content fts
+CROSS JOIN memory_journal e ON e.id = fts.rowid
+WHERE fts_content MATCH ? AND e.deleted_at IS NULL
+ORDER BY bm25(fts_content)
+LIMIT ?;
+-- Legacy JOIN form (replaced by CROSS JOIN above):
 WHERE fts_content MATCH ? AND mj.deleted_at IS NULL
 ORDER BY bm25(fts_content)
 LIMIT ?;
@@ -657,9 +681,19 @@ SELECT
     e.entry_type,
     e.timestamp
 FROM memory_journal e
-WHERE e.content LIKE '%' || ? || '%'
+SELECT
+    e.id,
+    e.content,
+    e.entry_type,
+    e.timestamp
+FROM fts_content fts
+CROSS JOIN memory_journal e ON e.id = fts.rowid
+WHERE fts_content MATCH ?
   AND e.deleted_at IS NULL
-ORDER BY e.timestamp DESC
+ORDER BY bm25(fts_content)
+LIMIT ?;
+  AND e.deleted_at IS NULL
+ORDER BY bm25(fts_content)
 LIMIT ?;
 ```
 

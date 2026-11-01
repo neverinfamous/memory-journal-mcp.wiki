@@ -1,5 +1,6 @@
 # CLI Reference
 
+> [!TIP]
 > **Value Proposition:** The Memory Journal CLI empowers developers to seamlessly manage, administer, and troubleshoot their project's memory directly from the terminal, bypassing the need for an AI agent to perform routine database operations.
 
 The Memory Journal CLI provides complete administrative control for managing and configuring your environment:
@@ -21,11 +22,11 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--server-host <host>`       | `localhost`           | HTTP bind address (env: `MCP_HOST` or `HOST`)  |
 | `--stateless`                | `false`               | Use stateless HTTP mode (no session management) (env: `STATELESS`) |
 | `--db <path>`, `--database <path>` | `./memory_journal.db` | Database path (env: `DB_PATH`)                |
-| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "core,search") (env: `MEMORY_JOURNAL_MCP_TOOL_FILTER`) |
+| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "codemode", "core,search") (env: `TOOL_FILTER` / config: `toolFilter`) |
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup (env: `AUTO_REBUILD_INDEX`) |
-| `--log-level <level>`        | `info`                | Log level: debug, info, warning, error              |
+| `--log-level <level>`        | `info`                | Log level: debug, info, warning, error (env: `LOG_LEVEL`) |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
@@ -45,11 +46,11 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification (env: `OAUTH_JWKS_URI`) |
 | `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds) (env: `OAUTH_CLOCK_TOLERANCE`) |
 | `--oauth-allow-plaintext-loopback` | `false`         | Allow plaintext loopback OAuth issuer (dev only) (env: `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`) |
-| `--backup-interval <minutes>` | `0`                  | Automated backup interval, HTTP only (0 = disabled) |
-| `--keep-backups <count>`     | `5`                   | Max backups to retain during automated cleanup      |
-| `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) |
-| `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) |
-| `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) |
+| `--backup-interval <minutes>` | `0`                  | Automated backup interval, HTTP only (0 = disabled) (env: `BACKUP_INTERVAL`) |
+| `--keep-backups <count>`     | `5`                   | Max backups to retain during automated cleanup (env: `KEEP_BACKUPS`) |
+| `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) (env: `VACUUM_INTERVAL`) |
+| `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) (env: `REBUILD_INDEX_INTERVAL`) |
+| `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) (env: `DIGEST_INTERVAL`) |
 | `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) (env: `REPORT_INTERVAL`) |
 | `--auto-prune-interval <minutes>` | `0`                  | Automated garbage collection interval, HTTP only (0 = disabled) (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
 | `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`) |
@@ -148,7 +149,7 @@ memory-journal-mcp admin restore <file>
 memory-journal-mcp admin vacuum
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>]
+memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>]
 
 # Search operational telemetry audit logs
 memory-journal-mcp admin audit [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>]
@@ -239,7 +240,7 @@ Manage journal entries directly from the command line without needing an MCP cli
 memory-journal-mcp entry create -f <markdown_file> --metadata <json_file>
 
 # Update an existing journal entry
-memory-journal-mcp entry update --id <number> -f <markdown_file> --metadata <json_file>
+memory-journal-mcp entry update --id <number> [--expected-version <number>] -f <markdown_file> --metadata <json_file>
 ```
 
 > [!NOTE]
@@ -251,6 +252,15 @@ memory-journal-mcp entry update --id <number> -f <markdown_file> --metadata <jso
 - `--title <title>`: Prepend an H1 to content
 - `-t, --type <type>`: Entry type
 - `--tags <tags>`: Comma-separated tags
+- `-p, --project, --project-number <number>`: Project number
+- `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create`)
+- `--session, --session-id <id>`: Session ID
+- `--trust, --trust-score <number>` (alias: `--confidence`): Trust score (0.0 to 1.0)
+- `--impact, --impact-score <number>`: Impact score (0.0 to 1.0)
+- `--validation-status <status>` (alias: `--validation`): Validation status (`passed|none|failed`)
+- `--related-to <ids>`: Comma-separated entry IDs to relate to
+- `--rel, --relationships <json>`: JSON string of relationships
+- `--auto-context <json>`: JSON string for auto context
 - `--metadata <path>`: Load unified metadata JSON from a file (overrides individual flags like tags, scores, relationships)
 - `--rel-file <path>`: Load relationships JSON from a file
 - `--auto-context-file <path>`: Load auto context JSON from a file

@@ -816,6 +816,23 @@ The context bundle automatically includes CI status for the current branch:
       "id": 12345678,
       "name": "CI Tests",
       "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/owner/repo/actions/runs/12345678",
+      "headBranch": "main",
+      "headSha": "a1b2c3d",
+      "event": "push",
+      "createdAt": "2026-03-01T12:00:00Z",
+      "updatedAt": "2026-03-01T12:05:00Z"
+    }
+  ]
+}
+
+// Each journal entry's auto_context JSON also captures workflowSummary: "CI Tests: success"
+  "github_workflow_runs": [
+    {
+      "id": 12345678,
+      "name": "CI Tests",
+      "status": "completed",
       "conclusion": "success"
     }
   ]
@@ -845,7 +862,8 @@ memory://actions/recent
 
 ```
 // MCP Resource with query params
-memory://actions/recent?branch=main&workflow=CI&limit=5
+// Target a specific registered repository via {+repo}
+memory://actions/recent/memory-journal-mcp
 ```
 
 ---

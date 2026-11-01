@@ -45,7 +45,7 @@ visualize_relationships({
 
 **Output:**
 
-````
+```
 🔗 Relationship Graph
 
 **Entries:** 5
@@ -71,7 +71,7 @@ graph TD
     style E55 fill:#FFF3E0
     style E56 fill:#FFF3E0
     style E57 fill:#FFF3E0
-````
+```
 
 **Legend:**
 
@@ -79,7 +79,7 @@ graph TD
 - Orange nodes: Project entries
 - `-->` references/evolves_from | `==>` implements/resolved | `-.->` clarifies/caused | `--x` blocked_by
 
-````
+```
 
 ### Parameters
 
@@ -87,7 +87,7 @@ graph TD
 - `tags` (optional, array): Filter entries by tags
 - `relationship_type` (optional, string): Filter by relationship type
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
-- `limit` (optional, integer): Max entries to include (default: 20)
+- `limit` (optional, integer): Max entries to include (default: 20, max: 500)
 - `project_number` (optional, integer): Filter entries by GitHub Project number
 - `workspace_id` (optional, string): Filter entries by workspace ID
 
@@ -104,7 +104,7 @@ visualize_relationships({
   entry_id: 42,
   depth: 2
 })
-````
+```
 
 **Use Cases:**
 
@@ -223,7 +223,7 @@ graph LR
 
 ```mermaid
 graph LR
-    A["Version 2"] -->|evolves from| B["Version 1"]
+    A["Version 2"] -->|evolves_from| B["Version 1"]
 ```
 
 ---
@@ -269,6 +269,7 @@ create_entry({
   entry_type: "planning",
   tags: ["performance", "ml", "optimization"],
   is_personal: false,
+  workspace_id: "default",
   project_number: 1,
 });
 // Returns: Entry #40
@@ -281,6 +282,7 @@ create_entry({
   tags: ["performance", "ml", "optimization"],
   significance_type: "breakthrough",
   is_personal: false,
+  workspace_id: "default",
   project_number: 1,
   relationships: [
     { targetId: 40, relationType: "implements" }
@@ -295,6 +297,7 @@ create_entry({
   entry_type: "other",
   tags: ["documentation", "optimization"],
   is_personal: false,
+  workspace_id: "default",
   project_number: 1,
   relationships: [
     { targetId: 42, relationType: "clarifies" }

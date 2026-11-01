@@ -121,7 +121,17 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 
 -- Relationship lookups
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
+-- Relationship lookups
+CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
+
+-- Composite & partial indexes for active workspace queries, revisions, and code anchors
+CREATE INDEX idx_memory_journal_ws_active_recent
+  ON memory_journal(workspace_id, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL AND archived = 0;
+CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, version DESC);
+CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
+CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 ```
 
 **Query optimization:**
@@ -276,9 +286,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec search          | 10-50ms      |
-| Fetch entries             | 10-50ms      |
-| **Total (subsequent)**    | **70-200ms** |
+| sqlite-vec k-NN search    | ~1.8ms       |
+| Fetch entries & hydrate   | ~2-5ms       |
+| **Total (subsequent)**    | **~55-110ms** (or **~1.8ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 
@@ -402,9 +412,9 @@ visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
 Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode`:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 # Or use built-in presets:
-MEMORY_JOURNAL_MCP_TOOL_FILTER="essential" # or "codemode"
+TOOL_FILTER="essential" # or "codemode"
 ```
 
 **Token savings:** From the full tool set (full baseline token footprint), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.

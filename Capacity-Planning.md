@@ -38,7 +38,7 @@ Memory Journal is extremely lightweight, designed to run constantly in the backg
 
 ### Baseline Memory Footprint
 - **Node.js Process:** ~20 MB to 30 MB baseline.
-- **SQLite Cache:** Configured dynamically, but typically tops out around 64 MB under heavy load.
+- **SQLite Page & Statement Cache:** Configured with `PRAGMA cache_size = -64000` (~64 MB page cache), `PRAGMA temp_store = MEMORY`, and a bounded 256-entry LRU prepared-statement cache.
 
 ### Semantic Search Overhead
 If you utilize semantic search, the server will load the HuggingFace Transformers embedding model into memory *on first use*.

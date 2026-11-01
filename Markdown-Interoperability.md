@@ -17,7 +17,7 @@ The system uses **strict JSON frontmatter** enclosed in `---` fences layered on 
 
 ### ⬇️ Exporting a Vault (`export_markdown`)
 
-When you run `export_markdown`, the MCP server recursively grabs every entry out of SQLite and converts it to a standard `.md` flat file. 
+When you run `export_markdown`, the MCP server grabs matching entries out of SQLite and converts each to a standard `.md` flat file in the target directory. 
 
 You execute the command by defining an `output_dir` (e.g., `../my-vault` or `C:\Users\chris\obsidian`), and the application handles the rest:
 
@@ -49,8 +49,8 @@ Inside the file, everything is structurally preserved as strict JSON frontmatter
   "author": "Alice",
   "relationships": [
     {
-      "to_entry_id": 810,
-      "relationship_type": "implements"
+      "type": "implements",
+      "target_id": 810
     }
   ],
   "source": "memory-journal-mcp"
@@ -90,7 +90,7 @@ When iterating over the directories, if the JSON frontmatter explicitly carries 
 ## 🛡️ Security Boundaries & Pathing
 
 All file access is strictly guarded.
-If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable. 
+If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable (refusing OS temp directories when unconfigured). In addition, file imports enforce `O_NOFOLLOW` symlink rejection, a **5MB per-file size limit**, and chunked TOCTOU realpath verification every 25 files.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 
@@ -119,7 +119,7 @@ You can map an environment with `team_export_markdown` and `team_import_markdown
 | Scope    | Tool                   | Description                                                                   |
 | -------- | ---------------------- | ----------------------------------------------------------------------------- |
 | Standard | `export_markdown`      | Dumps SQLite entries to `.md` files with `---`-fenced JSON frontmatter        |
-| Standard | `import_markdown`      | Recursively imports and upserts `.md` directories with JSON frontmatter to DB |
+| Standard | `import_markdown`      | Imports and upserts flat `.md` files with JSON frontmatter to DB              |
 | Standard | `import_external`      | Imports external Obsidian/Notion/Logseq `.md` files with YAML frontmatter     |
 | Team     | `team_export_markdown` | Dumps the shared Team DB entries to `.md` files with JSON frontmatter         |
 | Team     | `team_import_markdown` | Upserts `.md` collections resolving `author` configuration                    |

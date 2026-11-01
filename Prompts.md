@@ -37,12 +37,17 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `optimize-journal`
 **PRIMARY USE:** Bootstraps an interactive session to clean up orphans, deduplicate entries, and optimize the vector index.
 **Arguments:**
-- `lookback` (optional): Days to look back (default: 30)
-- `limit` (optional): Maximum entries to analyze
+- `lookback` (optional): Entries lookback count (`1`–`2000`, default: `10`)
+- `limit` (optional): Alias for `lookback` (`1`–`2000`, default: `10`)
 - `project` (optional): Filter by project number or name
-- `autoRun` (optional): Automatically execute safe optimizations
-- `mode` (optional): Optimization mode
-- `targetDimension` (optional): Target optimization dimension
+ (`"true"` / `"false"`, default: `"false"`)
+ (`"interactive"` | `"auto"`, default: `"interactive"`)
+ (`"1"`–`"7"` or `"all"`, default: `"all"`)
+ (`"1"`–`"7"` or `"all"`, default: `"all"`)
+- `project` (optional): Filter by project number or name
+
+
+
 
 ### `project-setup`
 **PRIMARY USE:** Guide for initializing and registering a new project in the memory-journal-mcp global registry.
@@ -61,7 +66,8 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry capturing accomplishments, blockers, context, and a required **Commits** section. Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
+### `session-summary`
+**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus `## Commits`, which is enforced by the direct `create_entry` MCP tool schema and auto-healed in Code Mode when `auto_context.commits` is supplied). Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`
@@ -138,6 +144,10 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
+- `copilot` (optional): `"true"` | `"false"` (default: `"true"`) — toggle Stage 2.5 GitHub Copilot CLI validation
+
+> [!NOTE]
+> All `adversarial-*` audit prompts below also accept `copilot` (`"true"` | `"false"`, default `"true"`), orchestrate parallel `research` subagents for deep codebase decomposition, and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Perform an exhaustive code quality audit focusing on maintainability and SOLID principles.
@@ -170,5 +180,13 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `target` (optional): Workflow name or path
 
 ### `mcp-heal`
+### `mcp-heal`
 **PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.
+**Arguments:** None
+
+### `cms-rem-supervisor`
+**PRIMARY USE:** Autonomous REM cycle supervisor (CMS-03) that analyzes dense knowledge clusters, cross-workspace patterns, and invalidated anchors to synthesize architectural meta-entries (`entry_type: "research"`, `significance_type: "architecture"`, tagged `rem-synthesis`).
+**Arguments:**
+- `workspace_id` (optional): Target workspace ID (or `"*"` for cross-workspace synthesis)
+- `project_number` (optional): Target project number
 **Arguments:** None

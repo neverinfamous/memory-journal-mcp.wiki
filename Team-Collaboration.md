@@ -109,7 +109,7 @@ Create an entry in the team database with author attribution.
 | `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
 | `workspace_id`      | string   | ✅       | Workspace ID for data isolation                  |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
-| `entry_type`        | string   | ❌       | Entry type (default: `project_decision`)      |
+| `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)   |
 | `tags`              | string[] | ❌       | Tags to attach                                   |
 | `significance_type` | string   | ❌       | Significance marker                              |
 | `project_owner`     | string   | ❌       | Link to GitHub project owner                     |
@@ -185,7 +185,7 @@ Retrieve recent entries from the team database.
 **Example:**
 
 ```javascript
-team_get_recent({ limit: 5 });
+team_get_recent({ project_number: 1, limit: 5 });
 ```
 
 **Response:**
@@ -229,7 +229,7 @@ team_get_entry_by_id({ entry_id: 15 });
 
 List all tags used in the team database with usage counts.
 
-**Parameters:** None
+**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
 
 **Response:**
 
@@ -258,16 +258,17 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
-| `project_number`| number | ❌     | Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`| number | ✅     | Filter by GitHub Project (Required for cross-tenant search) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
-| `mode`    | string   | ❌       | `"auto"`, `"fts"`, `"semantic"`, `"hybrid"` |
+| `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `cursor`  | string   | ❌       | Pagination cursor         |
-| `include_facets` | boolean | ❌ | Include tag/type facets   |
-| `include_highlights` | boolean | ❌ | Include search snippets |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
-| `fts_weight` | number | ❌ | Weight multiplier for FTS in hybrid mode |
-| `semantic_weight` | number | ❌ | Weight multiplier for semantic search in hybrid mode |
+| `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
+| `auto_correct` | boolean | ❌   | Auto-correct query terms  |
+| `auto_correct` | boolean | ❌   | Auto-correct query terms  |
+> [!NOTE]
+> `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 
 If neither `query` nor `tags` is provided, falls back to returning recent entries.
 
@@ -433,6 +434,7 @@ Soft-delete a team entry (marks as deleted, preservable).
 | Parameter  | Type   | Required | Description           |
 | ---------- | ------ | -------- | --------------------- |
 | `entry_id` | number | ✅       | ID of entry to delete |
+| `workspace_id` | string | ❌   | Filter by workspace ID |
 
 #### team_merge_tags
 
@@ -444,6 +446,7 @@ Merge a source tag into a target tag across all team entries.
 | ------------ | ------ | -------- | ------------------------------ |
 | `source_tag` | string | ✅       | Tag to merge from (deleted)    |
 | `target_tag` | string | ✅       | Tag to merge into (kept)       |
+| `workspace_id` | string | ❌   | Filter by workspace ID         |
 
 **Response:**
 
@@ -522,6 +525,10 @@ Get team database statistics including entry counts, type breakdown, top tags, a
 | Parameter  | Type   | Required | Description                                   |
 | ---------- | ------ | -------- | --------------------------------------------- |
 | `group_by` | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
+| `start_date` | string | ❌     | Start date (YYYY-MM-DD) |
+| `end_date` | string | ❌       | End date (YYYY-MM-DD) |
+| `project_breakdown` | boolean | ❌ | Include breakdown by GitHub Project |
+| `workspace_id` | string | ❌   | Filter by workspace ID |
 
 **Response:**
 
@@ -550,6 +557,7 @@ Analyze patterns across GitHub Projects tracked in the team database.
 | `start_date`  | string  | ❌       | Start date (YYYY-MM-DD)                                   |
 | `end_date`    | string  | ❌       | End date (YYYY-MM-DD)                                     |
 | `min_entries` | integer | ❌       | Minimum entries to include a project (default: 3)         |
+| `workspace_id` | string | ❌      | Filter by workspace ID                                    |
 
 **Example:**
 
@@ -580,7 +588,7 @@ team_get_cross_project_insights({
 
 #### team_get_collaboration_matrix
 
-Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data.
+Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data. Accepts `period` (`day`, `week`, `month`, `quarter`, `year`, default: `month`), `limit` (default: `20`, max: `100`), and `workspace_id`.
 
 **Parameters:**
 
@@ -594,7 +602,8 @@ Evaluate team health and interactions by generating a matrix of cross-author int
 ```javascript
 team_get_collaboration_matrix({
   start_date: "2026-01-01",
-  end_date: "2026-03-31"
+  period: "month",
+  limit: 20,
 });
 ```
 
@@ -607,7 +616,10 @@ team_get_collaboration_matrix({
     "Bob": { "Alice": 1 }
   },
   "density": 0.35,
-  "healthAssessment": "Strong cross-collaboration between Alice and Bob."
+  "authors": [{ "author": "Alice", "entryCount": 20, "avgImpact": 0.72 }],
+  "crossReferences": [{ "fromAuthor": "Alice", "toAuthor": "Bob", "count": 2 }],
+  "topCollaborators": ["Alice", "Bob"],
+  "impactSummary": { "totalEntries": 35, "avgImpact": 0.68 }
 }
 ```
 
@@ -662,7 +674,7 @@ team_semantic_search({
 
 Get statistics about the team vector index including entry counts and model information.
 
-**Parameters:** None
+**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
 
 **Response:**
 
@@ -680,7 +692,7 @@ Get statistics about the team vector index including entry counts and model info
 
 Rebuild the team's semantic search vector index from all entries.
 
-**Parameters:** None
+**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
 
 **Response:**
 
@@ -700,6 +712,8 @@ Add or re-index a specific team entry in the vector index.
 | Parameter  | Type    | Required | Description                    |
 | ---------- | ------- | -------- | ------------------------------ |
 | `entry_id` | integer | ✅       | ID of team entry to index      |
+| `project_number` | integer | ❌ | Filter by GitHub Project       |
+| `workspace_id` | string | ❌   | Filter by workspace ID         |
 
 **Response:**
 
@@ -724,6 +738,8 @@ Create a typed relationship between two team entries.
 | `to_entry_id`       | number | ✅       | Target entry ID                                     |
 | `relationship_type` | string | ❌       | Type: `references`, `implements`, `clarifies`, etc. (default: `references`) |
 | `description`       | string | ❌       | Description of the relationship                     |
+| `project_number`    | number | ❌       | Filter by GitHub Project                            |
+| `workspace_id`      | string | ❌       | Filter by workspace ID                              |
 
 #### team_visualize_relationships
 
@@ -734,9 +750,12 @@ Generate a Mermaid diagram of team entry relationships.
 | Parameter           | Type     | Required | Description                              |
 | ------------------- | -------- | -------- | ---------------------------------------- |
 | `entry_id`          | number   | ❌       | Root entry for visualization             |
+| `tag`               | string   | ❌       | Filter entries by a single tag           |
+| `depth`             | number   | ❌       | Traversal depth 1–3 (default: 2)         |
+| `workspace_id`      | string   | ❌       | Filter by workspace ID                   |
 | `tags`              | string[] | ❌       | Filter entries by tags                   |
 | `relationship_type` | string   | ❌       | Filter by relationship type              |
-| `depth`             | number   | ❌       | Traversal depth 1–5 (default: 2)         |
+| `workspace_id`      | string   | ❌       | Filter by workspace ID                   |
 | `limit`             | number   | ❌       | Max entries to include (default: 20)     |
 
 ### IO
@@ -755,6 +774,8 @@ Export team entries to JSON or Markdown.
 | `entry_type` | string   | ❌       | Filter by entry type                         |
 | `tags`       | string[] | ❌       | Filter by tags                               |
 | `limit`      | number   | ❌       | Max entries (default: 100, max: 5000)        |
+| `project_number` | number | ❌    | Filter by GitHub Project                     |
+| `workspace_id` | string | ❌      | Filter by workspace ID                       |
 
 **Example:**
 
@@ -900,7 +921,7 @@ Update the role of an existing team member. Requires admin privileges.
 
 List all team members and their roles.
 
-**Parameters:** None
+**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
 
 #### team_get_member
 

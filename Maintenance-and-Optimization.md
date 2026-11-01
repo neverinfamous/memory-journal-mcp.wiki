@@ -19,7 +19,7 @@ Entries in the journal are assigned heuristic scores by agents to determine thei
 ### Status Markers
 In addition to decimal scores, entries carry explicit categorical statuses:
 - **`validation_status`**: Marks the state of the entry's claims (`passed`, `none`, or `failed`).
-- **`significance_type`**: Distinct structural markers used to categorize highly critical entries (e.g., `core_concept`, `architectural_decision`, `security_policy`). 
+- **`significance_type`**: Distinct structural markers used to categorize highly critical entries (`milestone`, `breakthrough`, `decision`, `architecture`, `lesson_learned`, `blocker_resolved`, `release`, `security`). 
 
 ---
 
@@ -41,7 +41,7 @@ The sum of these four weighted components (`baseScore`) is then multiplied by `a
 ### Automated Garbage Collection
 The `run_auto_prune` administrative tool scans the database for entries that have decayed beneath acceptable importance thresholds.
 - **Scheduling**: Can be triggered natively via the `--auto-prune-interval` CLI flag or the `AUTO_PRUNE_INTERVAL_MINUTES` environment variable. Additional pruning flags include `--archive-older-than-days`, `--prune-older-than-days`, `--hard-delete-older-than-days`, `--prune-importance-threshold`, `--prune-dry-run`, and `--prune-exclude-tags`.
-- **Safety Locks**: The pruning engine is incredibly safe. Entries with `validation_status = 'passed'` or a defined `significance_type` are strictly immune to autonomous hard-deletion and will persist indefinitely unless manually removed.
+- **Safety Locks**: Automated `run_auto_prune` protects entries matching `prune_exclude_tags`, entries above `prune_importance_threshold`, and entries with a defined `significance_type` (which adds up to `+0.30` base importance). In the interactive `optimize-journal` workflow, entries with `validation_status = 'passed'` or a defined `significance_type` are strictly excluded from orphan deletion candidates.
 
 ---
 
@@ -55,7 +55,16 @@ When retrieving historical context to construct these retrospectives, agents exe
 
 ## 4. The Optimize Journal Workflow
 
-For exhaustive database maintenance, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through an automated pre-flight backup, unassigned workspace repair, and a comprehensive **7-dimension audit** (including orphan detection, stale/invalidated anchors, duplicate consolidation, tag normalization, and vector index synchronization).
+For exhaustive database maintenance, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through an automated pre-flight backup, unassigned workspace repair, and a comprehensive **7-dimension audit** (including orphan detection, stale/invalidated anchors, duplicate consolidation, tag normalization, and vector index synchronization). It supports three execution modes (**Option A**: Automated Safe Mode, **Option B**: Interactive Approval Mode, and **Option C**: Single Dimension Mode) and integrates **CMS-02 NREM Consolidation** (clustering episodic entries with 2+ shared tags into semantic summaries tagged `consolidated-insight`, linked via `summarizes`, and archiving the episodic sources).
+
+---
+
+## 5. SQLite Engine & Statement Cache Optimizations
+
+- **Prepared Statement LRU Cache**: `NativeConnectionManager` maintains a 256-entry FIFO/LRU prepared statement cache (`prepare()`), avoiding repeated SQL compilation on hot paths (`createEntry`, `searchEntries`, `getRecentEntries`, `calculateImportance`).
+- **PRAGMA Tuning**: Concurrency and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, and `busy_timeout = 5000`.
+- **Virtual Table `CROSS JOIN` Planner Pinning**: FTS5 (`fts_content`) and `sqlite-vec` (`vec_embeddings`) queries use `CROSS JOIN memory_journal` so SQLite's query planner always drives lookups from the virtual table index first rather than scanning `memory_journal`.
+- **Single-Transaction Mutations & Batched Importance**: Write operations execute inside a single `better-sqlite3` synchronous transaction, and search/list hydration computes importance scores in a single batched pass (`calculateImportanceBatch`).
 
 ### Code Mode Batching
 Instead of repeatedly calling `search_entries` over the top-level MCP tool transport, the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). The JavaScript snippet executes inside an isolated `worker_threads` + `vm.createContext` sandbox and communicates with the host via an allowlisted `MessageChannel` RPC bridge (`mj.*` API). This keeps all intermediate loop data and filtering logic inside the sandbox so only the final compacted summary is returned to the LLM context window.

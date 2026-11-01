@@ -218,7 +218,7 @@ This workflow ensures complete audit trail with minimal friction - each tool doe
 
 ### GitHub CLI (`gh`)
 
-Memory Journal can capture GitHub issues if `gh` CLI is installed.
+Agents can also use the `gh` CLI directly in terminal workflows alongside the server's `GITHUB_TOKEN`-authenticated Octokit REST/GraphQL tools.
 
 **Installation:**
 
@@ -343,10 +343,14 @@ create_entry({
 
 If your branch is associated with a PR, it's automatically detected:
 
-- `feature/pr-123` → Links to PR #123
+- Any branch with an open PR is matched against active PRs via the GitHub API
 - Any branch with open PR → Auto-detects and links
 
-**Smart Caching:**
+**Smart Caching (Bounded 1,000-entry / 50MB LRU Cache):**
+
+- Issues, PRs, Milestones, Workflow runs, and Kanban boards: 5 minute TTL (auto-invalidated on mutations)
+- Repository traffic & insights: 10 minute TTL
+- Rate-limit status: 30 second TTL
 
 - Issues: 15 minute TTL
 - PRs: 5 minute TTL
@@ -457,7 +461,7 @@ memory://actions/recent/memory-journal-mcp
     }
   ],
   "count": 1,
-  "source": "memory://actions/recent",
+  "source": "database",
   "_meta": {
     "tokenEstimate": 150
   }
@@ -468,7 +472,7 @@ memory://actions/recent/memory-journal-mcp
 
 ## Context Bundle & Agent Context
 
-### `memory://agent-context/{repo}`
+### `memory://agent-context/{repo}` (alias: `memory://agent-id` / `memory://agent-id/{repo}`)
 
 **Returns:** Lightweight context for mid-thread agent reorientation as YAML.
 
@@ -492,7 +496,7 @@ Instructions: Use your Conversation ID as the session_id for all tool calls.
 
 ### `memory://briefing`
 
-Get comprehensive project context as JSON.
+Get comprehensive project context as compact Markdown (`text/markdown`, via `memory://briefing` or `memory://briefing/{repo}`), or structured JSON via `memory://github/status` / `get_github_context`.
 
 **Usage:**
 
@@ -548,7 +552,7 @@ Live Git and GitHub inspection is performed by `get_github_context`, `memory://b
 
 ```typescript
 // Live inspection in GitHubIntegration (used by get_github_context & briefing resources)
-async function getGitContext(repoPath: string): Promise<GitContext> {
+async function getRepoContext(repoPath?: string): Promise<ProjectContext> {
   // Inspects repository name, current branch, commit hash/message, and remote URL
 }
 ```
@@ -898,7 +902,7 @@ create_entry({
 
 **3. Use context bundles for AI:**
 
-Use the `get-context-bundle` MCP prompt.
+Use the `load-briefing` MCP prompt (or read `memory://briefing/{repo}`).
 
 Then share with AI for better context.
 

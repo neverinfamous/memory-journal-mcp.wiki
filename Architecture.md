@@ -1,5 +1,6 @@
 # Architecture
 
+> [!TIP]
 > **Value Proposition:** Memory Journal MCP Server transforms fragmented AI interactions into a continuous, searchable knowledge graph. It provides persistent project memory across disconnected threads, ensuring context is never lost.
 
 Explore the enterprise-grade architecture powering Memory Journal, designed to provide seamless context retention.
@@ -89,6 +90,7 @@ src/ (TypeScript modules)
 │   ├── option-groups.ts           # CLI flags and option groups
 │   ├── program.ts                 # CLI program definition
 │   └── server-options-builder.ts  # Server options mapping
+│   └── commands/                  # Modular CLI command definitions
 ├── index.ts                        # Module exports
 ├── version.ts                      # Current package version
 ├── auth/                           # OAuth 2.1 authentication
@@ -109,6 +111,9 @@ src/ (TypeScript modules)
 │   ├── index.ts                   # Barrel re-export
 │   ├── types.ts                   # Sandbox types & config
 │   ├── api-constants.ts           # Method registry & aliases
+│   ├── constants/                 # Method aliases, examples & positional params
+│   ├── normalizers/               # Parameter normalizers & domain interceptions
+│   ├── worker/                    # Prototype hardening, node shims, result compactor
 │   ├── api/                       # API building logic
 │   ├── worker-api-proxy.ts        # Worker API proxy
 │   ├── worker-result-proxy.ts     # Worker result tracking
@@ -125,8 +130,8 @@ src/ (TypeScript modules)
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
 │   ├── core/                      # Core database interfaces
-│   │   ├── interfaces.ts         # DatabaseAdapter interface
-│   │   ├── schema.ts             # SQL DDL
+│   │   └── interfaces.ts         # DatabaseAdapter interface
+
 │   │   └── entry-columns.ts      # Column definitions
 │   ├── migrations/                # Version-controlled migrations
 │   │   ├── 001-init.ts ... 013-add-session-id.ts
@@ -229,8 +234,8 @@ src/ (TypeScript modules)
 │   │       ├── insights-tools.ts # insights tools
 │   │       └── copilot-tools.ts  # Copilot reviews tool
 │   ├── resources/                 # multiple MCP resources (modularized)
-│   │   ├── index.ts              # Barrel: getResources(), readResource()
-│   │   ├── registration.ts       # Central registry
+│   │   ├── index.ts              # Barrel: getResources(), readResource(), central registry
+
 │   │   ├── core/                 # Core resources
 │   │   │   ├── index.ts         # Core resources
 │   │   │   ├── agent-context.ts # Agent context resource
@@ -451,7 +456,12 @@ export class SqliteAdapter {
     this.db = new Database(this.dbPath);
     // Enable WAL mode for concurrent readers
     this.db.pragma('journal_mode = WAL');
+    this.db.pragma('synchronous = NORMAL');
     this.db.pragma('foreign_keys = ON');
+    this.db.pragma('temp_store = MEMORY');
+    this.db.pragma('busy_timeout = 5000');
+    this.db.pragma('cache_size = -64000');
+    this.installStatementCache(); // 256-entry LRU prepared statement cache
     this.runMigrations();
   }
 
@@ -544,7 +554,7 @@ export class VectorSearchManager {
     // sqlite-vec KNN query
     const results = this.db.prepare(`
       SELECT entry_id, distance
-      FROM vec_entries
+      FROM vec_embeddings
       WHERE embedding MATCH ?
       ORDER BY distance
       LIMIT ?
@@ -566,7 +576,7 @@ export class VectorSearchManager {
 
 **File:** `src/github/github-integration/`
 
-**Class:** `GitHubProjectsIntegration`
+**Class:** `GitHubIntegration`
 
 **Responsibilities:**
 
@@ -580,7 +590,7 @@ export class VectorSearchManager {
 **Key Methods:**
 
 ```typescript
-export class GitHubProjectsIntegration {
+export class GitHubIntegration {
   private octokit: Octokit | null = null;
   private token: string | null;
 
@@ -606,7 +616,11 @@ export class GitHubProjectsIntegration {
 }
 ```
 
-**Cache TTLs:**
+**Cache TTLs (Bounded 1,000-entry / 50MB LRU Cache):**
+
+- Default API & Kanban Board cache: 5 minutes (auto-invalidated on mutations)
+- Repository traffic & insights: 10 minutes
+- Rate-limit status: 30 seconds
 
 - Owner type: 24 hours
 - Projects list: 1 hour
@@ -843,7 +857,7 @@ CREATE TABLE embeddings (
 ```sql
 -- FTS5 virtual table (managed by schema migrations):
 CREATE VIRTUAL TABLE fts_content USING fts5(
-  content, tokenize='porter unicode61'
+  content, content=memory_journal, content_rowid=id, tokenize='porter unicode61'
 );
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 --
@@ -869,7 +883,9 @@ To maximize context windows for LLM clients, the server aggressively optimizes p
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
-PRAGMA busy_timeout = 30000;         -- 30s wait for locks
+PRAGMA busy_timeout = 5000;          -- 5s wait for locks
+PRAGMA temp_store = MEMORY;          -- In-memory temporary tables
+PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache)
 ```
 
 ### Indexes
@@ -880,6 +896,11 @@ CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
+CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
+CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
+CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
+CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
+CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 
 -- Tag lookups
 CREATE INDEX idx_tags_name ON tags(name);

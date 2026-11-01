@@ -363,10 +363,11 @@ link_entries({
 
 ```mermaid
 graph TD
-    E100["#100: Spec"] --> E101["#101: Implementation"]
-    E101 --> E102["#102: Documentation"]
+    E101["#101: Implementation"] ==>|implements| E100["#100: Spec"]
+    E102["#102: Documentation"] -.->|clarifies| E101
 
-    E101 ==>|implements| E100
+
+    E101["#101: Implementation"] ==>|implements| E100["#100: Spec"]
     E102 -.->|clarifies| E101
 ```
 

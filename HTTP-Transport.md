@@ -183,8 +183,10 @@ This prevents session confusion when both protocols are active simultaneously.
 
 - UUID-based session IDs via `crypto.randomUUID()`
 - **30-minute idle timeout** with automatic cleanup
-- **24-hour absolute TTL** limit for streamable HTTP sessions
-- **5-minute sweep interval** for expired sessions
+- **Principal-bound sessions (`verifySessionOwner`)** — binds each stateful session to the authenticated caller principal (`403 Forbidden` on cross-principal reuse)
+- **Active session cap (`MAX_ACTIVE_SESSIONS = 100`)** — returns `503 Service Unavailable` when capacity is reached
+- **1-minute sweep interval** for expired sessions and subscription listeners
+
 
 **Streamable HTTP sessions:**
 
@@ -267,7 +269,9 @@ src/transports/http/
   security.ts       — CORS, security headers, rate limiting, client IP
   handlers.ts       — Health check, root info, Prometheus metrics, auth middleware
   server/           — HTTP server implementations
-    index.ts        — HttpTransport class (Streamable HTTP stateful/stateless + Express routing)
+    index.ts        — Barrel re-exports
+    http-transport.ts — HttpTransport class (Express app, DNS rebinding protection, CORS, security headers, rate limiting, auth)
+    protocol-handlers.ts — Streamable HTTP stateful/stateless + Legacy SSE routing, session ownership & capacity guards, sweep timer
     legacy-sse.ts   — LegacySSEServerTransport (MCP 2024-11-05)
   index.ts          — Barrel re-export
 ```
@@ -293,7 +297,7 @@ src/transports/http/
 | `--server-host <host>`               | `MCP_HOST` or `HOST`              | `localhost`           | Bind address (`0.0.0.0` for containers)                    |
 | `--stateless`                        | `STATELESS`                       | `false`               | Disable session management                                 |
 | `--enable-hsts`                      | `MCP_ENABLE_HSTS`                 | `false`               | Enable Strict-Transport-Security header                    |
-| `--cors-origin <origins>`            | `CORS_ORIGIN`                     | (blank)               | CORS allowed origins (comma-separated)                     |
+| `--cors-origin <origins>`            | `CORS_ORIGIN` / `MCP_CORS_ORIGIN` | (blank)               | CORS allowed origins (comma-separated)                     |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`                   | `false`               | Enable OAuth 2.1 authentication                            |
 | `--auth-token <token>`               | `MCP_AUTH_TOKEN`                  | —                     | Bearer token for authentication                            |
 | `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`                 | —                     | Comma-separated required scopes                            |
@@ -314,8 +318,8 @@ src/transports/http/
 | `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`             | —                     | Auth token for webhook                                     |
 | `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`             | `slack`               | Content-Type for webhook                                   |
 | `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`     | `0`                   | Scheduled garbage collection interval (0 = off)            |
-| `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS`         | `14`                  | Archive entries older than days                            |
-| `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS`           | `30`                  | Soft-delete entries older than days                        |
+| `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS`         | `0`                   | Archive entries older than days (0 = disabled)             |
+| `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS`           | `0`                   | Soft-delete entries older than days (0 = disabled)         |
 | `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS`     | `0`                   | Hard-delete entries older than days                        |
 | `--prune-importance-threshold <val>` | `PRUNE_IMPORTANCE_THRESHOLD`      | `0.15`                | Threshold for importance pruning                           |
 | `--prune-dry-run`                    | `PRUNE_DRY_RUN`                   | `false`               | Dry run for auto-pruning                                   |
@@ -346,7 +350,7 @@ src/transports/http/
 | `--no-audit-redact`                  | `AUDIT_REDACT`                    | `true`                | Disable secret redaction in audit log                      |
 | `--audit-reads`                      | `AUDIT_READS`                     | `false`               | Log read operations                                        |
 | `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`              | `10MB`                | Max audit log file size before rotation                    |
-| `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER`  | `full`                | Filter tools (`full`, `starter`, `essential`, `readonly`)  |
+| `--tool-filter <preset>`             | `TOOL_FILTER` (config: `toolFilter`) | `full`             | Filter tools (`full`, `codemode`, `starter`, `essential`, `readonly`) |
 | `--max-tool-input-elements <count>`  | `MAX_TOOL_INPUT_ELEMENTS`         | `25000`               | Max elements allowed in tool input arrays/objects          |
 | `--no-agent-healing`                 | `MCP_AGENT_HEALING`               | `true`                | Disable autonomous agent self-healing error guidance       |
 | `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
@@ -355,11 +359,11 @@ src/transports/http/
 | `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | —                     | HuggingFace embedding model ID                             |
 | `--metrics-export <format>`          | `METRICS_EXPORT`                  | —                     | Enable Prometheus metrics export                           |
 | `--persist-metrics`                  | `PERSIST_METRICS`                 | `false`               | Persist metrics across restarts                            |
-| `--metrics-path <path>`              | `METRICS_PATH`                    | `/metrics`            | File path for persisted metrics JSON state                 |
+| `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | —                     | Standalone HTTP port for `/metrics` endpoint               |
-| `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from JSON file                          |
+| `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
-| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warn`, `error`)           |
+| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |
 | `--json`                             | —                                 | `false`               | Output structured JSON                                     |
 | `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`       | `102400`              | Max bytes returned by code execution                       |
 | `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Grant Code Mode full un-sandboxed internals                |

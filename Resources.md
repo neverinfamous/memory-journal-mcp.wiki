@@ -613,7 +613,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 - Complete milestone metadata
 - Completion percentage
-- List of associated open and closed issues
+- Open and closed issue counts (`open_issues`, `closed_issues`) for the milestone
 
 **Usage:**
 
@@ -634,6 +634,6 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | `memory://status` | `memory://health` | Safe fallback for server health checks |
 | `memory://server` | `memory://health` | Safe fallback for server health checks |
 | `memory://tools` | `memory://help` | Safe fallback for tool group indexes |
-| `memory://agent-id` | `memory://agent-context/{repo}` | Safe fallback for lightweight agent context |
-| `memory://agent-context` | `memory://agent-context/{repo}` | Safe fallback for lightweight agent context |
+| `memory://agent-id` | `memory://agent-context/default` | Safe fallback for lightweight agent context |
+| `memory://agent-context` | `memory://agent-context/default` | Safe fallback for lightweight agent context |
 

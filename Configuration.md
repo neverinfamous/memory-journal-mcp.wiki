@@ -79,7 +79,7 @@ Please refer to the [CLI Reference](CLI.md) for a complete list of command-line 
 
 **npm (default):**
 
-- Database: `~/.memory-journal/memory_journal.db`
+- Database: `./memory_journal.db` (or custom path via `--db` / `DB_PATH`, e.g., `~/.memory-journal/memory_journal.db`)
 - Auto-creates on first run
 
 **Docker:**
@@ -140,7 +140,9 @@ The server automatically configures SQLite for optimal performance:
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
-PRAGMA busy_timeout = 30000;         -- 30s wait for locks
+PRAGMA busy_timeout = 5000;          -- 5s wait for locks
+PRAGMA temp_store = MEMORY;          -- Store temporary tables and indices in RAM
+PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache)
 ```
 
 These settings provide:
@@ -266,7 +268,7 @@ memory://briefing/{repo}
 
 This resolves the repository dynamically (registered via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method), runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
-> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
+> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` (or `memory://agent-id` / `memory://agent-id/{repo}`) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
 
 ### Preset Recipes
 
@@ -413,7 +415,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 ```json
 {
   "args": [
-    "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
+    "-e", "TOOL_FILTER=-test,-admin",
     ...
   ]
 }
@@ -427,12 +429,12 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
 - `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
-- `DB_ENCRYPTION_KEY` - Encryption key for SQLCipher encrypted databases (at-rest encryption)
+- `MJ_DB_ENCRYPTION_KEY` (or `DB_ENCRYPTION_KEY`) - Encryption key for SQLCipher encrypted databases (at-rest encryption)
 - `TRANSPORT` - Transport type: `stdio` or `http` (CLI: `--transport`, `--stdio`, `--http`; default: `stdio`)
 - `PORT` - HTTP server port when running in HTTP transport mode (CLI: `--port`; default: `3000`)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
-- `MEMORY_JOURNAL_MCP_TOOL_FILTER` - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
+- `TOOL_FILTER` (or config: `toolFilter`) - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
 - `PROJECT_REGISTRY` - *(Legacy)* JSON object mapping repository names to file paths and project numbers. Prefer registering projects dynamically via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method.
@@ -509,6 +511,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
+- `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
+
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, register projects using the `memory-journal-mcp project create` CLI command or the Code Mode `mj.admin.registerProject` method.
 
 #### Dynamic Context Resolution & Auto-Detection
@@ -797,7 +801,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
+        "TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
       }
     }
   }

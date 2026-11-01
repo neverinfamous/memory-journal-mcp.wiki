@@ -75,11 +75,11 @@ Found 3 entries:
 
 #42 (technical_achievement) - 2025-10-04 16:45:30
 Personal: False
-Snippet: Implemented **lazy** **loading** for ML dependencies - **startup** improved...
+Snippet: Implemented «lazy» «loading» for ML dependencies - «startup» improved...
 
 #38 (research) - 2025-10-03 14:20:15
 Personal: False
-Snippet: Researching **lazy** initialization patterns for **performance**...
+Snippet: Researching «lazy» initialization patterns for «performance»...
 ```
 
 ### How It Works
@@ -90,7 +90,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25.
 - `semantic` - Vector similarity search (diverting the query to ML embeddings).
 - `hybrid` - Executes both FTS and Semantic searches concurrently, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
-- `auto` (Default) - Uses a smart heuristic to analyze your query. It checks word length, lack of stop words, or specific formatting (like issue numbers, exact quotes) to automatically pick `fts` or `semantic`. 
+- `auto` (Default) - Uses a deterministic 4-rule classifier (`classifySearchMode`) to analyze your query: (1) FTS syntax (`"`, `*`, `AND`/`OR`/`NOT`, `#123`) -> `fts`; (2) Natural-language question (`?` or `how`/`why`/`what`/`when`/`where`/`which`/`who` with ≥3 words) -> `semantic` (or `hybrid` if VectorManager is available); (3) Short keyword query (1–3 words without question words) -> `fts`; (4) Multi-word conceptual query (4+ words) -> `hybrid` (if VectorManager is available) or `fts`.
 
 **SQLite FTS5 Search:**
 
@@ -110,7 +110,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - Queries containing unsafe FTS5 characters fall back to LIKE matching
 
 > [!NOTE]
-> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`) are **not** supported directly, but phrase search (`"exact phrase"`) and prefix matching (`optim*`) **are** supported. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -385,7 +385,7 @@ When `sort_by: "importance"` is active, each entry includes the computed score:
 }
 ```
 
-When `sort_by` is omitted or set to `"timestamp"` (default), no `importanceScore` field appears and there is zero computational overhead.
+When `sort_by` is omitted or set to `"timestamp"` (default), entries still include their computed `importanceScore` (hydrated in a single batched pass), while results are ordered chronologically rather than by importance.
 
 > [!TIP]
 > **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.
@@ -461,7 +461,7 @@ semantic_search({ query: "optimization techniques" });
 ## Search Limitations
 
 > [!NOTE]
-> Full-text search uses FTS5 with BM25 relevance ranking. Phrase search (`"exact phrase"`) and prefix matching (`optim*`) are supported. Boolean operators (`AND`/`OR`/`NOT`) are **not supported**. Queries with special FTS5 characters fall back to LIKE matching.
+> Full-text search uses FTS5 with BM25 relevance ranking. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported. Queries with unsafe FTS5 characters fall back to LIKE matching.
 
 **Size limits:**
 See [Schema](Schema) for all size and length constraints.

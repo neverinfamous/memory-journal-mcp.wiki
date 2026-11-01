@@ -1,5 +1,6 @@
 # Code Mode
 
+> [!TIP]
 > **Value Proposition:** Code Mode collapses complex, multi-step agent interactions into a single, highly secure Javascript sandbox execution. This reduces token overhead by up to 90%, enabling AI agents to reason faster and orchestrate complex tasks without hitting context limits.
 
 **Code Mode** (`mj_execute_code`) is a highly optimized approach that provides access to a comprehensive suite of tools through a single JavaScript sandbox, eliminating significant token overhead of multi-step tool calls. It dramatically reduces token usage (up to 90%) and is included by default in all presets.
@@ -50,7 +51,7 @@ return { count: summary.length, entries: summary };
 > [!TIP]
 > **GitHub Context Injection (Multi-Workspace):** If you are running with `PROJECT_REGISTRY`, you can bind a specific repo as the default context for all GitHub/Kanban calls in execution, eliminating the need to pass `repo` and `owner` to individual methods:
 > ```javascript
-> mj_execute_code({ source: "...", repo: "memory-journal-mcp" })
+> mj_execute_code({ code: "...", repo: "memory-journal-mcp" })
 > ```
 
 ---
@@ -63,7 +64,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource` | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
@@ -150,6 +151,8 @@ mj.git.analyze(10);           // mj.git.analyzeCommitPatterns()
 // Backup
 mj.backup.save();             // mj.backup.backupJournal()
 mj.backup.list();             // mj.backup.listBackups()
+mj.backup.restore("backup.db", true); // mj.backup.restoreBackup()
+mj.backup.cleanup(5);         // mj.backup.cleanupBackups()
 
 // Export (Legacy Alias)
 mj.export.save("json");       // mj.export.exportEntries()
@@ -161,9 +164,9 @@ mj.team.get(1);               // mj.team.teamGetEntryById()
 mj.team.tags();               // mj.team.teamListTags()
 mj.team.byDate("2026-01-01", "2026-03-31"); // mj.team.teamSearchByDateRange()
 mj.team.update(1, "new content"); // mj.team.teamUpdateEntry()
-mj.team.remove(1);            // mj.team.teamDeleteEntry()
+mj.team.delete(1);            // mj.team.teamDeleteEntry()
 mj.team.restore(1);           // mj.team.teamRestoreEntry()
-mj.team.merge("old", "new");  // mj.team.teamMergeTags()
+mj.team.mergeTags("old", "new"); // mj.team.teamMergeTags()
 mj.team.batchCreate([{ content: "A" }]); // mj.team.teamBatchCreateEntries() (Also: bulkCreate, createEntries)
 mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdateEntries() (Also: bulkUpdate, updateEntries)
 mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries() (Also: bulkDelete, deleteEntries)
@@ -171,8 +174,8 @@ mj.team.stats();              // mj.team.teamGetStatistics()
 mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
 mj.team.graph(1);             // mj.team.teamVisualizeRelationships()
 mj.team.export("json");       // mj.team.teamExportEntries()
-mj.team.save();               // mj.team.teamBackup()
-mj.team.backups();            // mj.team.teamListBackups()
+mj.team.backup();             // mj.team.teamBackup()
+mj.team.listBackups();        // mj.team.teamListBackups()
 mj.team.semanticSearch("query"); // mj.team.teamSemanticSearch()
 mj.team.vectorStats();        // mj.team.teamGetVectorIndexStats()
 mj.team.rebuildIndex();       // mj.team.teamRebuildVectorIndex()
@@ -256,7 +259,7 @@ To maximize type safety when agents write Code Mode scripts, the server can dyna
 
 ### Context Parameter for Large Strings
 
-When passing very large strings (e.g., massive log dumps or source files), use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits.
+When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` also supports `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout`, and `max_result_size` (up to 50MB per call).
 
 ```javascript
 // Access the provided context string via the `context` global variable
@@ -283,12 +286,12 @@ Code Mode enforces strict security:
 
 ### Blocked Operations
 
-Code Mode enforces **comprehensive static validation rules** before execution:
+Code Mode enforces **pre-validation rate limiting, 50KB byte caps, a single-pass lexical comment/string scanner** (which strips comments and non-sensitive string literals while preserving `${...}` template expressions and sensitive keys), and **comprehensive static validation rules** before execution:
 
 | Pattern | Purpose |
 | --- | --- |
 | `require()` | No module imports |
-| `import()` | No dynamic imports |
+| `import()` / `import ... from` | No dynamic or static ES module imports |
 | `process.*` | No process access |
 | `global.*` | No global scope access |
 | `globalThis.*` | No globalThis scope access |
@@ -298,6 +301,7 @@ Code Mode enforces **comprehensive static validation rules** before execution:
 | `constructor.constructor` | No constructor chaining |
 | `['constructor']` | No bracket-notation constructor access |
 | `Reflect.*` | No Reflect API (getPrototypeOf, ownKeys, construct, etc.) |
+| `Object.getPrototypeOf` / `setPrototypeOf` / `defineProperty` / `defineProperties` | No prototype or property descriptor manipulation |
 | `Symbol.*` | No Symbol access (hasInstance, toPrimitive, etc.) |
 | `new Proxy()` | No Proxy construction |
 | `child_process` | No child processes |
