@@ -8,7 +8,8 @@ Complete installation instructions for Memory Journal MCP Server - Project conte
 ## Prerequisites
 
 - **MCP Client**: Antigravity IDE, Cursor, Claude Desktop, or any MCP-compatible client
-- **Node.js 24+** (recommend Node.js 26.x LTS) (for npm installation)
+- **Node.js 24+** (recommend Node.js 26.x LTS) (for npm/source installation)
+- **pnpm** (for building from source)
 - **Docker** (for Docker installation)
 
 ## Why Install Memory Journal?
@@ -238,13 +239,13 @@ cd memory-journal-mcp
 **2. Install Dependencies**
 
 ```bash
-npm install
+pnpm install
 ```
 
 **3. Build**
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 **4. Configure Your MCP Client**
@@ -275,20 +276,20 @@ For remote access, web-based clients, or HTTP-compatible MCP hosts.
 **npm (stateful - default):**
 
 ```bash
-memory-journal-mcp --transport http --port 3000
+memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/allowed/dir
 ```
 
 **npm (stateless - serverless):**
 
 ```bash
-memory-journal-mcp --transport http --port 3000 --stateless
+memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/allowed/dir
 ```
 
 **From source:**
 
 ```bash
-node dist/cli.js --transport http --port 3000
-node dist/cli.js --transport http --port 3000 --stateless
+node dist/cli.js --transport http --port 3000 --allowed-io-roots /path/to/allowed/dir
+node dist/cli.js --transport http --port 3000 --stateless --allowed-io-roots /path/to/allowed/dir
 ```
 
 **Docker (stateful):**
@@ -296,6 +297,7 @@ node dist/cli.js --transport http --port 3000 --stateless
 ```bash
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e ALLOWED_IO_ROOTS="/app/data" \
   -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0
@@ -306,13 +308,16 @@ docker run --rm -p 3000:3000 \
 ```bash
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e ALLOWED_IO_ROOTS="/app/data" \
   -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 --stateless
 ```
 
 > [!NOTE]
-> Binding to `0.0.0.0` (public interface) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled`). The server fails closed if exposed on `0.0.0.0` without authentication.
+> **Fail-Closed HTTP Startup Guards:**
+> 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
+> 2. **Authentication is mandatory on `0.0.0.0`**: Binding to `0.0.0.0` (public interface) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). The server fails closed if exposed on `0.0.0.0` without authentication.
 
 ### Stateful vs Stateless Modes
 
@@ -345,7 +350,7 @@ docker run --rm -p 3000:3000 \
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |
 | `GET`    | `/metrics`  | Prometheus metrics export (when enabled)         | Both     |
-| `GET`    | `/.well-known/oauth-protected-resource` | RFC 9728 Protected Resource Metadata | Both |
+| `GET`    | `/.well-known/oauth-protected-resource` | RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled) | Both |
 
 ### Session Management
 
@@ -513,7 +518,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 ### npm Installation
 
 - Installs to global npm directory
-- Database stored in `~/.memory-journal/` or custom path
+- Database stored in `./memory_journal.db` (or custom path via `--db` / `DB_PATH`)
 - No network access required after installation
 
 ### Docker Installation

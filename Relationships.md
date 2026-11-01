@@ -47,8 +47,13 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 **Parameters:**
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
-- `relationship_type` (required): Type of relationship (`references`, `implements`, `clarifies`, `evolves_from`, `response_to`, `blocked_by`, `resolved`, `caused`)
+- `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`). Also supports automatic alias normalization:
+  - `'resolves'` -> `'resolved'`
+  - `'relates_to'` -> `'references'`
+  - `'depends_on'` -> `'blocked_by'`
 - `description` (optional): Description explaining the relationship
+- `project_number` (`integer`, optional): Project number for cross-checking entry ownership
+- `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 
 ```javascript
 link_entries({
@@ -304,10 +309,22 @@ get_entry_by_id({
 
 Generate Mermaid diagrams showing relationships:
 
+**Parameters:**
+- `entry_id` (optional): Root entry ID for subgraph traversal
+- `tags` (optional): Filter entries by tags
+- `depth` (optional): Traversal depth (`1`–`3`, default: `2`)
+- `limit` (optional): Maximum nodes in graph (default: `20`, max: `100`)
+- `relationship_type` (optional): Filter edges to a specific relationship type
+- `project_number` (optional): Filter entries by GitHub project number
+- `workspace_id` (optional): Workspace identifier for multi-tenant isolation
+
 ```javascript
 visualize_relationships({
   entry_id: 42,
   depth: 2,
+  relationship_type: "implements",
+  project_number: 14,
+  workspace_id: "default",
 });
 ```
 
@@ -365,10 +382,6 @@ link_entries({
 graph TD
     E101["#101: Implementation"] ==>|implements| E100["#100: Spec"]
     E102["#102: Documentation"] -.->|clarifies| E101
-
-
-    E101["#101: Implementation"] ==>|implements| E100["#100: Spec"]
-    E102 -.->|clarifies| E101
 ```
 
 ---
@@ -495,13 +508,16 @@ visualize_relationships({
 
 ---
 
-### Tag-Based Relationship Discovery
+### Tag-Based & Scoped Relationship Discovery
 
-Find all relationships for a specific project:
+Find all relationships for a specific project, relationship type, or workspace:
 
 ```javascript
 visualize_relationships({
   tags: ["project-x"],
+  relationship_type: "implements",
+  project_number: 14,
+  workspace_id: "default",
   limit: 50,
 });
 ```

@@ -61,7 +61,6 @@ semantic_search({
 
 **Output:**
 
-```
 ```json
 {
   "query": "strategies for improving application performance",
@@ -79,18 +78,6 @@ semantic_search({
 }
 ```
 
-**Human-Readable Summary:**
-Found 3 semantically similar entries:
-
-**Entry #42** (similarity: 0.687)
-Type: technical_achievement | Personal: False | 2025-10-04 16:45:30
-Content: Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!
-
-**Entry #38** (similarity: 0.521)
-Type: research | Personal: False | 2025-10-03 14:20:15
-Content: Researching lazy initialization patterns for performance optimization...
-```
-
 ---
 
 ### With Filters
@@ -101,6 +88,7 @@ semantic_search({
   limit: 10,
   similarity_threshold: 0.4,
   is_personal: false,
+  workspace_id: "default",
 });
 ```
 
@@ -111,7 +99,7 @@ semantic_search({
 - `limit` (optional): Max results, default 10
 - `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
 - `is_personal` (optional): Filter by personal vs project
-- `workspace_id` (optional): Filter results to a specific workspace ID
+- `workspace_id` (optional): Workspace identifier for multi-tenant isolation
 - `project_number` (optional): Filter results by GitHub project number
 - `issue_number` (optional): Filter results by GitHub issue number
 - `pr_number` (optional): Filter results by GitHub PR number (Note: `pr_status` filtering is available on `search_entries` with `mode: "semantic"`)
@@ -378,13 +366,13 @@ const recent_results = search_by_date_range({
 
 ### Embedding Storage
 
-Embeddings stored in SQLite:
+Embeddings are stored in SQLite via `NativeConnectionManager.createVecTable` (replacing the legacy `vec_journal_entries` table):
 
 ```sql
-CREATE VIRTUAL TABLE vec_embeddings USING vec0(
+CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
     chunk_size=256,
     entry_id INTEGER PRIMARY KEY,
-    embedding FLOAT[384]
+    embedding float[384]
 );
 ```
 
@@ -541,22 +529,22 @@ semantic_search({
 
 ### Understanding Hints
 
-When semantic search returns no results, a `hint` field is included by default that shows the current threshold:
+When semantic search returns no results or low-confidence matches, a `hint` field is included by default (`hint_on_empty: true`):
 
 ```json
 {
   "query": "...",
   "entries": [],
   "count": 0,
-  "hint": "No entries matched your query above the similarity threshold (0.25). Try lowering to 0.2 for broader matches."
+  "hint": "No entries matched your query above the similarity threshold (0.25). Try lowering similarity_threshold (e.g., 0.15) for broader matches."
 }
 ```
 
-**Hint messages:**
+**Hint messages (`src/handlers/tools/search/semantic-search.ts`):**
 
-- **Empty index:** "No entries in vector index. Use rebuild_vector_index to index existing entries."
-- **No matches:** Includes current threshold and suggests lowering it
-- **Low-confidence matches (`QUALITY_FLOOR = 0.5`):** When results are returned but all similarity scores are below `0.5`, a quality gate `hint` is attached warning that matches have low semantic confidence.
+- **Empty index:** `"No entries in vector index. Create some entries first or run rebuild_vector_index."`
+- **No matches above threshold:** `"No entries matched your query above the similarity threshold (0.25). Try lowering similarity_threshold (e.g., 0.15) for broader matches."`
+- **Low-confidence matches (`QUALITY_FLOOR = 0.5`):** `"Results may be noise — best similarity (0.42) is below quality floor (0.5). Try a more specific query or raise similarity_threshold to filter weak matches."`
 
 **Suppress hints (programmatic use):**
 
@@ -611,21 +599,22 @@ async function semanticSearch(
   limit: number,
   threshold: number,
 ): Promise<SearchResult[]> {
-  // Generate query embedding
+  // Generate normalized query embedding
   const queryEmbedding = await generateEmbedding(query);
 
-  // sqlite-vec nearest neighbor search
+  // sqlite-vec nearest neighbor search (returns L2 distance on unit vectors)
   const results = this.db.prepare(`
     SELECT entry_id, distance FROM vec_embeddings
     WHERE embedding MATCH ? AND k = ? ORDER BY distance
   `).all(new Float32Array(queryEmbedding), limit);
 
-  // Convert cosine distance to similarity: Math.max(0, Math.round((1 - distance) * 1000) / 1000)
-    WHERE embedding MATCH ? ORDER BY distance LIMIT ?
-  `).all(queryEmbedding, limit);
-
-  // Filter by threshold (sqlite-vec returns distance, lower = closer)
-  return results.filter((r) => r.distance <= (1 - threshold));
+  // Convert L2 distance on unit vectors to cosine similarity: cos(θ) = 1 - L²/2
+  return results
+    .map((r) => ({
+      entryId: r.entry_id,
+      similarity: Math.round(Math.max(-1, 1 - (r.distance * r.distance) / 2) * 1000) / 1000,
+    }))
+    .filter((r) => r.similarity >= threshold);
 }
 ```
 

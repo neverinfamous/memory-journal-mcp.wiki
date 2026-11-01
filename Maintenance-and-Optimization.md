@@ -53,9 +53,28 @@ When retrieving historical context to construct these retrospectives, agents exe
 
 ---
 
-## 4. The Optimize Journal Workflow
+## 4. The Optimize Journal & CMS Workflows
 
-For exhaustive database maintenance, the framework provides an interactive `/mcp:memory-journal-mcp:optimize-journal` workflow prompt. This workflow guides the AI and user through an automated pre-flight backup, unassigned workspace repair, and a comprehensive **7-dimension audit** (including orphan detection, stale/invalidated anchors, duplicate consolidation, tag normalization, and vector index synchronization). It supports three execution modes (**Option A**: Automated Safe Mode, **Option B**: Interactive Approval Mode, and **Option C**: Single Dimension Mode) and integrates **CMS-02 NREM Consolidation** (clustering episodic entries with 2+ shared tags into semantic summaries tagged `consolidated-insight`, linked via `summarizes`, and archiving the episodic sources).
+### `optimize-journal` (`CMS-02` NREM Consolidation)
+For exhaustive database maintenance, the server provides the `/mcp:memory-journal-mcp:optimize-journal` workflow prompt (`src/handlers/prompts/optimizer.ts`). It accepts six optional arguments:
+- `mode`: `'quick' | 'targeted' | 'full'` (default: `'quick'`)
+- `targetDimension`: `'unassigned' | 'relationships' | 'scores' | 'tags' | 'all'` (default: `'all'`)
+- `project`: Target project name or number (omit to optimize all projects globally)
+- `limit`: Entry processing cap (`0` = unlimited across all history, or `1`–`50000`, default: `500` or `0` in `full`/`autoRun` mode)
+- `lookback`: Number of recent unverified entries to inspect (`1`–`2000`, default: `10`)
+- `autoRun`: `"true" | "false"` (default: `"false"`) — execute all phases without interactive stopping
+
+The workflow is structured into three progressive options:
+1. **Option A (Quick Health & Priority Workspace Unassigned Audit — Executed Automatically)**: Creates a pre-flight safety backup (`backup_journal` + `cleanup_backups({ keep_count: 15 })`) and scans all workspaces (`workspace_id: '*'`) to immediately migrate any unassigned or `'default'` entries to their registered project, accompanied by a root-cause investigation.
+2. **Option B (Ground-Truth Verification, Staleness Sweep & Targeted Quality Audit — Executed Automatically)**: Cross-checks recent entries against Git/GitHub ground truth, runs `mj.git.checkEntryStaleness({})`, updates stale code anchors via `mj.core.markAnchorsStale`, and audits the selected `targetDimension` (`unassigned`, `relationships`, `scores`, `tags`, or `all`).
+3. **Option C (Comprehensive Multi-Agent Domain Audit, Episodic Compaction & Noise Pruning — Executed Automatically in `full` / `autoRun` Mode)**: Partitions entries by project domain and performs 5-dimension single-pass optimization alongside **CMS-02 NREM Episodic-to-Semantic Compaction** (when `>10` granular `test_entry` or incremental `development_note` entries older than `14 days` exist for the same feature/session, synthesizing a semantic `retrospective` or `project_decision` entry linked via `evolves_from` and archiving the raw fragments with `is_archived: true`). Operations are logged with `entry_type: 'maintenance'` and tags `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`.
+
+### `cms-rem-supervisor` (`CMS-04` REM Meta-Cognitive Supervisor)
+Complementing `optimize-journal`, the `/mcp:memory-journal-mcp:cms-rem-supervisor` prompt (`src/handlers/prompts/cms-supervisor.ts`) runs the **REM Meta-Cognitive Supervisor & Self-Adaptation workflow (`CMS-04`)** with optional arguments `lookbackHours` (`1`–`168`, default `24`) and `autoRestore` (`"true" | "false"`, default `"true"`):
+- **Phase A (Post-NREM Supervisor Audit & Safety Rollback)**: Audits recent `CMS-02` maintenance runs and soft-deleted entries, automatically restoring (`mj.admin.restoreEntry`) any high-value entry (`significanceType !== null`, `impactScore >= 0.5`, or active relationships) that was erroneously soft-deleted, and verifies zero unassigned entries and vector index parity.
+- **Phase B (Cross-Run Experience & Telemetry Mining)**: Mines `logs/agent-issues.jsonl`, `logs/mcp-audit.jsonl`, and recent `## Unfinished / Blocked` sections to formulate targeted schema/healer/prompt adaptations.
+- **Phase C (Batched Adaptation & Dirty-Tree Conditional Single-Pass Validation Gate)**: Applies approved fixes and runs the 5-stage validation gate (`lint`, `typecheck`, `build`, `vitest`, `playwright`) strictly once only if working tree files were modified.
+- **Phase D (Telemetry Cleanup & Supervisor Journal Entry)**: Logs the completed supervisor run with tags `['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`.
 
 ---
 
@@ -64,10 +83,10 @@ For exhaustive database maintenance, the framework provides an interactive `/mcp
 - **Prepared Statement LRU Cache**: `NativeConnectionManager` maintains a 256-entry FIFO/LRU prepared statement cache (`prepare()`), avoiding repeated SQL compilation on hot paths (`createEntry`, `searchEntries`, `getRecentEntries`, `calculateImportance`).
 - **PRAGMA Tuning**: Concurrency and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, and `busy_timeout = 5000`.
 - **Virtual Table `CROSS JOIN` Planner Pinning**: FTS5 (`fts_content`) and `sqlite-vec` (`vec_embeddings`) queries use `CROSS JOIN memory_journal` so SQLite's query planner always drives lookups from the virtual table index first rather than scanning `memory_journal`.
-- **Single-Transaction Mutations & Batched Importance**: Write operations execute inside a single `better-sqlite3` synchronous transaction, and search/list hydration computes importance scores in a single batched pass (`calculateImportanceBatch`).
+- **Single-Transaction Mutations & Batched Importance**: Write operations execute inside a single `better-sqlite3` synchronous transaction, and search/list hydration computes importance scores in a single batched pass (`attachImportanceScoresToEntries` / `getEntriesByIdsWithImportance`).
 
 ### Code Mode Batching
 Instead of repeatedly calling `search_entries` over the top-level MCP tool transport, the workflow instructs the AI to utilize **Code Mode** (`mj_execute_code`). The JavaScript snippet executes inside an isolated `worker_threads` + `vm.createContext` sandbox and communicates with the host via an allowlisted `MessageChannel` RPC bridge (`mj.*` API). This keeps all intermediate loop data and filtering logic inside the sandbox so only the final compacted summary is returned to the LLM context window.
 
-### Orphan Detection
-The optimization script zeroes in on "Orphans"—entries with `0` active relationships. Because of the aforementioned Recency Boost, brand new orphans will still score around `0.15`. The script safely strips this boost by calculating the *true base importance* (`importance - importanceBreakdown.recency`). If the base importance is exactly `0.0` and it has no relationships, it is flagged as a safe candidate for batch soft-deletion via `batch_delete_entries`.
+### Orphan Detection & Graph Hygiene
+The optimizer tracks global orphan count and density via `db.getOrphanCount('*')`. In Option B and Option C, orphan entries (entries with `0` active relationships) are linked to their parent specifications, commits, or session summaries via `mj.relationships.linkEntries`, while zero-value transient noise (`significanceType === null` and unanchored) is safely soft-deleted via `mj.admin.deleteEntry` or `mj.admin.batchDeleteEntries`.

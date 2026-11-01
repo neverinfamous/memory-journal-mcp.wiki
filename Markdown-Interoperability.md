@@ -90,7 +90,52 @@ When iterating over the directories, if the JSON frontmatter explicitly carries 
 ## 🛡️ Security Boundaries & Pathing
 
 All file access is strictly guarded.
-If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable (refusing OS temp directories when unconfigured). In addition, file imports enforce `O_NOFOLLOW` symlink rejection, a **5MB per-file size limit**, and chunked TOCTOU realpath verification every 25 files.
+If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
+
+- **Export Security Guards (`export_markdown` / `team_export_markdown`)**: Refuses `os.tmpdir()` (OS temporary directories) when `--allowed-io-roots` / `ALLOWED_IO_ROOTS` is unconfigured, writes files with restrictive `0o600` permissions, and performs chunked TOCTOU `realpathSync.native` verification every **50 files**.
+- **Import Security Guards (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`)**: Enforces per-file `assertSafeFilePath` realpath verification, `O_RDONLY | O_NOFOLLOW` descriptor-level symlink rejection, and a **5MB** per-file size limit.
+
+---
+
+## 📋 Tool Parameter Reference
+
+> [!NOTE]
+> The team counterparts (`team_export_markdown`, `team_import_markdown`, and `team_import_external`) accept the same parameters below, with `project_number` required (`✅`) for team workspace scoping (`team_export_markdown` omits `entry_types`).
+
+### `export_markdown` (and `team_export_markdown`)
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `output_dir` | string | ✅ | Target directory for `.md` files (must be within `ALLOWED_IO_ROOTS`; `os.tmpdir()` is refused) |
+| `start_date` | string | ❌ | Start date filter (`YYYY-MM-DD`) |
+| `end_date` | string | ❌ | End date filter (`YYYY-MM-DD`) |
+| `entry_types` | string[] | ❌ | Filter by entry types (`export_markdown` only) |
+| `tags` | string[] | ❌ | Filter by tags |
+| `limit` | number | ❌ | Max entries to export (default: `100`, max: `500`) |
+| `workspace_id` | string | ❌ | Workspace isolation identifier |
+| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+
+### `import_markdown` (and `team_import_markdown`)
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `source_dir` | string | ✅ | Directory containing `.md` files to import (must be within `ALLOWED_IO_ROOTS`) |
+| `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
+| `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
+| `workspace_id` | string | ❌ | Workspace isolation identifier |
+| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+
+### `import_external` (and `team_import_external`)
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :---: | :--- |
+| `source_dir` | string | ✅ | Directory containing external files to import (must be within `ALLOWED_IO_ROOTS`) |
+| `source_format` | string | ✅ | Source format: `'notion'`, `'obsidian'`, or `'logseq'` |
+| `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
+| `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
+| `default_entry_type` | string | ❌ | Fallback entry type if heuristics cannot determine one |
+| `workspace_id` | string | ❌ | Workspace isolation identifier |
+| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

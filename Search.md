@@ -35,17 +35,18 @@ Fast keyword-based search with result highlighting - **use this when you know th
 
 - `query` (optional): The search query string
 - `mode` (optional): `"auto"` (default), `"fts"`, `"semantic"`, or `"hybrid"`
-- `limit` (optional): Max results (default 10)
+- `limit` (optional): Max results (default: 10)
 - `cursor` (optional): Cursor for pagination
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"`
-- `workspace_id`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
+- `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
+- `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
 - `include_team`, `include_archived` (optional): Boolean flags
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (optional): Returns typo-tolerant suggestions if no exact FTS5 results found
-- `auto_correct` (optional): If true and fuzzy_match=true, automatically runs a new search with the best suggestion
+- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results
+- `auto_correct` (`boolean`, optional): Auto-correct typos before FTS query (when `fuzzy_match: true`, automatically runs a search with the best suggestion)
 
 **Basic Usage (Finding Past Decisions):**
 
@@ -68,18 +69,31 @@ search_entries({
 });
 ```
 
-**Output:**
+**Output (`EntriesListOutputSchema`):**
 
-```
-Found 3 entries:
-
-#42 (technical_achievement) - 2025-10-04 16:45:30
-Personal: False
-Snippet: Implemented «lazy» «loading» for ML dependencies - «startup» improved...
-
-#38 (research) - 2025-10-03 14:20:15
-Personal: False
-Snippet: Researching «lazy» initialization patterns for «performance»...
+```json
+{
+  "entries": [
+    {
+      "id": 42,
+      "entryType": "technical_achievement",
+      "content": "Implemented lazy loading for ML dependencies - startup improved...",
+      "timestamp": "2025-10-04 16:45:30",
+      "isPersonal": false,
+      "importanceScore": 0.68
+    },
+    {
+      "id": 38,
+      "entryType": "research",
+      "content": "Researching lazy initialization patterns for performance...",
+      "timestamp": "2025-10-03 14:20:15",
+      "isPersonal": false,
+      "importanceScore": 0.42
+    }
+  ],
+  "count": 3,
+  "search_mode": "fts"
+}
 ```
 
 ### How It Works
@@ -90,7 +104,11 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25.
 - `semantic` - Vector similarity search (diverting the query to ML embeddings).
 - `hybrid` - Executes both FTS and Semantic searches concurrently, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
-- `auto` (Default) - Uses a deterministic 4-rule classifier (`classifySearchMode`) to analyze your query: (1) FTS syntax (`"`, `*`, `AND`/`OR`/`NOT`, `#123`) -> `fts`; (2) Natural-language question (`?` or `how`/`why`/`what`/`when`/`where`/`which`/`who` with ≥3 words) -> `semantic` (or `hybrid` if VectorManager is available); (3) Short keyword query (1–3 words without question words) -> `fts`; (4) Multi-word conceptual query (4+ words) -> `hybrid` (if VectorManager is available) or `fts`.
+- `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
+  1. **Quoted phrases** (`"..."`) -> `fts`
+  2. **Short keyword queries** (1–2 words) -> `fts`
+  3. **Questions** (3+ words starting with question/action words like `how`, `what`, `why`, `explain`, `find`, or ending with `?`) -> `semantic`
+  4. **Multi-word conceptual queries** (3+ words, unquoted, non-question) -> `hybrid`
 
 **SQLite FTS5 Search:**
 
@@ -151,9 +169,10 @@ Filter entries by date with additional criteria.
 
 - `start_date` (required): Start date (`YYYY-MM-DD`)
 - `end_date` (required): End date (`YYYY-MM-DD`)
-- `entry_type`, `tags`, `is_personal`, `workspace_id`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
+- `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
+- `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"`
-- `limit` (optional): Max results (default: 50)
+- `limit` (optional): Max results (default: 500, max: 500)
 - `cursor` (optional): Pagination cursor
 - `include_team`, `include_archived` (optional): Boolean flags
 
@@ -181,14 +200,26 @@ search_by_date_range({
 
 **Output:**
 
-```
-📅 Found 5 entries between 2025-10-01 and 2025-10-31:
-
-**Entry #42** (technical_achievement) - 2025-10-04 16:45:30
-Implemented lazy loading for ML dependencies...
-
-**Entry #38** (research) - 2025-10-03 14:20:15
-Researching lazy initialization patterns...
+```json
+{
+  "entries": [
+    {
+      "id": 42,
+      "entryType": "technical_achievement",
+      "content": "Implemented lazy loading for ML dependencies...",
+      "timestamp": "2025-10-04 16:45:30",
+      "isPersonal": false
+    },
+    {
+      "id": 38,
+      "entryType": "research",
+      "content": "Researching lazy initialization patterns...",
+      "timestamp": "2025-10-03 14:20:15",
+      "isPersonal": false
+    }
+  ],
+  "count": 5
+}
 ```
 
 ### Use Cases
@@ -233,6 +264,15 @@ Find conceptually similar entries using ML embeddings.
 
 **Included by default!** No additional installation required - uses @huggingface/transformers in pure JavaScript.
 
+**Key Parameters:**
+
+- `query` (optional if using `entry_id`): Natural language search query
+- `entry_id` (optional): Find entries semantically related to this existing entry ID
+- `limit` (optional): Max results (default: 10)
+- `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: 0.25)
+- `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
+- `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team`, `include_archived`, `hint_on_empty` (optional): Filtering and response flags
+
 **Basic Usage:**
 
 ```javascript
@@ -250,22 +290,35 @@ semantic_search({
   limit: 3,
   similarity_threshold: 0.5,
   is_personal: false,
+  workspace_id: "default",
 });
 ```
 
-**Output:**
+**Output (`SemanticSearchOutputSchema`):**
 
-```
-🔍 Semantic Search Results for: 'improving application startup time'
-Found 3 semantically similar entries:
-
-**Entry #42** (similarity: 0.687)
-Type: technical_achievement | Personal: False
-Content: Implemented lazy loading for ML dependencies...
-
-**Entry #38** (similarity: 0.521)
-Type: research | Personal: False
-Content: Researching lazy initialization patterns...
+```json
+{
+  "query": "improving application startup time",
+  "entries": [
+    {
+      "id": 42,
+      "entryType": "technical_achievement",
+      "content": "Implemented lazy loading for ML dependencies...",
+      "timestamp": "2025-10-04 16:45:30",
+      "isPersonal": false,
+      "similarity": 0.687
+    },
+    {
+      "id": 38,
+      "entryType": "research",
+      "content": "Researching lazy initialization patterns...",
+      "timestamp": "2025-10-03 14:20:15",
+      "isPersonal": false,
+      "similarity": 0.521
+    }
+  ],
+  "count": 2
+}
 ```
 
 ### How It Works
@@ -394,15 +447,15 @@ When `sort_by` is omitted or set to `"timestamp"` (default), entries still inclu
 
 ## Search Comparison
 
-| Feature          | Full-Text | Date Range  | Semantic    |
-| ---------------- | --------- | ----------- | ----------- |
-| **Speed**        | Fast      | Fast        | Medium      |
-| **Precision**    | High      | High        | Variable    |
-| **Use Case**     | Keywords  | Time-based  | Concepts    |
-| **Highlighting** | Yes       | No          | No          |
-| **Dependencies** | None      | None        | Built-in ML |
-| **Filters**      | All filters | All filters | All filters |
-| **Sort by**      | Timestamp, Importance | Timestamp, Importance | Timestamp, Importance |
+| Feature          | Full-Text | Date Range  | Semantic    | Hybrid (RRF) |
+| ---------------- | --------- | ----------- | ----------- | ------------ |
+| **Speed**        | Fast      | Fast        | Medium      | Medium       |
+| **Precision**    | High      | High        | Variable    | Highest      |
+| **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
+| **Highlighting** | Yes       | No          | No          | No           |
+| **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
+| **Filters**      | All filters | All filters | All filters | All filters |
+| **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |
 
 ---
 
@@ -560,7 +613,7 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 - Dependencies installed
 - Server restarted after install
 - Check logs for errors
-- Try with `test_simple` first
+- Check index status using `get_vector_index_stats`
 
 ---
 

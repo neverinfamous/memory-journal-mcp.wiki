@@ -80,11 +80,10 @@ The server will show green/connected, instantly unlocking:
 For AI clients that don't auto-inject server instructions (or where injection is truncated), you can use the `load-briefing` prompt to initialize the session:
 
 ```
-```
 /load-briefing
 ```
+
 *(Under the hood, this prompt instructs the AI to read `memory://briefing/{repo_name}` or fall back to `memory://briefing`.)*
-```
 
 This provides:
 
@@ -169,7 +168,7 @@ create_entry({
   impact_score: 0.8,
   validation_status: "passed",
   relationships: [
-    { targetId: 2, relationType: "implements" }
+    { target_id: 2, relation_type: "implements" } // camelCase targetId / relationType is also auto-healed
   ]
 });
 // Now AI can trace: Decision → Implementation → Results
@@ -422,7 +421,7 @@ Use the semantic search tool or `codemode` for related entries, or explore conne
 - **`planning`** - Planning sessions, roadmaps, specs
 - **`retrospective`** - Sprint and project retrospectives
 - **`personal_reflection`** - Personal thoughts and notes (optional)
-- *(See **[Schema Reference](Schema#memory_journal)** for the complete list of all **25** supported `entry_type` values, including `maintenance`, `technical_note`, `development_note`, `enhancement`, `code_review`, `meeting_notes`, `standup`, `milestone`, and adversarial planning types.)*
+- *(See **[Schema Reference](Schema#memory_journal)** for the complete list of all supported `entry_type` values, including `maintenance`, `technical_note`, `development_note`, `enhancement`, `code_review`, `meeting_notes`, `standup`, `milestone`, and adversarial planning types.)*
 
 ### Tagging Strategy
 

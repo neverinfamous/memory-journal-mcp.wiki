@@ -108,8 +108,6 @@ CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
 -- GitHub Issues & PRs indexes
 CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
 CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
--- GitHub Actions index
-CREATE INDEX idx_memory_journal_workflow_run_id ON memory_journal(workflow_run_id);
 -- Composite covering index
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 -- Active entry partial index
@@ -365,20 +363,11 @@ CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_
 
 ### `vec_embeddings`
 
-Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table (configured with `chunk_size=256`).
+Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table (configured with `chunk_size=256`, replacing the legacy `vec_journal_entries` table).
 
 ```sql
 CREATE VIRTUAL TABLE vec_embeddings USING vec0(
     chunk_size=256,
-    entry_id INTEGER PRIMARY KEY,
-    embedding FLOAT[384]
-);
-```
-
-Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table.
-
-```sql
--- Note: Legacy vec_journal_entries table was replaced by vec_embeddings (chunk_size=256)
     entry_id INTEGER PRIMARY KEY,
     embedding FLOAT[384]
 );
@@ -509,12 +498,8 @@ Tracks the applied schema migrations for version control.
 
 ```sql
 CREATE TABLE schema_migrations (
-CREATE TABLE schema_migrations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     version INTEGER UNIQUE NOT NULL,
-    name TEXT NOT NULL,
-    applied_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
     name TEXT NOT NULL,
     applied_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
@@ -524,7 +509,8 @@ CREATE TABLE schema_migrations (
 
 | Column       | Type    | Nullable | Description                                  |
 | ------------ | ------- | -------- | -------------------------------------------- |
-| `version`    | INTEGER | No       | Primary key (migration version number)       |
+| `id`         | INTEGER | No       | Primary key (auto-increment)                 |
+| `version`    | INTEGER | No       | Unique migration version number              |
 | `name`       | TEXT    | No       | Name of the migration script                 |
 | `applied_at` | TEXT    | No       | Timestamp when the migration was applied     |
 
@@ -539,10 +525,6 @@ CREATE TABLE vector_metadata (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
 );
-    key TEXT PRIMARY KEY,
-    value TEXT NOT NULL,
-    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
-);
 ```
 
 **Columns:**
@@ -550,7 +532,6 @@ CREATE TABLE vector_metadata (
 | Column       | Type    | Nullable | Description                                  |
 | ------------ | ------- | -------- | -------------------------------------------- |
 | `key`        | TEXT    | No       | Primary key (e.g., 'last_indexed_entry_id')  |
-| `value`      | TEXT    | No       | Stored value                                 |
 | `value`      | TEXT    | No       | Stored value                                 |
 
 ---
@@ -577,15 +558,10 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 
--- Full-text search uses FTS5 MATCH with BM25 ranking:
 -- Full-text search uses FTS5 MATCH with CROSS JOIN (forcing virtual table scan first) and BM25 ranking:
 SELECT e.* FROM fts_content fts
 CROSS JOIN memory_journal e ON e.id = fts.rowid
 WHERE fts_content MATCH ? AND e.deleted_at IS NULL
-ORDER BY bm25(fts_content)
-LIMIT ?;
--- Legacy JOIN form (replaced by CROSS JOIN above):
-WHERE fts_content MATCH ? AND mj.deleted_at IS NULL
 ORDER BY bm25(fts_content)
 LIMIT ?;
 ```
@@ -680,18 +656,9 @@ SELECT
     e.content,
     e.entry_type,
     e.timestamp
-FROM memory_journal e
-SELECT
-    e.id,
-    e.content,
-    e.entry_type,
-    e.timestamp
 FROM fts_content fts
 CROSS JOIN memory_journal e ON e.id = fts.rowid
 WHERE fts_content MATCH ?
-  AND e.deleted_at IS NULL
-ORDER BY bm25(fts_content)
-LIMIT ?;
   AND e.deleted_at IS NULL
 ORDER BY bm25(fts_content)
 LIMIT ?;

@@ -43,42 +43,27 @@ visualize_relationships({
 });
 ```
 
-**Output:**
+**Output (`VisualizationOutputSchema`):**
 
-```
-🔗 Relationship Graph
-
-**Entries:** 5
-**Relationships:** 4
-**Root Entry:** #55
-**Depth:** 2
-
-```mermaid
-graph TD
-    E50["#50: Race test alpha<br/>personal_reflection"]
-    E51["#51: Race test beta<br/>personal_reflection"]
-    E55["#55: Implementing visualization<br/>feature_implementation"]
-    E56["#56: Testing the new tool<br/>research"]
-    E57["#57: Documentation improvements<br/>learning"]
-
-    E50 -->|references| E51
-    E56 ==>|implements| E55
-    E57 -.->|clarifies| E55
-    E55 -->|evolves_from| E50
-
-    style E50 fill:#FFF3E0
-    style E51 fill:#FFF3E0
-    style E55 fill:#FFF3E0
-    style E56 fill:#FFF3E0
-    style E57 fill:#FFF3E0
-```
-
-**Legend:**
-
-- Blue nodes: Personal entries
-- Orange nodes: Project entries
-- `-->` references/evolves_from | `==>` implements/resolved | `-.->` clarifies/caused | `--x` blocked_by
-
+```json
+{
+  "entry_count": 5,
+  "relationship_count": 4,
+  "root_entry": 55,
+  "depth": 2,
+  "mermaid": "```mermaid\ngraph TD\n    E50[\"#50: Race test alpha<br/>personal_reflection\"]\n    E51[\"#51: Race test beta<br/>personal_reflection\"]\n    E55[\"#55: Implementing visualization<br/>feature_implementation\"]\n    E56[\"#56: Testing the new tool<br/>research\"]\n    E57[\"#57: Documentation improvements<br/>learning\"]\n\n    E50 -->|references| E51\n    E56 ==>|implements| E55\n    E57 -.->|clarifies| E55\n    E55 -->|evolves_from| E50\n\n    style E50 fill:#FFF3E0\n    style E51 fill:#FFF3E0\n    style E55 fill:#FFF3E0\n    style E56 fill:#FFF3E0\n    style E57 fill:#FFF3E0\n```",
+  "legend": {
+    "blue": "Personal entries",
+    "orange": "Project entries",
+    "arrows": {
+      "-->": "references / evolves_from",
+      "==>": "implements / resolved",
+      "-.->": "clarifies / caused",
+      "<-->": "response_to",
+      "--x": "blocked_by"
+    }
+  }
+}
 ```
 
 ### Parameters
@@ -88,8 +73,8 @@ graph TD
 - `relationship_type` (optional, string): Filter by relationship type
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
 - `limit` (optional, integer): Max entries to include (default: 20, max: 500)
-- `project_number` (optional, integer): Filter entries by GitHub Project number
-- `workspace_id` (optional, string): Filter entries by workspace ID
+- `project_number` (optional, integer): Validate workspace access for the root `entry_id` by GitHub Project number
+- `workspace_id` (optional, string): Validate workspace access for the root `entry_id` by workspace ID
 
 ---
 
@@ -174,10 +159,6 @@ visualize_relationships();
 - Gets 20 most recent entries with relationships
 - Ordered by timestamp (newest first)
 - Shows all relationships between these entries
-
----
-
-
 
 ---
 
@@ -508,7 +489,7 @@ visualize_relationships({
 **Solution:**
 
 - Create entries first
-- Link entries using the `relationships` array when creating them
+- Link entries using the `relationships` array when creating them or via the `link_entries` (`mj.relationships.linkEntries`) tool
 - Check entries aren't deleted
 
 ### Too Many Nodes

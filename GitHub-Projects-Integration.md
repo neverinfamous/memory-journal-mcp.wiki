@@ -16,29 +16,28 @@ Elevate your AI's understanding with seamless GitHub Projects integration. Go be
 
 ## Features
 
-### 🔍 **Automatic Project Detection**
+### 🔍 **Project Registry Resolution (`resolveProjectContext`)**
 
-When you create a journal entry, Memory Journal allows you to explicitly link it to a project:
- 
- - Provide `project_number` based on your registered projects or known GitHub Project
- - Link entries to issue/PR numbers
- - AI agents can fetch project status to summarize project context
+Memory Journal resolves repository and project routing via the Project Registry (`resolveProjectContext`):
 
-### 📋 **Active Work Items**
+- Dynamically registered projects map repository names (`repoName`), paths, and `project_number` values automatically
+- When creating entries or querying GitHub tools, passing `project_number` (or `repo`) routes directly to the registered repository and GitHub Project v2 board
+- Backward compatible — all project fields on journal entries (`project_number`, `project_owner`) are optional and nullable
 
-The context bundle includes active items from your GitHub Projects:
+### 📋 **Kanban Summary in `memory://github/status`**
 
-- Item titles and types (issue/PR)
-- Status fields
-- Priority information
-- Direct links to items
+The `memory://github/status` resource and `memory://briefing` include a live `kanbanSummary` alongside repository, issue, PR, and CI status:
+
+- Column-level item counts (`kanbanSummary`) for instant sprint triage
+- Full board items, status columns, and item IDs via `get_kanban_board` or `memory://kanban/{n}`
+- Direct linking between journal entries, issues, PRs, and project boards
 
 ### 🔗 **Entry-Project Linking**
 
-Associate journal entries with specific GitHub Projects and project items:
+Associate journal entries with specific GitHub Projects and repository items:
 
-- **Manual linking** - Explicitly specify project number and item ID
-- **Automatic linking** - Auto-populate from context if available
+- **Explicit linking** - Specify `project_number`, `issue_number`, or `pr_number` on `create_entry`
+- **Registry-backed resolution** - `resolveProjectContext` resolves repository owner/name from `project_number`
 - **Backward compatible** - All project fields are optional and nullable
 
 ### 🔎 **Project-Based Search**
@@ -216,21 +215,23 @@ get_entry_by_id({
 
 ```json
 {
-  "success": true,
   "entry": {
     "id": 42,
     "content": "...",
     "projectNumber": 1,
-    "projectName": "memory-journal-mcp"
+    "projectOwner": "neverinfamous"
   },
   "relationships": [],
-  "importance": 0.72,
-  "importanceBreakdown": {
-    "significance": 0.24,
-    "relationships": 0,
-    "causal": 0,
-    "recency": 0.15,
-    "trustModifier": 1.85
+  "importance": {
+    "score": 0.72,
+    "breakdown": {
+      "significance": 0.24,
+      "relationships": 0,
+      "causal": 0,
+      "recency": 0.15,
+      "anchorMultiplier": 1.0,
+      "trustMultiplier": 1.85
+    }
   }
 }
 ```
@@ -295,31 +296,13 @@ Memory Journal uses the **GitHub GraphQL API** for all Projects v2 operations. T
 - `read:project` or `project` - GitHub Projects v2 access
 
 > [!NOTE]
-> All GitHub Projects v2 queries use GraphQL. See [GitHub's Projects v2 API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) for details.
-
-### GitHub CLI Fallback
-
-When GitHub API is unavailable, Memory Journal uses `gh` CLI commands:
-
-```bash
-# List projects
-gh project list --owner username --format json
-
-# List project items
-gh project item-list PROJECT_NUMBER --owner username --format json --limit 5
-```
+> All GitHub Projects v2 queries use `@octokit/graphql` directly inside the MCP server. See [GitHub's Projects v2 API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) for details.
 
 ## Error Handling
 
 ### Timeout Protection
 
-All `memory://github/status` context and Kanban queries use a 10-second `AbortController` timeout (`status: "ok" | "degraded" | "failed"`, `failures: ["context" | "kanban"]`):
-
-- **API requests**: 5 seconds
-- **CLI commands**: 5 seconds
-- **Git operations**: 2 seconds
-
-Timeouts prevent blocking and ensure fast response times.
+All `memory://github/status` context and Kanban queries use a 10-second `AbortController` timeout (`status: "ok" | "degraded" | "failed"`, `failures: ["context" | "kanban"]`). Timeouts prevent blocking and ensure fast, predictable response times.
 
 ### Rate Limiting
 
@@ -374,7 +357,7 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 
 ### API Rate Limiting
 
-**Symptom:** `github_projects_error` mentions rate limiting
+**Symptom:** `memory://github/status` returns `status: "degraded"` with entries in the `failures` array (e.g., `failures: ["kanban"]`), or tool calls report rate-limit exhaustion.
 
 **Solutions:**
 
@@ -506,10 +489,26 @@ GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and re
 
 ### View a Kanban Board
 
+**Parameters (`get_kanban_board`):**
+
+- `project_number` (`number`, optional): GitHub Project v2 number (auto-resolved via Project Registry or `DEFAULT_PROJECT_NUMBER` if omitted)
+- `repo` (`string`, optional): Repository name or owner/repo for project resolution
+- `owner` (`string`, optional): GitHub user or organization owner
+- `summary_only` (`boolean`, optional, default: `false`): When `true`, returns only column names and item counts without individual item arrays (ideal for low-token triage)
+- `item_limit` (`number`, optional, default: `25`, max: `100`): Maximum number of items returned per column; sets `truncated: true` on any column whose total items exceed `item_limit`
+
 **Using the Tool:**
 
 ```javascript
+// Standard board view (up to 25 items per column by default)
 get_kanban_board({ project_number: 5 });
+
+// Compact summary (column counts only) or custom per-column limit
+get_kanban_board({
+  project_number: 5,
+  summary_only: false,
+  item_limit: 50,
+});
 ```
 
 **Using the Resource:**
@@ -519,11 +518,9 @@ memory://kanban/5
 memory://kanban/memory-journal-mcp/5
 ```
 
-
-
 ### Move, Add, or Delete Items on the Board
 
-Kanban board queries are cached in a bounded LRU cache (5-minute TTL, up to 100 items per board with a `truncated` indicator) and automatically invalidated whenever items are moved, added, or deleted (`move_kanban_item`, `add_kanban_item`, `delete_kanban_item`):
+Kanban board queries are cached in a bounded LRU cache (5-minute TTL, fetching up to 100 items per board from GraphQL and slicing per column via `item_limit` with a per-column `truncated: true` indicator) and automatically invalidated whenever items are moved, added, or deleted (`move_kanban_item`, `add_kanban_item`, `delete_kanban_item`):
 
 ```javascript
 // Move an item to "Done"

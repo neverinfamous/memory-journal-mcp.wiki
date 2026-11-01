@@ -49,10 +49,10 @@ If you utilize semantic search, the server will load the HuggingFace Transformer
 
 | Feature Set | Entry Count | Peak RAM Usage |
 |-------------|-------------|----------------|
-| Basic FTS5  | 10,000      | ~50 MB         |
-| Basic FTS5  | 100,000     | ~80 MB         |
-| Semantic    | 10,000      | ~150 MB        |
-| Semantic    | 100,000     | ~180 MB        |
+| Basic FTS5  | 10,000      | ~60–100 MB (as ~64 MB SQLite page cache fills) |
+| Basic FTS5  | 100,000     | ~90–100 MB     |
+| Semantic    | 10,000      | ~150–180 MB    |
+| Semantic    | 100,000     | ~180–200 MB    |
 
 Memory limits are safely below standard IDE limits. AI context windows will bottleneck long before the Memory Journal server runs into resource starvation.
 
@@ -68,8 +68,8 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 - **> 100,000 entries:** FTS5 and vector searches may exceed 500ms. Depending on your context timeout settings, this could marginally slow down AI session initialization.
 
 ### Strategy 1: Archiving (Recommended)
-You can soft-delete old or low-importance entries to exclude them from default search results, while keeping them recoverable.
-- Use the `is_archived` status to hide historical entries.
+You can soft-delete or archive old or low-importance entries to exclude them from default search results, while keeping them recoverable.
+- Set `is_archived: true` via `update_entry` or `batch_update_entries` (or use `run_auto_prune`) to hide historical entries from default queries.
 - Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Run `--auto-prune-interval` to schedule it as a background job.
 - Run `--vacuum-interval` or manual `VACUUM` to physically reclaim space from permanently deleted entries.
 

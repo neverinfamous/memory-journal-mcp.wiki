@@ -37,7 +37,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
 | `list_tags`            | List all available tags.                                                           |
-| `mark_anchors_stale`   | Mark code anchors associated with specific file paths (`file_paths`, plus optional `workspace_id` and `project_number`) as stale. |
+| `mark_anchors_stale`   | Update the status of multiple code anchors (`updates: [{ id, status }]` where status is `pending`, `valid`, `stale`, `invalidated`, or `unresolvable`) based on validation rules or git history checks. |
 
 ---
 
@@ -103,7 +103,6 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `restore_entry`        | Restore a soft-deleted journal entry. Supports `workspace_id` for scoping.                                                                                                                                  |
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
 | `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Supports `project_number` for scoping.                                                                                                    |
-| `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `project_number` for scoping.                                                                                                              |
 | `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `project_number` for scoping.                                                                                                              |
 | `batch_create_entries` | Create multiple journal entries at once (Max 50). Requires array inputs. REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
@@ -270,7 +269,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 ## ⚙️ Tool Filtering
 
-Control which tools are exposed via `TOOL_FILTER` (or CLI: `--tool-filter`, or `"toolFilter"` in `.memory-journal-config.json`):
+Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter`, or `"toolFilter"` in `memory-journal.config.json`):
 
 | Filter               | Use Case                 |
 | -------------------- | ------------------------ |

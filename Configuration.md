@@ -68,7 +68,7 @@ Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini
 
 ## CLI Options
 
-Please refer to the [CLI Reference](CLI.md) for a complete list of command-line flags and transport examples.
+Please refer to the [CLI Reference](CLI) for a complete list of command-line flags and transport examples.
 
 ---
 
@@ -181,6 +181,7 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 
 ```bash
 memory-journal-mcp --transport http --port 3000 \
+  --allowed-io-roots /path/to/allowed/dir \
   --backup-interval 60 --keep-backups 10 \
   --vacuum-interval 360 \
   --rebuild-index-interval 720 \
@@ -415,11 +416,17 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 ```json
 {
   "args": [
-    "-e", "TOOL_FILTER=-test,-admin",
+    "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
     ...
   ]
 }
 ```
+
+> [!NOTE]
+> **Tool Filter Configuration Sources:**
+> - **CLI flag**: `--tool-filter <filter>`
+> - **Environment variable**: `MEMORY_JOURNAL_MCP_TOOL_FILTER`
+> - **Config file** (`memory-journal.config.json` / `.yaml`): `"toolFilter"`
 
 **All environment variables:**
 
@@ -434,11 +441,11 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PORT` - HTTP server port when running in HTTP transport mode (CLI: `--port`; default: `3000`)
 - `MCP_HOST` - HTTP transport bind address (default: localhost). Set to `0.0.0.0` for containers. Also reads `HOST` as fallback.
 - `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
-- `TOOL_FILTER` (or config: `toolFilter`) - Comma-separated tool filter rules (see [Tool Filtering](Tool-Filtering))
+- `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter` / config file: `"toolFilter"`) - Comma-separated tool filter rules or preset name (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
 - `PROJECT_REGISTRY` - *(Legacy)* JSON object mapping repository names to file paths and project numbers. Prefer registering projects dynamically via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method.
-- `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and io tools (default: none / fail-closed)
+- `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
@@ -451,7 +458,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
-- `MCP_AUTH_SCOPES` - Valid scopes for authentication (comma separated)
+- `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `full`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
@@ -483,12 +490,13 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot`)
 
-- `AUDIT_LOG_PATH` - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
+- `AUDIT_LOG_PATH` (or `MEMORY_JOURNAL_AUDIT_LOG` for CLI `admin audit`) - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
-- `MJ_METRICS_PORT` - Dedicated port for exposing Prometheus `/metrics` endpoint (CLI: `--metrics-port`)
+- `MJ_METRICS_PORT` - Dedicated port for exposing Prometheus `/metrics` endpoint (CLI: `--metrics-port`; default: `9465` when `--metrics-export prometheus` is active)
+- `MJ_METRICS_HOST` - Bind address for the standalone Prometheus metrics server (default: `127.0.0.1`)
 - `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
@@ -503,7 +511,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)
-- `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`; default: `false`)
+- `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`, config: `"codemodeInternalFullAccess"`). Note: the CLI flag `--codemode-internal-full-access` defaults to `false` on `serve`, while programmatic `buildServerOptions` falls back to `true` if unset.
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
@@ -511,7 +519,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
-- `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
+- `TEST_DB_PATH` - Test database path override used by E2E and test suites
+- `TEST_TEAM_DB_PATH` - Test team database path override used by E2E and test suites
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, register projects using the `memory-journal-mcp project create` CLI command or the Code Mode `mj.admin.registerProject` method.
 
@@ -801,7 +810,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
       }
     }
   }

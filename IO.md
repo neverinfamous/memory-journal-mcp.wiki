@@ -73,7 +73,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "# Memory Journal Export\n\n## [42] technical_achievement - 2025-10-04 16:45:30\n\n**Tags:** performance, optimization, ml\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---\n\n",
+  "content": "## 2025-10-04 16:45:30\n\n**Type:** technical_achievement\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---",
   "count": 1,
   "truncated": false
 }
@@ -209,7 +209,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "# Memory Journal Export\n\n## [ID] entryType - TIMESTAMP\n\n**Tags:** tag1, tag2, tag3\n\nCONTENT\n\n---\n\n",
+  "content": "## 2025-10-04 16:45:30\n\n**Type:** technical_achievement\n\nImplemented lazy loading...\n\n---",
   "count": integer,
   "truncated": boolean
 }
@@ -333,10 +333,11 @@ export_markdown({
 // Note: export_entries returns an in-memory JSON or Markdown payload; use export_markdown to write files directly to disk.
 export_entries({
   format: "markdown",
-> [!TIP]
-> `export_entries` returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
 });
 ```
+
+> [!TIP]
+> `export_entries` returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
 
 ---
 
@@ -353,10 +354,13 @@ interface JournalEntryOutput {
   isPersonal: boolean;
   tags?: string[];
   significanceType?: string | null;
-  impactScore?: number | null;
-  trustScore?: number | null;
-  validationStatus?: "passed" | "none" | "failed" | null;
+  autoContext?: string | null;
+  author?: string | null;
+  flagMetadata?: Record<string, unknown> | null;
+  deletedAt?: string | null;
+  isArchived?: boolean;
   projectNumber?: number | null;
+  projectName?: string;
   projectOwner?: string | null;
   issueNumber?: number | null;
   issueUrl?: string | null;
@@ -367,9 +371,13 @@ interface JournalEntryOutput {
   workflowName?: string | null;
   workflowStatus?: string | null;
   workspaceId?: string | null;
+  source?: "personal" | "team";
+  importanceScore?: number;
+  impactScore?: number | null;
+  trustScore?: number | null;
+  validationStatus?: "passed" | "none" | "failed" | null;
+  version?: number;
   sessionId?: string | null;
-  author?: string | null;
-  autoContext?: string | null;
 }
 
 interface ExportJsonResponse {
@@ -388,14 +396,14 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks.
+- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks (`os.tmpdir()` is refused when unconfigured, files are written with `0o600` permissions, and chunked TOCTOU `realpathSync.native` verification runs every 50 files).
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
 - `entry_types` (optional, array): Filter by entry types
 - `limit` (optional, integer): Maximum entries to export (default: 100, max: 500)
-- `project_number` (optional, integer): GitHub project number to associate with exported entries.
-- `workspace_id` (optional, string): Workspace isolation identifier.
+- `workspace_id` (optional, string): Primary workspace isolation filter.
+- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
 
 **Example:**
 
@@ -437,11 +445,11 @@ Import `.md` files with strict JSON frontmatter enclosed in `---` fences back in
 
 **Parameters:**
 
-- `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
+- `source_dir` (required, string): Directory containing `.md` files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable (enforces per-file realpath verification, `O_RDONLY | O_NOFOLLOW` descriptor-level symlink protection, and a **5MB** per-file size limit).
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `limit` (optional, integer): Maximum entries to process (default: 100, max: 500)
-- `project_number` (optional, integer): GitHub project number to associate with imported entries.
-- `workspace_id` (optional, string): Workspace isolation identifier.
+- `workspace_id` (optional, string): Primary workspace isolation filter.
+- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
 
 
 **Example:**
@@ -467,13 +475,13 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the journal.
 
 **Parameters:**
 
-- `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
+- `source_dir` (required, string): Directory containing files to import. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable (enforces per-file realpath verification, `O_RDONLY | O_NOFOLLOW` descriptor-level symlink protection, and a **5MB** per-file size limit).
 - `source_format` (required, string): Source format (`notion`, `obsidian`, or `logseq`).
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`).
 - `limit` (optional, integer): Maximum files to process (default: 100, max: 500).
 - `default_entry_type` (optional, string): Fallback entry type if heuristics cannot determine one.
-- `project_number` (optional, integer): GitHub project number to associate with imported entries.
-- `workspace_id` (optional, string): Workspace isolation identifier.
+- `workspace_id` (optional, string): Primary workspace isolation filter.
+- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
 
 **Example:**
 
@@ -730,29 +738,19 @@ console.log(typeCounts);
 
 Planned features:
 
-1. **Direct file output (in-response)**
-
-   ```javascript
-   ```javascript
-   // Implemented via export_markdown / team_export_markdown
-   export_markdown({ output_dir: "./exports" });
-   ```
-   ```
-
-2. **Custom templates**
+1. **Custom templates**
 
    ```javascript
    export_entries({ template: "sprint-retro" });
    ```
 
-3. **Multiple formats**
+2. **Additional export formats**
    - HTML
    - PDF
    - CSV
 
-4. **Scheduled exports**
-   - Automatic weekly backups
-   - Email reports
+3. **Email & webhook report delivery**
+   - Automated digest notifications
 
 ---
 

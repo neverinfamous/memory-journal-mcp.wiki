@@ -22,12 +22,12 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--server-host <host>`       | `localhost`           | HTTP bind address (env: `MCP_HOST` or `HOST`)  |
 | `--stateless`                | `false`               | Use stateless HTTP mode (no session management) (env: `STATELESS`) |
 | `--db <path>`, `--database <path>` | `./memory_journal.db` | Database path (env: `DB_PATH`)                |
-| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "codemode", "core,search") (env: `TOOL_FILTER` / config: `toolFilter`) |
+| `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "codemode", "core,search") (env: `MEMORY_JOURNAL_MCP_TOOL_FILTER` / config: `toolFilter`) |
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
-| `--embedding-model <id>`     | `Xenova/all-MiniLM...`| HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
+| `--embedding-model <id>`     | `Xenova/all-MiniLM-L6-v2` | HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup (env: `AUTO_REBUILD_INDEX`) |
 | `--log-level <level>`        | `info`                | Log level: debug, info, warning, error (env: `LOG_LEVEL`) |
-| `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN`) |
+| `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN` or `MCP_CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes (env: `CODE_MODE_MAX_RESULT_SIZE`) |
@@ -86,7 +86,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--no-agent-healing`         | healing=true          | Disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING=false`) |
 | `--max-tool-input-elements <count>` | `25000`        | Maximum number of array/object elements allowed in tool input arguments (`0` = disabled, env: `MAX_TOOL_INPUT_ELEMENTS`) |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
-| `--metrics-port <port>`      | (none)                | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |
+| `--metrics-port <port>`      | `9465` (when `--metrics-export prometheus` is active; host via `MJ_METRICS_HOST`, default `127.0.0.1`) | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
 | `--json`                     | `false`               | Format output as JSON (for specific commands) |
@@ -102,19 +102,19 @@ memory-journal-mcp
 **HTTP stateful (for web clients):**
 
 ```bash
-memory-journal-mcp --transport http --port 3000
+memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/allowed/dir
 ```
 
 **HTTP stateful (bind to all interfaces — required for Docker, set by default in Dockerfile):**
 
 ```bash
-memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
+memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 --allowed-io-roots /path/to/allowed/dir --auth-token <token>
 ```
 
 **HTTP stateless (for serverless):**
 
 ```bash
-memory-journal-mcp --transport http --port 3000 --stateless
+memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/allowed/dir
 ```
 
 ---
@@ -151,8 +151,8 @@ memory-journal-mcp admin vacuum
 # Run autonomous database pruning
 memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>]
 
-# Search operational telemetry audit logs
-memory-journal-mcp admin audit [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>]
+# Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG)
+memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>]
 
 # Rebuild semantic search vector index
 memory-journal-mcp admin rebuild-index [--team]
@@ -160,10 +160,10 @@ memory-journal-mcp admin rebuild-index [--team]
 
 ### Search
 
-Search journal entries, returning results in JSON format optimized for agents.
+Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`.
 
 ```bash
-memory-journal-mcp search <query> [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team]
+memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team]
 ```
 
 ### Session

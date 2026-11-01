@@ -35,19 +35,14 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `projects` (optional): Optional comma-separated project names or registry project numbers
 
 ### `optimize-journal`
-**PRIMARY USE:** Bootstraps an interactive session to clean up orphans, deduplicate entries, and optimize the vector index.
+**PRIMARY USE:** Guided database pruning, graph verification, episodic-to-semantic compaction (`CMS-02` NREM Consolidation), and multi-agent audit workflow.
 **Arguments:**
-- `lookback` (optional): Entries lookback count (`1`–`2000`, default: `10`)
-- `limit` (optional): Alias for `lookback` (`1`–`2000`, default: `10`)
-- `project` (optional): Filter by project number or name
- (`"true"` / `"false"`, default: `"false"`)
- (`"interactive"` | `"auto"`, default: `"interactive"`)
- (`"1"`–`"7"` or `"all"`, default: `"all"`)
- (`"1"`–`"7"` or `"all"`, default: `"all"`)
-- `project` (optional): Filter by project number or name
-
-
-
+- `lookback` (optional): Number of recent entries to inspect for unverified status (`1`–`2000`, default: `10`)
+- `limit` (optional): Entry processing cap (`0` = unlimited across all time, or `1`–`50000`, default: `500` or `0` in `full`/`autoRun` mode)
+- `project` (optional): Target project name or number (omit to optimize all projects globally)
+- `autoRun` (optional): `"true"` | `"false"` (default: `"false"`) — execute all phases including Multi-Agent Domain Audit without interactive stopping
+- `mode` (optional): `"quick"` | `"targeted"` | `"full"` (default: `"quick"`)
+- `targetDimension` (optional): `"unassigned"` | `"relationships"` | `"scores"` | `"tags"` | `"all"` (default: `"all"`)
 
 ### `project-setup`
 **PRIMARY USE:** Guide for initializing and registering a new project in the memory-journal-mcp global registry.
@@ -66,8 +61,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus `## Commits`, which is enforced by the direct `create_entry` MCP tool schema and auto-healed in Code Mode when `auto_context.commits` is supplied). Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus `## Commits`, which is enforced by `CreateEntrySchema` and auto-healed in Code Mode when `auto_context.commits` is supplied). Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`
@@ -144,10 +138,10 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
-- `copilot` (optional): `"true"` | `"false"` (default: `"true"`) — toggle Stage 2.5 GitHub Copilot CLI validation
+- `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below also accept `copilot` (`"true"` | `"false"`, default `"true"`), orchestrate parallel `research` subagents for deep codebase decomposition, and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
+> All `adversarial-*` audit prompts below also accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Stage 2.5 validation), orchestrate parallel `research` subagents for deep codebase decomposition, and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Perform an exhaustive code quality audit focusing on maintainability and SOLID principles.
@@ -180,13 +174,11 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `target` (optional): Workflow name or path
 
 ### `mcp-heal`
-### `mcp-heal`
 **PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.
 **Arguments:** None
 
 ### `cms-rem-supervisor`
-**PRIMARY USE:** Autonomous REM cycle supervisor (CMS-03) that analyzes dense knowledge clusters, cross-workspace patterns, and invalidated anchors to synthesize architectural meta-entries (`entry_type: "research"`, `significance_type: "architecture"`, tagged `rem-synthesis`).
+**PRIMARY USE:** REM Meta-Cognitive Supervisor & Self-Adaptation workflow (`CMS-04`). Audits recent NREM consolidation (`CMS-02`) mutations and soft-deletions, mines cross-run telemetry and unresolved blockers, and enforces the Dirty-Tree Conditional Single-Pass Validation Gate.
 **Arguments:**
-- `workspace_id` (optional): Target workspace ID (or `"*"` for cross-workspace synthesis)
-- `project_number` (optional): Target project number
-**Arguments:** None
+- `lookbackHours` (optional): Hours to look back for CMS-02 maintenance entries and soft-deleted entries (`1`–`168`, default: `24`)
+- `autoRestore` (optional): `"true"` | `"false"` (default: `"true"`) — automatically restore any high-significance entry erroneously soft-deleted

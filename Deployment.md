@@ -5,7 +5,7 @@
 
 ## How deployment works
 
-The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*.*.*` tag. It runs five gates in parallel, then deploys when triggered by a version tag or release dispatch:
+The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `main` or a `v*` tag. It runs five gates in parallel, then deploys when triggered by a version tag (`refs/tags/v*`):
 
 1. **Lint + Tests** (`lint-and-test.yml`)
 2. **CodeQL** (`codeql.yml`)
@@ -13,7 +13,7 @@ The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `ma
 4. **Trivy security scan** (`security-update.yml`)
 5. **E2E Validation** (`e2e.yml`)
 
-Pushing to `main` runs the five quality gates. Pushing a `v*.*.*` tag (or running `workflow_dispatch` with `publish_release: true`) triggers `docker-publish.yml` once all five gates pass, which then chains `publish-npm.yml`.
+Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass, which then chains `publish-npm.yml` via `workflow_call`.
 
 ## Deployment Architecture Constraints
 
@@ -25,9 +25,7 @@ Pushing to `main` runs the five quality gates. Pushing a `v*.*.*` tag (or runnin
 
 ## To trigger a release
 
-**Option A — Automatic (push a tag or workflow dispatch):** Push a version tag matching `v*.*.*` (e.g., `vx.x.x`) or run `gatekeeper.yml` via `workflow_dispatch` with `publish_release: true`. _(Note: Pushing directly to `main` without a `v*.*.*` tag runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
-
-**Option B — Manual npm publish only (no Docker):** Go to Actions → "Publish to NPM" → Run workflow. Useful if Docker already published but npm failed.
+**Automatic (push a version tag):** Push a version tag matching `v*` (e.g., `v3.1.0`). When `github.ref` starts with `refs/tags/v`, `gatekeeper.yml` runs all five quality gates and then triggers `docker-publish.yml`, which chains `publish-npm.yml`. _(Note: Pushing directly to `main` without a `v*` tag or running `gatekeeper.yml` via `workflow_dispatch` only runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
 
 ## Required GitHub Secrets
 
@@ -58,7 +56,7 @@ Two protected environments must exist with appropriate approval rules:
 Per the release process memory:
 
 1. Update `package.json` version
-2. Update `package-lock.json` (run `npm install`)
+2. Update `pnpm-lock.yaml` (run `pnpm install`)
 3. Update `server.json` version field
 4. Ensure the OCI identifier tag in `server.json` remains `:latest`
 

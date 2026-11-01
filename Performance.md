@@ -121,8 +121,6 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 
 -- Relationship lookups
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
--- Relationship lookups
-CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
 -- Composite & partial indexes for active workspace queries, revisions, and code anchors
@@ -331,7 +329,7 @@ visualize_relationships({ entry_id: 42, depth: 2 }); // Good
 visualize_relationships({ tags: ["feature"], limit: 20 }); // Good
 
 // Avoid huge graphs
-visualize_relationships({ depth: 5, limit: 100 }); // Slow to render
+visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow to render
 ```
 
 ---
@@ -524,7 +522,7 @@ visualize_relationships({
 
 ## Benchmarks
 
-Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite (11 benchmarks across 3 suites) to maintain these baseline guarantees:
+Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite (across core SQLite, MCP server dispatch, and vector search suites) to maintain these baseline guarantees:
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |

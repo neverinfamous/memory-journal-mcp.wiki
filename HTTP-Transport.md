@@ -29,13 +29,13 @@ Memory Journal supports **both major MCP transport protocols** simultaneously wh
 
 ```bash
 # Stateful (default) — supports both protocols
-memory-journal-mcp --transport http --port 3000
+memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/repo
 
 # Bind to all interfaces (required for containers)
-memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0
+memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 --allowed-io-roots /path/to/repo --auth-token "your-secret-token"
 
 # Stateless (serverless) — Streamable HTTP only
-memory-journal-mcp --transport http --port 3000 --stateless
+memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/repo
 ```
 
 **Docker:**
@@ -44,6 +44,7 @@ memory-journal-mcp --transport http --port 3000 --stateless
 # Stateful
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e ALLOWED_IO_ROOTS=/app/data \
   -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0
@@ -51,13 +52,16 @@ docker run --rm -p 3000:3000 \
 # Stateless
 docker run --rm -p 3000:3000 \
   -v ./data:/app/data \
+  -e ALLOWED_IO_ROOTS=/app/data \
   -e MCP_AUTH_TOKEN="your-secret-token" \
   writenotenow/memory-journal-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 --stateless
 ```
 
 > [!NOTE]
-> The default bind address is `localhost`. To accept connections from outside the container, pass `--server-host 0.0.0.0` (or `-e MCP_HOST=0.0.0.0`). Binding to `0.0.0.0` enforces a fail-closed security check and requires either `--auth-token` (`MCP_AUTH_TOKEN`) or `--oauth-enabled` (`OAUTH_ENABLED=true`).
+> **Fail-Closed HTTP Startup Guards:**
+> 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
+> 2. **Authentication is mandatory on `0.0.0.0`**: The default bind address is `localhost`. To accept connections from outside the container, pass `--server-host 0.0.0.0` (or `-e MCP_HOST=0.0.0.0`). Binding to `0.0.0.0` enforces a fail-closed security check and requires either `--auth-token` (`MCP_AUTH_TOKEN`) or `--oauth-enabled` (`OAUTH_ENABLED=true`).
 
 ---
 
@@ -73,7 +77,7 @@ docker run --rm -p 3000:3000 \
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
 | `GET /metrics`                             | Prometheus metrics export (when enabled)          | Both     |
-| `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata              | Both     |
+| `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled) | Both     |
 
 ### Root Info (`GET /`)
 
@@ -99,7 +103,7 @@ Returns server metadata and available endpoints:
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication required):
+Always public (no authentication required). In simple Bearer token mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled`) `publicPaths` are `/health`, `/`, and `/.well-known/*`:
 
 ```json
 {
@@ -131,9 +135,9 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per minute per IP** (sliding window)
+- **100 requests per minute fixed window** per SHA-256 hashed client identity/IP (configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
 - Returns `429 Too Many Requests` when exceeded
-- Health check (`GET /health`) bypasses authentication for liveness probes while still being subject to global per-IP rate limiting
+- In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
 
 ### CORS
 
@@ -168,12 +172,13 @@ Unknown paths return a structured JSON response:
 
 ### Cross-Protocol Guard
 
-Session IDs are protocol-scoped:
+In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and dispatch requests by transport instance type while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
 
-- SSE session IDs are rejected on `/mcp` endpoints
-- Streamable HTTP session IDs are rejected on `/messages` endpoint
+- Legacy SSE session IDs (`LegacySSEServerTransport`) are rejected on `/mcp` endpoints
+- Streamable HTTP session IDs (`NodeStreamableHTTPServerTransport`) are rejected on `/messages` endpoint
+- Stateless mode (`--stateless`) rejects legacy SSE requests (`legacy: 'reject'`)
 
-This prevents session confusion when both protocols are active simultaneously.
+This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
 
 ---
 
@@ -280,9 +285,9 @@ src/transports/http/
 
 - **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — Zero-dependency sliding window with automatic cleanup
+- **Built-in rate limiting** — Zero-dependency fixed-window rate limiter (`MCP_RATE_LIMIT_MAX`, default `100`/min per SHA-256 hashed client identity/IP, 10,000-entry LRU cap)
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
-- **Session isolation** — Each protocol maintains its own session map; cross-protocol access is blocked
+- **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
 ---
 
@@ -329,7 +334,7 @@ src/transports/http/
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
 | `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM`           | `false`               | Include team DB entries in briefing                        |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = count only)                |
-| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`               | `0`                   | PRs to list in briefing (0 = count only)                   |
+| `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = count only)                   |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`              | `false`               | Show PR status breakdown (open/merged/closed)              |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |
@@ -338,7 +343,7 @@ src/transports/http/
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`         | `0`                   | Workflow runs to list in briefing (0 = status only)        |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`        | `false`               | Show workflow status breakdown in briefing                 |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`        | `false`               | Aggregate Copilot review state in briefing                 |
-| `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Include detailed summary in workflow outputs               |
+| `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Free-text workflow summary served by `memory://workflows` resource |
 | `--db <path>`                        | `DB_PATH`                         | `./memory_journal.db` | Custom SQLite database file path                           |
 | `--database <path>`                  | `DB_PATH`                         | `./memory_journal.db` | Alias for `--db <path>`                                    |
 | `--team-db <path>`                   | `TEAM_DB_PATH`                    | —                     | Shared team database file path                             |
@@ -347,20 +352,20 @@ src/transports/http/
 | `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`               | `denied`              | Default role for new team members                          |
 | `--team-admin <id>`                  | `TEAM_ADMIN`                      | —                     | Bootstrap admin ID for team database                       |
 | `--audit-log <path>`                 | `AUDIT_LOG_PATH`                  | —                     | Enable audit logging to file                               |
-| `--no-audit-redact`                  | `AUDIT_REDACT`                    | `true`                | Disable secret redaction in audit log                      |
+| `--no-audit-redact`                  | `AUDIT_REDACT`                    | `redact=true`         | Disable secret redaction in audit log (`redact=true` by default) |
 | `--audit-reads`                      | `AUDIT_READS`                     | `false`               | Log read operations                                        |
-| `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`              | `10MB`                | Max audit log file size before rotation                    |
-| `--tool-filter <preset>`             | `TOOL_FILTER` (config: `toolFilter`) | `full`             | Filter tools (`full`, `codemode`, `starter`, `essential`, `readonly`) |
+| `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`              | `10485760 (10MB)`     | Max audit log file size before rotation                    |
+| `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER` (config: `toolFilter`) | `(none — all tools enabled)` | Filter tools (`full`, `codemode`, `starter`, `essential`, `readonly`) |
 | `--max-tool-input-elements <count>`  | `MAX_TOOL_INPUT_ELEMENTS`         | `25000`               | Max elements allowed in tool input arrays/objects          |
-| `--no-agent-healing`                 | `MCP_AGENT_HEALING`               | `true`                | Disable autonomous agent self-healing error guidance       |
+| `--no-agent-healing`                 | `MCP_AGENT_HEALING`               | `healing=true`        | Disable autonomous agent self-healing error guidance (`healing=true` by default) |
 | `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
 | `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | `default`             | Default workspace ID for isolating journal entries         |
 | `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`              | `false`               | Auto-rebuild vector index on startup                       |
-| `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | —                     | HuggingFace embedding model ID                             |
+| `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | `Xenova/all-MiniLM-L6-v2` | HuggingFace embedding model ID                         |
 | `--metrics-export <format>`          | `METRICS_EXPORT`                  | —                     | Enable Prometheus metrics export                           |
 | `--persist-metrics`                  | `PERSIST_METRICS`                 | `false`               | Persist metrics across restarts                            |
 | `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
-| `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | —                     | Standalone HTTP port for `/metrics` endpoint               |
+| `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
 | `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |

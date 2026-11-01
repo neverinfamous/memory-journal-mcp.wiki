@@ -24,7 +24,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | Variable | CLI Flag | Description | Default |
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
-| `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON array string of additional team database paths to load | _(none)_ |
+| `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
 | `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `authCtx.claims.sub` / OS `USERNAME` or `USER` |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
@@ -70,8 +70,8 @@ volumes:
 
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
-- **Admin**: Full access. Can create/update/delete any entry, manage roles, and perform dangerous operations (merging tags, backups, rebuild vector index).
-- **Member**: Can create entries, update their own entries, and read all entries. Cannot delete entries or update other members' entries.
+- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage roles and author aliases (`team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, backups, rebuild vector index).
+- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_merge_tags`, `team_consolidate_authors`).
 - **Viewer**: Read-only access. Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
@@ -127,7 +127,7 @@ Create an entry in the team database with author attribution.
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
-| `relationships`     | object[] | ❌       | Array of `{target_id, type}` (do not manually call link_entries) |
+| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed; do not manually call `team_link_entries`) |
 
 **Author Resolution (`resolveAuthor()`) & Principal Binding:**
 
@@ -229,7 +229,7 @@ team_get_entry_by_id({ entry_id: 15 });
 
 List all tags used in the team database with usage counts.
 
-**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
+**Parameters:** `None` (`z.object({}).strict()`)
 
 **Response:**
 
@@ -264,9 +264,7 @@ Search team entries by text, tags, or both.
 | `cursor`  | string   | ❌       | Pagination cursor         |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
-| `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
-| `auto_correct` | boolean | ❌   | Auto-correct query terms  |
-| `auto_correct` | boolean | ❌   | Auto-correct query terms  |
+
 > [!NOTE]
 > `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 
@@ -299,9 +297,10 @@ Search team entries within a date range with optional filters.
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
-| `project_number`| number| ❌       | Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`| number| ✅       | Filter by GitHub Project (Required for cross-tenant search) |
 | `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
+| `include_archived` | boolean | ❌  | Include archived entries (default: `false`) |
 
 **Example:**
 
@@ -319,10 +318,12 @@ List all recently soft-deleted team entries that can be restored.
 
 **Parameters:**
 
-| Parameter      | Type   | Required | Description               |
-| -------------- | ------ | -------- | ------------------------- |
-| `limit`        | number | ❌       | Max results (default: 50) |
-| `workspace_id` | string | ❌       | Filter by workspace ID    |
+| Parameter        | Type   | Required | Description                                     |
+| ---------------- | ------ | -------- | ----------------------------------------------- |
+| `project_number` | number | ✅       | REQUIRED. GitHub Project number                 |
+| `limit`          | number | ❌       | Max results (default: 50)                       |
+| `offset`         | number | ❌       | Pagination offset (default: 0)                  |
+| `workspace_id`   | string | ❌       | Filter by workspace ID                          |
 
 ### Admin
 
@@ -366,21 +367,22 @@ Delete multiple existing team journal entries in a single transaction (Max 50 pe
 
 | Parameter      | Type     | Required | Description                                             |
 | -------------- | -------- | -------- | ------------------------------------------------------- |
-| `entry_ids`    | number[] | ✅       | Array of entry IDs to delete                            |
-| `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete)   |
+| `entry_ids`    | number[] | ✅       | Array of entry IDs to delete (Members can soft-delete their own entries; Admins can delete any member's entries) |
+| `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete; `permanent: true` requires `admin` role) |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
 | `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
 
 #### team_restore_entry
 
-Restore a soft-deleted team entry.
+Restore a soft-deleted team entry. Allowed for both `member` and `admin` roles.
 
 **Parameters:**
 
-| Parameter      | Type     | Required | Description                                             |
-| -------------- | -------- | -------- | ------------------------------------------------------- |
-| `entry_id`     | number   | ✅       | ID of team entry to restore                             |
-| `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
+| Parameter        | Type   | Required | Description                                             |
+| ---------------- | ------ | -------- | ------------------------------------------------------- |
+| `entry_id`       | number | ✅       | ID of team entry to restore                             |
+| `project_number` | number | ✅       | REQUIRED. GitHub Project number                         |
+| `workspace_id`   | string | ❌       | Filter by workspace ID                                  |
 
 #### team_update_entry
 
@@ -427,18 +429,20 @@ team_update_entry({
 
 #### team_delete_entry
 
-Soft-delete a team entry (marks as deleted, preservable).
+Soft-delete a team entry (marks as deleted, preservable). Members can soft-delete their own entries; Admins can soft-delete any member's entries.
 
 **Parameters:**
 
-| Parameter  | Type   | Required | Description           |
-| ---------- | ------ | -------- | --------------------- |
-| `entry_id` | number | ✅       | ID of entry to delete |
-| `workspace_id` | string | ❌   | Filter by workspace ID |
+| Parameter          | Type   | Required | Description                                                          |
+| ------------------ | ------ | -------- | -------------------------------------------------------------------- |
+| `entry_id`         | number | ✅       | ID of entry to delete                                                |
+| `project_number`   | number | ✅       | REQUIRED. GitHub Project number                                      |
+| `expected_version` | number | ❌       | Expected entry version for optimistic concurrency safety             |
+| `workspace_id`     | string | ❌       | Filter by workspace ID                                               |
 
 #### team_merge_tags
 
-Merge a source tag into a target tag across all team entries.
+Merge a source tag into a target tag across all team entries (`requiresAdminScope: true`).
 
 **Parameters:**
 
@@ -461,7 +465,7 @@ Merge a source tag into a target tag across all team entries.
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. Requires `admin` role.
+Tools for managing author identities and consolidating attributions. `team_consolidate_authors` requires the `admin` role (`requiresAdminScope: true`).
 
 #### team_add_author_alias
 
@@ -473,6 +477,7 @@ Map a raw author name to a canonical identity.
 | ------------------ | ------ | -------- | ---------------------------------------------------- |
 | `alias`            | string | ✅       | The raw author name to map                           |
 | `canonical_author` | string | ✅       | The canonical author identity                        |
+| `workspace_id`     | string | ❌       | Optional workspace ID for scoping                    |
 
 #### team_remove_author_alias
 
@@ -480,9 +485,10 @@ Remove an author alias mapping.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                 |
-| --------- | ------ | -------- | --------------------------- |
-| `alias`   | string | ✅       | The alias mapping to remove |
+| Parameter      | Type   | Required | Description                          |
+| -------------- | ------ | -------- | ------------------------------------ |
+| `alias`        | string | ✅       | The alias mapping to remove          |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping    |
 
 #### team_list_author_aliases
 
@@ -493,6 +499,7 @@ List all registered author aliases.
 | Parameter          | Type   | Required | Description                                |
 | ------------------ | ------ | -------- | ------------------------------------------ |
 | `canonical_author` | string | ❌       | Optional canonical author to filter by     |
+| `workspace_id`     | string | ❌       | Optional workspace ID for scoping          |
 
 #### team_resolve_author
 
@@ -500,19 +507,21 @@ Resolve a raw author name to its canonical identity using registered aliases.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                    |
-| --------- | ------ | -------- | ------------------------------ |
-| `author`  | string | ✅       | The raw author name to resolve |
+| Parameter      | Type   | Required | Description                        |
+| -------------- | ------ | -------- | ---------------------------------- |
+| `author`       | string | ✅       | The raw author name to resolve     |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping  |
 
 #### team_consolidate_authors
 
-Retroactively rewrite all past entries matching an author's aliases to the canonical author name.
+Retroactively rewrite all past entries matching an author's aliases to the canonical author name (`requiresAdminScope: true`).
 
 **Parameters:**
 
-| Parameter          | Type   | Required | Description                    |
-| ------------------ | ------ | -------- | ------------------------------ |
-| `canonical_author` | string | ✅       | The canonical author name      |
+| Parameter          | Type   | Required | Description                        |
+| ------------------ | ------ | -------- | ---------------------------------- |
+| `canonical_author` | string | ✅       | The canonical author name          |
+| `workspace_id`     | string | ❌       | Optional workspace ID for scoping  |
 
 ### Analytics
 
@@ -522,13 +531,10 @@ Get team database statistics including entry counts, type breakdown, top tags, a
 
 **Parameters:**
 
-| Parameter  | Type   | Required | Description                                   |
-| ---------- | ------ | -------- | --------------------------------------------- |
-| `group_by` | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
-| `start_date` | string | ❌     | Start date (YYYY-MM-DD) |
-| `end_date` | string | ❌       | End date (YYYY-MM-DD) |
-| `project_breakdown` | boolean | ❌ | Include breakdown by GitHub Project |
-| `workspace_id` | string | ❌   | Filter by workspace ID |
+| Parameter      | Type   | Required | Description                                               |
+| -------------- | ------ | -------- | --------------------------------------------------------- |
+| `group_by`     | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
+| `workspace_id` | string | ❌       | Filter by workspace ID                                    |
 
 **Response:**
 
@@ -552,12 +558,13 @@ Analyze patterns across GitHub Projects tracked in the team database.
 
 **Parameters:**
 
-| Parameter     | Type    | Required | Description                                               |
-| ------------- | ------- | -------- | --------------------------------------------------------- |
-| `start_date`  | string  | ❌       | Start date (YYYY-MM-DD)                                   |
-| `end_date`    | string  | ❌       | End date (YYYY-MM-DD)                                     |
-| `min_entries` | integer | ❌       | Minimum entries to include a project (default: 3)         |
-| `workspace_id` | string | ❌      | Filter by workspace ID                                    |
+| Parameter      | Type    | Required | Description                                               |
+| -------------- | ------- | -------- | --------------------------------------------------------- |
+| `start_date`   | string  | ❌       | Start date (YYYY-MM-DD)                                   |
+| `end_date`     | string  | ❌       | End date (YYYY-MM-DD)                                     |
+| `min_entries`  | integer | ❌       | Minimum entries to include a project (default: 3)         |
+| `limit`        | integer | ❌       | Max projects to return (default: 100, max: 500)           |
+| `workspace_id` | string  | ❌       | Filter by workspace ID                                    |
 
 **Example:**
 
@@ -566,6 +573,7 @@ team_get_cross_project_insights({
   start_date: "2026-01-01",
   end_date: "2026-03-31",
   min_entries: 1,
+  limit: 100,
 });
 ```
 
@@ -573,14 +581,30 @@ team_get_cross_project_insights({
 
 ```json
 {
+  "success": true,
   "project_count": 3,
   "total_entries": 28,
   "projects": [
     {
       "project_number": 2,
       "entry_count": 15,
-      "entry_types": { "project_decision": 8, "technical_achievement": 7 },
-      "date_range": { "first": "2026-01-05", "last": "2026-03-18" }
+      "first_entry": "2026-01-05",
+      "last_entry": "2026-03-18",
+      "active_days": 10,
+      "top_tags": [{ "name": "architecture", "count": 8 }]
+    }
+  ],
+  "inactive_projects": [
+    {
+      "project_number": 4,
+      "last_entry_date": "2026-01-10"
+    }
+  ],
+  "inactiveThresholdDays": 7,
+  "time_distribution": [
+    {
+      "project_number": 2,
+      "percentage": "53.6"
     }
   ]
 }
@@ -588,20 +612,20 @@ team_get_cross_project_insights({
 
 #### team_get_collaboration_matrix
 
-Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data. Accepts `period` (`day`, `week`, `month`, `quarter`, `year`, default: `month`), `limit` (default: `20`, max: `100`), and `workspace_id`.
+Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data. Accepts `period` (`week`, `month`, `quarter`, default: `month`), `limit` (default: `20`, max: `100`), and `workspace_id`.
 
 **Parameters:**
 
-| Parameter     | Type    | Required | Description                                               |
-| ------------- | ------- | -------- | --------------------------------------------------------- |
-| `start_date`  | string  | ❌       | Start date (YYYY-MM-DD)                                   |
-| `end_date`    | string  | ❌       | End date (YYYY-MM-DD)                                     |
+| Parameter      | Type    | Required | Description                                                        |
+| -------------- | ------- | -------- | ------------------------------------------------------------------ |
+| `period`       | string  | ❌       | Time granularity: `week`, `month`, `quarter` (default: `month`)    |
+| `limit`        | integer | ❌       | Max authors to include (default: 20, max: 100)                     |
+| `workspace_id` | string  | ❌       | Filter by workspace ID                                             |
 
 **Example:**
 
 ```javascript
 team_get_collaboration_matrix({
-  start_date: "2026-01-01",
   period: "month",
   limit: 20,
 });
@@ -611,15 +635,20 @@ team_get_collaboration_matrix({
 
 ```json
 {
-  "matrix": {
-    "Alice": { "Bob": 2, "Carol": 1 },
-    "Bob": { "Alice": 1 }
-  },
-  "density": 0.35,
-  "authors": [{ "author": "Alice", "entryCount": 20, "avgImpact": 0.72 }],
-  "crossReferences": [{ "fromAuthor": "Alice", "toAuthor": "Bob", "count": 2 }],
-  "topCollaborators": ["Alice", "Bob"],
-  "impactSummary": { "totalEntries": 35, "avgImpact": 0.68 }
+  "success": true,
+  "totalAuthors": 2,
+  "totalEntries": 35,
+  "authorActivity": [
+    { "author": "Alice", "period": "2026-03", "entryCount": 20 },
+    { "author": "Bob", "period": "2026-03", "entryCount": 15 }
+  ],
+  "crossAuthorLinks": [
+    { "fromAuthor": "Alice", "toAuthor": "Bob", "linkCount": 2 }
+  ],
+  "impactFactor": [
+    { "author": "Bob", "inboundLinks": 2 },
+    { "author": "Alice", "inboundLinks": 1 }
+  ]
 }
 ```
 
@@ -637,8 +666,17 @@ Search team entries using ML-powered semantic similarity.
 | `entry_id`             | integer | ❌       | Find entries related to this ID                   |
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
-| `project_number`       | integer | ❌       | Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`       | integer | ✅       | REQUIRED. Filter by GitHub Project (Required for cross-tenant search) |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
+| `tags`                 | string[]| ❌       | Filter results by tags                            |
+| `entry_type`           | string  | ❌       | Filter results by entry type                      |
+| `start_date`           | string  | ❌       | Start date filter (YYYY-MM-DD)                    |
+| `end_date`             | string  | ❌       | End date filter (YYYY-MM-DD)                      |
+| `hint_on_empty`        | boolean | ❌       | Include hint when no results found (default: `true`) |
+| `issue_number`         | integer | ❌       | Filter results by GitHub issue number             |
+| `pr_number`            | integer | ❌       | Filter results by GitHub PR number                |
+| `workflow_run_id`      | integer | ❌       | Filter results by GitHub Actions workflow run ID  |
+| `include_archived`     | boolean | ❌       | Include archived entries (default: `false`)       |
 
 **Example:**
 
@@ -674,7 +712,7 @@ team_semantic_search({
 
 Get statistics about the team vector index including entry counts and model information.
 
-**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
+**Parameters:** `None` (`z.object({}).strict()`)
 
 **Response:**
 
@@ -692,7 +730,7 @@ Get statistics about the team vector index including entry counts and model info
 
 Rebuild the team's semantic search vector index from all entries.
 
-**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
+**Parameters:** `None` (`z.object({}).strict()`)
 
 **Response:**
 
@@ -709,11 +747,11 @@ Add or re-index a specific team entry in the vector index.
 
 **Parameters:**
 
-| Parameter  | Type    | Required | Description                    |
-| ---------- | ------- | -------- | ------------------------------ |
-| `entry_id` | integer | ✅       | ID of team entry to index      |
-| `project_number` | integer | ❌ | Filter by GitHub Project       |
-| `workspace_id` | string | ❌   | Filter by workspace ID         |
+| Parameter        | Type    | Required | Description                     |
+| ---------------- | ------- | -------- | ------------------------------- |
+| `entry_id`       | integer | ✅       | ID of team entry to index       |
+| `project_number` | integer | ✅       | REQUIRED. GitHub Project number |
+| `workspace_id`   | string  | ❌       | Filter by workspace ID          |
 
 **Response:**
 
@@ -738,7 +776,7 @@ Create a typed relationship between two team entries.
 | `to_entry_id`       | number | ✅       | Target entry ID                                     |
 | `relationship_type` | string | ❌       | Type: `references`, `implements`, `clarifies`, etc. (default: `references`) |
 | `description`       | string | ❌       | Description of the relationship                     |
-| `project_number`    | number | ❌       | Filter by GitHub Project                            |
+| `project_number`    | number | ✅       | REQUIRED. GitHub Project number                     |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
 
 #### team_visualize_relationships
@@ -747,16 +785,12 @@ Generate a Mermaid diagram of team entry relationships.
 
 **Parameters:**
 
-| Parameter           | Type     | Required | Description                              |
-| ------------------- | -------- | -------- | ---------------------------------------- |
-| `entry_id`          | number   | ❌       | Root entry for visualization             |
-| `tag`               | string   | ❌       | Filter entries by a single tag           |
-| `depth`             | number   | ❌       | Traversal depth 1–3 (default: 2)         |
-| `workspace_id`      | string   | ❌       | Filter by workspace ID                   |
-| `tags`              | string[] | ❌       | Filter entries by tags                   |
-| `relationship_type` | string   | ❌       | Filter by relationship type              |
-| `workspace_id`      | string   | ❌       | Filter by workspace ID                   |
-| `limit`             | number   | ❌       | Max entries to include (default: 20)     |
+| Parameter      | Type   | Required | Description                      |
+| -------------- | ------ | -------- | -------------------------------- |
+| `entry_id`     | number | ❌       | Root entry for visualization     |
+| `tag`          | string | ❌       | Filter entries by a single tag   |
+| `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
+| `workspace_id` | string | ❌       | Filter by workspace ID           |
 
 ### IO
 
@@ -774,8 +808,6 @@ Export team entries to JSON or Markdown.
 | `entry_type` | string   | ❌       | Filter by entry type                         |
 | `tags`       | string[] | ❌       | Filter by tags                               |
 | `limit`      | number   | ❌       | Max entries (default: 100, max: 5000)        |
-| `project_number` | number | ❌    | Filter by GitHub Project                     |
-| `workspace_id` | string | ❌      | Filter by workspace ID                       |
 
 **Example:**
 
@@ -842,9 +874,10 @@ Create a timestamped backup of the team database.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                                  |
-| --------- | ------ | -------- | -------------------------------------------- |
-| `name`    | string | ❌       | Custom backup name (default: auto-timestamp) |
+| Parameter      | Type   | Required | Description                                  |
+| -------------- | ------ | -------- | -------------------------------------------- |
+| `name`         | string | ❌       | Custom backup name (default: auto-timestamp) |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 **Response:**
 
@@ -852,7 +885,7 @@ Create a timestamped backup of the team database.
 {
   "success": true,
   "filename": "team-backup-2026-03-20.db",
-  "path": "/data/backups/team-backup-2026-03-20.db",
+  "path": "team-backup-2026-03-20.db",
   "sizeBytes": 524288
 }
 ```
@@ -869,13 +902,13 @@ List all available team database backup files.
   "backups": [
     {
       "filename": "team-backup-2026-03-20.db",
-      "path": "/data/backups/team-backup-2026-03-20.db",
+      "path": "team-backup-2026-03-20.db",
       "sizeBytes": 524288,
       "createdAt": "2026-03-20T10:30:00Z"
     }
   ],
   "total": 1,
-  "backupsDirectory": "/data/backups"
+  "backupsDirectory": "backups"
 }
 ```
 
@@ -902,9 +935,10 @@ Remove a member from the team. Requires admin privileges.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                                  |
-| --------- | ------ | -------- | -------------------------------------------- |
-| `author`  | string | ✅       | The author name to remove                    |
+| Parameter      | Type   | Required | Description                                  |
+| -------------- | ------ | -------- | -------------------------------------------- |
+| `author`       | string | ✅       | The author name to remove                    |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_update_member_role
 
@@ -912,16 +946,17 @@ Update the role of an existing team member. Requires admin privileges.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                                  |
-| --------- | ------ | -------- | -------------------------------------------- |
-| `author`  | string | ✅       | The author name to update                    |
-| `role`    | string | ✅       | New role: `viewer`, `member`, `admin`        |
+| Parameter      | Type   | Required | Description                                  |
+| -------------- | ------ | -------- | -------------------------------------------- |
+| `author`       | string | ✅       | The author name to update                    |
+| `role`         | string | ✅       | New role: `viewer`, `member`, `admin`        |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_list_members
 
 List all team members and their roles.
 
-**Parameters:** `project_number` (optional, integer), `workspace_id` (optional, string)
+**Parameters:** `workspace_id` (optional, string)
 
 #### team_get_member
 
@@ -929,9 +964,10 @@ Get details about a specific team member by their author name.
 
 **Parameters:**
 
-| Parameter | Type   | Required | Description                                  |
-| --------- | ------ | -------- | -------------------------------------------- |
-| `author`  | string | ✅       | The author name to retrieve                  |
+| Parameter      | Type   | Required | Description                                  |
+| -------------- | ------ | -------- | -------------------------------------------- |
+| `author`       | string | ✅       | The author name to retrieve                  |
+| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 
 

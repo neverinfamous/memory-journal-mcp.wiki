@@ -1,11 +1,9 @@
 # Tool Filtering
 
-_New Feature_
-
 > [!IMPORTANT]
 > **Value Proposition:** Maximize context window efficiency and prevent client overload by selectively exposing only necessary tools, ensuring agents remain fast, focused, and reliable.
 
-Some MCP clients have tool limits. Use the `TOOL_FILTER` environment variable to expose only the tools you need, reducing token overhead and staying under client limits.
+Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable (or `--tool-filter` CLI flag / `"toolFilter"` in `memory-journal.config.json`) to expose only the tools you need, reducing token overhead and staying under client limits.
 
 ---
 
@@ -22,7 +20,13 @@ Tool filtering solves this by letting you **selectively enable/disable tools** a
 
 ## Configuration
 
-Set the `TOOL_FILTER` environment variable in your MCP client configuration.
+Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client configuration.
+
+> [!NOTE]
+> **Three Ways to Configure Tool Filtering:**
+> 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (used in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
+> 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
+> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json`
 
 ### Cursor / Windsurf (npm)
 
@@ -32,7 +36,7 @@ Set the `TOOL_FILTER` environment variable in your MCP client configuration.
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "TOOL_FILTER": "-admin,-backup"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin,-backup"
       }
     }
   }
@@ -47,7 +51,7 @@ Set the `TOOL_FILTER` environment variable in your MCP client configuration.
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "TOOL_FILTER": "-admin"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin"
       }
     }
   }
@@ -66,7 +70,7 @@ Set the `TOOL_FILTER` environment variable in your MCP client configuration.
         "-i",
         "--rm",
         "-e",
-        "TOOL_FILTER=-admin,-backup",
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup",
         "-v",
         "./data:/app/data",
         "writenotenow/memory-journal-mcp:latest"
@@ -80,7 +84,7 @@ Or via shell:
 
 ```bash
 docker run -i --rm \
-  -e TOOL_FILTER="-github,-analytics" \
+  -e MEMORY_JOURNAL_MCP_TOOL_FILTER="-github,-analytics" \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest
 ```
@@ -104,11 +108,11 @@ docker run -i --rm \
 
 ```bash
 # Disable then enable = tool is ENABLED
-TOOL_FILTER="-admin,+update_entry"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
 # Result: update_entry is enabled, delete_entry is disabled
 
 # Enable then disable = tool is DISABLED
-TOOL_FILTER="+update_entry,-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
 
@@ -118,13 +122,13 @@ You can list individual tool names (without `+` prefix) to create a fully custom
 
 ```bash
 # Enable exactly 3 tools (whitelist mode)
-TOOL_FILTER="create_entry,search_entries,semantic_search"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="create_entry,search_entries,semantic_search"
 
 # Mix tools from different groups
-TOOL_FILTER="create_entry,get_github_issues,backup_journal"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="create_entry,get_github_issues,backup_journal"
 
 # Combine with a shortcut and subtract
-TOOL_FILTER="starter,+export_entries"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter,+export_entries"
 ```
 
 This is useful for scripted or automated clients that need a minimal, precise set of capabilities.
@@ -168,16 +172,16 @@ Meta-groups enable **whitelist mode** — only the specified groups are active:
 
 ```bash
 # Start with starter preset (core + search + codemode)
-TOOL_FILTER="starter"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"
 
 # Starter minus a specific tool
-TOOL_FILTER="starter,-get_vector_index_stats"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="starter,-get_vector_index_stats"
 
 # Read-only mode (no mutations)
-TOOL_FILTER="readonly"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 
 # Full preset minus admin (same as -admin in blacklist mode)
-TOOL_FILTER="full,-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
 > **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all tools enabled.
@@ -191,7 +195,7 @@ TOOL_FILTER="full,-admin"
 Disable destructive admin tools in production:
 
 ```bash
-TOOL_FILTER="-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
 This reduces the total number of available tools.
@@ -201,20 +205,20 @@ This reduces the total number of available tools.
 Prevent modifications to existing entries (update, delete, merge tags, vector index management):
 
 ```bash
-TOOL_FILTER="-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
 Users can still create new entries and link entries but cannot update or delete existing ones.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `TOOL_FILTER="readonly"`.
+> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"`.
 
 ### Core Only (Minimal Footprint)
 
 Only keep essential CRUD operations:
 
 ```bash
-TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 ### Lightweight Mode
@@ -222,7 +226,7 @@ TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-
 Keep core and search, disable everything else:
 
 ```bash
-TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 ### Admin Tools with Specific Exceptions
@@ -230,7 +234,7 @@ TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 Disable admin group but keep update_entry:
 
 ```bash
-TOOL_FILTER="-admin,+update_entry"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
 ```
 
 ### Analytics Focus
@@ -238,14 +242,14 @@ TOOL_FILTER="-admin,+update_entry"
 Keep analytics and relationships, disable admin and backup:
 
 ```bash
-TOOL_FILTER="-admin,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 ```
 
 ---
 
 ## Behavior Notes
 
-1. **No Filter = All Tools**: If `TOOL_FILTER` is not set or empty, all tools are enabled (backward compatible).
+1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all tools are enabled (backward compatible).
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
@@ -308,7 +312,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 ### 1. Production Deployment
 
 ```bash
-TOOL_FILTER="-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
 Disable destructive admin tools (update, delete) in production environments.
@@ -316,7 +320,7 @@ Disable destructive admin tools (update, delete) in production environments.
 ### 2. Team Collaboration
 
 ```bash
-TOOL_FILTER="-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
 Allow team members to create entries but not modify or delete others' work.
@@ -324,7 +328,7 @@ Allow team members to create entries but not modify or delete others' work.
 ### 3. CI/CD Pipeline
 
 ```bash
-TOOL_FILTER="-admin,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 ```
 
 Automated systems only need core operations, search, and analytics.
@@ -332,7 +336,7 @@ Automated systems only need core operations, search, and analytics.
 ### 4. Lightweight Desktop Client
 
 ```bash
-TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
 Minimal tool set for basic journaling without advanced features.
@@ -347,9 +351,7 @@ No filtering - use all tools for maximum capability.
 
 ### Filter Not Working
 
-1. **Check configuration**: Ensure `TOOL_FILTER` (env var), `--tool-filter` (CLI flag), or `"toolFilter"` (in `.memory-journal-config.json`) is set accurately
-2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
-3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`) or prefix exclusion/inclusion rules with `-` or `+` (e.g., `-admin,+update_entry`)
+1. **Check configuration**: Ensure `MEMORY_JOURNAL_MCP_TOOL_FILTER` (env var), `--tool-filter` (CLI flag), or `"toolFilter"` (in `memory-journal.config.json`) is set accurately
 2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
 3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`) or prefix exclusion/inclusion rules with `-` or `+` (e.g., `-admin,+update_entry`)
 4. **Check logs**: Look for filter warnings in stderr
@@ -366,7 +368,7 @@ If you accidentally disable everything:
 
 ```bash
 # Remove the filter temporarily
-unset TOOL_FILTER
+unset MEMORY_JOURNAL_MCP_TOOL_FILTER
 ```
 
 Then restart the server.
@@ -393,7 +395,7 @@ Then restart the server.
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "TOOL_FILTER": "-admin",
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin",
         "GITHUB_TOKEN": "ghp_your_token_here"
       }
     }
@@ -411,7 +413,7 @@ services:
     volumes:
       - ./data:/app/data
     environment:
-      - TOOL_FILTER=-admin,-backup
+      - MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup
       - GITHUB_TOKEN=${GITHUB_TOKEN}
     stdin_open: true
     tty: true
@@ -421,11 +423,11 @@ services:
 
 ```bash
 #!/bin/bash
-export TOOL_FILTER="-admin,-backup"
+export MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 export GITHUB_TOKEN="your_token"
 
 docker run -i --rm \
-  -e TOOL_FILTER \
+  -e MEMORY_JOURNAL_MCP_TOOL_FILTER \
   -e GITHUB_TOKEN \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest

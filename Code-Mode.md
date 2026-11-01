@@ -124,7 +124,7 @@ mj.admin.mergeTags("old", "new"); // mj.admin.mergeTags()
 mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries() (Also: bulkCreate, createEntries)
 mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries() (Also: bulkUpdate, updateEntries)
 mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete, deleteEntries)
-mj.admin.config({ tool_filter: "all" }); // mj.admin.updateConfiguration()
+mj.admin.config({ tool_filter: "full" }); // mj.admin.updateConfiguration()
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
 mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo" }); // mj.admin.registerProject()
@@ -155,7 +155,13 @@ mj.backup.restore("backup.db", true); // mj.backup.restoreBackup()
 mj.backup.cleanup(5);         // mj.backup.cleanupBackups()
 
 // Export (Legacy Alias)
-mj.export.save("json");       // mj.export.exportEntries()
+// IO & Export
+mj.io.dump("json");           // mj.io.exportEntries()
+mj.io.md("/path/to/export");  // mj.io.exportMarkdown()
+mj.io.importMd("/path/to/md");// mj.io.importMarkdown()
+mj.io.importNotion("/path");  // mj.io.importExternal({ source_format: "notion" })
+mj.io.importObsidian("/path");// mj.io.importExternal({ source_format: "obsidian" })
+mj.export.save("json");       // mj.export.exportEntries() (Legacy Alias)
 
 // Team
 mj.team.create("Update");     // mj.team.teamCreateEntry()
@@ -387,9 +393,9 @@ Code Mode (`codemode` group) is **automatically included in all tool filtering p
 
 ### Internal Full Access
 
-By default, Code Mode respects your `--tool-filter` setting. If you run `--tool-filter starter`, only `core`, `search`, and `codemode` tools are available inside the `mj.*` API — calls to other groups (e.g., `mj.admin.*`) return structured errors.
+When running via CLI `serve`, the `--codemode-internal-full-access` flag defaults to `false` (meaning Code Mode respects your `--tool-filter` setting — e.g., with `--tool-filter starter`, only `core`, `search`, and `codemode` tools are callable unless internal full access is enabled). When `buildServerOptions` is invoked programmatically without CLI defaults, `codemodeInternalFullAccess` falls back to `true`.
 
-Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`) to bypass this restriction inside the sandbox. This is useful when you want a minimal tool listing (e.g., `codemode` only) for token savings while still granting the agent access to multiple tool groups via `mj.*`:
+Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`, or `"codemodeInternalFullAccess": true` in `memory-journal.config.json`) to allow the sandbox to call all tool groups via `mj.*` regardless of the active `--tool-filter` (`MEMORY_JOURNAL_MCP_TOOL_FILTER` / `"toolFilter"`). This is ideal when exposing only `mj_execute_code` (`--tool-filter codemode`) for maximum token savings while retaining full `mj.*` API access:
 
 ```json
 {

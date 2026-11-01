@@ -130,8 +130,7 @@ src/ (TypeScript modules)
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
 │   ├── core/                      # Core database interfaces
-│   │   └── interfaces.ts         # DatabaseAdapter interface
-
+│   │   ├── interfaces.ts         # DatabaseAdapter interface
 │   │   └── entry-columns.ts      # Column definitions
 │   ├── migrations/                # Version-controlled migrations
 │   │   ├── 001-init.ts ... 013-add-session-id.ts
@@ -235,7 +234,7 @@ src/ (TypeScript modules)
 │   │       └── copilot-tools.ts  # Copilot reviews tool
 │   ├── resources/                 # multiple MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource(), central registry
-
+│   │   ├── shared.ts             # Shared resource response helpers & token estimation
 │   │   ├── core/                 # Core resources
 │   │   │   ├── index.ts         # Core resources
 │   │   │   ├── agent-context.ts # Agent context resource
@@ -255,14 +254,20 @@ src/ (TypeScript modules)
 │   │   ├── insights.ts           # insights resources
 │   │   ├── team.ts               # team resources
 │   │   ├── help.ts               # help resources (memory://help, memory://help/{group})
+│   │   ├── tools-catalog.ts      # tools catalog resource (memory://tools/available)
 │   │   ├── templates.ts          # template resources
 │   │   └── staleness.ts          # staleness resources
 │   └── prompts/                   # multiple MCP prompts (modularized)
 │       ├── index.ts              # Prompt composition root
-│       ├── workflow.ts           # multiple workflow prompts
-│       ├── github.ts             # GitHub prompts
-│       ├── adversarial.ts        # adversarial prompts
-│       └── team.ts               # team prompts
+│       ├── workflow.ts           # workflow & entry management prompts
+│       ├── analytics.ts          # analytics & goal-tracker prompts
+│       ├── github.ts             # GitHub Commander prompts
+│       ├── git.ts                # Git commit & quickcommit prompts
+│       ├── adversarial.ts        # adversarial review & audit prompts
+│       ├── adversarial-helpers.ts # adversarial prompt builders & rubrics
+│       ├── optimizer.ts          # optimize-journal prompt
+│       ├── cms-supervisor.ts     # cms-rem-supervisor (CMS-04) prompt
+│       └── load-briefing.ts      # load-briefing prompt
 ├── server/                         # Server infrastructure
 │   ├── mcp-server/                # MCP server setup
 │   │   ├── core.ts                # Server core logic
@@ -813,11 +818,11 @@ CREATE TABLE tags (
 
 ```sql
 CREATE TABLE entry_tags (
-    entry_id INTEGER,
-    tag_id INTEGER,
+    entry_id INTEGER NOT NULL,
+    tag_id INTEGER NOT NULL,
     PRIMARY KEY (entry_id, tag_id),
-    FOREIGN KEY (entry_id) REFERENCES memory_journal(id),
-    FOREIGN KEY (tag_id) REFERENCES tags(id)
+    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE,
+    FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 );
 ```
 
@@ -825,7 +830,7 @@ CREATE TABLE entry_tags (
 
 ```sql
 CREATE TABLE relationships (
-    id INTEGER PRIMARY KEY,
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
     from_entry_id INTEGER NOT NULL,
     to_entry_id INTEGER NOT NULL,
     relationship_type TEXT NOT NULL,
@@ -836,15 +841,16 @@ CREATE TABLE relationships (
 );
 ```
 
-**embeddings (vector storage):**
+**vec_embeddings (vector storage):**
 
 ```sql
-CREATE TABLE embeddings (
+-- Active sqlite-vec virtual table for semantic search:
+CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
+    chunk_size=256,
     entry_id INTEGER PRIMARY KEY,
-    embedding BLOB,
-    model_name TEXT,
-    FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
+    embedding float[384]
 );
+-- Note: The `embeddings` table in `001-init.ts` is retained only for legacy schema compatibility.
 ```
 
 ### Full-Text Search
@@ -874,7 +880,7 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 
 To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
 - **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
-- **Token Estimation**: Resources embed a `_meta.tokenEstimate` property calculated via the `Math.ceil(length / 4)` heuristic to proactively inform agents of payload constraints before full transmission.
+- **Token Estimation**: Resource snapshots (`src/handlers/resources/shared.ts`) embed a `_meta.tokenEstimate` property calculated via `Math.ceil(length / 4)` to proactively inform agents of payload constraints, while tool call observability (`src/observability/token-estimator.ts`) uses content-type-aware byte ratios (`4.0` prose, `2.8` JSON, `3.2` code).
 
 ### SQLite Configuration
 
@@ -935,21 +941,17 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 ### Transaction Safety
 
 ```typescript
-// better-sqlite3 uses synchronous operations within the same database instance
+// better-sqlite3 uses synchronous atomic transactions via db.transaction()
 const db = this.db!;
-db.run("BEGIN TRANSACTION");
-try {
-  db.run("INSERT INTO memory_journal ...");
-  db.run("INSERT INTO tags ...");
-  db.run("INSERT INTO entry_tags ...");
-  db.run("COMMIT");
-} catch (error) {
-  db.run("ROLLBACK");
-  throw error;
-}
+const createEntryTx = db.transaction(() => {
+  db.prepare("INSERT INTO memory_journal ...").run(...);
+  db.prepare("INSERT OR IGNORE INTO tags ...").run(...);
+  db.prepare("INSERT INTO entry_tags ...").run(...);
+});
+createEntryTx(); // Automatically commits on success or rolls back on thrown error
 ```
 
-**Key principle:** Explicit transaction management with try/catch for rollback.
+**Key principle:** Atomic synchronous transactions via `better-sqlite3`'s native `db.transaction()` wrapper with automatic rollback on error.
 
 ---
 
@@ -1151,7 +1153,7 @@ export function getDbManager(): DatabaseManager {
 
 ---
 
-## latest version Technical Improvements
+## Platform & API Technical Improvements
 
 > [!NOTE]
 > These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).
@@ -1226,7 +1228,7 @@ Planned enhancements:
 2. **Cache layer** - Redis for hot data
 3. **Incremental embeddings** - Background generation
 4. **Plugin system** - Custom search/export plugins
-5. **Multi-database** - Separate DBs per project
+5. **Distributed sync** - Cross-machine replication (multi-project routing via `PROJECT_REGISTRY` and multi-team search via `ADDITIONAL_TEAM_DBS` are already supported)
 
 ---
 

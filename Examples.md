@@ -97,6 +97,9 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 
 **Document architectural decisions (CRITICAL for AI context):**
 
+> [!NOTE]
+> **`workspace_id` & `project_number` Auto-Resolution:** In `create_entry` (and `mj.core.createEntry`), `workspace_id` and `project_number` are automatically resolved from `PROJECT_REGISTRY` / the active workspace when omitted or healed by the server, or can be passed explicitly (e.g., `workspace_id: "my-repo"`).
+
 ```javascript
 create_entry({content:
     "Architecture Decision: Using PostgreSQL for primary datastore instead of MongoDB. Reasoning: Need ACID guarantees for financial transactions, strong typing helps prevent bugs. Considered MongoDB for flexibility but transaction support is immature. Performance testing shows PostgreSQL handles our 10k TPS requirement with room to grow.",
@@ -507,7 +510,7 @@ export_entries({
   format: "markdown",
   start_date: "2025-10-01",
   tags: ["sprint-15"],
-  entry_type: "technical_achievement",
+  entry_types: ["technical_achievement"],
 });
 ```
 
@@ -827,17 +830,10 @@ The context bundle automatically includes CI status for the current branch:
   ]
 }
 
-// Each journal entry's auto_context JSON also captures workflowSummary: "CI Tests: success"
-  "github_workflow_runs": [
-    {
-      "id": 12345678,
-      "name": "CI Tests",
-      "status": "completed",
-      "conclusion": "success"
-    }
-  ]
-}
 ```
+
+> [!NOTE]
+> Each journal entry's `auto_context` JSON can also capture a concise workflow summary (e.g., `"workflowSummary": "CI Tests: success"`).
 
 ### Finding Entries by Workflow Run
 
@@ -858,11 +854,10 @@ search_entries({
 memory://actions/recent
 ```
 
-**Filter workflow runs by branch and workflow name:**
+**Get CI status for a specific registered repository:**
 
 ```
-// MCP Resource with query params
-// Target a specific registered repository via {+repo}
+// Target a specific registered repository via {repo}
 memory://actions/recent/memory-journal-mcp
 ```
 

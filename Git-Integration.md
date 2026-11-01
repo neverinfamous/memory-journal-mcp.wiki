@@ -133,6 +133,65 @@ When a commit contains these references, the `memory://commits/{project_number}/
 
 ---
 
+## Git History & Commit Intelligence Tools (`-G git`)
+
+Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts`) with 6 deterministic Git history and commit intelligence tools:
+
+### 1. `get_commit_history`
+
+Retrieve structured commit history with Conventional Commit parsing and trailer extraction (`Impact`, `Confidence`, `Validation`, `Tech-Debt`).
+
+- **Parameters:**
+  - `ref` (`string`, optional): Git reference or range (e.g., `"HEAD~10..HEAD"`, `"main"`)
+  - `path` (`string`, optional): Filter commits touching a specific file or directory path
+  - `maxCount` (`number`, optional, default: `20`): Maximum number of commits to return
+  - `since` (`string`, optional): Return commits after a specific date (`YYYY-MM-DD` or ISO timestamp)
+  - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort chronologically or by parsed `Impact` trailer score
+  - `scope` (`string`, optional): Filter by Conventional Commit scope (e.g., `"auth"`, `"db"`)
+  - `techDebtAudit` (`boolean`, optional): Filter to commits containing `Tech-Debt` trailers
+
+### 2. `search_commits`
+
+Search commit messages and metadata across repository history.
+
+- **Parameters:**
+  - `query` (`string`, required): Substring or pattern to match in commit messages
+  - `maxCount` (`number`, optional, default: `20`): Maximum number of matching commits
+  - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort order
+  - `scope` (`string`, optional): Filter by Conventional Commit scope
+  - `techDebtAudit` (`boolean`, optional): Filter to commits with `Tech-Debt` trailers
+
+### 3. `get_release_info`
+
+Inspect tag and release boundaries in the repository.
+
+- **Parameters:**
+  - `ref` (`string`, optional): Specific tag or git ref to inspect (defaults to latest release tag)
+
+### 4. `get_unreleased_commits`
+
+Return all commits since the latest semantic version tag for changelog and release preparation.
+
+- **Parameters:** `{}` (accepts empty object)
+
+### 5. `analyze_commit_patterns`
+
+Compute aggregate statistics over recent commit history (Conventional Commit type breakdown, top scopes, average impact/confidence scores, and hotspot files).
+
+- **Parameters:**
+  - `maxCount` (`number`, optional, default: `50`): Number of recent commits to analyze
+
+### 6. `check_entry_staleness`
+
+Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`) against subsequent Git commits to detect whether referenced code has drifted and compute a `stalenessScore` (`0.0`–`1.0`).
+
+- **Parameters:**
+  - `entry_id` (`number`, required): Journal entry ID to evaluate
+  - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
+  - `project_number` (`number`, optional): Project number for repository path resolution
+
+---
+
 ## GitHub Integration
 
 ### GitHub Management Capabilities
@@ -274,17 +333,14 @@ gh auth login
 
 ## GitHub Pull Requests
 
-### Auto-Detection & Linking
+### Explicit PR Linking & Live Inspection
 
-Memory Journal automatically captures Pull Request context and allows linking entries to PRs.
+Memory Journal links journal entries to Pull Requests via explicit parameters on `create_entry` and exposes live PR state via `get_github_prs`, `get_github_pr`, `get_github_context`, and `memory://github/status` (`pullRequests: { openCount, items }`).
 
-**Auto-detection:**
+**Explicit PR linking on `create_entry`:**
 
-- Detects current PR from your branch
-- Captures PR title, status, and metadata
-- Shows recent open PRs in context
-
-**Manual linking:**
+- Pass `pr_number`, `pr_url` (auto-resolved from `pr_number` when `GITHUB_TOKEN` is configured), and `pr_status` (`'draft' | 'open' | 'merged' | 'closed'`)
+- Query PR-linked entries via `search_entries({ pr_number: 456, pr_status: "open" })` or `memory://prs/{n}/timeline`
 
 ```javascript
 create_entry({
@@ -292,6 +348,7 @@ create_entry({
   entry_type: "code_review",
   tags: ["code-review", "refactoring", "auth"],
   pr_number: 456, // Link to PR #456
+  pr_url: "https://github.com/owner/repo/pull/456", // Optional: auto-resolved if omitted
   pr_status: "open",
   impact_score: 0.5,
   trust_score: 1.0,
@@ -299,52 +356,30 @@ create_entry({
 });
 ```
 
-**Captured PR data:**
+**Inspected PR data (`get_github_pr` / `memory://github/status`):**
 
-- PR number
-- PR title
-- PR state (draft/open/merged/closed)
-- Linked issues
-- Author, reviewers
-- Creation date
-- File changes
+- PR number, title, and URL
+- PR state (`open`, `closed`, `merged`, `draft`)
+- Author, reviewers, and creation date
+- Open PR count and summary items (`pullRequests: { openCount, items }`)
 
-**PR Context Example:**
+**PR Section in `memory://github/status`:**
 
 ```json
 {
-  "currentPr": {
-    "number": 21,
-    "title": "GitHub Issues & Pull Requests Integration",
-    "state": "OPEN",
-    "author": "neverinfamous",
-    "createdAt": "2025-10-28T10:30:00Z",
-    "draft": false
-  },
-  "githubPullRequests": {
-    "count": 3,
-    "recentPrs": [
+  "pullRequests": {
+    "openCount": 1,
+    "items": [
       {
         "number": 21,
         "title": "GitHub Issues & Pull Requests Integration",
-        "state": "OPEN"
-      },
-      {
-        "number": 20,
-        "title": "Add semantic search optimization",
-        "state": "MERGED"
+        "state": "OPEN",
+        "url": "https://github.com/neverinfamous/memory-journal-mcp/pull/21"
       }
     ]
   }
 }
 ```
-
-**Branch Name Auto-Detection:**
-
-If your branch is associated with a PR, it's automatically detected:
-
-- Any branch with an open PR is matched against active PRs via the GitHub API
-- Any branch with open PR → Auto-detects and links
 
 **Smart Caching (Bounded 1,000-entry / 50MB LRU Cache):**
 
@@ -352,26 +387,21 @@ If your branch is associated with a PR, it's automatically detected:
 - Repository traffic & insights: 10 minute TTL
 - Rate-limit status: 30 second TTL
 
-- Issues: 15 minute TTL
-- PRs: 5 minute TTL
-- Workflow runs: 5 minute TTL
-- Reduces API calls by 80%+
-
 ---
 
 ## GitHub Actions
 
-### CI Status in Context Bundle
+### Workflow Linking & CI Status in `memory://github/status`
 
-Memory Journal automatically captures GitHub Actions workflow run status and includes it in the context bundle.
+Memory Journal links journal entries to GitHub Actions runs via explicit parameters (`workflow_run_id`, `workflow_name`, `workflow_status`) and reports live branch CI status in `memory://github/status` (`ci: { status, latestRun }`) and `get_github_context`.
 
-**Auto-detection:**
+**Live CI inspection (`memory://github/status`):**
 
-- Fetches recent workflow runs for current branch
-- Computes overall CI status (`passing`, `failing`, `pending`, `unknown`)
-- Includes last 5 workflow runs in context
+- Fetches recent workflow runs for the repository
+- Computes overall CI status (`passing`, `failing`, `pending`, `cancelled`, `unknown`)
+- Surfaces `latestRun` metadata in `ci: { status, latestRun }`
 
-**Manual linking:**
+**Explicit workflow linking on `create_entry`:**
 
 ```javascript
 create_entry({
@@ -389,32 +419,28 @@ create_entry({
 
 **Captured workflow data:**
 
-- Run ID
-- Workflow name
-- Status (queued, in_progress, completed)
-- Conclusion (success, failure, cancelled, etc.)
-- Trigger event (push, pull_request, workflow_dispatch)
-- Commit SHA and branch
-- URLs to logs and details
+- Run ID (`workflow_run_id`)
+- Workflow name (`workflow_name`)
+- Workflow status (`workflow_status`: `'queued' | 'in_progress' | 'completed'`)
+- Conclusion (`success`, `failure`, `cancelled`, etc. in live CI status)
+- Commit SHA, branch, and run URL
 
-**CI Status Context Example:**
+**CI Status in `memory://github/status`:**
 
 ```json
 {
-  "ciStatus": "passing",
-  "githubWorkflowRuns": [
-    {
+  "ci": {
+    "status": "passing",
+    "latestRun": {
       "id": 12345678,
       "name": "CI Tests",
-      "headBranch": "main",
-      "headSha": "abc123",
       "status": "completed",
       "conclusion": "success",
-      "event": "push",
-      "runNumber": 42,
-      "htmlUrl": "https://github.com/owner/repo/actions/runs/12345678"
+      "headBranch": "main",
+      "headSha": "abc1234",
+      "url": "https://github.com/neverinfamous/memory-journal-mcp/actions/runs/12345678"
     }
-  ]
+  }
 }
 ```
 
@@ -502,37 +528,57 @@ Get comprehensive project context as compact Markdown (`text/markdown`, via `mem
 
 Read the `memory://briefing` resource from your MCP client, or invoke it programmatically.
 
-**Output:**
+**Output (`memory://briefing` Markdown table):**
+
+```markdown
+# 📋 Session Briefing: memory-journal-mcp (Project #14)
+
+| Metric | Value |
+| :--- | :--- |
+| **Branch / HEAD** | `main` (`a1187e8`) |
+| **CI Status** | ✅ `passing` |
+| **Open Issues / PRs** | 2 issues / 1 PR |
+| **Kanban Summary** | Todo: 3 \| In Progress: 1 \| Done: 18 |
+```
+
+**Structured JSON (`memory://github/status` / `get_github_context`):**
 
 ```json
 {
-  "repoName": "memory-journal-mcp",
-  "repoPath": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "branch": "phase3-issues-prs-integration",
-  "lastCommit": {
-    "hash": "a1187e8",
-    "message": "Update README and DOCKER_README with GitHub Issues & PRs"
+  "status": "ok",
+  "failures": [],
+  "repository": {
+    "name": "memory-journal-mcp",
+    "owner": "neverinfamous",
+    "branch": "main",
+    "commit": "a1187e8",
+    "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git"
   },
-  "githubIssues": {
-    "count": 2,
-    "recentIssues": [...]
+  "issues": {
+    "openCount": 2,
+    "items": [
+      { "number": 42, "title": "Add OAuth support", "state": "OPEN" }
+    ]
   },
-  "currentPr": {
-    "number": 21,
-    "title": "GitHub Issues & Pull Requests Integration",
-    "state": "OPEN",
-    "author": "neverinfamous"
+  "pullRequests": {
+    "openCount": 1,
+    "items": [
+      { "number": 43, "title": "feat: OAuth integration", "state": "OPEN" }
+    ]
   },
-  "githubPullRequests": {
-    "count": 3,
-    "recentPrs": [...]
+  "ci": {
+    "status": "passing",
+    "latestRun": {
+      "id": 12345678,
+      "name": "CI Tests",
+      "status": "completed",
+      "conclusion": "success"
+    }
   },
-  "milestones": [],
-  "workflowRuns": [],
-  "entries": [],
-  "summaries": [],
-  "cwd": "C:\\Users\\chris\\Desktop\\memory-journal-mcp",
-  "timestamp": "2025-10-28T16:45:30.123456"
+  "kanbanSummary": {
+    "projectNumber": 14,
+    "columns": { "Todo": 3, "In Progress": 1, "Done": 18 }
+  }
 }
 ```
 
@@ -834,26 +880,24 @@ auto_context TEXT  -- JSON string in memory_journal table
 
 ### Custom Context Parsing
 
-The `auto_context` field contains JSON:
+The `auto_context` column stores caller-supplied structured metadata (such as linked commit SHAs passed by `commit.ts` or an agent) as a JSON string, or `null` if omitted when creating the entry:
 
 ```javascript
-// Get entry with context
+// Get entry with caller-supplied auto_context
 get_entry_by_id({ entry_id: 42 })
 
-// auto_context field:
+// entry.autoContext field (parsed from JSON, or null if omitted):
 {
-  "repo_name": "...",
-  "branch": "...",
-  "last_commit": { ... },
-  ...
+  "commits": ["abc1234"],
+  "branch": "feature/visualization"
 }
 ```
 
 **Parse for analysis:**
 
-- Group entries by repository
-- Filter by branch
-- Track commits over time
+- Correlate entries with commit SHAs recorded by `commit.ts`
+- Filter or group entries by caller-supplied metadata
+- Track session commits over time
 
 ---
 

@@ -15,8 +15,11 @@ Traditional AI interactions suffer from amnesia, forcing you to repeatedly re-es
 
 When starting a new session, users can trigger the `load-briefing` prompt to have the agent read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
 
+> [!TIP]
+> **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` (or `memory://agent-context/{repo}`) resource rather than reloading the full `memory://briefing`.
+
 The briefing assembles a live contextual snapshot, including:
-- **Journal Health & Guardrails**: Anti-hallucination guardrails and orchestration alerts. Specifically, Session Briefing Guardrails are injected to instruct agents to stop and run the `mcp-heal` prompt when terminal bugs or orchestration failures are encountered.
+- **Journal Health & Guardrails**: Anti-hallucination guardrails, the Server Bug Protocol, and orchestration alerts (recommending `optimize-journal` when orphan ratio exceeds 20%).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: Extracts of pending tasks ("Unfinished / Blocked") and next steps directly from the previous Session Summary.
 - **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes.
@@ -44,7 +47,7 @@ At the end of a productive session, agents should record a session summary. You 
 Execute directly in Code Mode via `mj.core.createEntry` (or `create_entry` / `team_create_entry`):
 ```javascript
 await mj.core.createEntry({
-  content: "## Accomplished\n- ...\n\n## Unfinished / Blocked\n- None\n\n## Context for Next Session\n- ...",
+  content: "## Accomplished\n- ...\n\n## Unfinished / Blocked\n- None\n\n## Context for Next Session\n- ...\n\n## Commits\n- `<sha>`",
   entry_type: "retrospective",
   tags: ["session-summary", "architecture"],
   auto_context: { type: "session-commits", commits: ["<sha>"], branch: "main" },
@@ -109,11 +112,14 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 ## Context for Next Session
 - [Entry IDs, branch names, PR numbers, pending decisions]
+
+## Commits
+- [Commit SHAs or "None"]
 ```
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Do NOT omit any of the three required sections. Note that when calling the direct MCP tool `create_entry` (or `team_create_entry`), `CreateEntrySchema` also requires a `## Commits` header if `auto_context` contains commits; in Code Mode (`mj.core.createEntry`), the `## Commits` section is auto-healed from `auto_context.commits` automatically.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". `CreateEntrySchema` enforces all 4 top-level headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) for any entry tagged `"session-summary"`. When `auto_context.commits` (or `commits`) is supplied, `healAgentHallucinations` automatically injects the `## Commits` section if omitted; only the standalone CLI (`memory-journal-mcp entry create`) bypasses `CreateEntrySchema` when calling `db.createEntry` directly.
 
 ---
 
