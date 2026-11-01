@@ -91,7 +91,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolved"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
-> You can manually trigger the pruning process using the `run_auto_prune` tool to evaluate entry importance, archive old entries, and hard-delete stale softly-deleted ones.
+> When `auto_context` includes commit SHAs or `content` references repository file paths, `create_entry` automatically extracts code anchors (`entry_anchors`) and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
 
 ### 📏 Size Limits
 See [Schema](Schema) for all size and length constraints.

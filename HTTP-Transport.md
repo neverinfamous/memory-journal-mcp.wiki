@@ -139,6 +139,11 @@ Optionally, when `--enable-hsts` is set:
 - Returns `429 Too Many Requests` when exceeded
 - In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
 
+### DNS Rebinding Protection (Host Header Validation)
+
+- When bound to loopback (`localhost`, `127.0.0.1`, or `::1`), the server enforces `localhostHostValidation()` to block DNS rebinding attacks.
+- When bound to a custom hostname, the server enforces `hostHeaderValidation([host, 'localhost', '127.0.0.1', '[::1]'])`.
+
 ### CORS
 
 Configurable via CLI or environment variable. Supports comma-separated multiple origins (exact-match only):
@@ -154,7 +159,7 @@ memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https:/
 CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 ```
 
-Default: `blank` (strict opt-in). Use specific origins to enable CORS access.
+Default: `blank` (strict opt-in). Use specific origins to enable CORS access. Requests with a disallowed `Origin` header receive an explicit `403 Forbidden` response (`{"error":"CORS policy violation"}`).
 
 > [!IMPORTANT]
 > **Wildcard CORS (`*`) Requires Authentication:** Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). Otherwise, the server refuses to start (fail-closed).
@@ -180,8 +185,8 @@ In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `N
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: Unknown or expired `mcp-session-id` headers on `/mcp` return `404 Not Found` (per MCP 2025-03-26 spec)
-- **Stateless mode (`--stateless`)**: Rejects Legacy SSE endpoints (`/sse` and `/messages`) with `405 Method Not Allowed` (`legacy: 'reject'`)
+- **Streamable HTTP `/mcp` validation**: Unknown or expired `mcp-session-id` headers on `GET /mcp` and `POST /mcp` return `400 Bad Request` (`{"error":{"message":"Session not found"}}`), and `204 No Content` on `DELETE /mcp`
+- **Stateless mode (`--stateless`)**: `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
 
@@ -339,7 +344,7 @@ src/transports/http/
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
 | `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM`           | `false`               | Include team DB entries in briefing                        |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = count only)                |
-| `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = count only)                   |
+| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`               | `0`                   | PRs to list in briefing (0 = count only)                   |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`              | `false`               | Show PR status breakdown (open/merged/closed)              |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |

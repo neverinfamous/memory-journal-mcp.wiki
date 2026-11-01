@@ -148,13 +148,17 @@ src/ (TypeScript modules)
 │       ├── relationships.ts       # Relationship queries
 │       └── entries/               # Entry operations
 │           ├── index.ts           # Entry manager barrel
-│           ├── crud.ts            # Create/read/update/delete
+│           ├── crud.ts            # CRUD barrel re-export
+│           ├── crud-write.ts      # Create/update/delete/merge
+│           ├── crud-read.ts       # Get by ID, recent, deleted
+│           └── revisions.ts       # Entry revision history
 │           ├── search/            # FTS5 & date range search
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
 │           ├── digest.ts          # Digest generation
 │           └── shared.ts          # Shared query helpers
 ├── filtering/                      # Tool management
+│   ├── tool-constants.ts          # Canonical TOOL_GROUPS, META_GROUPS, ALWAYS_ENABLED_TOOLS
 │   └── tool-filter.ts             # Tool group filtering + getEnabledGroups() for instruction section gating
 ├── audit/                          # Audit logging & resource
 │   ├── index.ts
@@ -204,7 +208,13 @@ src/ (TypeScript modules)
 │   │   ├── analytics.ts          # analytics tools
 │   │   ├── relationships.ts      # relationship tools
 │   │   ├── io/                   # IO tools (export_entries, export_markdown, import_markdown, import_external)
-│   │   ├── admin/                # multiple admin tools
+│   │   ├── admin/                # Admin tools (modularized)
+│   │   │   ├── index.ts          # Admin tools barrel
+│   │   │   ├── schemas.ts        # Admin Zod schemas
+│   │   │   ├── entry-admin-tools.ts # Update, delete, merge, auto-prune
+│   │   │   ├── index-tools.ts    # Vector index rebuild/stats/add
+│   │   │   ├── config-tools.ts   # Runtime update_configuration
+│   │   │   └── maintenance-tools.ts # Staleness & anchor checks
 │   │   ├── backup.ts             # backup tools
 │   │   ├── team/                 # team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
@@ -222,7 +232,11 @@ src/ (TypeScript modules)
 │   │   │   ├── alias-tools.ts    # author alias mgmt tools
 │   │   │   ├── rbac.ts           # Team Role-Based Access Control logic
 │   │   │   └── helpers.ts        # Team tool helpers
-│   │   ├── codemode/             # Code Mode tools
+│   │   ├── codemode/             # Code Mode tools (modularized)
+│   │   │   ├── index.ts          # Barrel: getCodeModeTools()
+│   │   │   ├── execute-code.ts   # mj_execute_code handler & sandbox execution
+│   │   │   ├── api-builder.ts    # Sandboxed mj.* API namespace builder
+│   │   │   └── error-healer.ts   # Autonomous healing suggestions for Code Mode
 │   │   ├── git.ts                # git tools
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # GitHub tools
@@ -275,7 +289,11 @@ src/ (TypeScript modules)
 │   ├── mcp-server/                # MCP server setup
 │   │   ├── core.ts                # Server core logic
 │   │   ├── initialization.ts      # Lifecycle initialization
-│   │   └── tool-registration.ts   # Dynamic tool loading
+│   │   ├── tool-registration.ts   # Tool registration barrel
+│   │   └── tool-registration/     # Modular tool registration & interceptors
+│   │       ├── index.ts           # Registration orchestrator
+│   │       ├── register-tool.ts   # SDK tool registration & error formatting
+│   │       └── heal-interception.ts # Autonomous parameter healing
 │   ├── subscription-manager.ts    # Real-time resource subscriptions
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup
 │   ├── registration.ts            # Tool/resource/prompt registration
@@ -363,7 +381,7 @@ This creates a navigable project history that semantic search can traverse.
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` and AST extraction logic to filter out noise and guarantee that only semantically critical information reaches the briefing prompt.
-- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` to prompt agents to run `mj-mcp-optimize` when health drops.
+- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` to prompt agents to run `optimize-journal` when health drops.
 - **Session Briefing Guardrails**: Preprocessing layer validates context structures, actively stopping agents and directing them to run the `mcp-heal` prompt when schema inconsistencies or bugs are encountered.
 
 ## Core Components
@@ -423,7 +441,7 @@ export async function initializeDependencies(): Promise<void> {
 
   // Vector search manager (sqlite-vec + transformers)
   vectorManager = new VectorSearchManager(dbPath);
-  // Note: ML model loaded lazily on first search
+  // Note: Embedding model warmed up asynchronously in background at startup (with ensureInitialized() guard)
 
   // GitHub integration
   githubIntegration = new GitHubIntegration();
@@ -518,7 +536,7 @@ export async function getProjectContext(): Promise<ProjectContext> {
 
 **Responsibilities:**
 
-- Lazy ML model loading
+- Non-blocking background ML model warmup at startup (with on-demand `ensureInitialized()` guard)
 - Generate embeddings via @huggingface/transformers
 - sqlite-vec index management
 - Semantic similarity search
@@ -565,8 +583,8 @@ export class VectorSearchManager {
 
 **Performance:**
 
-- Startup: 2-3 seconds (no ML loading)
-- First semantic search: ~5 seconds (model load)
+- Startup: <1 second (embedding model warms up asynchronously in the background without blocking startup)
+- First semantic search: <1 second once background warmup completes (~2-5 seconds if invoked before warmup finishes)
 - Subsequent searches: <1 second
 
 ---
@@ -841,7 +859,17 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 -- Note: The `embeddings` table in `001-init.ts` is retained only for legacy schema compatibility.
 ```
 
-### Full-Text Search
+### Full-Text Search & Additional Tables
+
+**Additional Core & Team Tables:**
+
+- **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`) extracted from entries to detect stale code references.
+- **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
+- **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
+- **`team_members`** *(Team DB)*: Stores Team RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
+- **`author_aliases`** *(Team DB)*: Maps alternate author identities (`alias COLLATE NOCASE`) to a `canonical_author` for team attribution consolidation.
+- **`schema_migrations`**: Tracks applied migration versions (`version`, `name`, `applied_at`) managed by `MigrationManager`.
+- **`vector_metadata`**: Key-value store (`key`, `value`) tracking vector index metadata and incremental rebuild state.
 
 **Full-text search (FTS5):**
 
@@ -930,7 +958,10 @@ CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COL
 - Not imported at startup
 - Loaded on first semantic search
 - Cached for subsequent uses
-- Reduces startup from 14s to 2-3s
+- Triggered asynchronously in the background during server startup (`void vectorManager.initialize()`)
+- Guarded by `ensureInitialized()` so on-demand calls wait safely if warmup is still in progress
+- Cached in memory for subsequent semantic and hybrid searches
+- Keeps server startup readiness `<1s` while pre-warming embeddings for instant first queries
 
 ---
 
@@ -1103,20 +1134,20 @@ The refactoring is **100% backward compatible**:
 
 ### Key Architecture Patterns
 
-**1. MCP SDK Request Handlers**
+**1. `McpServer` Tool Registration & Interceptors**
 
 ```typescript
-// server.ts registers handlers with MCP SDK
+// src/server/mcp-server/tool-registration/register-tool.ts — server.registerTool(tool.name, schema, executeWithInterceptors)
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
   return await handleToolCall(name, args ?? {});
 });
 ```
 
-**2. Tool Handler Organization**
+**2. Modular Tool Definitions (`ToolDefinition`)**
 
 ```typescript
-// handlers/tools/index.ts - Tool registry
+// Each domain module (src/handlers/tools/core/, search/, github/, etc.) exports ToolDefinition[] via getTools(db, vectorManager, config)
 const toolHandlers: Map<string, ToolHandler> = new Map([
   ["create_entry", handleCreateEntry],
   ["search_entries", handleSearchEntries],
@@ -1134,10 +1165,10 @@ export async function handleToolCall(
 }
 ```
 
-**3. Manager Singletons**
+**3. Dependency Injection via `ServerContext` & `DatabaseAdapterProxy`**
 
 ```typescript
-// Lazy-initialized managers
+// src/server/mcp-server/initialization.ts — ServerContext wires DatabaseAdapterProxy, teamDbAdapter, vectorManager, github, and configManager
 let dbManager: DatabaseManager | null = null;
 let vectorManager: VectorSearchManager | null = null;
 

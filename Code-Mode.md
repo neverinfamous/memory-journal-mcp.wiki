@@ -193,11 +193,11 @@ mj.team.removeMember("alice");  // mj.team.teamRemoveMember()
 mj.team.updateMemberRole("alice", "admin"); // mj.team.teamUpdateMemberRole()
 mj.team.listMembers();          // mj.team.teamListMembers()
 mj.team.getMember("alice");     // mj.team.teamGetMember()
-await mj.team.addAuthorAlias({ alias: "alice.smith@example.com", canonical_author: "alice" });
-await mj.team.removeAuthorAlias("alice.smith@example.com"); // { alias: "alice.smith@example.com" }
-const aliases = await mj.team.listAuthorAliases();
-const byAlias = await mj.team.getEntriesByAuthor("alice");
-await mj.team.consolidateAuthors({ canonical_author: "alice", dry_run: false });
+await mj.team.addAlias({ alias: "alice.smith@example.com", canonical_author: "alice" }); // mj.team.teamAddAuthorAlias()
+await mj.team.removeAlias("alice.smith@example.com"); // mj.team.teamRemoveAuthorAlias()
+const aliases = await mj.team.listAliases(); // mj.team.teamListAuthorAliases()
+const resolved = await mj.team.resolveAuthor("alice.smith@example.com"); // mj.team.teamResolveAuthor()
+await mj.team.consolidateAuthors({ canonical_author: "alice", dry_run: false }); // mj.team.teamConsolidateAuthors()
 ```
 
 ### Bare Globals & Legacy Aliases
@@ -247,8 +247,8 @@ To gracefully handle common parameter hallucinations without failing the executi
 Use `mj.help()` to list all available groups and methods:
 
 ```javascript
-const api = mj.help(); // Returns {group: methods[]} mapping
-const coreApi = mj.core.help(); // Group-specific methods, examples, and aliases
+const api = await mj.help(); // Returns { groups: { [group]: string[] }, totalMethods: number, usage: string }
+const coreApi = await mj.core.help(); // Returns { group: string, methods: string[], aliases: Record<string, string>, examples: string[] }
 ```
 
 **Runtime `.schema()` Introspection:**
@@ -418,20 +418,20 @@ Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`
 
 ## ⚡ Code Mode Only (Maximum Token Savings)
 
-Run with **only Code Mode enabled** — a single tool that provides access to a comprehensive suite of tools' worth of capability through the `mj.*` API:
+Run with **only Code Mode enabled** — a single tool (plus `update_configuration`) that provides access to the entire suite of tools through the `mj.*` API:
 
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
-      "args": ["--tool-filter", "codemode"]
+      "args": ["--tool-filter", "codemode", "--codemode-internal-full-access"]
     }
   }
 }
 ```
 
-This exposes just `mj_execute_code`. The agent writes JavaScript against the typed `mj.*` SDK — composing operations across multiple tool groups and returning exactly the data it needs — in one execution. This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/) pioneered by Cloudflare for their entire API: fixed token cost regardless of how many capabilities exist.
+This exposes just `mj_execute_code` (alongside `update_configuration` for runtime adjustments). The agent writes JavaScript against the typed `mj.*` SDK — composing operations across multiple tool groups and returning exactly the data it needs — in one execution. This mirrors the [Code Mode pattern](https://blog.cloudflare.com/code-mode-mcp/) pioneered by Cloudflare for their entire API: fixed token cost regardless of how many capabilities exist.
 
 ---
 

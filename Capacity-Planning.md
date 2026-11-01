@@ -41,7 +41,7 @@ Memory Journal is extremely lightweight, designed to run constantly in the backg
 - **SQLite Page & Statement Cache:** Configured with `PRAGMA cache_size = -64000` (~64 MB page cache), `PRAGMA temp_store = MEMORY`, and a bounded 256-entry LRU prepared-statement cache.
 
 ### Semantic Search Overhead
-If you utilize semantic search, the server will load the HuggingFace Transformers embedding model into memory *on first use*.
+When semantic search is enabled, the server warms up the HuggingFace Transformers embedding model asynchronously in the background at startup (`<1s` server readiness, with an on-demand `ensureInitialized()` guard if queried before warmup completes).
 - **Model Size:** `Xenova/all-MiniLM-L6-v2` consumes roughly **80 MB to 100 MB** of RAM when active.
 - **Vector Search Cache:** `sqlite-vec` maintains small search caches.
 
@@ -71,7 +71,7 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 You can soft-delete or archive old or low-importance entries to exclude them from default search results, while keeping them recoverable.
 - Set `is_archived: true` via `update_entry` or `batch_update_entries` (or use `run_auto_prune`) to hide historical entries from default queries.
 - Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Run `--auto-prune-interval` to schedule it as a background job.
-- Run `--vacuum-interval` or manual `VACUUM` to physically reclaim space from permanently deleted entries.
+- Use `--vacuum-interval` (or `memory-journal-mcp admin vacuum`) to run `PRAGMA optimize` + WAL checkpointing, or execute a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
 
 ### Strategy 2: Sharding (Project Splitting)
 If a journal gets excessively large, it might be holding data for too many distinct projects.

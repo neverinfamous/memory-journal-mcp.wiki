@@ -762,6 +762,8 @@ create_entry({content: "Bug: Slow startup...",
 
 ```javascript
 // Bulk import historical decisions using batch_create_entries
+// (Note: auto_context, relationships, impact_score, trust_score, and validation_status
+// belong on single create_entry calls)
 batch_create_entries({
   entries: [
     {
@@ -769,22 +771,14 @@ batch_create_entries({
       entry_type: "project_decision",
       tags: ["typescript", "architecture"],
       is_personal: false,
-      project_number: 1,
-      auto_context: JSON.stringify({ commits: ["abc1234"] }),
-      impact_score: 0.8,
-      trust_score: 1.0,
-      validation_status: "passed"
+      project_number: 1
     },
     {
       content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
       entry_type: "project_decision",
       tags: ["mcp", "tooling"],
       is_personal: false,
-      project_number: 1,
-      auto_context: JSON.stringify({ commits: ["abc1234"] }),
-      impact_score: 0.9,
-      trust_score: 1.0,
-      validation_status: "passed"
+      project_number: 1
     }
   ]
 });
@@ -817,7 +811,7 @@ create_entry({content:
 
 ### CI Status in Context
 
-The context bundle automatically includes CI status for the current branch:
+Reading the `memory://github/status` resource (referenced by the `get-context-bundle` prompt) returns live CI status for the current branch:
 
 ```json
 {

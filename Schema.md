@@ -306,7 +306,7 @@ CREATE TABLE entry_anchors (
 | `entry_id`         | INTEGER | No       | Reference to memory_journal.id               |
 | `anchor_path`      | TEXT    | No       | Filesystem path                              |
 | `anchor_type`      | TEXT    | No       | Type of anchor (file, component, etc.)       |
-| `status`           | TEXT    | No       | Current validation state                     |
+| `status`           | TEXT    | No       | Current validation state (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) |
 | `last_checked_at`  | TEXT    | Yes      | Timestamp of last existence check            |
 
 **Indexes:**
@@ -363,7 +363,7 @@ CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_
 
 ### `vec_embeddings`
 
-Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table (configured with `chunk_size=256`, replacing the legacy `vec_journal_entries` table).
+Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual table (configured with `chunk_size=256`). Note: Migration `001-init` creates a legacy `embeddings` table for backward compatibility, while active semantic search uses the `sqlite-vec` `vec_embeddings` (`vec0`) virtual table.
 
 ```sql
 CREATE VIRTUAL TABLE vec_embeddings USING vec0(
@@ -592,7 +592,7 @@ The database schema is updated incrementally across sequential stages:
 
 | Version | Migration Name | Applied Changes |
 | :---: | --- | --- |
-| **1** | `001-init` | Baseline core tables (`memory_journal` core fields, `tags`, `entry_tags`, `relationships`, `embeddings`) and FTS5 search index + triggers. |
+| **1** | `001-init` | Baseline core tables (`memory_journal` core fields, `tags`, `entry_tags`, `relationships`, and legacy `embeddings` table for backward compatibility; active semantic search uses the `sqlite-vec` `vec_embeddings` `vec0` virtual table) and FTS5 search index + triggers. |
 | **2** | `002-add-significance-and-context` | Adds `significance_type` and `auto_context` columns to `memory_journal`. |
 | **3** | `003-add-deleted-and-archived` | Adds soft deletes (`deleted_at`), archiving (`is_archived`), composite soft-delete index, and FTS5 soft-delete trigger. |
 | **4** | `004-add-github-and-workflow-integration` | Adds GitHub project/PR/issue/workflow metadata fields and performance indexes. |
@@ -773,8 +773,7 @@ cleanup_backups({ keep_count: 5 });
 Planned schema changes:
 
 1. **Attachments table** - File attachments
-2. **Metadata table** - Schema version tracking
-3. **Collections table** - User-defined collections
+2. **Collections table** - User-defined collections
 
 ### Backward Compatibility
 
@@ -785,7 +784,7 @@ Planned schema changes:
 ## Architectural Rules
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` (e.g., via Zod `.partial().passthrough()`) to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation using standard Zod validators (e.g., `z.object().min(1)`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is enforced in the internal handler schema only. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
+The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` (e.g., via Zod `.partial().passthrough()`) to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation using standard Zod validators (e.g., `z.string().min(1), z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is enforced in the internal handler schema only. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
 
 ### Error Handling
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.

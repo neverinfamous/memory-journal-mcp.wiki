@@ -30,7 +30,7 @@ The system uses machine learning embeddings to understand concepts in your entri
 
 ### Zero-Dependency Architecture
 
-Semantic search is natively integrated using a zero-dependency architecture (pure JavaScript via `@huggingface/transformers`). This eliminates complex vector database provisioning while delivering on-device ML embedding capabilities out of the box.
+Semantic search is natively integrated using a self-contained local execution architecture via `@huggingface/transformers` (ONNX Runtime) and `sqlite-vec`. This eliminates external vector database provisioning while delivering on-device ML embedding capabilities out of the box.
 
 ```bash
 npm install -g memory-journal-mcp
@@ -108,7 +108,7 @@ semantic_search({
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
-- `include_team` (optional): Include team entries in the search results, default `true` (Note: `semantic_search` searches the personal vector index; use `team_semantic_search` to search the team vector index)
+- `include_team` (optional): Accepted for schema compatibility across search tools, default `true` (`semantic_search` queries the personal vector index; use `team_semantic_search` to query team embeddings)
 - `include_archived` (optional): Include archived entries, default `false`
 
 ---
@@ -121,7 +121,7 @@ semantic_search({
 
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
-- **Size:** ~23MB (pure JS, no native deps)
+- **Size:** ~23MB (self-contained local execution via `@huggingface/transformers` ONNX Runtime and `sqlite-vec`)
 - **Quality:** Excellent for semantic similarity
 - **Content Limits:** See [Schema](Schema) for all size and length constraints. (Note: Embedding model has a 256 token context window, so only the beginning of long entries directly affects the embedding.)
 
@@ -581,16 +581,14 @@ semantic_search({
 ### Embedding Generation
 
 ```typescript
-async generateEmbedding(text: string): Promise<number[]> {
-  if (!this.initialized) {
-    const success = await this.initialize();
-    if (!success) throw new Error('Failed to initialize embedding model');
-  }
+async generateEmbedding(text: string): Promise<Float32Array> {
+  await this.ensureInitialized();
+  // Entries are indexed with contextual prefixing: `[${entryType}] [Tags: ${tags}] ${content}`
   const output = await this.extractor(text, {
     pooling: 'mean',
     normalize: true,
   });
-  return Array.from(output.data); // Float32Array → number[]
+  return new Float32Array(output.data);
 }
 ```
 
@@ -604,28 +602,15 @@ async search(
   limit: number = 10,
   similarityThreshold: number = 0.25,
 ): Promise<Array<{ entryId: number; score: number }>> {
-  // Generate normalized query embedding
+  // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
-  const results = this.searchByVector(queryEmbedding, limit, similarityThreshold);
-
-  // Format with 2-decimal rounding in semantic-search handler:
-  return results.map((r) => ({
-    entryId: r.entryId,
-    similarity: Math.round(r.score * 100) / 100,
-  }));
+  return this.searchByVector(queryEmbedding, limit, similarityThreshold);
 }
 
-// Inside searchByVector (sqlite-vec vec_embeddings KNN query with Float32Array):
-const rows = this.rawDb
-  .prepare(
-    `SELECT entry_id, distance
-     FROM vec_embeddings
-     WHERE embedding MATCH ?
-       AND k = ?
-     ORDER BY distance`,
-  )
-  .all(new Float32Array( embedding), fetchLimit);
-// Cosine similarity for normalized vectors: score = Math.max(0, 1 - (row.distance * row.distance) / 2)
+// Inside searchByVector (delegates to dbAdapter.searchVectors over vec_embeddings):
+const rawResults = this.dbAdapter.searchVectors(embedding, fetchLimit);
+// Cosine similarity for normalized vectors from L2 distance:
+const score = Math.max(0, 1 - (row.distance * row.distance) / 2);
 ```
 
 ---

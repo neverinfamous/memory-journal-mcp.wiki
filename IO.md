@@ -339,7 +339,7 @@ export_entries({
 > [!TIP]
 > `export_entries` (and `team_export_entries`) returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
 >
-> **Team In-Memory Export (`team_export_entries`):** Accepts `format` (`'json' | 'markdown'`, default `'json'`), `start_date`, `end_date`, singular `entry_type`, `tags`, `limit` (default: `100`, max: `500`), `workspace_id`, and `project_number` (required for team workspace scoping), returning `{ success, format, data, count, truncated }`.
+> **Team In-Memory Export (`team_export_entries`):** Accepts `format` (`'json' | 'markdown'`, default `'json'`), `start_date` and `end_date` (both must be supplied together to activate date range filtering), singular `entry_type`, `tags`, and `limit` (default: `100`, schema max: `5000`; capped at `500` internally when filtering by `entry_type` or `tags`), returning `{ success, format, data, count, truncated }`. (Does not accept `workspace_id` or `project_number`.)
 
 ---
 
@@ -770,8 +770,8 @@ Memory Journal provides native batch tools to process multiple entries in a sing
 ```javascript
 batch_create_entries({
   entries: [
-    { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" },
-    { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" }
+    { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"] },
+    { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"] }
   ],
   workspace_id: "my-app",
   project_number: 1,
@@ -779,7 +779,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` also accepts `workspace_id` (optional, string) and `auto_index` (optional, boolean, default: `true`) to automatically index new entries in the vector store.*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` persists core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `session_id`, `workspace_id`, and `auto_index` (optional, boolean, default: `true`). To attach `relationships`, `auto_context`, or quality telemetry (`impact_score`, `trust_score`, `validation_status`), use single `create_entry` calls (or `link_entries` after batch creation).*
 
 ---
 

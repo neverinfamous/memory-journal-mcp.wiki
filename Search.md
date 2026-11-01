@@ -19,7 +19,7 @@ Memory Journal empowers your AI with four complementary search engines—fusing 
 **Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal guarantees that your AI consistently surfaces accurate architectural context, regardless of how the query is phrased. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
-> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, searches automatically merge team results with a `source` marker, giving you results from both your personal journal and the team database in a single seamless query. You can also use `cross_team_search` to query across multiple configured team databases simultaneously.
+> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, FTS searches (`search_entries` with `mode: 'fts'` or 1–2 word `auto` queries) and `search_by_date_range` automatically merge team results with a `source` marker (`"personal"` or `"team"`), giving you results from both your personal journal and the team database in a single query. Note that `semantic` and `hybrid` modes in `search_entries` search the personal index (use `team_semantic_search` or `team_search` for team vector search, or `cross_team_search` to query across multiple configured team databases simultaneously).
 
 ---
 
@@ -33,7 +33,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 
 **Parameters:**
 
-- `query` (optional): The search query string
+- `query` (optional): The search query string (note: `search_entries` requires at least one of `query` or a metadata filter such as `tags`, `entry_type`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id`, `start_date`, `end_date`, or `is_personal`)
 - `mode` (optional): `"auto"` (default), `"fts"`, `"semantic"`, or `"hybrid"`
 - `limit` (optional): Max results (default: 10)
 - `cursor` (optional): Cursor for pagination
@@ -45,7 +45,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results
+- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, which sets `fuzzy_match = !exact_match`)
 - `auto_correct` (`boolean`, optional): Auto-correct typos before FTS query (when `fuzzy_match: true`, automatically runs a search with the best suggestion)
 
 **Basic Usage (Finding Past Decisions):**
@@ -73,6 +73,7 @@ search_entries({
 
 ```json
 {
+  "success": true,
   "entries": [
     {
       "id": 42,
@@ -80,7 +81,8 @@ search_entries({
       "content": "Implemented lazy loading for ML dependencies - startup improved...",
       "timestamp": "2025-10-04 16:45:30",
       "isPersonal": false,
-      "importanceScore": 0.68
+      "importanceScore": 0.68,
+      "source": "personal"
     },
     {
       "id": 38,
@@ -88,11 +90,13 @@ search_entries({
       "content": "Researching lazy initialization patterns for performance...",
       "timestamp": "2025-10-03 14:20:15",
       "isPersonal": false,
-      "importanceScore": 0.42
+      "importanceScore": 0.42,
+      "source": "personal"
     }
   ],
   "count": 3,
-  "searchMode": "fts"
+  "searchMode": "fts (auto)",
+  "degraded": false
 }
 ```
 
@@ -101,9 +105,9 @@ search_entries({
 **Search Modes & Hybrid RRF:**
 
 The `search_entries` tool supports a `mode` parameter with four strategies:
-- `fts` - Standard FTS5 keyword matching with BM25.
-- `semantic` - Vector similarity search (diverting the query to ML embeddings).
-- `hybrid` - Executes both FTS and Semantic searches concurrently, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
+- `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
+- `semantic` - Vector similarity search (diverting the query to ML embeddings on the personal vector index; use `team_semantic_search` for team embeddings).
+- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
 - `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
   1. **Quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
@@ -373,6 +377,50 @@ semantic_search({
 semantic_search({
   query: "debugging concurrent database access issues",
 });
+```
+
+---
+
+## Cross-Team Federated Search
+
+### `cross_team_search` Tool
+
+Search across multiple configured team databases (`TEAM_DB_PATHS` JSON map or `TEAM_DB_PATH`) simultaneously in parallel for organization-wide discovery. Each returned entry is tagged with its originating `team_db` label, and unreachable databases degrade gracefully without failing the overall query.
+
+**Parameters:**
+
+- `query` (required): Search query string (1–250 characters)
+- `team_dbs` (optional, string[]): Specific team DB labels to search (omit to search all configured team DBs)
+- `workspace_id` (optional, string): Optional workspace isolation identifier
+- `tags` (optional, string[]): Filter by tags
+- `entry_type` (optional, string): Filter by entry type
+- `start_date` / `end_date` (optional, `YYYY-MM-DD`): Date range filter
+- `limit` (optional, integer): Max results (default: 20, max: 500)
+- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `include_archived` (optional, boolean): Include archived entries (default: `false`)
+- `fuzzy_match` (optional, boolean): Enable typo-tolerant matching (default: `false`)
+
+**Output (`CrossTeamSearchOutputSchema`):**
+
+```json
+{
+  "success": true,
+  "entries": [
+    {
+      "id": 15,
+      "entryType": "architectural_decision",
+      "content": "Adopted shared OAuth JWKS discovery across services...",
+      "timestamp": "2026-03-10 14:00:00",
+      "isPersonal": false,
+      "team_db": "platform-team",
+      "author": "alice",
+      "importanceScore": 0.78
+    }
+  ],
+  "count": 1,
+  "searched_dbs": ["platform-team", "core-team"],
+  "degraded": false
+}
 ```
 
 ---

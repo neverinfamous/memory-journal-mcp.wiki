@@ -83,7 +83,7 @@ It runs dual-schema validation logic parsing strict Zod patterns over the JSON f
 > **Dry Run Warning:** Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
 
 #### Resolving Updates vs. Creates
-When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry in the target workspace, the system fires an **Update** instead of an **Insert** (Ensuring no data is duplicated across roundtrip exports and imports). If the `mj_id` is not found in the target workspace, the importer gracefully falls back to creating a new entry. In team mode (`team_import_markdown`), updates also verify author ownership before overwriting an existing entry.
+When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry in the target workspace, the system fires an **Update** (`updateEntry`, updating `content`, `entryType`, `tags`, `workspaceId`, and additive `relationships`) instead of an **Insert** (`createEntry`, which also applies `significance` / `significanceType` from frontmatter). This ensures no data is duplicated across roundtrip exports and imports. If the `mj_id` is not found in the target workspace, the importer gracefully falls back to creating a new entry. In team mode (`team_import_markdown`), updates also verify author ownership before overwriting an existing entry.
 
 ---
 
@@ -162,6 +162,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
+  > **Note:** When one or more files encounter parse or validation errors (`errors.length > 0`), the tool throws an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) caught by `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "validation", recoverable: true, details: { errors } }` while still committing any valid non-dry-run entries processed before/alongside the failed files.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

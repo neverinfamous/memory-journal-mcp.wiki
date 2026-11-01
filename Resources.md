@@ -45,7 +45,7 @@ A compact, high-value summary of the project state designed to be read by AI age
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. If no specific workspace context is available, this resource safely falls back to the first entry in your `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
@@ -86,7 +86,7 @@ Returns a detailed breakdown of entry staleness across all projects, or for a sp
 **Contains (`memory://staleness`):**
 
 - `thresholds`: Active (`<=24h`, configured via `STALENESS_ACTIVE_HOURS`), Recent (`<=7d`, configured via `STALENESS_RECENT_DAYS`), Stale (`<=30d`, configured via `STALENESS_STALE_DAYS`), and Inactive (`>30d`) thresholds
-- `projects`: Grouped project arrays (`{ active, recent, stale, inactive }`), where each project entry includes `name`, `project_number`, `path`, `last_entry_date`, `last_entry_id`, `last_entry_type`, `days_since_last_entry`, and `classification`
+- `projects`: Grouped project arrays (`{ active, recent, stale, inactive }`), where each project entry includes `name`, `project_number`, `path`, `last_entry_date`, `last_entry_id`, and `last_entry_type`
 
 **Contains (`memory://staleness/{project_number}`):**
 
@@ -101,7 +101,7 @@ Returns a detailed breakdown of entry staleness across all projects, or for a sp
 
 **Significant Milestones**
 
-Returns entries marked with significance types (e.g., `breakthrough`, `milestone`, `release`), sorted by computed importance score (`significantEntries` returns the top 20 entries ranked by importance score alongside `totalSignificant`).
+Returns entries marked with significance types (e.g., `breakthrough`, `milestone`, `release`), sorted by computed importance score (`entries` returns the top 20 entries ranked by importance score alongside `count` and `_meta.tokenEstimate`).
 
 **Contains:**
 
@@ -133,10 +133,10 @@ Returns the latest analytics digest using a 3-tier resolution strategy:
 **Contains (`DigestSnapshot` fields):**
 
 - `currentPeriodEntries` and `previousPeriodEntries`
-- `activityGrowthPercent` and `significanceMultiplier`
-- `activeProjects` and `staleProjects`
+- `activityGrowthPercent`, `currentPeriodSignificant`, `historicalAvgSignificant`, and `significanceMultiplier`
+- `currentRelDensity` and `previousRelDensity`
+- `staleProjects`
 - `topImportanceEntries`
-- `relationshipDensity`
 
 ---
 
@@ -269,7 +269,7 @@ Returns GitHub commits parsed and grouped by pull request references (e.g., `PR 
 
 
 
-### `memory://actions/recent` / `memory://actions/recent/{repo}`
+### `memory://actions/recent` / `memory://actions/recent/{+repo}`
 
 **Recent Workflow Runs**
 
@@ -313,9 +313,10 @@ Provides a streaming read of the most recent tool invocations from the JSONL aud
 **Contains:**
 
 - **When `AUDIT_LOG_PATH` is unconfigured:** Returns a YAML hint explaining how to enable audit logging (`--audit-log` or `AUDIT_LOG_PATH`).
-- **When configured:**
+- **When configured:** Returns `text/plain` YAML containing:
+  - `audit_log`, `entries_shown`, and `as_of` header metadata
   - `session_summary`: `{ total_tokens, total_duration_ms, error_count, dropped_count, redact_mode }`
-  - `recent_entries`: Array of `{ timestamp, tool, scope, category, duration_ms, success, error, token_estimate, args }` (with `args` omitted when `AUDIT_REDACT` is enabled)
+  - A YAML sequence of the last 50 entries: `{ timestamp, tool, scope, category, duration_ms, success, error, token_estimate, args }` (with `args` omitted when `AUDIT_REDACT` is enabled)
 
 ---
 
@@ -514,20 +515,20 @@ Returns a `text/markdown` catalog of all tools across all groups showing their `
 
 These resources require parameters in the URI.
 
-### `memory://briefing/{repo}`
+### `memory://briefing/{+repo}`
 
 **Dynamic Project Briefing**
 
-- A targeted version of the session briefing for a specific registered repository.
+- A targeted version of the session briefing for a specific registered repository (or `owner/repo`).
 - Example: `memory://briefing/my-repo`
-- **Fallback**: If the provided `{repo}` string does not match any entry in the `PROJECT_REGISTRY`, this resource will securely fall back to the first registered project natively.
+- **Fallback**: If the provided `{+repo}` string does not match any entry in the `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the requested repository name and uses `DEFAULT_PROJECT_NUMBER` / CWD rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 
 **Usage:**
 
 - Use when explicitly switching contexts in a multi-project setup via `PROJECT_REGISTRY`.
 - Bypasses any auto-detection routing logic, ensuring you get the exact CI and issue context for the requested project.
 
-### `memory://agent-context/{repo}` / `memory://agent-id/{repo}`
+### `memory://agent-context/{+repo}` / `memory://agent-id/{+repo}`
 
 **Agent Context**
 
@@ -579,7 +580,7 @@ These resources require parameters in the URI.
 - `timelineNote`: Human-readable PR status (e.g., "PR #67 is merged (merged)").
 - `entries`: Journal entries linked to this PR.
 
-### `memory://kanban/{project_number}` / `memory://kanban/{repo}/{project_number}`
+### `memory://kanban/{project_number}` / `memory://kanban/{+repo}/{project_number}`
 
 **Kanban Board Data**
 
@@ -592,7 +593,7 @@ These resources require parameters in the URI.
 
 ## Milestone Resources
 
-### `memory://github/milestones` / `memory://github/milestones/{repo}`
+### `memory://github/milestones` / `memory://github/milestones/{+repo}`
 
 **Open Milestones**
 
@@ -614,7 +615,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 ---
 
-### `memory://milestones/{number}` / `memory://milestones/{repo}/{number}`
+### `memory://milestones/{number}` / `memory://milestones/{+repo}/{number}`
 
 **Milestone Detail**
 

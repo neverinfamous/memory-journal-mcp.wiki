@@ -62,7 +62,7 @@ Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini
 }
 ```
 
-**Note:** The `cwd` parameter is required for proper Git context detection. The server will change to the project root directory on startup.
+**Note:** The `cwd` parameter is recommended for local Git context detection when dynamic project routing is not configured. The server inspects `process.cwd()` and walks upward to locate `.git` or `package.json` without changing the process working directory (`chdir`).
 
 ---
 
@@ -426,13 +426,26 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 ```
 
 > [!NOTE]
+> **Configuration Precedence & Auto-Discovery:**
+> Memory Journal resolves configuration across a strict **4-tier precedence hierarchy**:
+>
+> **`CLI Flag > Environment Variable > Config File > Default`**
+>
+> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads `.env` and `secrets.env` files from the working directory (existing environment variables take precedence).
+> - **Automatic Config File Discovery**: If `--config` / `MEMORY_JOURNAL_CONFIG` is not explicitly provided, the server automatically checks the following 6 paths in order:
+>   1. `./memory-journal.config.yaml`
+>   2. `./memory-journal.config.yml`
+>   3. `./memory-journal.config.json`
+>   4. `~/.gemini/config/memory-journal.config.json`
+>   5. `~/.gemini/config/memory-journal.config.yaml`
+>   6. `~/.memory-journal/config.json`
+>
 > **Tool Filter Naming Across Surfaces:**
-> Tool filtering uses surface-appropriate naming conventions across all 5 configuration entry points:
+> Tool filtering uses surface-appropriate naming conventions across configuration entry points:
 >
 > | Surface | Identifier | Description |
 > | --- | --- | --- |
-> | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | Canonical environment variable read by the CLI and server |
-> | **Environment Variable (Fallback)** | `TOOL_FILTER` | Short fallback environment variable read by `getToolFilterFromEnv()` |
+> | **Environment Variable** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | Canonical environment variable read by the CLI and server (`TOOL_FILTER` is only a `ConfigManager.rawToolFilter` display fallback in `initialization.ts` and does not activate startup filtering on its own) |
 > | **CLI Flag** | `--tool-filter <filter>` | Command-line flag on `memory-journal-mcp serve` |
 > | **Config File** (`memory-journal.config.json` / `.yaml`) | `"toolFilter"` | camelCase property in the configuration file |
 > | **Runtime MCP Tool** (`update_configuration`) | `tool_filter` | snake_case parameter on the `update_configuration` admin tool |
@@ -452,7 +465,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter` / config file: `"toolFilter"`) - Comma-separated tool filter rules or preset name (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
-- `GITHUB_HOST` - GitHub Enterprise Server hostname (if using an on-premise installation instead of github.com)
 - `PROJECT_REGISTRY` - *(Legacy)* JSON object mapping repository names to file paths and project numbers. Prefer registering projects dynamically via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
@@ -503,9 +515,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
-- `MJ_METRICS_PORT` - Dedicated port for exposing Prometheus `/metrics` endpoint (CLI: `--metrics-port`; default: `9465` when `--metrics-export prometheus` is active)
+- `MJ_METRICS_PORT` - Dedicated port for exposing the standalone Prometheus `/metrics` HTTP server (CLI: `--metrics-port`; default: `9465`). Starts automatically whenever `METRICS_EXPORT=prometheus` (`--metrics-export prometheus`) is set, in both `stdio` and `http` transport modes.
 - `MJ_METRICS_HOST` - Bind address for the standalone Prometheus metrics server (default: `127.0.0.1`)
-- `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
+- `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (and also mounts `GET /metrics` on the main HTTP server in `http` mode).
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`)
@@ -564,8 +576,11 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 
 Built-in security:
 
-- Max entry size: 50KB
-- Max tag length: 100 chars
+- Max entry size: 50KB (`MAX_CONTENT_LENGTH`)
+- Max tag length: 100 chars (`MAX_TAG_LENGTH`)
+- Max query limit: `500` (`MAX_QUERY_LIMIT`)
+- Max batch size: `50` (`MAX_BATCH_SIZE`)
+- Max tool input elements: `25000` (`MAX_TOOL_INPUT_ELEMENTS`)
 - Parameterized SQL queries
 - SQL injection prevention
 
@@ -771,8 +786,8 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 
 - **Symptom:** Git context shows "Not a Git repository"
 - **Cause:** MCP server not starting in project directory
-- **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration
-- **Note:** Server automatically changes to project root on startup
+- **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration (or register the project via `memory-journal-mcp project create`)
+- **Note:** The server detects the repository root by walking upward from `process.cwd()` for `.git` or `package.json` without calling `process.chdir()`
 
 ---
 

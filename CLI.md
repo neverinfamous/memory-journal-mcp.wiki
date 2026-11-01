@@ -9,7 +9,7 @@ The Memory Journal CLI provides complete administrative control for managing and
 memory-journal-mcp [command] [options]
 ```
 
-If no command is provided, it defaults to `serve` (starts the MCP server).
+If no command is provided, it defaults to `serve` (starts the MCP server). Passing `--help --json` outputs a machine-readable JSON CLI manifest of all commands, options, and examples. The CLI also automatically normalizes `snake_case` long flags (e.g., `--project_number`, `--expected_version`) to `kebab-case` (`--project-number`, `--expected-version`).
 
 | Option                       | Default               | Description                                         |
 | ---------------------------- | --------------------- | --------------------------------------------------- |
@@ -40,7 +40,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
 | `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
 | `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication (env: `OAUTH_ENABLED`) |
-| `--auth-scopes <scopes>`     | (none)                | Valid scopes for authentication (env: `MCP_AUTH_SCOPES`) |
+| `--auth-scopes <scopes>`     | `read`                | Valid scopes for static Bearer token authentication (env: `MCP_AUTH_SCOPES`, defaults to `read`) |
 | `--oauth-issuer <url>`       | (none)                | OAuth issuer URL (env: `OAUTH_ISSUER`) |
 | `--oauth-audience <aud>`     | (none)                | Expected JWT audience claim (env: `OAUTH_AUDIENCE`) |
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification (env: `OAUTH_JWKS_URI`) |
@@ -63,8 +63,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only) (primary flag; env: `BRIEFING_PR_COUNT`) |
-| `--briefing-pr-count <n>`    | `0`                   | Alias for `--briefing-prs <n>` (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
@@ -244,15 +243,15 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 ```
 
 > [!NOTE]
-> **YAML Frontmatter Support:** The `entry create` and `entry update` commands fully support parsing YAML frontmatter embedded directly inside the markdown file (`-f` / `--file` / `--content-file`). Frontmatter metadata will override CLI flags automatically.
+> **Metadata Precedence (`CLI flags > --metadata > YAML frontmatter`):** The `entry create` and `entry update` commands support parsing YAML frontmatter embedded in the markdown file (`-f` / `--file` / `--content-file`) as well as JSON metadata via `--metadata <path>`. Explicit CLI flags take highest priority, overriding `--metadata <path>`, which in turn overrides YAML frontmatter (`CLI flags > --metadata > YAML frontmatter`, except `relationships` where `metadata.relationships` is checked before `--rel-file` / `--rel` / frontmatter).
 
 **Common Entry Flags:**
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
-- `-c, --content <string>`: Raw markdown content string (or pass positional `[content...]` / pipe via `stdin`)
+- `-c, --content <string>` (aliases: `--body`, `-d, --description`, `-s, --summary`): Raw markdown content string (or pass positional `[content...]` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
 - `--title <title>`: Prepend an H1 to content
-- `-t, --type <type>`: Entry type
-- `--tags <tags>`: Comma-separated tags
+- `-t, --type <type>` (alias: `--category`): Entry type
+- `--tags <tags>` (alias: `--tag`): Comma-separated tags
 - `-p, --project, --project-number <number>`: Project number
 - `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
@@ -262,7 +261,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--related-to <ids>`: Comma-separated entry IDs to relate to
 - `--rel, --relationships <json>`: JSON string of relationships
 - `--auto-context <json>`: JSON string for auto context
-- `--metadata <path>`: Load unified metadata JSON from a file (overrides individual flags like tags, scores, relationships)
+- `--metadata <path>`: Load unified metadata JSON from a file (overrides YAML frontmatter; explicit CLI flags take precedence over `--metadata`, except `metadata.relationships`)
 - `--rel-file <path>`: Load relationships JSON from a file
 - `--auto-context-file <path>`: Load auto context JSON from a file
 - `--team`: Route to team database

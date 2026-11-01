@@ -142,7 +142,7 @@ Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts
 Retrieve structured commit history with Conventional Commit parsing and trailer extraction (`Impact`, `Confidence`, `Validation`, `Tech-Debt`).
 
 - **Parameters:**
-  - `ref` (`string`, optional): Git reference or range (e.g., `"HEAD~10..HEAD"`, `"main"`)
+  - `ref` (`string`, optional, default: `"HEAD"`): Git reference or range (e.g., `"HEAD~10..HEAD"`, `"main"`)
   - `path` (`string`, optional): Filter commits touching a specific file or directory path
   - `maxCount` (`number`, optional, default: `50`): Maximum number of commits to return
   - `since` (`string`, optional): Return commits after a specific date (`YYYY-MM-DD` or ISO timestamp)
@@ -163,14 +163,14 @@ Search commit messages and metadata across repository history.
 
 ### 3. `get_release_info`
 
-Inspect tag and release boundaries in the repository.
+Inspect tag and release boundaries in the repository, returning `{ success: true, commits }` for the latest 10 commits at `ref`.
 
 - **Parameters:**
   - `ref` (`string`, optional, default: `'HEAD'`): Specific tag or git ref to inspect
 
 ### 4. `get_unreleased_commits`
 
-Return all commits since the latest semantic version tag for changelog and release preparation.
+Return all commits since the latest semantic version tag for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`).
 
 - **Parameters:** `{}` (accepts empty object)
 
@@ -183,7 +183,7 @@ Compute aggregate statistics over recent commit history, returning `totalCommits
 
 ### 6. `check_entry_staleness`
 
-Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`) against subsequent Git commits to evaluate anchor state transitions (`active`, `stale`, `deleted`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
+Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, automatically extracted from file paths in `create_entry` content or managed via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
   - `entry_id` (`number`, required): Journal entry ID to evaluate
@@ -360,7 +360,7 @@ create_entry({
 
 - PR number, title, and URL
 - PR state (`open`, `closed`, `merged`, `draft`)
-- Author, reviewers, and creation date
+- Author and lifecycle timestamps (`createdAt`, `updatedAt`, `mergedAt`, `closedAt`), plus Copilot review summaries via `get_copilot_reviews`
 - Open PR count and summary items (`pullRequests: { openCount, items }`)
 
 **PR Section in `memory://github/status`:**
@@ -541,7 +541,6 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 ```json
 {
   "status": "ok",
-  "failures": [],
   "repository": "neverinfamous/memory-journal-mcp",
   "branch": "main",
   "commit": "a1187e8",
@@ -576,9 +575,11 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
       {
         "number": 1,
         "title": "v1.0",
+        "state": "open",
         "dueOn": "2026-04-01T00:00:00Z",
         "openIssues": 2,
-        "closedIssues": 8
+        "closedIssues": 8,
+        "completionPercentage": 80
       }
     ]
   }
@@ -586,7 +587,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 ```
 
 > [!NOTE]
-> **`get_github_context` vs `memory://github/status`:** When calling the `get_github_context` tool directly, it returns `{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount, ci, milestones }` (with full issue/PR item metadata when `include_issues` / `include_prs` are enabled).
+> **`get_github_context` vs `memory://github/status`:** When calling the `get_github_context` tool directly (accepting `{ owner?, repo? }`), it returns `{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }`, whereas `memory://github/status` additionally aggregates `ci`, `kanbanSummary`, and `milestones` (and includes `failures` only when `status` is `"degraded"` or `"failed"`).
 
 **Use cases:**
 

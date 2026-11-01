@@ -25,7 +25,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
-| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries | `authCtx.claims.sub` / OS `USERNAME` or `USER` |
+| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries (when OAuth is active, authenticated `authCtx.claims.sub` / `name` / `preferred_username` claims take precedence for RBAC and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
@@ -82,17 +82,17 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
 
-Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications whenever the following resources change across the team:
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`) update the following resources:
 
 - `memory://team/recent`
-- `memory://briefing` (including `memory://briefing/{repo_name}`)
-- `memory://agent-context/{repo}`
+- `memory://flags`
+- `memory://briefing`
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers or add entries, without needing to manually refresh.
 
-## 🛠️ Tools
+## 🛠️ Team Tools Reference
 
-> **Note:** Equip your AI workforce with a comprehensive suite of team-specific tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
+> **Note:** Equip your AI workforce with a comprehensive suite of `team_*` tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. All `team_*` tools support workspace isolation, structured error reporting, and role checks. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` responses via `formatHandlerError()`.
 
@@ -131,13 +131,13 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthor()`) & Principal Binding:**
 
-1. `TEAM_AUTHOR` environment variable (trimmed, lowercased)
-2. OAuth JWT `sub` claim (`authCtx.claims.sub`, trimmed, lowercased)
+1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `name` / `preferred_username`, trimmed, case preserved) when OAuth is active
+2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` if configured) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims take precedence over `TEAM_AUTHOR` for RBAC and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -211,7 +211,7 @@ team_get_recent({ project_number: 1, limit: 5 });
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring.
+Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
 
 **Parameters:**
 
@@ -401,7 +401,7 @@ Update an existing team entry.
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
-| `project_number`   | number   | ❌*      | Update linked GitHub Project (required if the entry does not already have one; nullable to clear) |
+| `project_number`   | number   | ✅       | REQUIRED. GitHub Project number                      |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
 | `expected_version` | number   | ❌       | Pass expected_version for optimistic locking         |
 | `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
@@ -418,7 +418,7 @@ Update an existing team entry.
 | `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
 | `validation_status`| string   | ❌       | Update verification state (passed, none, failed)       |
 | `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
-| `session_id`       | string   | ❌       | Session ID for conversational context (nullable to clear) |
+| `session_id`       | string   | ❌       | Session ID for conversational context                |
 
 **Example:**
 
@@ -890,6 +890,7 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 ```json
 {
   "success": true,
+  "message": "Team database backed up to team-backup-2026-03-20.db",
   "filename": "team-backup-2026-03-20.db",
   "path": "team-backup-2026-03-20.db",
   "sizeBytes": 524288
@@ -899,6 +900,8 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 #### team_list_backups
 
 List all available team database backup files.
+
+**Parameters:** `None` (`z.object({}).strict()`)
 
 **Response:**
 
@@ -1066,6 +1069,25 @@ search_by_date_range({
 ```
 
 Team entries are merged into results with `source: "team"` markers.
+
+### cross_team_search
+
+When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` to run a federated search across all configured team databases simultaneously:
+
+```javascript
+cross_team_search({
+  query: "authentication",
+  tags: ["security"],
+  entry_type: "project_decision",
+  start_date: "2026-01-01",
+  end_date: "2026-03-31",
+  limit_per_team: 10, // Default: 10, max: 100
+  limit: 25,          // Default: 25, max: 500
+  workspace_id: "memory-journal-mcp"
+});
+```
+
+Each returned entry includes a `teamName` field (`"primary"` for `TEAM_DB_PATH`, or the configured label from `ADDITIONAL_TEAM_DBS`), along with `totalCount`, `teamsSearched`, and `resultsByTeam`.
 
 ## 📊 Integration Points
 

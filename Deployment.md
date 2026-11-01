@@ -13,7 +13,12 @@ The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `ma
 4. **Trivy security scan** (`security-update.yml`)
 5. **E2E Validation** (`e2e.yml`)
 
-Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass (building multi-arch `linux/amd64` and `linux/arm64` images, running Docker Scout CVE gates, and pushing the manifest to Docker Hub), which then chains `publish-npm.yml` via `workflow_call` to build, verify, and publish `memory-journal-mcp` to npm with provenance.
+Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass, executing the release pipeline in strict sequence:
+1. **Docker Scout CVE Scan** (builds local image and fails on critical/high CVEs with fixes)
+2. **Functional Smoke Test** (`--help` CLI verification and `/health` HTTP endpoint readiness check)
+3. **Multi-Arch Native Build (`linux/amd64` + `linux/arm64`) & SBOM/Provenance Attestation**
+4. **Manifest Merge & Docker Hub README Sync** (`DOCKER_README.md` < 25,000 chars)
+5. **npm Publish Handoff** (`publish-npm.yml` via `workflow_call` to build, verify, and publish `memory-journal-mcp` to npm with provenance)
 
 ## Deployment Architecture Constraints
 
@@ -25,7 +30,7 @@ Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `dock
 
 ## To trigger a release
 
-**Automatic (push a version tag):** Push a version tag matching `v*` (e.g., `v3.1.0`). When `github.ref` starts with `refs/tags/v`, `gatekeeper.yml` runs all five quality gates and then triggers `docker-publish.yml`, which chains `publish-npm.yml`. _(Note: Pushing directly to `main` without a `v*` tag or running `gatekeeper.yml` via `workflow_dispatch` only runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
+**Automatic (push a version tag):** Push a version tag matching `v*` (e.g., `v3.1.0`). When `github.ref` starts with `refs/tags/v`, `gatekeeper.yml` runs all five quality gates and then triggers `docker-publish.yml`, which chains `publish-npm.yml`. _(Note: Pushing directly to `main` without a `v*` tag only runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
 
 ## Required GitHub Secrets
 

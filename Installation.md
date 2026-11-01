@@ -123,7 +123,7 @@ Run without installing globally:
 
 ## Option 2: Docker (Recommended for Full Features)
 
-Single optimized Node.js Alpine-based image (~100MB) with all features included.
+Single optimized Node.js Alpine-based image with all features included.
 
 ### Installation Steps
 
@@ -344,7 +344,7 @@ docker run --rm -p 3000:3000 \
 | -------- | ----------- | ------------------------------------------------ | -------- |
 | `GET`    | `/`         | Server info and available endpoints              | Both     |
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
-| `GET`    | `/mcp`      | SSE stream (stateful only, 405 in stateless)     | Stateful |
+| `GET`    | `/mcp`      | SSE stream (`POST /mcp` per-request transports; `GET /mcp` returns `405`; `GET /sse` returns `404`; `POST /messages` returns `400` in stateless mode) | Stateful |
 | `DELETE` | `/mcp`      | Session termination (stateful only)              | Stateful |
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
@@ -407,6 +407,7 @@ Try creating a simple entry:
 ```javascript
 create_entry({
   content: "Testing Memory Journal installation",
+  project_number: 1,
 });
 ```
 
@@ -440,7 +441,7 @@ The server should provide:
 
 - Verify Docker is running: `docker ps`
 - Check image exists: `docker images | grep memory-journal`
-- Test manually: `docker run --rm writenotenow/memory-journal-mcp:latest`
+- Test manually: `docker run --rm writenotenow/memory-journal-mcp:latest --help`
 - Check data directory permissions
 
 ### Slow Startup (>10 seconds)

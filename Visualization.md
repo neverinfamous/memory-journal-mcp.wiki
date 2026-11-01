@@ -68,11 +68,11 @@ visualize_relationships({
 
 ### Parameters
 
-- `entry_id` (optional, integer): Root entry for visualization
-- `tags` (optional, array): Filter entries by tags
-- `relationship_type` (optional, string): Filter by relationship type
-- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2)
-- `limit` (optional, integer): Max entries to include (default: 20, max: 500)
+- `entry_id` (optional, integer): Root entry for visualization (alias: `id`)
+- `tags` (optional, array): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
+- `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel`, `mode`)
+- `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2; alias: `path`)
+- `limit` (optional, integer): Max entries to include (default: 20, max: 500; alias: `keep`)
 - `project_number` (optional, integer): Validate workspace access for the root `entry_id` by GitHub Project number
 - `workspace_id` (optional, string): Validate workspace access for the root `entry_id` by workspace ID
 
@@ -134,8 +134,8 @@ visualize_relationships({
 **How It Works:**
 
 - Finds all entries with ANY of the specified tags
-- Includes up to `limit` entries
-- Shows relationships between tagged entries only
+- Includes up to `limit` matched entries
+- Renders all relationships connected to those matched entries and hydrates their directly linked neighbor entries
 
 ---
 
@@ -156,9 +156,9 @@ visualize_relationships();
 
 **How It Works:**
 
-- Gets 20 most recent entries with relationships
+- Gets `limit` (default: 20) most recent entries that have relationships
 - Ordered by timestamp (newest first)
-- Shows all relationships between these entries
+- Renders all relationships connected to those entries and hydrates their directly linked neighbor entries
 
 ---
 

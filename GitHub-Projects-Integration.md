@@ -57,7 +57,7 @@ View and manage GitHub Projects v2 as Kanban boards:
 - **`move_kanban_item`** - Move items between Status columns
 - **`add_kanban_item`** - Add a new item to the Kanban board
 - **`delete_kanban_item`** - Remove an item from the Kanban board
-- **`memory://kanban/{n}`** (and `memory://kanban/{repo}/{n}`) - Access Kanban data as MCP resource (cached for 5 minutes with automatic invalidation on item mutations)
+- **`memory://kanban/{n}`** (and `memory://kanban/{+repo}/{n}`) - Access Kanban data as MCP resource (cached for 5 minutes with automatic invalidation on item mutations; strips item `body` fields for token efficiency)
 
 ### ⚡ **Additional Capabilities**
 
@@ -146,6 +146,7 @@ Create an entry linked to a specific project:
    trust_score: 0.9,
    validation_status: "passed",
    relationships: [{ targetId: 10, relationType: "implements" }],
+   workspace_id: "memory-journal-mcp",
    project_number: 1, // Explicitly provide project number
    auto_context: JSON.stringify({ commits: ["abc1234"] }) // Provide session commits
  });
@@ -379,7 +380,7 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 
 **Solutions:**
 
-1. GitHub API calls timeout after 5 seconds (no indefinite waiting)
+1. GitHub API calls timeout after 10 seconds (no indefinite waiting)
 2. Omit `issue_number` / `pr_number` when offline to skip external URL resolution
 3. Use `batch_create_entries` when creating multiple entries at once
 

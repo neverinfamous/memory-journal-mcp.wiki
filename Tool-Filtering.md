@@ -29,16 +29,18 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 | Surface | Identifier | Example |
 | --- | --- | --- |
 | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | `MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"` |
-| **Environment Variable (Fallback)** | `TOOL_FILTER` | `TOOL_FILTER="-admin,-backup"` |
+| **Environment Variable (`ConfigManager.rawToolFilter` Display Fallback Only)** | `TOOL_FILTER` | Read in `initialization.ts` for `rawToolFilter` display only; does **not** activate startup filtering on its own |
 | **CLI Flag** | `--tool-filter` | `memory-journal-mcp --tool-filter starter` |
-| **JSON Config File** (`memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
+| **JSON Config File** (`memory-journal.config.json`, e.g., `~/.gemini/config/memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
 | **Runtime Tool** (`update_configuration`) | `tool_filter` | `update_configuration({ tool_filter: "full" })` |
 
 > [!NOTE]
-> **Three Ways to Configure Tool Filtering at Startup:**
-> 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or fallback `TOOL_FILTER` in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
+> **Three Ways to Configure Active Tool Filtering at Startup:**
+> 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
-> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json`
+> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json` (such as `~/.gemini/config/memory-journal.config.json`)
+>
+> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` in `src/server/mcp-server/initialization.ts:314` is **only** a `ConfigManager.rawToolFilter` display fallback and does **not** activate tool filtering at startup on its own (`server-options-builder.ts` and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 
 ### Cursor / Windsurf (npm)
 
@@ -299,7 +301,7 @@ Tool filtering reduces context window consumption by removing tool schema defini
 | **Full** (default) | `full` _(or none)_ | Baseline (all tool groups enabled) |
 | **No Admin** | `-admin` | Moderate reduction (disables administrative mutations) |
 | **Read-Only** | `readonly` | Significant reduction (read-only groups + `codemode`) |
-| **Developer** | `dev` | High reduction (`core`, `search`, `git`, `github`, `codemode`) |
+| **Developer** | `core,search,git,github,codemode` | High reduction (`core`, `search`, `git`, `github`, `codemode`) |
 | **Starter** | `starter` | ~80% reduction (`core`, `search`, `codemode`) |
 | **Core** | `core` | ~88% reduction (`core` + always-enabled tools) |
 | **Essential** | `essential` | ~90% reduction (`core`, `codemode`) |
@@ -380,7 +382,9 @@ No filtering - use all tools for maximum capability.
 
 ### All Tools Disabled
 
-If you accidentally disable everything:
+Note that `update_configuration` and `mj_execute_code` (`ALWAYS_ENABLED_TOOLS`) remain active under any filter, allowing live recovery at runtime via `update_configuration({ tool_filter: "full" })` without restarting the server.
+
+Alternatively, to reset via environment configuration:
 
 ```bash
 # Remove the filter temporarily

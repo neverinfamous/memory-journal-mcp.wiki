@@ -48,7 +48,7 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
-  - Note on alias normalization: `relationType` value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in `create_entry`'s `relationships` array, while `link_entries` normalizes parameter key aliases (`from`/`to`, `source_id`/`target_id` -> `from_entry_id`/`to_entry_id`, `type`/`rel` -> `relationship_type`, `message`/`text` -> `description`).
+  - Note on alias normalization: Relationship type value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in both `create_entry`'s `relationships` array and `link_entries`, while `link_entries` also normalizes parameter key aliases (`from`/`to`, `from_id`/`to_id`, `source_id`/`target_id` -> `from_entry_id`/`to_entry_id`, `type`/`rel` -> `relationship_type`, `message`/`text` -> `description`).
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
@@ -707,8 +707,7 @@ CREATE TABLE relationships (
 - Beyond 50: Split into focused graphs
 
 **Data limits:**
-- **Max Content Length:** 50,000 characters per entry.
-- **Max Tag Size:** 100 characters per tag (up to 50 tags per entry).
+See [Schema](Schema) for all entry content, tag, and relationship size constraints.
 
 ---
 

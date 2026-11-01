@@ -148,7 +148,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below also accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Stage 2.5 validation), orchestrate parallel `research` subagents for deep codebase decomposition, and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
+> All 6 `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Stage 2.5 validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, and `adversarial-audit-performance` orchestrate parallel `research` subagents for deep codebase decomposition and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).

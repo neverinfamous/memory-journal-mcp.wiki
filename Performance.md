@@ -13,7 +13,7 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 
 Memory Journal achieves:
 
-- **2-3 second startup** (10x improvement from initial release)
+- **`<1s` server startup readiness** (non-blocking background embedding model warmup)
 - **~1.7ms entry creation** (~1,060 ops/sec native, ~800 ops/sec through full MCP tool pipeline)
 - **~5-6ms full-text search** (for 1,000 entries with FTS5 BM25 ranking + batch importance hydration)
 - **~1.8ms vector k-NN search** (~1,050 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
@@ -370,7 +370,7 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 **Performance:**
 
 - All operations <50ms
-- Startup: 2-3s
+- Startup: `<1s` (with background embedding warmup)
 - No optimization needed
 
 ---
@@ -381,7 +381,7 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 
 - Full-text search: <50ms
 - Semantic search: <200ms
-- Startup: 2-3s
+- Startup: `<1s` (with background embedding warmup)
 
 **Recommendations:**
 
@@ -397,7 +397,7 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 
 - Full-text search: <200ms
 - Semantic search: <500ms
-- Startup: 2-3s
+- Startup: `<1s` (with background embedding warmup)
 
 **Recommendations:**
 
@@ -683,7 +683,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that `--vacuum-interval` (and `memory-journal-mcp admin vacuum`) runs `PRAGMA optimize` and a WAL checkpoint/flush (`flushAndSave()`), whereas physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 
