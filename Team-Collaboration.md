@@ -351,7 +351,7 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
-> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. To update quality telemetry (`impact_score`, `trust_score`, `validation_status`) or `auto_context`, use single `team_update_entry` calls.
+> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
 
 **Parameters:**
 

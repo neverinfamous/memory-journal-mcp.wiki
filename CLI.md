@@ -63,7 +63,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only; `--briefing-pr-count <n>` also registered in CLI options) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
