@@ -14,9 +14,9 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 Memory Journal achieves:
 
 - **2-3 second startup** (10x improvement from initial release)
-- **<10ms entry creation** (typical)
-- **<50ms full-text search** (for 1000 entries)
-- **<1s semantic search** (reliable on first load after recent fixes)
+- **~1.7ms entry creation** (~1,060 ops/sec native, ~800 ops/sec through full MCP tool pipeline)
+- **~5-6ms full-text search** (for 1,000 entries with FTS5 BM25 ranking + batch importance hydration)
+- **~1.8ms vector k-NN search** (~1,050 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
 - **Engineered for consistent asynchronous performance and stable execution latency.**
 
 ---
@@ -90,7 +90,9 @@ Memory Journal uses optimal SQLite settings:
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
-PRAGMA busy_timeout = 30000;         -- 30s wait for locks
+PRAGMA busy_timeout = 5000;          -- 5s wait for concurrent locks
+PRAGMA cache_size = -64000;          -- 64MB page cache in RAM
+PRAGMA temp_store = MEMORY;          -- Keep temporary B-trees in RAM
 ```
 
 **Benefits:**
@@ -512,16 +514,26 @@ visualize_relationships({
 
 ## Benchmarks
 
-Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite to maintain these baseline guarantees:
+Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite (11 benchmarks across 3 suites) to maintain these baseline guarantees:
 
-- **Database Reads**: Operations execute in fractions of a millisecond. `calculateImportance` is ~7x faster than retrieving 50 recent entries (composite index optimization narrows this gap by accelerating `getRecentEntries` ~4x).
-- **Vector Search Engine**: Both search (780 ops/sec) and indexing (640 ops/sec) are high-throughput via `sqlite-vec` with SQL-native KNN queries.
-- **Core MCP Routines**: `getTools` uses cached O(1) dispatch (~4800x faster than tool execution). `create_entry` and `search_entries` execute through the full MCP layer with sub-millisecond overhead.
+| Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
+| --- | --- | ---: | ---: | --- |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~51,665 Hz** | **0.03 ms** | 256-entry LRU prepared statement cache |
+| `sqlite-adapter.bench.ts` | `updateEntry` | **~2,384 Hz** | **0.79 ms** | Narrow pre-update existence & version check |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~1,868 Hz** | **0.63 ms** | Composite index + batch tag hydration |
+| `sqlite-adapter.bench.ts` | `createEntry` | **~1,063 Hz** | **1.69 ms** | Batched tag insert + incremental `usage_count` |
+| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~177 Hz** | **6.21 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
+| `mcp-server.bench.ts` | `getTools` | **~7.2M–9.4M Hz** | **0.0001 ms** | Cached O(1) tool definition map |
+| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,776 Hz** | **0.65 ms** | Full MCP dispatch + `WeakMap` token estimate cache |
+| `mcp-server.bench.ts` | `callTool create_entry` | **~801 Hz** | **2.42 ms** | Full MCP dispatch + validation + SQLite transaction |
+| `mcp-server.bench.ts` | `callTool search_entries` | **~206 Hz** | **5.39 ms** | Full MCP dispatch + FTS5 BM25 + project registry lookup |
+| `vector-search.bench.ts` | `addEntry` | **~4,222 Hz** | **0.41 ms** | Transactional `vec0` upsert (`chunk_size=256`) |
+| `vector-search.bench.ts` | `search` | **~1,054 Hz** | **1.80 ms** | `sqlite-vec` k-NN + single-batch `getEntriesByIds` hydration |
 
 To run the benchmarking suite locally:
 
 ```bash
-npm run bench
+pnpm run bench
 ```
 
 ---
@@ -529,6 +541,26 @@ npm run bench
 ## Internal Optimizations
 
 Performance improvements implemented in the server internals. These are transparent to users — no API changes.
+
+### FTS5 Query Plan & Post-`LIMIT` Importance Hydration
+
+In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.id` when filtering by `workspace_id` can cause the query planner to scan `idx_memory_journal_workspace` as the outer loop and probe the FTS5 virtual table (`0:=M1`) per row. Furthermore, materializing full-database `rel_stats` and `anchor_stats` CTEs on every search query adds tens of milliseconds of overhead even when sorting by timestamp or BM25 rank.
+
+- **FTS5 Outer-Loop Driving**: `searchEntries` and `getSearchFacets` use `FROM fts_content fts CROSS JOIN memory_journal e ON e.id = fts.rowid`, forcing SQLite to drive from the FTS5 inverted index (`0:M1`) and perform O(1) `INTEGER PRIMARY KEY` lookups on `memory_journal`.
+- **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **55.5×** (from ~321ms to ~6.2ms).
+- **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + 23-column `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
+
+### LRU Prepared Statement Cache
+
+`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` that automatically invalidates on `CREATE`, `ALTER`, or `DROP` DDL statements. Hot-path queries such as `calculateImportance` (~4.9× faster, 51,665 ops/sec) and `updateEntry` (~1.7× faster, 2,384 ops/sec) avoid repetitive SQLite SQL compilation overhead.
+
+### Batch Vector Search Hydration
+
+`VectorSearchManager.search()` and `searchByEntryId()` filter k-NN candidates by similarity threshold *before* hitting SQLite, then hydrate all qualifying entries and their tags in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), accelerating vector search **14.4×** (from ~14.8ms to ~1.8ms).
+
+### Single-Pass Token Estimation & Interceptor Caching
+
+Tool payloads pass through `wrapWithMetrics`, `createAuditInterceptor`, and `injectTokenEstimate`. A `WeakMap<object, number>` cache in `token-estimator.ts` ensures `JSON.stringify` and UTF-8 byte counting run only once per result object across all observability and audit layers, while `detectContentType` uses O(1) structural boundary checks instead of `JSON.parse`.
 
 ### Batch Tag Fetching (N+1 Elimination)
 
@@ -539,39 +571,13 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 | `getRecentEntries(50)`       | 51 queries | 2 queries |
 | `searchEntries` (20 results) | 21 queries | 2 queries |
 
-### Batch Tag Linking
+### Batch Tag Linking & Incremental Usage Counts
 
-`linkTagsToEntry()` batches tag inserts and lookups:
+`linkTagsToEntry()` batches tag inserts and lookups and increments `usage_count = COALESCE(usage_count, 0) + 1` only when `INSERT OR IGNORE INTO entry_tags` inserts a new link (`changes > 0`), eliminating correlated `SELECT COUNT(*) FROM entry_tags` subqueries per tag.
 
-| Step                 | Before (per tag)       | After (batched)           |
-| -------------------- | ---------------------- | ------------------------- |
-| Insert tags          | N × `INSERT OR IGNORE` | 1 × multi-value `INSERT`  |
-| Lookup IDs           | N × `SELECT id`        | 1 × `SELECT ... WHERE IN` |
-| **Total statements** | **4N**                 | **2 + 2N**                |
+### Tool Dispatch & Schema Registration Cache
 
-### Tool Dispatch Cache
-
-`callTool()` caches tool definitions in a `Map` for O(1) lookup instead of rebuilding all `ToolDefinition` objects on every call.
-
-| Benchmark            | Before      | After       | Speedup  |
-| -------------------- | ----------- | ----------- | -------- |
-| `create_entry`       | 103 ops/sec | 800 ops/sec | **7.6×** |
-| `search_entries`     | 95 ops/sec  | 733 ops/sec | **7.7×** |
-| `get_recent_entries` | 82 ops/sec  | 106 ops/sec | **1.3×** |
-
-Cache invalidates when context parameters change (`db`, `github`, `vectorManager`, `config`, `teamDb`).
-
-### Conditional JOIN in Date Range Search
-
-`searchByDateRange` only JOINs tag tables (`entry_tags`, `tags`) when a tag filter is provided. Without tags, queries skip the JOIN and `DISTINCT`, avoiding unnecessary row multiplication.
-
-### Consolidated Statistics Queries
-
-`getStatistics()` reduced from 5 sequential `db.prepare(...).all()` queries to 3 using consolidated `SUM(CASE ...)` aggregation.
-
-### Simplified Vector Index Rebuild
-
-`rebuildIndex()` removed a redundant orphan detection pass that preceded a delete-all pass. Now performs a single delete-all before re-indexing.
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, and `createSandboxSchemas()` caches Code Mode TypeScript schema declarations per tool definition.
 
 ---
 
