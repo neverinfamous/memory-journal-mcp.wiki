@@ -176,7 +176,7 @@ Return all commits since the latest semantic version tag for changelog and relea
 
 ### 5. `analyze_commit_patterns`
 
-Compute aggregate statistics over recent commit history, returning `totalCommits`, `byType`, `byAuthor`, `breakingCount`, `totalInsertions`, `totalDeletions`, `totalImpact`, and `byCategory`.
+Compute aggregate statistics over recent commit history, returning `{ success: true, analysis: { totalCommits, byType, byAuthor, breakingCount, totalInsertions, totalDeletions, totalImpact, byCategory } }`.
 
 - **Parameters:**
   - `maxCount` (`number`, optional, default: `50`): Number of recent commits to analyze
@@ -186,9 +186,9 @@ Compute aggregate statistics over recent commit history, returning `totalCommits
 Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, automatically extracted from file paths in `create_entry` content or managed via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
-  - `entry_id` (`number`, required): Journal entry ID to evaluate
-  - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
-  - `project_number` (`number`, optional): Project number for repository path resolution
+  - `entry_id` / `entryId` (`number`, required): Journal entry ID to evaluate
+  - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation
+  - `project_number` / `projectNumber` (`number`, optional): Project number for repository path resolution
 
 ---
 

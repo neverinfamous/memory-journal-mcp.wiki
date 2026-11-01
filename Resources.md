@@ -130,7 +130,7 @@ Returns the latest analytics digest using a 3-tier resolution strategy:
 2. Live on-demand computation via `db.computeDigest()`
 3. Fallback to the latest persisted snapshot in `analytics_snapshots`
 
-**Contains (`DigestSnapshot` fields):**
+**Contains (`{ success, snapshot, source, computedAt, _meta }` envelope wrapping `DigestSnapshot`):**
 
 - `currentPeriodEntries` and `previousPeriodEntries`
 - `activityGrowthPercent`, `currentPeriodSignificant`, `historicalAvgSignificant`, and `significanceMultiplier`
@@ -151,6 +151,7 @@ Returns the 5 most recent generated report snapshots from `analytics_snapshots`.
 - `success`: `true`
 - `reports[]`: Array of `{ computedAt, preview }` snapshot objects (truncated to 200 characters per preview)
 - `_meta`: `{ tokenEstimate }`
+
 
 ---
 
@@ -206,6 +207,7 @@ Scans the package's shipped skills/ directory and the directory specified by `SK
 - `count`: Number of skills discovered
 - `skills[]`: Array of `{ name, excerpt, source }` objects (`source` is `'shipped'` or `'user'`; host paths are stripped for security)
 - `_meta`: `{ tokenEstimate }`
+
 
 **Use for:**
 
@@ -450,6 +452,8 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
 
 - `success`: `true`
 - `matrix`: `{ totalAuthors, totalEntries, authorActivity, crossAuthorLinks, impactFactor }` mapping total author/entry counts, author entry/relationship metrics, and cross-author collaboration links
+- `_meta`: `{ tokenEstimate }`
+
 
 **Example Response:**
 
@@ -468,7 +472,7 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
   }
 }
 ```
-- `_meta`: `{ tokenEstimate }`
+
 
 ---
 
@@ -502,18 +506,18 @@ Lists all registered tool groups with descriptions and tool counts.
 
 **Per-Group Tool Reference & Static Topics**
 
-Detailed reference for a specific tool group or static help topic (such as `memory://help/gotchas`).
+Detailed reference for a specific tool group or static help topic (such as `memory://help/gotchas` or `memory://help/templates`).
 
 **Contains:**
 
-- `group`: Group name (or static topic markdown for `memory://help/gotchas`)
+- `group`: Group name (or `{ group, helpContent, _meta: { tokenEstimate } }` for static topics like `memory://help/gotchas` and `memory://help/templates`)
 - `description`, `toolCount`
 - `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
 
 **Usage:**
 
 - Deep-dive into a group's capabilities or read field-notes (`memory://help/gotchas`).
-- Examples: `memory://help/github`, `memory://help/codemode`, `memory://help/io`, `memory://help/git`, `memory://help/gotchas`
+- Examples: `memory://help/github`, `memory://help/codemode`, `memory://help/io`, `memory://help/git`, `memory://help/gotchas`, `memory://help/templates`
 
 ---
 
@@ -568,7 +572,7 @@ These resources require parameters in the URI.
 
 **Project Commits**
 
-- Recent commits for a specific GitHub Project.
+- Recent commits for a specific GitHub Project (extracted from `session-summary` and `commit-narrative` entries' `auto_context`, returning `{ projectNumber, commits, metadata, enrichedCommits, count, _meta }`).
 - Example: `memory://commits/1`
 
 ### `memory://issues/{issue_number}/entries`

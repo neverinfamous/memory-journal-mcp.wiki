@@ -97,7 +97,7 @@ semantic_search({
 - `query` (optional if using `entry_id`): Natural language query
 - `entry_id` (optional): Find entries semantically related to this specific existing entry
 - `limit` (optional): Max results, default 10
-- `similarity_threshold` (optional): Min similarity 0.0-1.0, default `0.3` (or `0.15` when `hint_low_threshold: true`; vector manager fallback `0.25`)
+- `similarity_threshold` (optional): Min similarity 0.0-1.0, default `0.25`
 - `is_personal` (optional): Filter by personal vs project
 - `workspace_id` (optional): Workspace identifier for multi-tenant isolation
 - `project_number` (optional): Filter results by GitHub project number
@@ -148,7 +148,7 @@ Semantic search uses **cosine similarity**:
 | 0.25–0.5 | Loosely related                       |
 | <0.25    | Not similar (filtered out by default) |
 
-**Default threshold:** `0.3` (`0.15` when `hint_low_threshold: true`, `0.25` vector manager fallback)
+**Default threshold:** `0.25`
 
 ---
 
@@ -602,16 +602,17 @@ async search(
   query: string,
   limit: number = 10,
   similarityThreshold: number = 0.25,
-): Promise<Array<{ entryId: number; score: number }>> {
+  workspaceId?: string,
+): Promise<Array<{ entryId: number; similarity: number }>> {
   // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
-  return this.searchByVector(queryEmbedding, limit, similarityThreshold);
+  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit, workspaceId);
 }
 
-// Inside searchByVector (delegates to this.dbAdapter.searchVectors over vec_embeddings):
-const rawResults = this.dbAdapter.searchVectors(embedding, fetchLimit);
+// Cosine similarity for normalized vectors from sqlite-vec L2 distance:
+const similarity = Math.max(-1, 1 - (row.distance * row.distance) / 2);
 // Cosine similarity for normalized vectors from L2 distance:
-const score = Math.max(0, 1 - (row.distance * row.distance) / 2);
+// Filtered by similarity >= similarityThreshold (default: 0.25)
 ```
 
 ---

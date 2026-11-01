@@ -107,8 +107,8 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `delete_entry`         | Delete a journal entry (soft delete with timestamp). Supports `workspace_id` for scoping.                                                                                                                   |
 | `restore_entry`        | Restore a soft-deleted journal entry. Supports `workspace_id` for scoping.                                                                                                                                  |
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
-| `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Supports `project_number` for scoping.                                                                                                    |
-| `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Supports `project_number` for scoping.                                                                                                              |
+| `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Accepts optional `project_number` for agent compatibility.                                                                                                    |
+| `add_to_vector_index`  | Add a specific entry to the semantic search vector index. Accepts optional `project_number` for agent compatibility.                                                                                                              |
 | `batch_create_entries` | Create multiple journal entries at once (Max 50). Requires array inputs. REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction (Max 50 per batch). Requires array inputs. Supports `workspace_id` for scoping.                                                                                    |
@@ -185,7 +185,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
@@ -202,13 +202,13 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                | Description                                                                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `team_update_entry` | Update a team entry (content, type, tags, and project/GitHub/CI/quality metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. |
-| `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable).                                                                                                 |
+| `team_update_entry` | Update a team entry (content, type, tags, and project/GitHub/CI/quality metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Requires entry author or admin role. |
+| `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable). Requires entry author or admin role (`permanent: true` requires admin).                                                                                                 |
 | `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
-| `team_merge_tags`   | Merge a source tag into a target tag in the team database.                                                                                                |
+| `team_merge_tags`   | Merge a source tag into a target tag in the team database. Admins only.                                                                                                |
 | `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). Requires array inputs. REQUIRED: `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors. |
-| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. |
-| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. |
+| `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. Non-admins can only update their own entries. |
+| `team_batch_delete_entries` | Delete multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Non-admins can only soft-delete their own entries (`permanent: true` requires admin). |
 
 ### Analytics
 
@@ -238,7 +238,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                | Description                                            |
 | ------------------- | ------------------------------------------------------ |
-| `team_backup`       | Create a timestamped backup of the team database.      |
+| `team_backup`       | Create a timestamped backup of the team database. Admins only.      |
 | `team_list_backups` | List all available backup files for the team database. |
 
 ### Vector
@@ -247,7 +247,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings. Requires TEAM_DB_PATH.                |
 | `team_get_vector_index_stats` | Get statistics about the team vector search index (item count, model, dimensions). Requires TEAM_DB_PATH. |
-| `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH.      |
+| `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH. Admins only.      |
 | `team_add_to_vector_index`    | Add a specific team entry to the semantic search vector index. Requires TEAM_DB_PATH.                     |
 
 ### Members
@@ -266,8 +266,8 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `team_add_author_alias`    | Map an alternate author name (alias) to a canonical author identity in the team database. Admins only.                                                    |
 | `team_remove_author_alias` | Remove an existing author alias mapping. Admins only.                                                                                                     |
-| `team_list_author_aliases` | List all author aliases and their canonical mappings.                                                                                                     |
-| `team_resolve_author`      | Resolve a given author name to its canonical identity based on existing aliases. Returns the original name if no alias exists.                            |
+| `team_list_author_aliases` | List all author aliases and their canonical mappings. Admins only.                                                                                                     |
+| `team_resolve_author`      | Resolve a given author name to its canonical identity based on existing aliases. Returns the original name if no alias exists. Admins only.                            |
 | `team_consolidate_authors` | Retroactively update existing team entries and relationships to use the canonical author name for a given alias or canonical target. Admins only.         |
 
 ---

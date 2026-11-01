@@ -63,7 +63,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only; `--briefing-pr-count <n>` also registered in CLI options) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
@@ -187,11 +187,8 @@ memory-journal-mcp io export-markdown --dir <path> [--db <path>] [--config <path
 # Import entries from a directory of markdown files
 memory-journal-mcp io import-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
-# Import entries from external knowledge bases (Notion/Obsidian)
-memory-journal-mcp io import-external --dir <path> --format <notion|obsidian> [--db <path>] [--config <path>] [--json]
-
-# Import entries from external knowledge bases (alias for import-external)
-memory-journal-mcp io import --dir <path> --format <notion|obsidian> [--db <path>] [--config <path>] [--json]
+# Import entries from external knowledge bases (Notion/Obsidian/Logseq)
+memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|logseq> [--db <path>] [--config <path>] [--json]
 ```
 
 ### Visualize
@@ -220,7 +217,7 @@ Manage projects in the memory-journal-mcp global registry.
 
 ```bash
 # Register a new project in the global registry
-memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--config <path>] [--skip-init] [--json]
+memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--team-db <path>] [--config <path>] [--log-level <level>] [--dump-config] [--skip-init] [--json]
 
 # Update an existing project in the registry
 memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
@@ -252,7 +249,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
 - `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[content...]` on `create` / `[content]` on `update` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
-- `-t, --title <title>` (aliases: `-s, --summary` on `entry create` only; `--title <title>` on `entry update`): Prepend an H1 to content
+- `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
 - `--project, --project-number <number>` (short flag `-p` on `entry create` only): Project number

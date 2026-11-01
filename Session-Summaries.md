@@ -94,7 +94,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 > [!TIP]
 > `create_entry` populates `entry_anchors` from explicit `anchors` or modified files resolved from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
 
-### Option 4: MCP Prompt (`/session-summary` or `/team-session-summary`)
+### Option 3: MCP Prompt (`/session-summary` or `/team-session-summary`)
 You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`, and for full team session summaries that persist `auto_context`, `session_id`, and `relationships`, prefer `mj.team.teamCreateEntry` (`team_create_entry`).
 
 ### 📏 Size Limits

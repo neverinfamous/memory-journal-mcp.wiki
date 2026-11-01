@@ -779,7 +779,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `session_id`, `workspace_id`, and `auto_index` (optional, boolean, default: `true`). To attach `relationships`, `auto_context`, or quality telemetry (`impact_score`, `trust_score`, `validation_status`), use single `create_entry` calls (or `link_entries` after batch creation).*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`).*
 
 ---
 

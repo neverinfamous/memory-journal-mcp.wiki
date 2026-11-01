@@ -187,7 +187,7 @@ In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `N
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: Missing `mcp-session-id` headers return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":"Missing sessionId parameter"}`) on `DELETE /mcp`; unknown or expired `mcp-session-id` headers return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
+- **Streamable HTTP `/mcp` validation**: Missing `mcp-session-id` headers return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; unknown or expired `mcp-session-id` headers return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
 - **Stateless mode (`--stateless`)**: `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.

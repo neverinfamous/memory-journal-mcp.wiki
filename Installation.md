@@ -349,7 +349,7 @@ docker run --rm -p 3000:3000 \
 | `GET`    | `/`         | Server info and available endpoints              | Both     |
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
 | `GET`    | `/mcp`      | SSE stream (`POST /mcp` per-request transports; `GET /mcp` returns `405`; `GET /sse` returns `404`; `POST /messages` returns `400` in stateless mode) | Stateful |
-| `DELETE` | `/mcp`      | Session termination (stateful only)              | Stateful |
+| `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Stateful |
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |

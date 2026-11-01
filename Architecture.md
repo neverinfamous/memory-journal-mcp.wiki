@@ -40,10 +40,10 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 ┌─────────────────────────────────────────────────────────────┐
 │              Memory Journal Server                           │
 │  ┌────────────────────────────────────────────────────┐     │
-│  │    Transport Layer (cli.ts / transports/http/)        │     │
+│  │    Transport Layer (cli/index.ts / transports/http/)  │     │
 │  │  • stdio: StdioServerTransport                     │     │
-│  │  • HTTP: StreamableHTTPServerTransport             │     │
-│  │  • Legacy SSE: SSEServerTransport                  │     │
+│  │  • HTTP: NodeStreamableHTTPServerTransport / Handler │     │
+│  │  • Legacy SSE: LegacySSEServerTransport            │     │
 │  │    - Stateful (default): session management        │     │
 │  │    - Stateless (--stateless): serverless-ready     │     │
 │  └──────────┬─────────────────────────────────────────┘     │
@@ -300,8 +300,9 @@ src/ (TypeScript modules)
 │   │   ├── tool-registration.ts   # Tool registration barrel
 │   │   └── tool-registration/     # Modular tool registration & interceptors
 │   │       ├── index.ts           # Registration orchestrator
-│   │       ├── register-tool.ts   # SDK tool registration & error formatting
-│   │       └── heal-interception.ts # Autonomous parameter healing
+│   │       ├── register-tools.ts  # SDK tool registration & error formatting
+│   │       ├── list-interceptor.ts # Tool listing interceptor & filtering
+│   │       └── call-interceptor.ts # Tool execution interceptor & healing
 │   ├── subscription-manager.ts    # Real-time resource subscriptions
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup
 │   ├── registration.ts            # Tool/resource/prompt registration
@@ -315,8 +316,8 @@ src/ (TypeScript modules)
 │       ├── handlers.ts            # Health, root info, auth middleware
 │       └── server/                # HTTP server implementations
 │           ├── index.ts           # HttpTransport class
-│           ├── stateful.ts        # Streamable HTTP (session mgmt)
-│           ├── stateless.ts       # Stateless HTTP (serverless)
+│           ├── http-transport.ts  # Streamable HTTP session & route orchestration
+│           ├── protocol-handlers.ts # Stateful & stateless MCP request handlers
 │           └── legacy-sse.ts      # SSE transport (MCP 2024-11-05)
 ├── types/                          # TypeScript definitions (modularized)
 │   ├── index.ts                   # Barrel re-exports
@@ -388,7 +389,7 @@ This creates a navigable project history that semantic search can traverse.
 
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
-- **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` and AST extraction logic to filter out noise and guarantee that only semantically critical information reaches the briefing prompt.
+- **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
 - **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` to prompt agents to run `optimize-journal` when health drops.
 - **Session Briefing Guardrails**: Preprocessing layer validates context structures, actively stopping agents and directing them to run the `mcp-heal` prompt when schema inconsistencies or bugs are encountered.
 
@@ -558,8 +559,8 @@ export class VectorSearchManager {
   private embedder: FeatureExtractionPipeline | null = null;
   private initialized = false;
 
-  private async ensureInitialized(): Promise<void> {
-    if (this.initialized) return;
+  async initialize(): Promise<boolean> {
+    if (this.initialized) return true;
 
     // Load embeddings model (lazy, ~5s first time)
     this.embedder = await pipeline(
@@ -571,20 +572,21 @@ export class VectorSearchManager {
     this.db.createVecTable(384);
 
     this.initialized = true;
+    return true;
   }
 
-  async semanticSearch(query: string, limit: number): Promise<SearchResult[]> {
-    await this.ensureInitialized();
-    const embedding = await this.generateEmbedding(query);
+  async search(query: string, limit = 10, threshold = 0.25, workspaceId?: string): Promise<VectorSearchResult[]> {
+    if (!this.initialized) await this.initialize();
+    const queryEmbedding = await this.generateEmbedding(query);
     // sqlite-vec KNN query
-    const results = this.db.prepare(`
-      SELECT entry_id, distance
-      FROM vec_embeddings
-      WHERE embedding MATCH ?
-      ORDER BY distance
-      LIMIT ?
-    `).all(embedding, limit);
-    return results;
+    const results = this.dbAdapter.searchVectors(queryEmbedding, limit, workspaceId);
+    const mapped = results.map((row) => ({
+      entryId: row.entryId,
+      similarity: Math.max(-1, 1 - (row.distance * row.distance) / 2),
+    })).filter((r) => r.similarity >= threshold);
+    return mapped; // KNN cosine similarity filtered by threshold (default: 0.25)
+
+
   }
 }
 ```
@@ -1046,7 +1048,7 @@ try {
 
 // Semantic search with lazy initialization
 try {
-  const results = await vectorManager.semanticSearch(query, limit);
+  const results = await vectorManager.search(query, limit, 0.25);
   return results;
 } catch (error) {
   logger.warn("VECTOR_SEARCH_FAILED", "Semantic search unavailable", { error });
@@ -1145,7 +1147,7 @@ The refactoring is **100% backward compatible**:
 **1. `McpServer` Tool Registration & Interceptors**
 
 ```typescript
-// src/server/mcp-server/tool-registration/register-tool.ts — server.registerTool(tool.name, schema, executeWithInterceptors)
+// src/server/mcp-server/tool-registration/register-tools.ts — server.registerTool(tool.name, schema, executeWithInterceptors)
 server.setRequestHandler(CallToolRequestSchema, async (request) => {
   const { name, arguments: args } = request.params;
   return await handleToolCall(name, args ?? {});

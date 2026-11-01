@@ -63,7 +63,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus `## Commits`, which is enforced by `CreateEntrySchema` and auto-healed in Code Mode when `auto_context.commits` is supplied). Mandates passing `auto_context` payload, validation, and heuristic scoring (confidence/impact) metrics.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and auto-healed in Code Mode when `session-summary` or `retrospective` entries omit headers). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`

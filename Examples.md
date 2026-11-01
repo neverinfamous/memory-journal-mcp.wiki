@@ -762,8 +762,8 @@ create_entry({content: "Bug: Slow startup...",
 
 ```javascript
 // Bulk import historical decisions using batch_create_entries
-// (Note: single create_entry calls are preferred when you need to attach full CMS quality
-// telemetry [impact_score, trust_score, validation_status], auto_context, or relationships)
+// (Supports full CMS quality telemetry [impact_score, trust_score, validation_status],
+// auto_context, relationships, and code anchors on each batch item)
 batch_create_entries({
   entries: [
     {
@@ -771,14 +771,22 @@ batch_create_entries({
       entry_type: "project_decision",
       tags: ["typescript", "architecture"],
       is_personal: false,
-      project_number: 1
+      project_number: 1,
+      impact_score: 0.5,
+      trust_score: 1.0,
+      validation_status: "passed",
+      relationships: [{ targetId: 10, relationType: "evolves_from" }]
     },
     {
       content: "Decision 2: Adopt memory-journal-mcp for context persistence.",
       entry_type: "project_decision",
       tags: ["mcp", "tooling"],
       is_personal: false,
-      project_number: 1
+      project_number: 1,
+      impact_score: 0.5,
+      trust_score: 1.0,
+      validation_status: "passed",
+      relationships: [{ targetId: 10, relationType: "evolves_from" }]
     }
   ]
 });
@@ -811,7 +819,7 @@ create_entry({content:
 
 ### CI Status in Context
 
-Reading the `memory://github/status` resource (referenced by the `get-context-bundle` prompt) returns live CI status for the current branch:
+Reading the `memory://github/status` resource (or loading session context via `memory://briefing` and the `load-briefing` prompt) returns live CI status for the current branch:
 
 ```json
 {

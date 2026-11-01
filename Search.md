@@ -119,7 +119,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - Content search via FTS5 MATCH with BM25 relevance ranking
 - Special character escaping for safe queries
 - Rank-ordered results
-- Query term highlighting (when `include_highlights: true` in `mode: "fts"`, returned in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` via `snippet(fts_content, 0, '«', '»', '…', 64)`)
+- Query term highlighting (when `include_highlights: true` in `mode: "fts"` or when `mode: "auto"` resolves to FTS5, returned in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` via `snippet(fts_content, 0, '«', '»', '…', 64)`)
 
 **How Multi-Keyword Matching Works:**
 
@@ -127,11 +127,11 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
-- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` only), returning snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`)
+- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` or when `mode: "auto"` resolves to FTS5), returning snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`)
 - Queries containing unsafe FTS5 characters fall back to LIKE matching
 
 > [!NOTE]
-> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` only) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`). Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` or when `mode: "auto"` resolves to FTS5) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`). Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -275,7 +275,7 @@ Find conceptually similar entries using ML embeddings.
 - `query` (optional if using `entry_id`): Natural language search query
 - `entry_id` (optional): Find entries semantically related to this existing entry ID
 - `limit` (optional): Max results (default: 10)
-- `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: `0.3`, or `0.15` when `hint_low_threshold: true`; vector manager fallback `0.25`)
+- `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: `0.25`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team`, `include_archived`, `hint_on_empty` (optional): Filtering and response flags
 

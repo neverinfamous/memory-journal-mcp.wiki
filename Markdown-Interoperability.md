@@ -110,7 +110,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `start_date` | string | ❌ | Start date filter (`YYYY-MM-DD`) |
 | `end_date` | string | ❌ | End date filter (`YYYY-MM-DD`) |
 | `entry_types` | string[] | ❌ | Filter by entry types (`export_markdown` only) |
-| `tags` | string[] | ❌ | Filter by tags |
+| `tags` | string[] | ❌ | Filter by tags (in `team_export_markdown`, applied when `start_date` or `end_date` is specified) |
 | `limit` | number | ❌ | Max entries to export (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
 | `project_number` | number | ❌ (`✅` in team) | GitHub Project number |

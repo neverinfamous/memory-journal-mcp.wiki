@@ -323,6 +323,7 @@ Git context is passed explicitly by the agent using the `auto_context` payload t
 ```javascript
 create_entry({
   content: "Fixed issue with parsing",
+  project_number: 1,
   auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
   trust_score: 1.0,
@@ -478,7 +479,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
-- `TEAM_AUTHOR` - Override author name for team entries (default: `git config user.name`)
+- `TEAM_AUTHOR` - Author name for team entries in non-OAuth environments (falls back to authenticated OAuth/Bearer token claims, or OS `USERNAME` / `USER` lowercased, then `'unknown'`)
 - `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`)
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
@@ -498,6 +499,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
 - `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
 - `REPORT_CONTENT_TYPE` - Webhook payload format: `slack`, `discord`, or `json` (CLI: `--report-content-type`; default: `slack`)
+- `ALLOW_INSECURE_WEBHOOK_HTTP` - Set to `true` to allow plaintext `http:` URLs for `REPORT_WEBHOOK_URL` in local testing (default: `false`, strictly requires `https:`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum serialized JSON result payload size in bytes for `mj_execute_code` (CLI: `--codemode-max-result-size`; default: `102400` / 100KB)
 - `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for an entry to be included in the briefing graph context (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)

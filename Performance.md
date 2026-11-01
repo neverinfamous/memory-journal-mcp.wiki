@@ -139,7 +139,7 @@ CREATE INDEX idx_memory_journal_type_timestamp
   ON memory_journal(entry_type, timestamp DESC)
   WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
-CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, version DESC);
+CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 ```
@@ -419,7 +419,7 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 
 ### Tool Filtering
 
-Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode` (can also be configured via `"toolFilter"` in `memory-journal.config.json`; `TOOL_FILTER` is supported as a legacy environment variable fallback):
+Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode` (can also be configured via `"toolFilter"` in `memory-journal.config.json`; always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` rather than `TOOL_FILTER` to ensure startup filtering takes effect):
 
 ```bash
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
@@ -427,7 +427,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-gi
 MEMORY_JOURNAL_MCP_TOOL_FILTER="essential" # or "codemode"
 ```
 
-**Token savings:** From the full tool set (full baseline token footprint), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.
+**Token savings:** From the full tool set (full baseline token footprint), filtering can save up to **~98%** with `codemode` or **~85–90%** with `essential` / `starter` by exposing only core workflows. Excluding unused domain groups such as `-github` or `-admin,-github,-team` also provides substantial token savings with zero impact on core journaling operations.
 
 **Learn More:**
 

@@ -526,7 +526,7 @@ Kanban board queries are cached in a bounded LRU cache (5-minute TTL, fetching u
 move_kanban_item({
   project_number: 5,
   item_id: "PVTI_lADOA...", // From get_kanban_board response
-  target_status: "Done",
+  target_status: "Done", // Use add_kanban_item({ project_number: 5, content_id: "I_kwDO..." }) or delete_kanban_item({ project_number: 5, item_id: "PVTI_lADOA..." }) to add/remove items
 });
 ```
 

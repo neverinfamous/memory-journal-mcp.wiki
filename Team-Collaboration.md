@@ -70,8 +70,8 @@ volumes:
 
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
-- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage all 5 author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`).
-- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, or the 5 `team_*_author*` alias tools).
+- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`).
+- **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), index entries (`team_add_to_vector_index`), import/export Markdown (`team_export_markdown`, `team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, or the `team_*_author*` alias tools).
 - **Viewer**: Read-only access. Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
@@ -129,9 +129,9 @@ Create an entry in the team database with author attribution.
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
 | `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed; do not manually call `team_link_entries`) |
 
-**Author Resolution (`resolveAuthor()`) & Principal Binding:**
+**Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
-1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `email` / `preferred_username` / `subject`, trimmed, case preserved) when OAuth is active
+1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `email` / `preferred_username` / `subject`, trimmed, case preserved) when OAuth is active (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` checks OAuth claims first; `resolveAuthor()` checks `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`)
 2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
@@ -183,7 +183,7 @@ Retrieve recent entries from the team database.
 | `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
-| `include_archived` | boolean | ❌       | Include archived entries (default: false)                                                        |
+| `include_archived` | boolean | ❌       | Accepted for schema compatibility (default: false; use `team_search` with `include_archived: true` to query archived entries) |
 
 **Example:**
 
@@ -205,8 +205,8 @@ team_get_recent({ project_number: 1, limit: 5 });
       "author": "Alice"
     }
   ],
-  "count": 1,
-  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ=="
+  "count": 1
+
 }
 ```
 
@@ -336,7 +336,7 @@ List all recently soft-deleted team entries that can be restored.
 
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
-> **Note:** Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are optional. To attach `relationships`, `auto_context`, or quality telemetry (`impact_score`, `trust_score`, `validation_status`), use single `team_create_entry` calls.
+> **Note:** Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, `author`, `session_id`, `relationships`, `auto_context`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are supported directly on each batch entry.
 
 **Parameters:**
 
@@ -351,7 +351,7 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
-> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking.
+> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. To update quality telemetry (`impact_score`, `trust_score`, `validation_status`) or `auto_context`, use single `team_update_entry` calls.
 
 **Parameters:**
 
@@ -699,6 +699,7 @@ team_semantic_search({
 
 ```json
 {
+  "success": true,
   "query": "authentication architecture decisions",
   "entries": [
     {
@@ -711,8 +712,8 @@ team_semantic_search({
       "similarity": 0.69
     }
   ],
-  "count": 1,
-  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ=="
+  "count": 1
+
 }
 ```
 
@@ -736,7 +737,7 @@ Get statistics about the team vector index including entry counts and model info
 
 #### team_rebuild_vector_index
 
-Rebuild the team's semantic search vector index from all entries.
+Rebuild the team's semantic search vector index from all entries (`requiresAdminScope: true`).
 
 **Parameters:** `None` (`z.object({}).strict()`)
 
@@ -751,7 +752,7 @@ Rebuild the team's semantic search vector index from all entries.
 
 #### team_add_to_vector_index
 
-Add or re-index a specific team entry in the vector index.
+Add or re-index a specific team entry in the vector index (requires `member` or `admin` role).
 
 **Parameters:**
 
@@ -805,7 +806,7 @@ Generate a Mermaid diagram of team entry relationships.
 ```json
 {
   "success": true,
-  "mermaid": "graph LR\n    E15[\"#15 [Alice] Decision: Switched to event-driven...\"] -->|implements| E12[\"#12 [Bob] Spec: Order processing...\"]",
+  "mermaid": "graph LR\n  e15[\"#15: Decision: Switched to event-driven...\"]\n  e12[\"#12: Spec: Order processing...\"]\n  e15 -->|implements| e12\n",
   "nodeCount": 3,
   "edgeCount": 2
 }
@@ -851,7 +852,7 @@ Export team journal to a structured directory of Markdown files.
 | `project_number` | number   | ✅       | GitHub Project number                                |
 | `start_date`     | string   | ❌       | Start date filter (YYYY-MM-DD)                       |
 | `end_date`       | string   | ❌       | End date filter (YYYY-MM-DD)                         |
-| `tags`           | string[] | ❌       | Filter by tags                                       |
+| `tags`           | string[] | ❌       | Filter by tags (applied when `start_date` or `end_date` is specified) |
 | `limit`          | number   | ❌       | Max entries to export (default: 100, max: 500)       |
 | `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
 
@@ -1013,8 +1014,7 @@ Returns the 10 most recent team entries, enriched with author information.
       "author": "Alice"
     }
   ],
-  "count": 1,
-  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ==",
+  "count": 10,
   "source": "team",
   "_meta": {
     "tokenEstimate": 42
