@@ -1,7 +1,7 @@
 # Deployment Instructions for memory-journal-mcp
 
 > [!TIP]
-> **Value Proposition:** Memory Journal's robust CI/CD pipeline incorporates automated security scanning and end-to-end validation to ensure reliable and secure releases.
+> **Value Proposition:** Memory Journal's zero-trust CI/CD pipeline enforces five parallel quality and security gates, SHA-pinned GitHub Actions, Docker Scout CVE verification, and npm provenance attestation—ensuring every container and package release is deterministic, auditable, and supply-chain hardened.
 
 ## How deployment works
 
@@ -13,7 +13,7 @@ The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `ma
 4. **Trivy security scan** (`security-update.yml`)
 5. **E2E Validation** (`e2e.yml`)
 
-Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass, which then chains `publish-npm.yml` via `workflow_call`.
+Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass (building multi-arch `linux/amd64` and `linux/arm64` images, running Docker Scout CVE gates, and pushing the manifest to Docker Hub), which then chains `publish-npm.yml` via `workflow_call` to build, verify, and publish `memory-journal-mcp` to npm with provenance.
 
 ## Deployment Architecture Constraints
 

@@ -84,7 +84,7 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> `export_entries` also accepts `limit` (default: `100`, max: `5000`), `project_number`, and `workspace_id`. Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached).
+> `export_entries` also accepts `limit` (default: `100`, max: `5000`), `workspace_id` (primary workspace filter), and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached).
 
 ### By Date Range
 
@@ -337,7 +337,9 @@ export_entries({
 ```
 
 > [!TIP]
-> `export_entries` returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
+> `export_entries` (and `team_export_entries`) returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
+>
+> **Team In-Memory Export (`team_export_entries`):** Accepts `format` (`'json' | 'markdown'`, default `'json'`), `start_date`, `end_date`, singular `entry_type`, `tags`, `limit` (default: `100`, max: `500`), `workspace_id`, and `project_number` (required for team workspace scoping), returning `{ success, format, data, count, truncated }`.
 
 ---
 
@@ -370,12 +372,12 @@ interface JournalEntryOutput {
   workflowRunId?: number | null;
   workflowName?: string | null;
   workflowStatus?: string | null;
-  workspaceId?: string | null;
+  workspaceId?: string;
   source?: "personal" | "team";
   importanceScore?: number;
-  impactScore?: number | null;
-  trustScore?: number | null;
-  validationStatus?: "passed" | "none" | "failed" | null;
+  impactScore?: number;
+  trustScore?: number;
+  validationStatus?: "passed" | "none" | "failed";
   version?: number;
   sessionId?: string | null;
 }
@@ -396,7 +398,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into. **Note:** This directory must be permitted by the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable to prevent path traversal attacks (`os.tmpdir()` is refused when unconfigured, files are written with `0o600` permissions, and chunked TOCTOU `realpathSync.native` verification runs every 50 files).
+- `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions, and chunked TOCTOU `realpathSync.native` verification runs every 50 files.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags
@@ -771,11 +773,13 @@ batch_create_entries({
     { content: "First migrated entry", entry_type: "technical_achievement", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" },
     { content: "Second migrated entry", entry_type: "bug_fix", tags: ["migrated"], impact_score: 0.5, trust_score: 0.8, validation_status: "passed" }
   ],
-  project_number: 1
+  workspace_id: "my-app",
+  project_number: 1,
+  auto_index: true
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance.*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` also accepts `workspace_id` (optional, string) and `auto_index` (optional, boolean, default: `true`) to automatically index new entries in the vector store.*
 
 ---
 

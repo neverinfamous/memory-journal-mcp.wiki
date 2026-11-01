@@ -1,5 +1,7 @@
 # Prompts Guide
 
+Orchestrate complex development lifecycles, automated quality gates, and multi-pass adversarial audits with zero-config MCP workflow prompts powered by live project memory.
+
 > [!TIP]
 > **Value Proposition:** Memory Journal's workflow prompts surgically retrieve exact project context without flooding your AI's token limits, letting you drive complex operations—from PR reviews to architectural audits—with perfect historical awareness.
 
@@ -127,11 +129,16 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `commit`
 **PRIMARY USE:** High-integrity procedure for committing code changes. Runs quality gates and records context automatically.
-**Arguments:** validation (lint | none | full)
+**Arguments:**
+- `validation` (optional): Validation level (`lint | none | full`, default: `lint`)
 
 ### `quickcommit`
 **PRIMARY USE:** Quick commit workflow for configuration, documentation, Markdown, and text files. Skips validation gates and commits directly.
 **Arguments:** None
+
+---
+
+## Adversarial Review & Audit Workflows
 
 ### `adversarial-plan-review`
 **PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
@@ -144,34 +151,44 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 > All `adversarial-*` audit prompts below also accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Stage 2.5 validation), orchestrate parallel `research` subagents for deep codebase decomposition, and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
 
 ### `adversarial-audit-code-quality`
-**PRIMARY USE:** Perform an exhaustive code quality audit focusing on maintainability and SOLID principles.
+**PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 
 ### `adversarial-audit-security`
-**PRIMARY USE:** Perform an adversarial security audit focusing on injection vectors and boundaries.
+**PRIMARY USE:** Multi-pass adversarial security audit (threat modeling, attack surfaces).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 
 ### `adversarial-audit-performance`
-**PRIMARY USE:** Perform an algorithmic complexity and allocation audit on the target.
+**PRIMARY USE:** Multi-pass adversarial performance audit (profiling, stress-testing).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 
 ### `adversarial-audit-seo`
-**PRIMARY USE:** Evaluate documentation or markup for SEO structure, drift, and limits.
+**PRIMARY USE:** Adversarial SEO audit (technical, semantic HTML, ARIA, structured data, Core Web Vitals).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 
 ### `adversarial-audit-skill`
-**PRIMARY USE:** Review existing agent skills against current capabilities.
+**PRIMARY USE:** Multi-pass adversarial skill audit (research, evaluate triggers, stress-test).
 **Arguments:**
 - `target` (optional): Skill name or path
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 
 ### `adversarial-audit-workflow`
-**PRIMARY USE:** Review multi-agent or complex workflows for logic gaps.
+**PRIMARY USE:** Multi-pass adversarial workflow audit (clarity, safety gates, loop prevention).
 **Arguments:**
 - `target` (optional): Workflow name or path
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+
+---
+
+## Autonomous Healing & Supervision
 
 ### `mcp-heal`
 **PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.

@@ -13,7 +13,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via `PROJECT_REGISTRY`
-- **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID`
+- **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID` (workspace auto-resolution runs automatically when `workspace_id` is omitted or set to `'default'`)
 - **GitHub Commander** - Native MCP prompts for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
@@ -69,6 +69,7 @@ npm install -g memory-journal-mcp
 
 - **[Resources Guide](Resources)** - Multiple MCP resources
 - **[Prompts Guide](Prompts)** - Multiple interactive MCP prompts
+- **[Agent Skills](Skills)** - Bundled SEP-2640 skill and custom user skills
 - **[Session Summaries](Session-Summaries)** - The flagship feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 

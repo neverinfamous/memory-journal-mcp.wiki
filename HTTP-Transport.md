@@ -156,6 +156,9 @@ CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 
 Default: `blank` (strict opt-in). Use specific origins to enable CORS access.
 
+> [!IMPORTANT]
+> **Wildcard CORS (`*`) Requires Authentication:** Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). Otherwise, the server refuses to start (fail-closed).
+
 ### Body Size Limit
 
 Request bodies are limited to **1 MB** to prevent memory exhaustion. Requests exceeding this limit receive `413 Payload Too Large`.
@@ -172,11 +175,13 @@ Unknown paths return a structured JSON response:
 
 ### Cross-Protocol Guard
 
-In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and dispatch requests by transport instance type while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
+In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and route requests across `/mcp`, `/sse`, and `/messages` while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
 
-- Legacy SSE session IDs (`LegacySSEServerTransport`) are rejected on `/mcp` endpoints
-- Streamable HTTP session IDs (`NodeStreamableHTTPServerTransport`) are rejected on `/messages` endpoint
-- Stateless mode (`--stateless`) rejects legacy SSE requests (`legacy: 'reject'`)
+- **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
+- **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
+- **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
+- **Streamable HTTP `/mcp` validation**: Unknown or expired `mcp-session-id` headers on `/mcp` return `404 Not Found` (per MCP 2025-03-26 spec)
+- **Stateless mode (`--stateless`)**: Rejects Legacy SSE endpoints (`/sse` and `/messages`) with `405 Method Not Allowed` (`legacy: 'reject'`)
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
 
@@ -305,7 +310,7 @@ src/transports/http/
 | `--cors-origin <origins>`            | `CORS_ORIGIN` / `MCP_CORS_ORIGIN` | (blank)               | CORS allowed origins (comma-separated)                     |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`                   | `false`               | Enable OAuth 2.1 authentication                            |
 | `--auth-token <token>`               | `MCP_AUTH_TOKEN`                  | —                     | Bearer token for authentication                            |
-| `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`                 | —                     | Comma-separated required scopes                            |
+| `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`                 | `read`                | Comma-separated scopes granted to static Bearer token requests |
 | `--oauth-issuer <url>`               | `OAUTH_ISSUER`                    | —                     | OAuth issuer URL                                           |
 | `--oauth-audience <aud>`             | `OAUTH_AUDIENCE`                  | —                     | Expected JWT audience claim                                |
 | `--oauth-jwks-uri <url>`             | `OAUTH_JWKS_URI`                  | —                     | JWKS endpoint for token verification                       |

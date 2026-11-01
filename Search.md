@@ -92,7 +92,7 @@ search_entries({
     }
   ],
   "count": 3,
-  "search_mode": "fts"
+  "searchMode": "fts"
 }
 ```
 
@@ -114,9 +114,8 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 
 - Content search via FTS5 MATCH with BM25 relevance ranking
 - Special character escaping for safe queries
-- Stop word filtering
 - Rank-ordered results
-- Query term highlighting
+- Query term highlighting (when `include_highlights: true` in `mode: "fts"`, returned in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags)
 
 **How Multi-Keyword Matching Works:**
 
@@ -124,11 +123,11 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
-- Matched terms are highlighted in result snippets
+- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` only), returning snippets in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags
 - Queries containing unsafe FTS5 characters fall back to LIKE matching
 
 > [!NOTE]
-> This uses FTS5 for ranked full-text search. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` only) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags. Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -139,8 +138,11 @@ search_entries({ query: "database performance" });
 // Specific technical term
 search_entries({ query: "lazy loading" });
 
-// Narrow by topic
-search_entries({ query: "PostgreSQL connection pooling" });
+// Narrow by topic (3+ word queries default to "hybrid (auto)" unless mode: "fts" is passed)
+search_entries({ query: "PostgreSQL connection pooling", mode: "fts" });
+
+// Punctuation & special characters sanitized automatically
+search_entries({ query: "C++ memory-leak (urgent)", mode: "fts" });
 ```
 
 ### Best Practices
@@ -153,7 +155,7 @@ search_entries({ query: "PostgreSQL connection pooling" });
 
 **Poor queries:**
 
-- ❌ `the` - Stop word
+- ❌ `()[]{}` - Only special characters / punctuation (sanitized to empty or LIKE fallback)
 - ❌ `a` - Too common
 - ❌ Single letter searches
 
@@ -306,7 +308,7 @@ semantic_search({
       "content": "Implemented lazy loading for ML dependencies...",
       "timestamp": "2025-10-04 16:45:30",
       "isPersonal": false,
-      "similarity": 0.687
+      "similarity": 0.69
     },
     {
       "id": 38,
@@ -314,7 +316,7 @@ semantic_search({
       "content": "Researching lazy initialization patterns...",
       "timestamp": "2025-10-03 14:20:15",
       "isPersonal": false,
-      "similarity": 0.521
+      "similarity": 0.52
     }
   ],
   "count": 2
@@ -325,9 +327,9 @@ semantic_search({
 
 **Vector Embeddings:**
 
-- Model: `all-MiniLM-L6-v2` (via @huggingface/transformers)
+- Model: `Xenova/all-MiniLM-L6-v2` (via @huggingface/transformers)
 - Dimensions: 384
-- Storage: SQLite BLOB + sqlite-vec index
+- Storage: sqlite-vec virtual table (vec_embeddings, float[384])
 - Similarity: Cosine similarity
 
 **First Use:**
@@ -341,8 +343,8 @@ semantic_search({
 - 1.0 = Identical
 - 0.7+ = Very similar
 - 0.5-0.7 = Moderately similar
-- 0.3-0.5 = Somewhat similar
-- <0.3 = Not similar (filtered out)
+- 0.25-0.5 = Somewhat similar
+- <0.25 = Not similar (filtered out by default)
 
 ### Use Cases
 
@@ -414,7 +416,7 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 
@@ -452,7 +454,7 @@ When `sort_by` is omitted or set to `"timestamp"` (default), entries still inclu
 | **Speed**        | Fast      | Fast        | Medium      | Medium       |
 | **Precision**    | High      | High        | Variable    | Highest      |
 | **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
-| **Highlighting** | Yes       | No          | No          | No           |
+| **Highlighting** | Yes (`include_highlights: true`, `mode: "fts"` only -> `highlights: [{ id, snippet }]` with `<mark>...</mark>`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | All filters | All filters | All filters |
 | **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |

@@ -1,7 +1,7 @@
 # Markdown Interoperability
 
 > [!TIP]
-> **Value Proposition:** Memory Journal prevents data lock-in by natively syncing your project memory with standard Markdown files. Seamlessly integrate with Obsidian, Logseq, or Git-backed CMS workflows with perfect lossless round-tripping.
+> **Value Proposition:** Memory Journal prevents data lock-in with bidirectional knowledge portability across Obsidian, Logseq, Notion, Hugo, and Jekyll—featuring deterministic YAML/JSON frontmatter round-tripping and sandboxed filesystem safety.
 
 Memory Journal is built to be an open ecosystem, designed to permanently eliminate data lock-in. 
 
@@ -83,17 +83,17 @@ It runs dual-schema validation logic parsing strict Zod patterns over the JSON f
 > **Dry Run Warning:** Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
 
 #### Resolving Updates vs. Creates
-When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry, the system fires an **Update** instead of an **Insert**. This ensures no data is duplicated across roundtrip exports and imports.
+When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry in the target workspace, the system fires an **Update** instead of an **Insert** (Ensuring no data is duplicated across roundtrip exports and imports). If the `mj_id` is not found in the target workspace, the importer gracefully falls back to creating a new entry. In team mode (`team_import_markdown`), updates also verify author ownership before overwriting an existing entry.
 
 ---
 
 ## 🛡️ Security Boundaries & Pathing
 
-All file access is strictly guarded.
+All file access is strictly guarded and **fail-closed**: `--allowed-io-roots` (or the `ALLOWED_IO_ROOTS` environment variable) is strictly required for all Markdown export and import tools.
 If an agent hallucinates or maliciously attempts a path traversal attack to peek into or execute operations on forbidden system components (e.g., `../../../../etc/passwd` or `\\Windows\\System32`), `assertSafeDirectoryPath` throws a `PathTraversalError`, which is caught and returned via `formatHandlerError()` as a structured `{ success: false, error, code: "PATH_TRAVERSAL", category: "validation", suggestion, recoverable: false }` payload. Safe paths are strictly defined via the `--allowed-io-roots` CLI flag or `ALLOWED_IO_ROOTS` environment variable.
 
-- **Export Security Guards (`export_markdown` / `team_export_markdown`)**: Refuses `os.tmpdir()` (OS temporary directories) when `--allowed-io-roots` / `ALLOWED_IO_ROOTS` is unconfigured, writes files with restrictive `0o600` permissions, and performs chunked TOCTOU `realpathSync.native` verification every **50 files**.
-- **Import Security Guards (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`)**: Enforces per-file `assertSafeFilePath` realpath verification, `O_RDONLY | O_NOFOLLOW` descriptor-level symlink rejection, and a **5MB** per-file size limit.
+- **Export Security Guards (`export_markdown` / `team_export_markdown`)**: Requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS` (fail-closed when unconfigured) and unconditionally refuses `os.tmpdir()` (OS temporary directories) even if configured inside `ALLOWED_IO_ROOTS`, writes files with restrictive `0o600` permissions, and performs chunked TOCTOU `realpathSync.native` verification every **50 files**.
+- **Import Security Guards (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`)**: Requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS` (fail-closed when unconfigured), enforces per-file `assertSafeFilePath` realpath verification, `O_RDONLY | O_NOFOLLOW` descriptor-level symlink rejection, and a **5MB** per-file size limit.
 
 ---
 
@@ -106,7 +106,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :---: | :--- |
-| `output_dir` | string | ✅ | Target directory for `.md` files (must be within `ALLOWED_IO_ROOTS`; `os.tmpdir()` is refused) |
+| `output_dir` | string | ✅ | Target directory for `.md` files (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused) |
 | `start_date` | string | ❌ | Start date filter (`YYYY-MM-DD`) |
 | `end_date` | string | ❌ | End date filter (`YYYY-MM-DD`) |
 | `entry_types` | string[] | ❌ | Filter by entry types (`export_markdown` only) |
@@ -119,7 +119,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :---: | :--- |
-| `source_dir` | string | ✅ | Directory containing `.md` files to import (must be within `ALLOWED_IO_ROOTS`) |
+| `source_dir` | string | ✅ | Directory containing `.md` files to import (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`) |
 | `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
@@ -129,13 +129,39 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 
 | Parameter | Type | Required | Description |
 | :--- | :--- | :---: | :--- |
-| `source_dir` | string | ✅ | Directory containing external files to import (must be within `ALLOWED_IO_ROOTS`) |
+| `source_dir` | string | ✅ | Directory containing external files to import (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`) |
 | `source_format` | string | ✅ | Source format: `'notion'`, `'obsidian'`, or `'logseq'` |
 | `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `default_entry_type` | string | ❌ | Fallback entry type if heuristics cannot determine one |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
 | `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+
+### Return Payloads
+
+- **Export (`export_markdown` / `team_export_markdown`)**:
+  ```typescript
+  {
+    success: boolean;
+    exported_count: number;
+    output_dir: string;
+    files: string[];
+    skipped?: number;
+  }
+  ```
+- **Import (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`)**:
+  ```typescript
+  {
+    success: boolean;
+    created: number;
+    updated: number;
+    skipped: number;
+    relationshipsLinked: number;
+    vectorsIndexed: number;
+    errors: { file: string; error: string }[];
+    dry_run: boolean;
+  }
+  ```
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

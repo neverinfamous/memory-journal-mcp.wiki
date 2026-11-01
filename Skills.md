@@ -1,5 +1,7 @@
 # Agent Skills
 
+Empower AI agents with deterministic operating procedures, anti-hallucination guardrails, and dynamic workflow orchestration through bundled SEP-2640 agent skills and native MCP prompts.
+
 > [!IMPORTANT]
 > **Value Proposition:** Supercharge agent behavior with native MCP Prompts and bundled agent skills. Embedding workflow instructions directly into prompts and shipping the core `memory-journal-mcp` skill ensures structured, highly reproducible, and precise agent execution.
 
@@ -11,6 +13,18 @@
 ## 2. Bundled `memory-journal-mcp` Agent Skill & `memory://skills`
 
 In addition to workflow prompts, the server natively bundles the `memory-journal-mcp` agent skill in `skills/memory-journal-mcp` (`SKILL.md` and `references/`).
+
+### Core Capability Areas (`SKILL.md`)
+
+The bundled `memory-journal-mcp` skill reinforces 5 core capability areas for AI agents:
+
+1. **Accessing Detailed Server Instructions** — Dynamic capability discovery via `memory://help` (tool group index), `memory://help/gotchas` (critical field notes and usage patterns), and `memory://help/{group}` (per-group parameter references).
+2. **Core Agent Directives** — Session initialization rules (`memory://briefing/{repo_name}` without unsolicited task execution), mandatory context integrity fields (`workspace_id`, `session_id`, `project_number`, `impact_score`, `trust_score`, `validation_status`), and lightweight mid-task context recovery via `memory://agent-id`.
+3. **Commit Integration & Entry Creation** — Standardized commit journaling (`commit-narrative` tag, `auto_context` with non-empty `commits` array, and heuristic scoring).
+4. **Session Summary Guardrails** — Strict structural enforcement for `"session-summary"` (`entry_type: "retrospective"`) entries requiring the exact 4 top-level sections (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`) alongside `auto_context.commits`.
+5. **Tool Execution & Lifecycle Rules** — Prioritizing MCP Code Mode (`mj_execute_code`) for token efficiency and using `update_configuration` for zero-restart runtime hot-reloading of tool filters (`tool_filter`) and briefing settings.
+
+### Discovery & Customization
 
 - **SEP-2640 & Resource Discovery:** The bundled skill is served via SEP-2640 and indexed automatically via the `memory://skills` resource (with `source: 'shipped'`).
 - **Custom User Skills:** You can also point the server to a custom skills directory using `--skills-dir` or `SKILLS_DIR_PATH`. Any `SKILL.md` files found there are indexed alongside the shipped skill (with `source: 'user'`, overriding shipped skills of the same name).

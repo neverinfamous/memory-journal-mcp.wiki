@@ -169,12 +169,15 @@ Long-running HTTP/SSE server processes can run periodic maintenance jobs automat
 
 | CLI Flag                             | Default | Description                         |
 | ------------------------------------ | ------- | ----------------------------------- |
-| `--backup-interval <minutes>`        | `0`     | Automated backup interval (0=off)   |
-| `--keep-backups <count>`             | `5`     | Max backups retained during cleanup |
-| `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk   |
-| `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild           |
-| `--digest-interval <minutes>`        | `0`     | Proactive analytics computation     |
+| `--backup-interval <minutes>`        | `0`     | Automated backup interval (0=off) (env: `BACKUP_INTERVAL`) |
+| `--keep-backups <count>`             | `5`     | Max backups retained during cleanup (env: `KEEP_BACKUPS`) |
+| `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk (env: `VACUUM_INTERVAL`) |
+| `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild (env: `REBUILD_INDEX_INTERVAL`) |
+| `--digest-interval <minutes>`        | `0`     | Proactive analytics computation (env: `DIGEST_INTERVAL`) |
 | `--report-interval <minutes>`        | `0`     | Scheduled report generation (env: `REPORT_INTERVAL`)        |
+| `--report-webhook-url <url>`         | (none)  | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`) |
+| `--report-webhook-auth <token>`      | (none)  | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
+| `--report-content-type <type>`       | `slack` | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
 | `--auto-prune-interval <minutes>`    | `0`     | Scheduled garbage collection (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
 
 **Example:**
@@ -193,8 +196,8 @@ memory-journal-mcp --transport http --port 3000 \
 - **Backup** — Exports database to a timestamped file, then prunes old backups (keeping `--keep-backups` most recent)
 - **Vacuum** — Runs `PRAGMA optimize` and flushes WAL to disk
 - **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
-- **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` and `team-collaboration` resources, ensuring fast retrieval without delaying client connections.
-- **Report Generation** — Periodically generates a formatted session-style report and delivers it to the configured `REPORT_WEBHOOK_URL` using `REPORT_CONTENT_TYPE` (slack/discord/json).
+- **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` resource, ensuring fast retrieval without delaying client connections.
+- **Report Generation** — Periodically generates a formatted session-style report, persists a `'report'` analytics snapshot to the database, and optionally POSTs it to the configured `REPORT_WEBHOOK_URL` using `REPORT_CONTENT_TYPE` (slack/discord/json).
 - **Auto-Prune** — Soft-deletes entries older than threshold that fall below importance threshold.
 
 Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
@@ -416,17 +419,23 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 ```json
 {
   "args": [
-    "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-test,-admin",
+    "-e", "MEMORY_JOURNAL_MCP_TOOL_FILTER=-github,-admin",
     ...
   ]
 }
 ```
 
 > [!NOTE]
-> **Tool Filter Configuration Sources:**
-> - **CLI flag**: `--tool-filter <filter>`
-> - **Environment variable**: `MEMORY_JOURNAL_MCP_TOOL_FILTER`
-> - **Config file** (`memory-journal.config.json` / `.yaml`): `"toolFilter"`
+> **Tool Filter Naming Across Surfaces:**
+> Tool filtering uses surface-appropriate naming conventions across all 5 configuration entry points:
+>
+> | Surface | Identifier | Description |
+> | --- | --- | --- |
+> | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | Canonical environment variable read by the CLI and server |
+> | **Environment Variable (Fallback)** | `TOOL_FILTER` | Short fallback environment variable read by `getToolFilterFromEnv()` |
+> | **CLI Flag** | `--tool-filter <filter>` | Command-line flag on `memory-journal-mcp serve` |
+> | **Config File** (`memory-journal.config.json` / `.yaml`) | `"toolFilter"` | camelCase property in the configuration file |
+> | **Runtime MCP Tool** (`update_configuration`) | `tool_filter` | snake_case parameter on the `update_configuration` admin tool |
 
 **All environment variables:**
 
@@ -458,7 +467,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
-- `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `full`)
+- `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `read`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
@@ -494,7 +503,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
-- `MCP_METRICS_ENABLED` - Set to `false` to disable in-memory tool call metrics accumulation (default: `true`)
 - `MJ_METRICS_PORT` - Dedicated port for exposing Prometheus `/metrics` endpoint (CLI: `--metrics-port`; default: `9465` when `--metrics-export prometheus` is active)
 - `MJ_METRICS_HOST` - Bind address for the standalone Prometheus metrics server (default: `127.0.0.1`)
 - `METRICS_EXPORT` - Metrics export format (e.g. `prometheus`) (CLI: `--metrics-export`)
@@ -541,7 +549,7 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 **Local-first:**
 
 - All data stored locally in SQLite
-- No external API calls
+- No external API calls for core local operation (optional outbound connections only occur when explicitly configured for GitHub API integration, OAuth 2.1 JWKS discovery, scheduled report webhooks, or the initial HuggingFace embedding model download)
 - No telemetry or analytics
 - You own your data
 
@@ -569,9 +577,9 @@ Built-in security:
 
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
-- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id`, the server automatically resolves the workspace in priority order:
-  1. Explicit `workspace_id` (canonicalized against `PROJECT_REGISTRY` aliases).
-  2. Explicit `project_number` mapped to its registered project key in `PROJECT_REGISTRY`.
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`), `src/utils/workspace-resolver.ts` automatically resolves the workspace in priority order:
+  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` aliases).
+  2. Explicit `project_number` mapped to its registered project key in `PROJECT_REGISTRY` (evaluated before `process.cwd()` path matching).
   3. Content and tag keyword matching against registered projects and known project aliases.
   4. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
   5. Fallback to `DEFAULT_WORKSPACE_ID` (`--default-workspace-id`, default: `default`).
@@ -810,7 +818,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-search,-analytics,-relationships,-io,-admin,-test"
+        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "core"
       }
     }
   }

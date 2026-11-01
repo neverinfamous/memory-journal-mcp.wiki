@@ -46,6 +46,7 @@ Filter journal entries by project:
 
 - `search_entries` - Full-text search with project filtering
 - `search_by_date_range` - Date range queries with project filter
+- `semantic_search` - Semantic vector search with `project_number` parameter
 - `get_entry_by_id` - Retrieve entries with full project information
 
 ### 📋 **Kanban Board Integration**
@@ -222,16 +223,13 @@ get_entry_by_id({
     "projectOwner": "neverinfamous"
   },
   "relationships": [],
-  "importance": {
-    "score": 0.72,
-    "breakdown": {
-      "significance": 0.24,
-      "relationships": 0,
-      "causal": 0,
-      "recency": 0.15,
-      "anchorMultiplier": 1.0,
-      "trustMultiplier": 1.85
-    }
+  "importance": 0.72,
+  "importanceBreakdown": {
+    "significance": 0.24,
+    "relationships": 0,
+    "causal": 0,
+    "recency": 0.15,
+    "trustModifier": 1.85
   }
 }
 ```

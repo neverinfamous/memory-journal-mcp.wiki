@@ -70,8 +70,8 @@ volumes:
 
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
-- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage roles and author aliases (`team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, backups, rebuild vector index).
-- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_merge_tags`, `team_consolidate_authors`).
+- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage roles and all 5 author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, rebuild vector index).
+- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_merge_tags`, `team_backup`, or the 5 `team_*_author*` alias tools).
 - **Viewer**: Read-only access. Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
@@ -118,7 +118,7 @@ Create an entry in the team database with author attribution.
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
 | `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
-| `project_number`    | number   | ❌       | Link to GitHub Project                           |
+| `project_number`    | number   | ✅*      | Link to GitHub Project (Required; auto-resolves from project registry or `DEFAULT_PROJECT_NUMBER` if configured) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed    |
@@ -131,11 +131,13 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthor()`) & Principal Binding:**
 
-1. Explicit `author` parameter (if provided; when OAuth is active, must match `authCtx.claims.sub` or `TEAM_AUTHOR` to prevent spoofing)
-2. `TEAM_AUTHOR` environment variable
-3. `authCtx.claims.sub` (authenticated OAuth / bearer principal)
-4. OS `USERNAME` or `USER` environment variable
-5. `"unknown"` (fallback)
+1. `TEAM_AUTHOR` environment variable (trimmed, lowercased)
+2. OAuth JWT `sub` claim (`authCtx.claims.sub`, trimmed, lowercased)
+3. Lowercase OS `USERNAME` or `USER` environment variable
+4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
+
+> [!IMPORTANT]
+> When OAuth is active, `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` if configured) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -145,6 +147,7 @@ team_create_entry({
     "Decision: Switched to event-driven architecture for order processing.",
   entry_type: "project_decision",
   tags: ["architecture", "decisions"],
+  project_number: 1,
   issue_number: 42,
 });
 ```
@@ -157,7 +160,7 @@ team_create_entry({
   "entry": {
     "id": 15,
     "content": "Decision: Switched to event-driven architecture...",
-    "entry_type": "project_decision",
+    "entryType": "project_decision",
     "timestamp": "2026-03-05T19:00:00.000Z",
     "tags": ["architecture", "decisions"],
     "author": "Alice",
@@ -177,7 +180,7 @@ Retrieve recent entries from the team database.
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
 | `project_number`   | number  | ✅       | Filter by GitHub Project                                                                         |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
-| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importance_score` |
+| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
 | `include_archived` | boolean | ❌       | Include archived entries (default: false)                                                        |
@@ -196,7 +199,7 @@ team_get_recent({ project_number: 1, limit: 5 });
     {
       "id": 15,
       "content": "Decision: Switched to event-driven architecture...",
-      "entry_type": "project_decision",
+      "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
       "author": "Alice"
@@ -274,13 +277,13 @@ If neither `query` nor `tags` is provided, falls back to returning recent entrie
 
 ```javascript
 // Text search
-team_search({ query: "authentication" });
+team_search({ query: "authentication", project_number: 1 });
 
 // Tag filter
-team_search({ tags: ["architecture", "security"] });
+team_search({ tags: ["architecture", "security"], project_number: 1 });
 
 // Combined
-team_search({ query: "JWT", tags: ["authentication"], limit: 5 });
+team_search({ query: "JWT", tags: ["authentication"], project_number: 1, limit: 5 });
 ```
 
 #### team_search_by_date_range
@@ -308,6 +311,7 @@ Search team entries within a date range with optional filters.
 team_search_by_date_range({
   start_date: "2026-03-01",
   end_date: "2026-03-31",
+  project_number: 1,
   tags: ["architecture"],
 });
 ```
@@ -397,7 +401,7 @@ Update an existing team entry.
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
-| `project_number`   | number   | ❌       | Update linked GitHub Project (nullable to clear)     |
+| `project_number`   | number   | ❌*      | Update linked GitHub Project (required if the entry does not already have one; nullable to clear) |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
 | `expected_version` | number   | ❌       | Pass expected_version for optimistic locking         |
 | `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
@@ -414,6 +418,7 @@ Update an existing team entry.
 | `trust_score`      | number   | ❌       | Update trust/veracity score (0.0–1.0)                |
 | `validation_status`| string   | ❌       | Update verification state (passed, none, failed)       |
 | `impact_score`     | number   | ❌       | Update blast radius multiplier (0.0–1.0)             |
+| `session_id`       | string   | ❌       | Session ID for conversational context (nullable to clear) |
 
 **Example:**
 
@@ -465,7 +470,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. `team_consolidate_authors` requires the `admin` role (`requiresAdminScope: true`).
+Tools for managing author identities and consolidating attributions. All 5 `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`).
 
 #### team_add_author_alias
 
@@ -683,6 +688,7 @@ Search team entries using ML-powered semantic similarity.
 ```javascript
 team_semantic_search({
   query: "authentication architecture decisions",
+  project_number: 1,
   limit: 5,
   similarity_threshold: 0.4,
 });
@@ -697,11 +703,11 @@ team_semantic_search({
     {
       "id": 15,
       "content": "Decision: Switched to event-driven architecture...",
-      "entry_type": "project_decision",
+      "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
       "author": "Alice",
-      "similarity": 0.687
+      "similarity": 0.69
     }
   ],
   "count": 1
@@ -720,7 +726,7 @@ Get statistics about the team vector index including entry counts and model info
 {
   "available": true,
   "itemCount": 42,
-  "modelName": "all-MiniLM-L6-v2",
+  "modelName": "Xenova/all-MiniLM-L6-v2",
   "dimensions": 384,
   "success": true
 }
@@ -870,7 +876,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the team jou
 
 #### team_backup
 
-Create a timestamped backup of the team database.
+Create a timestamped backup of the team database (`requiresAdminScope: true`).
 
 **Parameters:**
 
@@ -985,7 +991,7 @@ Returns the 10 most recent team entries, enriched with author information.
     {
       "id": 15,
       "content": "...",
-      "entry_type": "project_decision",
+      "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
       "author": "Alice"
@@ -1009,7 +1015,7 @@ Provides team database statistics including author breakdown.
 {
   "configured": true,
   "totalEntries": 42,
-  "entriesByType": {
+  "entryTypes": {
     "project_decision": 15,
     "technical_achievement": 12,
     "learning": 8,
@@ -1081,6 +1087,7 @@ team_create_entry({
   entry_type: "project_decision",
   tags: ["architecture", "microservices", "payments"],
   significance_type: "breakthrough",
+  project_number: 2,
 });
 ```
 
@@ -1104,6 +1111,7 @@ team_create_entry({
     "Root cause: Race condition in concurrent transaction handling. Fixed with database-level locking. See PR #85.",
   entry_type: "bug_fix",
   tags: ["debugging", "payments", "concurrency"],
+  project_number: 2,
   pr_number: 85,
 });
 ```
@@ -1114,10 +1122,11 @@ team_create_entry({
 // Triggered seamlessly via the `/team-session-summary` prompt
 team_create_entry({
   content:
-    "Session summary: Integrated payment gateway. Pending: Add tests for webhook retries. Next up: Verify Stripe dashboard events.",
+    "## Accomplished\n- Integrated payment gateway\n\n## Unfinished / Blocked\n- Add tests for webhook retries\n\n## Context for Next Session\n- Verify Stripe dashboard events\n\n## Commits\n- `a1b2c3d`",
   entry_type: "retrospective",
   tags: ["session-summary", "payments"],
   significance_type: "milestone",
+  project_number: 2,
 });
 ```
 

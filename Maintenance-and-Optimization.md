@@ -40,7 +40,8 @@ The sum of these four weighted components (`baseScore`) is then multiplied by `a
 
 ### Automated Garbage Collection
 The `run_auto_prune` administrative tool scans the database for entries that have decayed beneath acceptable importance thresholds.
-- **Scheduling**: Can be triggered natively via the `--auto-prune-interval` CLI flag or the `AUTO_PRUNE_INTERVAL_MINUTES` environment variable. Additional pruning flags include `--archive-older-than-days`, `--prune-older-than-days`, `--hard-delete-older-than-days`, `--prune-importance-threshold`, `--prune-dry-run`, and `--prune-exclude-tags`.
+- **MCP Tool Parameters (`run_auto_prune`)**: Accepts `dry_run` (boolean), `archive_older_than_days` (number), `prune_older_than_days` (number), `hard_delete_older_than_days` (number), and `importance_threshold` (number).
+- **Scheduling & CLI Flags**: Can be triggered natively via the `--auto-prune-interval` CLI flag or the `AUTO_PRUNE_INTERVAL_MINUTES` environment variable. Additional CLI pruning flags include `--archive-older-than-days`, `--prune-older-than-days`, `--hard-delete-older-than-days`, `--prune-importance-threshold`, `--prune-dry-run`, and `--prune-exclude-tags`.
 - **Safety Locks**: Automated `run_auto_prune` protects entries matching `prune_exclude_tags`, entries above `prune_importance_threshold`, and entries with a defined `significance_type` (which adds up to `+0.30` base importance). In the interactive `optimize-journal` workflow, entries with `validation_status = 'passed'` or a defined `significance_type` are strictly excluded from orphan deletion candidates.
 
 ---
@@ -81,8 +82,8 @@ Complementing `optimize-journal`, the `/mcp:memory-journal-mcp:cms-rem-superviso
 ## 5. SQLite Engine & Statement Cache Optimizations
 
 - **Prepared Statement LRU Cache**: `NativeConnectionManager` maintains a 256-entry FIFO/LRU prepared statement cache (`prepare()`), avoiding repeated SQL compilation on hot paths (`createEntry`, `searchEntries`, `getRecentEntries`, `calculateImportance`).
-- **PRAGMA Tuning**: Concurrency and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, and `busy_timeout = 5000`.
-- **Virtual Table `CROSS JOIN` Planner Pinning**: FTS5 (`fts_content`) and `sqlite-vec` (`vec_embeddings`) queries use `CROSS JOIN memory_journal` so SQLite's query planner always drives lookups from the virtual table index first rather than scanning `memory_journal`.
+- **PRAGMA Tuning**: Concurrency, referential integrity, and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, and `busy_timeout = 5000`.
+- **Virtual Table Query Planner Pinning**: FTS5 (`fts_content`) queries use `CROSS JOIN memory_journal` to pin virtual table index driving, while `sqlite-vec` (`vec_embeddings`) queries drive from the `vec0` table first using `INNER JOIN memory_journal` with `k = limit * 4` over-fetching to filter out soft-deleted entries.
 - **Single-Transaction Mutations & Batched Importance**: Write operations execute inside a single `better-sqlite3` synchronous transaction, and search/list hydration computes importance scores in a single batched pass (`attachImportanceScoresToEntries` / `getEntriesByIdsWithImportance`).
 
 ### Code Mode Batching

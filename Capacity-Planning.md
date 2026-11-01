@@ -16,7 +16,7 @@ The size of your journal database depends primarily on the length of your entrie
 ### Average Payload Assumptions
 - **Base Entry:** ~1.5KB to 2.5KB of text.
 - **Relational Metadata:** Tags, revisions, and relationships add roughly 0.5KB per entry.
-- **Vector Embeddings (if enabled):** The default `Xenova/all-MiniLM-L6-v2` model produces 384-dimensional vectors. In `sqlite-vec`, each embedding takes about ~1.5KB of space plus tree overhead.
+- **Vector Embeddings (if enabled):** The default `Xenova/all-MiniLM-L6-v2` model produces 384-dimensional vectors. In `sqlite-vec`, each embedding takes about ~1.5KB of space plus chunk metadata overhead (`chunk_size=256`).
 
 ### Expected Disk Footprint
 
@@ -65,7 +65,7 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 ### Performance Degradation Thresholds
 - **< 10,000 entries:** Sub-50ms searches across the board. No action needed.
 - **50,000 entries:** You may notice vector searches taking ~200ms-300ms. Still highly performant for AI agents.
-- **> 100,000 entries:** FTS5 and vector searches may exceed 500ms. Depending on your context timeout settings, this could marginally slow down AI session initialization.
+- **> 100,000 entries:** FTS5 and vector searches may exceed 500ms. Depending on your context timeout settings, this could marginally slow down AI session initialization. Note that `--auto-rebuild-index` runs in the background on startup and consumes heavy CPU/disk I/O for several minutes on databases with >5,000 entries, so running `rebuild_vector_index` on-demand is preferred for large journals.
 
 ### Strategy 1: Archiving (Recommended)
 You can soft-delete or archive old or low-importance entries to exclude them from default search results, while keeping them recoverable.

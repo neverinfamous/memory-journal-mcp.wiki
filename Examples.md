@@ -98,7 +98,10 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 **Document architectural decisions (CRITICAL for AI context):**
 
 > [!NOTE]
-> **`workspace_id` & `project_number` Auto-Resolution:** In `create_entry` (and `mj.core.createEntry`), `workspace_id` and `project_number` are automatically resolved from `PROJECT_REGISTRY` / the active workspace when omitted or healed by the server, or can be passed explicitly (e.g., `workspace_id: "my-repo"`).
+> **Best Practices for `create_entry`:**
+> - **Auto-Resolution:** `workspace_id` and `project_number` auto-resolve from `PROJECT_REGISTRY` / the active workspace when configured (or can be passed explicitly, e.g., `workspace_id: "my-repo"`).
+> - **Heuristic Scoring:** Always include `impact_score` (`0.0–1.0`), `trust_score` (`0.0–1.0`), and `validation_status` (`"passed" | "none" | "failed"`) to ensure high-signal context ranking.
+> - **Session Summaries:** When tagging an entry with `"session-summary"`, `CreateEntrySchema` requires all 4 Markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`.
 
 ```javascript
 create_entry({content:
@@ -253,6 +256,9 @@ visualize_relationships({
 ```
 Use the prepare-retro prompt
 ```
+
+> [!TIP]
+> When logging a sprint or session `retrospective` tagged with `"session-summary"`, include the 4 required headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) and heuristic fields (`impact_score`, `trust_score`, `validation_status`); `workspace_id` and `project_number` auto-resolve when configured.
 
 **Analyze the period:**
 
@@ -498,6 +504,8 @@ visualize_relationships({
 ## Sharing Context
 
 **Prepare context bundle:**
+
+Instead of calling tools directly, use the built-in workflow prompts:
 
 ```
 Use the load-briefing prompt (or read memory://briefing)
@@ -813,23 +821,19 @@ The context bundle automatically includes CI status for the current branch:
 
 ```json
 {
-  "ci_status": "passing",
-  "github_workflow_runs": [
-    {
-      "id": 12345678,
-      "name": "CI Tests",
-      "status": "completed",
+  "status": "ok",
+  "repository": "owner/repo",
+  "branch": "main",
+  "commit": "abc1234",
+  "ci": {
+    "status": "passing",
+    "latestRun": {
+      "name": "CI",
       "conclusion": "success",
-      "url": "https://github.com/owner/repo/actions/runs/12345678",
-      "headBranch": "main",
-      "headSha": "a1b2c3d",
-      "event": "push",
-      "createdAt": "2026-03-01T12:00:00Z",
-      "updatedAt": "2026-03-01T12:05:00Z"
+      "headSha": "abc1234"
     }
-  ]
+  }
 }
-
 ```
 
 > [!NOTE]

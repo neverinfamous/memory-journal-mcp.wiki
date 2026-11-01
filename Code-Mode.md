@@ -64,7 +64,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `createEntryMinimal`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `mjSessionSummary`, `loadBriefing`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource` | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
@@ -98,7 +98,7 @@ mj.core.create("My note");    // mj.core.createEntry()
 mj.core.get(1);               // mj.core.getEntryById()
 mj.core.recent(5);            // mj.core.getRecentEntries()
 mj.core.getRecent(5);         // mj.core.getRecentEntries()
-mj.core.quick("Quick note");  // mj.core.createEntryMinimal()
+mj.core.quick("Quick note");  // mj.core.createEntry() (aliases: quick, createEntryMinimal)
 mj.core.tags();               // mj.core.listTags()
 
 // Search
@@ -193,11 +193,11 @@ mj.team.removeMember("alice");  // mj.team.teamRemoveMember()
 mj.team.updateMemberRole("alice", "admin"); // mj.team.teamUpdateMemberRole()
 mj.team.listMembers();          // mj.team.teamListMembers()
 mj.team.getMember("alice");     // mj.team.teamGetMember()
-mj.team.addAuthorAlias("alice", "alice.smith@example.com"); // mj.team.teamAddAuthorAlias()
-mj.team.removeAuthorAlias("alice", "alice.smith@example.com"); // mj.team.teamRemoveAuthorAlias()
-mj.team.listAuthorAliases("alice"); // mj.team.teamListAuthorAliases()
-mj.team.resolveAuthor("alice.smith@example.com"); // mj.team.teamResolveAuthor()
-mj.team.consolidateAuthors("alice", "alice.smith"); // mj.team.teamConsolidateAuthors()
+await mj.team.addAuthorAlias({ alias: "alice.smith@example.com", canonical_author: "alice" });
+await mj.team.removeAuthorAlias("alice.smith@example.com"); // { alias: "alice.smith@example.com" }
+const aliases = await mj.team.listAuthorAliases();
+const byAlias = await mj.team.getEntriesByAuthor("alice");
+await mj.team.consolidateAuthors({ canonical_author: "alice", dry_run: false });
 ```
 
 ### Bare Globals & Legacy Aliases
@@ -240,7 +240,7 @@ To gracefully handle common parameter hallucinations without failing the executi
 - `output_dir` ← `path`, `filepath`
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
-- `workspace_id` ← `team`, `project`
+- `workspace_id` ← `workspace`, `workspaceId`, `repo`, `repository`, `team` (and `project` maps to `project_number` when numeric or `tags` when string)
 
 ### Discovery & Introspection
 

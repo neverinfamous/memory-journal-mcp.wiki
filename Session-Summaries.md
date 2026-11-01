@@ -1,7 +1,7 @@
 # 📝 Session Lifecycle (Briefings & Summaries)
 
-> [!IMPORTANT]
-> **Value Proposition:** The Session Lifecycle maintains context across conversations by creating a structured, machine-actionable chain of context for every session, branch, and thread.
+> [!TIP]
+> **Value Proposition:** The Session Lifecycle guarantees cross-session continuity and zero-loss agent handoffs by creating a structured, machine-actionable chain of context for every session, branch, and thread.
 
 ---
 
@@ -119,7 +119,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". `CreateEntrySchema` enforces all 4 top-level headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) for any entry tagged `"session-summary"`. When `auto_context.commits` (or `commits`) is supplied, `healAgentHallucinations` automatically injects the `## Commits` section if omitted; only the standalone CLI (`memory-journal-mcp entry create`) bypasses `CreateEntrySchema` when calling `db.createEntry` directly.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Both `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) to be explicitly included in `content` when calling `create_entry` or `team_create_entry` with the `"session-summary"` tag (`healAgentHallucinations` normalizes top-level `commits` into `auto_context` JSON, not into `content`). Only the standalone CLI (`memory-journal-mcp entry create`) bypasses `CreateEntrySchema` when calling `db.createEntry` directly.
 
 ---
 

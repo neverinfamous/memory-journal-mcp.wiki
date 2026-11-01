@@ -23,18 +23,17 @@ Memory Journal achieves:
 
 ## Startup Performance
 
-### Lazy Loading Optimization
+### Non-Blocking Background Warmup
 
 **Problem (early versions):**
 
 - Startup time: 14 seconds
-- ML dependencies loaded eagerly
+- ML dependencies loaded synchronously on the main thread during startup
 
 **Solution:**
 
-- Lazy initialization of ML model (`@huggingface/transformers`)
-- Model loads only on first semantic search
-- Startup: 2-3 seconds
+- **Non-Blocking Background Warmup**: Server startup returns in `<1s` while `VectorSearchManager.initialize()` warms up the ONNX embedding model (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`) asynchronously in the background
+- If a semantic search arrives before background warmup finishes, it awaits the shared `initializationPromise` rather than triggering duplicate loads
 
 ### Modular Architecture
 
@@ -47,7 +46,7 @@ Memory Journal achieves:
 **Performance Impact:**
 
 - ✅ **No degradation** - All async operations preserved
-- ✅ **Fast startup** - 2-3 seconds
+- ✅ **Sub-second startup** - `<1s` server readiness with non-blocking background model warmup
 - ✅ **No overhead** from modularization
 - ✅ **Better maintainability** - Easy to optimize specific components
 - ✅ **Full TypeScript strict mode** - Zero type errors
@@ -57,25 +56,29 @@ The modular architecture makes it easier to identify and optimize performance bo
 **Implementation (TypeScript):**
 
 ```typescript
-// Lazy initialization - model loads on first semantic search
-private async ensureInitialized(): Promise<void> {
-  if (this.initialized) return;
+// Non-blocking background initialization with shared promise deduplication
+async initialize(): Promise<boolean> {
+  if (this.initialized) return true;
+  if (this.initializationPromise) return this.initializationPromise;
 
-  // Load embeddings model (lazy, ~5s first time)
-  this.embedder = await pipeline(
-    'feature-extraction',
-    'Xenova/all-MiniLM-L6-v2'
-  );
+  this.initializationPromise = (async () => {
+    const { pipeline } = await import('@huggingface/transformers');
+    this.extractor = await pipeline('feature-extraction', this.modelName, {
+      dtype: 'fp32',
+    });
+    this.initialized = true;
+    return true;
+  })();
 
-  this.initialized = true;
+  return this.initializationPromise;
 }
 ```
 
 **Timeline:**
 
-- Server startup: 2-3s
-- First semantic search: +5s (one-time model load)
-- Subsequent searches: <1s
+- Server startup: `<1s` (non-blocking; `VectorSearchManager.initialize()` runs in background)
+- Background ONNX model warmup (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`): ~2–5s asynchronously
+- Semantic searches after warmup: <100ms end-to-end (~1.8ms `sqlite-vec` k-NN lookup)
 
 ---
 
@@ -109,10 +112,12 @@ PRAGMA temp_store = MEMORY;          -- Keep temporary B-trees in RAM
 
 ```sql
 -- Entry lookups
-CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
+CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp DESC);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
+CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
+CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
 
 -- Tag lookups
 CREATE INDEX idx_tags_name ON tags(name);
@@ -126,7 +131,7 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 -- Composite & partial indexes for active workspace queries, revisions, and code anchors
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
-  WHERE deleted_at IS NULL AND archived = 0;
+  WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, version DESC);
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
@@ -407,12 +412,12 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 
 ### Tool Filtering
 
-Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode`:
+Reduce context window consumption by disabling unused tool groups or using presets like `essential` or `codemode` (can also be configured via `"toolFilter"` in `memory-journal.config.json`; `TOOL_FILTER` is supported as a legacy environment variable fallback):
 
 ```bash
-TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 # Or use built-in presets:
-TOOL_FILTER="essential" # or "codemode"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="essential" # or "codemode"
 ```
 
 **Token savings:** From the full tool set (full baseline token footprint), filtering can save up to **~86%** by exposing only the core tools. Common configurations like `-github` (~36%) or `-admin,-github` (~48%) provide significant savings with minimal functionality loss.

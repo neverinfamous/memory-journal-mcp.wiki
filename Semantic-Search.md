@@ -71,7 +71,7 @@ semantic_search({
       "content": "Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!",
       "timestamp": "2025-10-04 16:45:30",
       "isPersonal": false,
-      "similarity": 0.687
+      "similarity": 0.69
     }
   ],
   "count": 1
@@ -108,7 +108,7 @@ semantic_search({
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
-- `include_team` (optional): Include team entries in the search results, default `true`
+- `include_team` (optional): Include team entries in the search results, default `true` (Note: `semantic_search` searches the personal vector index; use `team_semantic_search` to search the team vector index)
 - `include_archived` (optional): Include archived entries, default `false`
 
 ---
@@ -117,7 +117,7 @@ semantic_search({
 
 ### Vector Embeddings
 
-**Model:** `all-MiniLM-L6-v2` (via @huggingface/transformers)
+**Model:** `Xenova/all-MiniLM-L6-v2` (via @huggingface/transformers)
 
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
@@ -139,14 +139,14 @@ semantic_search({
 
 Semantic search uses **cosine similarity**:
 
-| Score   | Meaning                    |
-| ------- | -------------------------- |
-| 1.0     | Identical                  |
-| 0.8-1.0 | Extremely similar          |
-| 0.6-0.8 | Very similar               |
-| 0.4-0.6 | Moderately similar         |
-| 0.3-0.4 | Somewhat similar           |
-| <0.3    | Not similar (filtered out) |
+| Score    | Meaning                               |
+| -------- | ------------------------------------- |
+| 1.0      | Identical                             |
+| 0.8-1.0  | Extremely similar                     |
+| 0.6-0.8  | Very similar                          |
+| 0.4-0.6  | Moderately similar                    |
+| 0.25–0.5 | Loosely related                       |
+| <0.25    | Not similar (filtered out by default) |
 
 **Default threshold:** 0.25
 
@@ -439,9 +439,9 @@ memory-journal-mcp --auto-rebuild-index
 
 Embeddings generated automatically when:
 
-1. Creating entries (if semantic search enabled)
-2. Updating entry content
-3. First semantic search (backfills missing embeddings)
+1. First semantic search initializes the embedding model and vector table (use `rebuild_vector_index` or `--auto-rebuild-index` to backfill existing unindexed entries)
+2. Creating entries (if semantic search enabled)
+3. Updating entry content
 
 ---
 
@@ -542,16 +542,18 @@ When semantic search returns no results or low-confidence matches, a `hint` fiel
 
 **Hint messages (`src/handlers/tools/search/semantic-search.ts`):**
 
-- **Empty index:** `"No entries in vector index. Create some entries first or run rebuild_vector_index."`
+- **Empty index:** `"No entries in vector index. Use rebuild_vector_index to index existing entries."`
 - **No matches above threshold:** `"No entries matched your query above the similarity threshold (0.25). Try lowering similarity_threshold (e.g., 0.15) for broader matches."`
 - **Low-confidence matches (`QUALITY_FLOOR = 0.5`):** `"Results may be noise — best similarity (0.42) is below quality floor (0.5). Try a more specific query or raise similarity_threshold to filter weak matches."`
 
-**Suppress hints (programmatic use):**
+**Suppress empty-results hints (programmatic use):**
+
+Passing `hint_on_empty: false` suppresses the empty-results hint when `entries` is empty (note that the low-confidence `< 0.5` quality-gate hint still triggers when non-empty results are all below `0.5`):
 
 ```javascript
 semantic_search({
   query: "...",
-  hint_on_empty: false, // Returns only query, entries, count
+  hint_on_empty: false, // Suppresses empty-results hint
 });
 ```
 
@@ -561,7 +563,7 @@ semantic_search({
 
 ### Model Information
 
-**all-MiniLM-L6-v2:**
+**Xenova/all-MiniLM-L6-v2:**
 
 - Source: SentenceTransformers library
 - Training: Microsoft MS MARCO dataset
@@ -579,13 +581,16 @@ semantic_search({
 ### Embedding Generation
 
 ```typescript
-async function generateEmbedding(text: string): Promise<number[]> {
-  await this.ensureInitialized(); // Lazy load model
-  const result = await this.embedder(text, {
-    pooling: "mean",
+async generateEmbedding(text: string): Promise<number[]> {
+  if (!this.initialized) {
+    const success = await this.initialize();
+    if (!success) throw new Error('Failed to initialize embedding model');
+  }
+  const output = await this.extractor(text, {
+    pooling: 'mean',
     normalize: true,
   });
-  return Array.from(result.data); // Float32Array → number[]
+  return Array.from(output.data); // Float32Array → number[]
 }
 ```
 
@@ -594,28 +599,33 @@ async function generateEmbedding(text: string): Promise<number[]> {
 ### Similarity Calculation
 
 ```typescript
-async function semanticSearch(
+async search(
   query: string,
-  limit: number,
-  threshold: number,
-): Promise<SearchResult[]> {
+  limit: number = 10,
+  similarityThreshold: number = 0.25,
+): Promise<Array<{ entryId: number; score: number }>> {
   // Generate normalized query embedding
-  const queryEmbedding = await generateEmbedding(query);
+  const queryEmbedding = await this.generateEmbedding(query);
+  const results = this.searchByVector(queryEmbedding, limit, similarityThreshold);
 
-  // sqlite-vec nearest neighbor search (returns L2 distance on unit vectors)
-  const results = this.db.prepare(`
-    SELECT entry_id, distance FROM vec_embeddings
-    WHERE embedding MATCH ? AND k = ? ORDER BY distance
-  `).all(new Float32Array(queryEmbedding), limit);
-
-  // Convert L2 distance on unit vectors to cosine similarity: cos(θ) = 1 - L²/2
-  return results
-    .map((r) => ({
-      entryId: r.entry_id,
-      similarity: Math.round(Math.max(-1, 1 - (r.distance * r.distance) / 2) * 1000) / 1000,
-    }))
-    .filter((r) => r.similarity >= threshold);
+  // Format with 2-decimal rounding in semantic-search handler:
+  return results.map((r) => ({
+    entryId: r.entryId,
+    similarity: Math.round(r.score * 100) / 100,
+  }));
 }
+
+// Inside searchByVector (sqlite-vec vec_embeddings KNN query with Float32Array):
+const rows = this.rawDb
+  .prepare(
+    `SELECT entry_id, distance
+     FROM vec_embeddings
+     WHERE embedding MATCH ?
+       AND k = ?
+     ORDER BY distance`,
+  )
+  .all(new Float32Array( embedding), fetchLimit);
+// Cosine similarity for normalized vectors: score = Math.max(0, 1 - (row.distance * row.distance) / 2)
 ```
 
 ---
@@ -625,7 +635,7 @@ async function semanticSearch(
 ### Custom Embedding Model
 You can configure a custom embedding model at startup using the `--embedding-model` CLI flag or `EMBEDDING_MODEL` environment variable. Ensure the new model dimensions match your existing vector index or rebuild the index.
 
-### Current: all-MiniLM-L6-v2
+### Current: Xenova/all-MiniLM-L6-v2
 
 **Pros:**
 

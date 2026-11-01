@@ -600,9 +600,9 @@ The database schema is updated incrementally across sequential stages:
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
 | **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
-| **9** | `009-add-entry-version` | Adds optimistic concurrency version tracking column. |
+| **9** | `009-add-entry-version` (`add-entry-version`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
 | **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
-| **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal` and corresponding index for workspace-scoped routing. |
+| **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
 | **13** | `013-add-session-id` | Adds `session_id` column to `memory_journal`. |
 
@@ -791,7 +791,7 @@ The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` 
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.
 
 ### Token Estimation
-All resources dynamically compute and return `_meta.tokenEstimate` within their JSON response blocks using the content-type-aware token estimator (`token-estimator.ts`: 4.0 bytes/token for prose, 2.8 bytes/token for JSON, and 3.2 bytes/token for code).
+Tool responses inject `_meta.tokenEstimate` via the content-type-aware token estimator (`token-estimator.ts`: `4.0` bytes/token for prose, `2.8` bytes/token for JSON, and `3.2` bytes/token for code), while JSON resources compute `_meta.tokenEstimate` via `Math.ceil(length / 4)` and raw YAML/Markdown resources return plain text without a JSON wrapper.
 
 ### Distribution Limits
 - `DOCKER_README.md` must remain under Docker Hub's 25,000 character hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.

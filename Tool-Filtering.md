@@ -22,9 +22,21 @@ Tool filtering solves this by letting you **selectively enable/disable tools** a
 
 Set the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable in your MCP client configuration.
 
+### Naming Across Surfaces
+
+To avoid any ambiguity across configuration surfaces, use the exact identifier corresponding to where you configure the filter:
+
+| Surface | Identifier | Example |
+| --- | --- | --- |
+| **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | `MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"` |
+| **Environment Variable (Fallback)** | `TOOL_FILTER` | `TOOL_FILTER="-admin,-backup"` |
+| **CLI Flag** | `--tool-filter` | `memory-journal-mcp --tool-filter starter` |
+| **JSON Config File** (`memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
+| **Runtime Tool** (`update_configuration`) | `tool_filter` | `update_configuration({ tool_filter: "full" })` |
+
 > [!NOTE]
-> **Three Ways to Configure Tool Filtering:**
-> 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (used in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
+> **Three Ways to Configure Tool Filtering at Startup:**
+> 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (or fallback `TOOL_FILTER` in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
 > 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json`
 
@@ -151,6 +163,8 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `backup`        | Database backup and restoration.                                                                        |
 | `team`          | Shared collaborative team database functions.                                                           |
 
+> **Note:** The legacy group name `export` is transparently mapped to `io` for backward compatibility (e.g., `--tool-filter=export` or `-export`).
+>
 > For a complete list of individual tools within each group, refer to the **[Tools Reference](Tools)**.
 
 ---
@@ -253,7 +267,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
-3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured `TOOL_DISABLED` error response (`"Tool 'X' is disabled by filtering configuration"`) with a suggestion to use Code Mode (`mj_execute_code`) or adjust the tool filter via `update_configuration`. Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
+3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured error response (`"Tool '${name}' is disabled by the active --tool-filter configuration."`, `code: 'CONFIGURATION_ERROR'`, `suggestion: 'Update the active tool filter or use an enabled tool.'`). Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
 
 4. **Startup & Dynamic Updates**: CLI flags and environment variables are applied at startup. At runtime, you can dynamically update the active tool filter via `update_configuration({ tool_filter: "..." })`, which re-evaluates enabled tools and emits `notifications/tools/list_changed` without restarting the server.
 
@@ -280,14 +294,16 @@ Tool filtering reduces context window consumption by removing tool schema defini
 
 ### Token Savings by Configuration
 
-| Configuration      | Filter                                                                   | Token Savings    |
-| ------------------ | ------------------------------------------------------------------------ | ---------------- |
-| **Full** (default) | _(none)_                                                                 | Baseline         |
-| **No Admin**       | `-admin`                                                                 | ~12% reduction   |
-| **No GitHub**      | `-github`                                                                | ~17% reduction   |
-| **Focused**        | `-admin,-github`                                                         | ~29% reduction   |
-| **Minimal Search** | `-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`             | ~85% reduction   |
-| **Core Only**      | `-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team`     | **~91% reduction** |
+| Configuration | Filter | Token Savings |
+| --- | --- | --- |
+| **Full** (default) | `full` _(or none)_ | Baseline (all tool groups enabled) |
+| **No Admin** | `-admin` | Moderate reduction (disables administrative mutations) |
+| **Read-Only** | `readonly` | Significant reduction (read-only groups + `codemode`) |
+| **Developer** | `dev` | High reduction (`core`, `search`, `git`, `github`, `codemode`) |
+| **Starter** | `starter` | ~80% reduction (`core`, `search`, `codemode`) |
+| **Core** | `core` | ~88% reduction (`core` + always-enabled tools) |
+| **Essential** | `essential` | ~90% reduction (`core`, `codemode`) |
+| **Code Mode Only** | `codemode` | **~98% reduction** (`mj_execute_code` + `update_configuration`) |
 
 ### Real-World Impact
 

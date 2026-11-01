@@ -63,8 +63,8 @@ If no command is provided, it defaults to `serve` (starts the MCP server).
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-pr-count`         | `0`                   | PRs to list in briefing (0 = count only) (env: `BRIEFING_PR_COUNT`) |
-| `--briefing-prs`             | `0`                   | Alias for `--briefing-pr-count` |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only) (primary flag; env: `BRIEFING_PR_COUNT`) |
+| `--briefing-pr-count <n>`    | `0`                   | Alias for `--briefing-prs <n>` (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
@@ -136,26 +136,26 @@ memory-journal-mcp exec <file> [options]
 
 ### Admin
 
-Database administration utilities. These are powerful commands, so verify the target database before executing.
+Database administration utilities. These are powerful commands, so verify the target database before executing. All `admin` subcommands also accept `--db <path>`, `--config <path>`, and `--json`.
 
 ```bash
 # Export the database to a timestamped backup file (optionally specify --dest <path>)
-memory-journal-mcp admin backup [--dest <path>]
+memory-journal-mcp admin backup [--dest <path>] [--db <path>] [--config <path>] [--json]
 
 # Restore the database from a backup file (Overwrites the current DB!)
-memory-journal-mcp admin restore <file>
+memory-journal-mcp admin restore <file> [--db <path>] [--config <path>] [--json]
 
 # Optimize database query planner and flush WAL
-memory-journal-mcp admin vacuum
+memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>]
+memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--db <path>] [--config <path>] [--json]
 
 # Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG)
-memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>]
+memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>] [--db <path>] [--config <path>] [--json]
 
 # Rebuild semantic search vector index
-memory-journal-mcp admin rebuild-index [--team]
+memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Search
@@ -168,10 +168,10 @@ memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semant
 
 ### Session
 
-Search or list journal entries associated with sessions, returning results in JSON format optimized for agents.
+Search or list journal entries associated with sessions, returning results in JSON format optimized for agents. By default it searches for `"session summary"`, or searches for `"session <args...>"` when positional arguments are supplied.
 
 ```bash
-memory-journal-mcp session [query] [--mode <mode>] [--limit <number>] [--team]
+memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team] [--json]
 ```
 
 ### IO
@@ -228,27 +228,28 @@ memory-journal-mcp project delete <name>
 memory-journal-mcp project remove <name>
 
 # List all registered projects
-memory-journal-mcp project list
+memory-journal-mcp project list [--json]
 ```
 
 ### Entry
 
-Manage journal entries directly from the command line without needing an MCP client connection.
+Manage journal entries directly from the command line without needing an MCP client connection. Content can be supplied via `--file` / `--content-file`, `-c` / `--content`, positional `[content...]`, `stdin` piping, or interactive TTY mode when invoked in a terminal without content flags.
 
 ```bash
 # Create a new journal entry
-memory-journal-mcp entry create -f <markdown_file> --metadata <json_file>
+memory-journal-mcp entry create [content...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 
-# Update an existing journal entry
-memory-journal-mcp entry update --id <number> [--expected-version <number>] -f <markdown_file> --metadata <json_file>
+# Update an existing journal entry (--expected-version is required for optimistic concurrency control)
+memory-journal-mcp entry update --id <number> --expected-version <number> [content...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 ```
 
 > [!NOTE]
-> **YAML Frontmatter Support:** The `entry create` and `entry update` commands fully support parsing YAML frontmatter embedded directly inside the markdown file (`-f`). Frontmatter metadata will override CLI flags automatically.
+> **YAML Frontmatter Support:** The `entry create` and `entry update` commands fully support parsing YAML frontmatter embedded directly inside the markdown file (`-f` / `--file` / `--content-file`). Frontmatter metadata will override CLI flags automatically.
 
 **Common Entry Flags:**
-- `-f, --file <path>`: Load markdown content from a file (recommended over `-c` for long content)
-- `-c, --content <string>`: Raw markdown content string
+- `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
+- `-c, --content <string>`: Raw markdown content string (or pass positional `[content...]` / pipe via `stdin`)
+- `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
 - `--title <title>`: Prepend an H1 to content
 - `-t, --type <type>`: Entry type
 - `--tags <tags>`: Comma-separated tags
@@ -265,4 +266,5 @@ memory-journal-mcp entry update --id <number> [--expected-version <number>] -f <
 - `--rel-file <path>`: Load relationships JSON from a file
 - `--auto-context-file <path>`: Load auto context JSON from a file
 - `--team`: Route to team database
+- `--json`: Format output as structured JSON
 

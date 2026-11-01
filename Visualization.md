@@ -250,8 +250,11 @@ create_entry({
   entry_type: "planning",
   tags: ["performance", "ml", "optimization"],
   is_personal: false,
-  workspace_id: "default",
+  workspace_id: "my-app",
   project_number: 1,
+  impact_score: 0.6,
+  trust_score: 0.9,
+  validation_status: "passed",
 });
 // Returns: Entry #40
 
@@ -263,8 +266,11 @@ create_entry({
   tags: ["performance", "ml", "optimization"],
   significance_type: "breakthrough",
   is_personal: false,
-  workspace_id: "default",
+  workspace_id: "my-app",
   project_number: 1,
+  impact_score: 0.8,
+  trust_score: 1.0,
+  validation_status: "passed",
   relationships: [
     { targetId: 40, relationType: "implements" }
   ]
@@ -278,8 +284,11 @@ create_entry({
   entry_type: "other",
   tags: ["documentation", "optimization"],
   is_personal: false,
-  workspace_id: "default",
+  workspace_id: "my-app",
   project_number: 1,
+  impact_score: 0.3,
+  trust_score: 1.0,
+  validation_status: "passed",
   relationships: [
     { targetId: 42, relationType: "clarifies" }
   ]

@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-> [!IMPORTANT]
+> [!TIP]
 > **Value Proposition:** Memory Journal MCP is your AI's persistent memory. It creates a highly structured, machine-actionable chain of context across every session and branch. Stop repeating yourself and give your AI the exact context it needs—automatically and seamlessly.
 
 Get up and running with Memory Journal in 2 minutes!
@@ -9,7 +9,7 @@ Get up and running with Memory Journal in 2 minutes!
 
 ## 5-Minute Tutorial
 
-### Step 1: Install (Choose One)
+### Step 1: Install Your Persistent Memory Engine (Choose One)
 
 **npm (30 seconds):**
 
@@ -31,7 +31,7 @@ docker pull writenotenow/memory-journal-mcp:latest
 mkdir data
 ```
 
-### Step 2: Configure (30 seconds)
+### Step 2: Connect Your MCP Client (30 seconds)
 
 Add to `~/.cursor/mcp.json`:
 
@@ -67,7 +67,7 @@ Add to `~/.cursor/mcp.json`:
 }
 ```
 
-### Step 3: Restart Cursor (10 seconds)
+### Step 3: Activate the Server (10 seconds)
 
 The server will show green/connected, instantly unlocking:
 
@@ -75,7 +75,7 @@ The server will show green/connected, instantly unlocking:
 - A diverse set of prompts
 - Numerous resources (including dynamic session briefings, health, team resources, GitHub Actions, Milestones, Insights, Kanban, help, latency percentiles, staleness tracking, agent context, and metrics)
 
-### Step 4: Initialize Session Context
+### Step 4: Initialize Instant Session Context
 
 For AI clients that don't auto-inject server instructions (or where injection is truncated), you can use the `load-briefing` prompt to initialize the session:
 
@@ -99,7 +99,7 @@ This provides:
 
 > **Mid-thread Context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` instead of the briefing. This provides a hyper-efficient way to reorient yourself without consuming unnecessary tokens.
 
-### Step 5: Create Your First Entry (1 minute)
+### Step 5: Capture Your First Milestone Entry (1 minute)
 
 ```javascript
 create_entry({
@@ -108,6 +108,7 @@ create_entry({
   entry_type: "technical_achievement",
   significance_type: "milestone",
   tags: ["setup", "context-management", "ai-assistant"],
+  project_number: 1,
   is_personal: false,
 });
 ```
@@ -115,13 +116,13 @@ create_entry({
 **Output:**
 
 ```
-✅ Created journal entry #1
+✅ Created journal entry #1 (structured JSON: `{ "success": true, "entry": { "id": 1, "entryType": "technical_achievement", "significanceType": "milestone", "isPersonal": false, "projectNumber": 1, "tags": ["setup", "context-management", "ai-assistant"] } }`)
 Type: technical_achievement
 Personal: False
-Tags: setup, journal, productivity
+Tags: setup, context-management, ai-assistant
 ```
 
-### Step 6: Try Searching (30 seconds)
+### Step 6: Query Your Knowledge Graph Instantly (30 seconds)
 
 ```javascript
 search_entries({
@@ -133,11 +134,11 @@ search_entries({
 **Output:**
 
 ```
-Found 1 entries:
+Found 1 entries (structured JSON: `{ "entries": [{ "id": 1, "entryType": "technical_achievement", "significanceType": "milestone", "isPersonal": false, "projectNumber": 1, "tags": ["setup", "context-management", "ai-assistant"] }], "count": 1 }`):
 
 #1 (milestone) - 2025-10-04 16:30:22
 Personal: False
-Snippet: Just set up Memory **Journal**! Excited to track my development work...
+Snippet: Set up Memory **Journal** for project context management...
 ```
 
 ---
@@ -153,6 +154,7 @@ create_entry({
   entry_type: "project_decision",
   tags: ["architecture", "caching", "decision"],
   significance_type: "decision",
+  project_number: 1,
 });
 ```
 
@@ -165,6 +167,7 @@ create_entry({
     "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
   entry_type: "technical_achievement",
   tags: ["caching", "redis", "implementation"],
+  project_number: 1,
   impact_score: 0.8,
   validation_status: "passed",
   relationships: [
@@ -251,6 +254,7 @@ get_recent_entries({
 // Minimal entry
 create_entry({
   content: "Quick note about the API refactor",
+  project_number: 1,
 });
 
 // Full entry with all options
@@ -259,6 +263,7 @@ create_entry({
   entry_type: "project_decision",
   is_personal: false,
   tags: ["api", "refactor", "breaking-change"],
+  project_number: 1,
   significance_type: "milestone",
   auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] }), // Captures Git info
   impact_score: 0.9,
@@ -337,13 +342,13 @@ get_entry_by_id({
 
 Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`. 
 
-The Code Mode result proxy now automatically intercepts errors and prepends an `"AUTONOMOUS HEALING"` prefix, allowing AI agents to recognize and heal errors autonomously.
+The Code Mode sandbox normalizes common parameter aliases (`camelCase` to `snake_case`, positional query strings, and `source`/`script` to `code`) and returns structured `{ success: false, error, code, category, suggestion, recoverable }` error payloads so AI agents can self-heal without crashing the execution flow.
 
 ```javascript
 // Note: 'source' is now an alias for the 'code' parameter.
 // Codemode also includes robust alias fallbacks for new batch tools and parameters to handle common naming hallucinations.
 mj_execute_code({
-  source: "const res = await mj.searchEntries('test'); return res;"
+  code: "const res = await mj.search.searchEntries({ query: 'test' }); return res;"
 });
 ```
 

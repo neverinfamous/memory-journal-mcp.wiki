@@ -392,12 +392,12 @@ curl -X POST http://localhost:3000/mcp \
 
 ## Verification
 
-After installation, verify the server is running:
+After installation, verify the server is running (e.g., ask your AI assistant: `"Create a test journal entry for project 1 to verify Memory Journal is working"`):
 
 ### Check Server Status
 
 1. Open your MCP client
-2. Look for "memory-journal" in the MCP servers list
+2. Look for `"memory-journal-mcp"` in the MCP servers list
 3. Status should show green/connected
 
 ### Test Basic Functionality

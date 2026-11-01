@@ -125,6 +125,7 @@ src/ (TypeScript modules)
 │   ├── worker-sandbox.ts          # worker_threads V8 isolate sandbox & pre-warmed pool (prod)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
+│   ├── instructions/              # Modular instruction segments & markdown fragments
 │   ├── server-instructions.ts     # HELP_CONTENT map + generateInstructions() + composable segments
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
@@ -138,7 +139,9 @@ src/ (TypeScript modules)
 │   │   ├── migration-list.ts     # Sequential migration chain array registry
 │   │   └── migration-manager.ts  # Transactional runner & self-healing legacy retrofitting
 │   └── sqlite-adapter/            # Native SQLite implementation
-│       ├── index.ts               # SqliteAdapter class
+│       ├── index.ts               # DatabaseAdapter barrel re-export
+│       ├── database-adapter.ts    # DatabaseAdapter class
+│       ├── adapter-delegates.ts   # Base delegate layer (connection, managers, operations)
 │       ├── native-connection.ts   # better-sqlite3 connection mgmt
 │       ├── backup.ts              # Backup/restore operations
 │       ├── tags.ts                # Tag CRUD & batch linking
@@ -433,7 +436,7 @@ export async function initializeDependencies(): Promise<void> {
 
 **File:** `src/database/sqlite-adapter/`
 
-**Class:** `SqliteAdapter`
+**Class:** `DatabaseAdapter`
 
 **Responsibilities:**
 
@@ -448,33 +451,24 @@ export async function initializeDependencies(): Promise<void> {
 **Key Methods:**
 
 ```typescript
-export class SqliteAdapter {
-  private db: Database | null = null;
-  private dbPath: string;
-
-  constructor(dbPath: string) {
-    this.dbPath = dbPath;
+export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapter {
+  constructor(dbPath: string, config?: ToolHandlerConfig) {
+    super(dbPath, config);
+    // Initializes NativeConnectionManager, TagsManager, EntriesManager,
+    // RelationshipsManager, BackupManager, MembersManager, AliasManager, etc.
   }
 
-  initialize(): void {
-    // better-sqlite3 opens file directly (native, not WASM)
-    this.db = new Database(this.dbPath);
-    // Enable WAL mode for concurrent readers
-    this.db.pragma('journal_mode = WAL');
-    this.db.pragma('synchronous = NORMAL');
-    this.db.pragma('foreign_keys = ON');
-    this.db.pragma('temp_store = MEMORY');
-    this.db.pragma('busy_timeout = 5000');
-    this.db.pragma('cache_size = -64000');
-    this.installStatementCache(); // 256-entry LRU prepared statement cache
-    this.runMigrations();
+  async initialize(): Promise<void> {
+    // Delegates to NativeConnectionManager.initialize():
+    // - Opens better-sqlite3 file directly (native, not WASM)
+    // - Configures PRAGMAs (WAL, synchronous = NORMAL, foreign_keys = ON, temp_store = MEMORY, busy_timeout = 5000, cache_size = -64000)
+    // - Installs 256-entry LRU prepared statement cache
+    // - Runs versioned schema migrations via MigrationManager
+    return this.connection.initialize();
   }
 
-  createEntry(params: CreateEntryParams): number {
-    // Validated via Zod schema
-    const stmt = this.db!.prepare(`INSERT INTO memory_journal ...`);
-    const result = stmt.run(...);
-    return Number(result.lastInsertRowid);
+  createEntry(input: CreateEntryInput): JournalEntry {
+    return this.entriesMgr.createEntry(input);
   }
 
   // No manual save() needed — better-sqlite3 writes to disk automatically
@@ -596,44 +590,36 @@ export class VectorSearchManager {
 
 ```typescript
 export class GitHubIntegration {
-  private octokit: Octokit | null = null;
-  private token: string | null;
+  private client: GitHubClient;
+  private issuesManager: IssuesManager;
+  private pullRequestsManager: PullRequestsManager;
+  private projectsManager: ProjectsManager;
+  private milestonesManager: MilestonesManager;
+  private insightsManager: InsightsManager;
+  private repositoryManager: RepositoryManager;
 
-  constructor() {
-    this.token = process.env.GITHUB_TOKEN ?? null;
-    if (this.token) {
-      this.octokit = new Octokit({ auth: this.token });
-    }
+  constructor(workingDir = '.', token?: string) {
+    this.client = new GitHubClient(workingDir, token);
+    this.issuesManager = new IssuesManager(this.client);
+    this.pullRequestsManager = new PullRequestsManager(this.client);
+    this.projectsManager = new ProjectsManager(this.client);
+    this.milestonesManager = new MilestonesManager(this.client);
+    this.insightsManager = new InsightsManager(this.client);
+    this.repositoryManager = new RepositoryManager(this.client);
   }
 
-  async detectOwnerType(owner: string): Promise<"user" | "org"> {
-    // Uses cached detection (24hr TTL)
-    const response = await this.octokit!.users.getByUsername({
-      username: owner,
-    });
-    return response.data.type === "Organization" ? "org" : "user";
-  }
-
-  extractProjectOwnerFromUrl(projectUrl: string): string | null {
-    const match = projectUrl.match(/github\.com\/(users|orgs)\/([^/]+)/);
-    return match ? match[2] : null;
+  isApiAvailable(): boolean {
+    return this.client.isApiAvailable();
   }
 }
 ```
 
-**Cache TTLs (Bounded 1,000-entry / 50MB LRU Cache):**
+**Cache TTLs (Bounded 1,000-entry / 50MB LRU Cache in `GitHubClient`):**
 
+- **LRU Eviction Bounds**: Capped at `1000` entries or `50MB` total (`10MB` maximum per individual cache entry) in `GitHubClient`
 - Default API & Kanban Board cache: 5 minutes (auto-invalidated on mutations)
 - Repository traffic & insights: 10 minutes
 - Rate-limit status: 30 seconds
-
-- Owner type: 24 hours
-- Projects list: 1 hour
-- Project items: 15 minutes
-- Milestones: 15 minutes
-- Issues: 15 minutes
-- Pull requests: 5 minutes
-- Workflow runs: 5 minutes
 
 ### 5. Git Integration
 
@@ -800,7 +786,9 @@ CREATE TABLE memory_journal (
     trust_score REAL DEFAULT 0.5,
     validation_status TEXT DEFAULT 'none', -- Exactly 'passed', 'none', or 'failed'
     impact_score REAL DEFAULT 0.0,
-    session_id TEXT
+    session_id TEXT,
+    -- Team databases only
+    author TEXT
 );
 ```
 
@@ -903,10 +891,21 @@ CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
-CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
+-- GitHub Projects, Issues & PRs indexes
 CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
+CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
+CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
+-- Composite covering & partial indexes
+CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
+CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
+CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC) WHERE deleted_at IS NULL;
+
+-- Anchor, revision & analytics snapshot lookups
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
+CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
+CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC);
 
 -- Tag lookups
 CREATE INDEX idx_tags_name ON tags(name);
@@ -916,6 +915,12 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 -- Relationship lookups
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
+
+-- Team RBAC & author alias lookups (Team databases only)
+CREATE INDEX idx_team_members_author ON team_members(author COLLATE NOCASE);
+CREATE INDEX idx_team_members_role ON team_members(role);
+CREATE INDEX idx_author_aliases_alias ON author_aliases(alias COLLATE NOCASE);
+CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COLLATE NOCASE);
 ```
 
 ### Lazy Loading

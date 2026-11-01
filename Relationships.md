@@ -47,10 +47,8 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 **Parameters:**
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
-- `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`). Also supports automatic alias normalization:
-  - `'resolves'` -> `'resolved'`
-  - `'relates_to'` -> `'references'`
-  - `'depends_on'` -> `'blocked_by'`
+- `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
+  - Note on alias normalization: `relationType` value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in `create_entry`'s `relationships` array, while `link_entries` normalizes parameter key aliases (`from`/`to`, `source_id`/`target_id` -> `from_entry_id`/`to_entry_id`, `type`/`rel` -> `relationship_type`, `message`/`text` -> `description`).
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
@@ -288,20 +286,35 @@ get_entry_by_id({
 
 **Output:**
 
+```json
+{
+  "success": true,
+  "entry": {
+    "id": 42,
+    "entryType": "technical_achievement",
+    "content": "Implemented lazy loading...",
+    "timestamp": "2025-10-04T16:45:30.000Z",
+    "isPersonal": false
+  },
+  "relationships": [
+    {
+      "id": 1,
+      "fromEntryId": 42,
+      "toEntryId": 40,
+      "relationshipType": "implements",
+      "createdAt": "2025-10-04T16:45:30.000Z"
+    }
+  ],
+  "importance": 0.72,
+  "importanceBreakdown": {
+    "significance": 0.24,
+    "relationships": 0.15,
+    "causal": 0.1,
+    "recency": 0.15,
+    "trustModifier": 1.12
+  }
+}
 ```
-**Entry #42** (technical_achievement)
-...
-
-**Relationships:**
-  → implements: Entry #40 (Specification...)
-  ← clarifies: Entry #43 (Documentation...)
-  ← evolves_from: Entry #55 (Version 2...)
-```
-
-**Symbols:**
-
-- `→` - Outgoing (from this entry to another)
-- `←` - Incoming (from another to this entry)
 
 ---
 
@@ -313,7 +326,7 @@ Generate Mermaid diagrams showing relationships:
 - `entry_id` (optional): Root entry ID for subgraph traversal
 - `tags` (optional): Filter entries by tags
 - `depth` (optional): Traversal depth (`1`–`3`, default: `2`)
-- `limit` (optional): Maximum nodes in graph (default: `20`, max: `100`)
+- `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`)
 - `relationship_type` (optional): Filter edges to a specific relationship type
 - `project_number` (optional): Filter entries by GitHub project number
 - `workspace_id` (optional): Workspace identifier for multi-tenant isolation

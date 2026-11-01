@@ -1,5 +1,7 @@
 # Tool Reference
 
+Unlock full-spectrum AI autonomy across project memory, semantic vector search, GitHub workflows, and multi-agent team collaboration with Memory Journal's strictly validated MCP toolkit.
+
 > [!IMPORTANT]
 > **Value Proposition:** Equip AI agents with a comprehensive, specialized toolkit to seamlessly execute workflows, orchestrate collaborative team contexts, and navigate complex knowledge graphs with precision.
 
@@ -29,7 +31,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| `create_entry`         | Create a new journal entry with context and tags (GitHub Actions support, supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
+| `create_entry`         | Create a new journal entry with context and tags (GitHub Actions support, supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, `validation_status`, `anchors`, `relationships`, and `share_with_team`). |
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
@@ -38,6 +40,9 @@ Entry lifecycle — create, retrieve, tags, and test.
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
 | `list_tags`            | List all available tags.                                                           |
 | `mark_anchors_stale`   | Update the status of multiple code anchors (`updates: [{ id, status }]` where status is `pending`, `valid`, `stale`, `invalidated`, or `unresolvable`) based on validation rules or git history checks. |
+
+> [!NOTE]
+> **Agent-Healing Alias Tools (`core`):** The `core` group also includes 5 built-in agent-healing alias tools (`read_resource`, `mj_read_resource`, `memory_read_resource`, `load-briefing`, and `mj_session_summary`) that seamlessly intercept and fulfill common agent tool-vs-resource/prompt hallucinations.
 
 ---
 
@@ -284,7 +289,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--to
 
 **Custom Selection:** List individual tool names to create your own whitelist: `--tool-filter "create_entry,search_entries,semantic_search"`
 
-**Groups:** `core`, `search`, `analytics`, `relationships`, `io`, `admin`, `github`, `git`, `backup`, `team`, `codemode`
+**Groups:** `core`, `search`, `analytics`, `relationships`, `io` (legacy alias: `export`), `admin`, `github`, `git`, `backup`, `team`, `codemode`
 
 ---
 

@@ -135,7 +135,7 @@ When a commit contains these references, the `memory://commits/{project_number}/
 
 ## Git History & Commit Intelligence Tools (`-G git`)
 
-Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts`) with 6 deterministic Git history and commit intelligence tools:
+Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts`) with deterministic Git history and commit intelligence tools:
 
 ### 1. `get_commit_history`
 
@@ -144,11 +144,11 @@ Retrieve structured commit history with Conventional Commit parsing and trailer 
 - **Parameters:**
   - `ref` (`string`, optional): Git reference or range (e.g., `"HEAD~10..HEAD"`, `"main"`)
   - `path` (`string`, optional): Filter commits touching a specific file or directory path
-  - `maxCount` (`number`, optional, default: `20`): Maximum number of commits to return
+  - `maxCount` (`number`, optional, default: `50`): Maximum number of commits to return
   - `since` (`string`, optional): Return commits after a specific date (`YYYY-MM-DD` or ISO timestamp)
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort chronologically or by parsed `Impact` trailer score
   - `scope` (`string`, optional): Filter by Conventional Commit scope (e.g., `"auth"`, `"db"`)
-  - `techDebtAudit` (`boolean`, optional): Filter to commits containing `Tech-Debt` trailers
+  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
 
 ### 2. `search_commits`
 
@@ -156,17 +156,17 @@ Search commit messages and metadata across repository history.
 
 - **Parameters:**
   - `query` (`string`, required): Substring or pattern to match in commit messages
-  - `maxCount` (`number`, optional, default: `20`): Maximum number of matching commits
+  - `maxCount` (`number`, optional, default: `50`): Maximum number of matching commits
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort order
   - `scope` (`string`, optional): Filter by Conventional Commit scope
-  - `techDebtAudit` (`boolean`, optional): Filter to commits with `Tech-Debt` trailers
+  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
 
 ### 3. `get_release_info`
 
 Inspect tag and release boundaries in the repository.
 
 - **Parameters:**
-  - `ref` (`string`, optional): Specific tag or git ref to inspect (defaults to latest release tag)
+  - `ref` (`string`, optional, default: `'HEAD'`): Specific tag or git ref to inspect
 
 ### 4. `get_unreleased_commits`
 
@@ -176,14 +176,14 @@ Return all commits since the latest semantic version tag for changelog and relea
 
 ### 5. `analyze_commit_patterns`
 
-Compute aggregate statistics over recent commit history (Conventional Commit type breakdown, top scopes, average impact/confidence scores, and hotspot files).
+Compute aggregate statistics over recent commit history, returning `totalCommits`, `byType`, `byAuthor`, `breakingCount`, `totalInsertions`, `totalDeletions`, `totalImpact`, and `byCategory`.
 
 - **Parameters:**
   - `maxCount` (`number`, optional, default: `50`): Number of recent commits to analyze
 
 ### 6. `check_entry_staleness`
 
-Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`) against subsequent Git commits to detect whether referenced code has drifted and compute a `stalenessScore` (`0.0`–`1.0`).
+Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`) against subsequent Git commits to evaluate anchor state transitions (`active`, `stale`, `deleted`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
   - `entry_id` (`number`, required): Journal entry ID to evaluate
@@ -210,7 +210,7 @@ Memory Journal provides a **hybrid approach** to GitHub management, combining MC
 | **Comment on issue**    | ❌                                                                               | ✅ `gh issue comment`            |
 | **Create PR**           | ❌                                                                               | ✅ `gh pr create`                |
 | **Merge/close PR**      | ❌                                                                               | ✅ `gh pr merge/close`           |
-| **Milestones**          | ✅ `get/create/update/delete_github_milestone`                                   | ✅ `gh api`                      |
+| **Milestones**          | ✅ `get_github_milestones`, `get/create/update/delete_github_milestone`          | ✅ `gh api`                      |
 | **Releases**            | ❌                                                                               | ✅ `gh release create`           |
 | **Project management**  | ❌                                                                               | ✅ `gh project`                  |
 
@@ -373,8 +373,7 @@ create_entry({
       {
         "number": 21,
         "title": "GitHub Issues & Pull Requests Integration",
-        "state": "OPEN",
-        "url": "https://github.com/neverinfamous/memory-journal-mcp/pull/21"
+        "state": "OPEN"
       }
     ]
   }
@@ -432,13 +431,9 @@ create_entry({
   "ci": {
     "status": "passing",
     "latestRun": {
-      "id": 12345678,
       "name": "CI Tests",
-      "status": "completed",
       "conclusion": "success",
-      "headBranch": "main",
-      "headSha": "abc1234",
-      "url": "https://github.com/neverinfamous/memory-journal-mcp/actions/runs/12345678"
+      "headSha": "abc1234"
     }
   }
 }
@@ -541,23 +536,27 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 | **Kanban Summary** | Todo: 3 \| In Progress: 1 \| Done: 18 |
 ```
 
-**Structured JSON (`memory://github/status` / `get_github_context`):**
+**Structured JSON (`memory://github/status`):**
 
 ```json
 {
   "status": "ok",
   "failures": [],
-  "repository": {
-    "name": "memory-journal-mcp",
-    "owner": "neverinfamous",
-    "branch": "main",
-    "commit": "a1187e8",
-    "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git"
+  "repository": "neverinfamous/memory-journal-mcp",
+  "branch": "main",
+  "commit": "a1187e8",
+  "ci": {
+    "status": "passing",
+    "latestRun": {
+      "name": "CI Tests",
+      "conclusion": "success",
+      "headSha": "a1187e8"
+    }
   },
   "issues": {
     "openCount": 2,
     "items": [
-      { "number": 42, "title": "Add OAuth support", "state": "OPEN" }
+      { "number": 42, "title": "Add OAuth support" }
     ]
   },
   "pullRequests": {
@@ -566,21 +565,28 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
       { "number": 43, "title": "feat: OAuth integration", "state": "OPEN" }
     ]
   },
-  "ci": {
-    "status": "passing",
-    "latestRun": {
-      "id": 12345678,
-      "name": "CI Tests",
-      "status": "completed",
-      "conclusion": "success"
-    }
-  },
   "kanbanSummary": {
-    "projectNumber": 14,
-    "columns": { "Todo": 3, "In Progress": 1, "Done": 18 }
+    "Todo": 3,
+    "In Progress": 1,
+    "Done": 18
+  },
+  "milestones": {
+    "openCount": 1,
+    "items": [
+      {
+        "number": 1,
+        "title": "v1.0",
+        "dueOn": "2026-04-01T00:00:00Z",
+        "openIssues": 2,
+        "closedIssues": 8
+      }
+    ]
   }
 }
 ```
+
+> [!NOTE]
+> **`get_github_context` vs `memory://github/status`:** When calling the `get_github_context` tool directly, it returns `{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount, ci, milestones }` (with full issue/PR item metadata when `include_issues` / `include_prs` are enabled).
 
 **Use cases:**
 
