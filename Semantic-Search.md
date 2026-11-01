@@ -606,12 +606,13 @@ async search(
 ): Promise<Array<{ entryId: number; similarity: number }>> {
   // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
-  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit, workspaceId);
+  // Query sqlite-vec k-NN (oversampled when filtering by workspaceId)
+  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
+  // Hydrate entries via getEntriesByIds() and filter by similarity >= similarityThreshold (and workspaceId if set)
 }
 
 // Cosine similarity for normalized vectors from sqlite-vec L2 distance:
 const similarity = Math.max(-1, 1 - (row.distance * row.distance) / 2);
-// Cosine similarity for normalized vectors from L2 distance:
 // Filtered by similarity >= similarityThreshold (default: 0.25)
 ```
 

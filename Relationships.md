@@ -328,7 +328,7 @@ Generate Mermaid diagrams showing relationships:
 - `depth` (optional): Traversal depth (`1`–`3`, default: `2`; alias: `path`)
 - `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`; alias: `keep`)
 - `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type`, `rel`, `mode`)
-- `project_number` (optional): Accepted for schema compatibility
+- `project_number` (optional): Passed to `resolveWorkspaceId()` alongside `workspace_id` to validate workspace ownership of the root `entry_id`
 - `workspace_id` (optional): Validates workspace ownership of the root `entry_id` when specified
 
 ```javascript
@@ -523,7 +523,7 @@ visualize_relationships({
 
 ### Tag-Based & Scoped Relationship Discovery
 
-Find all relationships for a specific tag or relationship type (`workspace_id` validates root `entry_id` ownership when specified, and `project_number` is accepted for schema compatibility):
+Find all relationships for a specific tag or relationship type (`workspace_id` and `project_number` resolve the active workspace to validate root `entry_id` ownership when `entry_id` is specified):
 
 ```javascript
 visualize_relationships({

@@ -159,10 +159,10 @@ memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] 
 
 ### Search
 
-Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`.
+Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`. In the CLI, `--mode semantic` runs vector search, `--mode auto` (default) runs FTS5 search with fuzzy matching and auto-correction enabled, and `--mode fts` runs exact FTS5 search.
 
 ```bash
-memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team]
+memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Session
@@ -170,7 +170,7 @@ memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semant
 Search or list journal entries associated with sessions, returning results in JSON format optimized for agents. By default it searches for `"session summary"`, or searches for `"session <args...>"` when positional arguments are supplied.
 
 ```bash
-memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team] [--json]
+memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### IO
@@ -196,7 +196,7 @@ memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|log
 Generate a Mermaid relationship graph from journal entries.
 
 ```bash
-memory-journal-mcp visualize [--out <path>] [--team]
+memory-journal-mcp visualize [--out <path>] [--team] [--db <path>] [--config <path>]
 ```
 
 ### Analytics
@@ -205,10 +205,10 @@ Database analytics and cross-project insights.
 
 ```bash
 # Get basic database statistics
-memory-journal-mcp analytics stats [--team]
+memory-journal-mcp analytics stats [--team] [--db <path>] [--config <path>] [--json]
 
 # Get cross-project insights
-memory-journal-mcp analytics insights [--team]
+memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Project

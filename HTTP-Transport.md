@@ -314,7 +314,7 @@ src/transports/http/
 | `--server-host <host>`               | `MCP_HOST` or `HOST`              | `localhost`           | Bind address (`0.0.0.0` for containers)                    |
 | `--stateless`                        | `STATELESS`                       | `false`               | Disable session management                                 |
 | `--enable-hsts`                      | `MCP_ENABLE_HSTS`                 | `false`               | Enable Strict-Transport-Security header                    |
-| `--cors-origin <origins>`            | `CORS_ORIGIN` / `MCP_CORS_ORIGIN` | (blank)               | CORS allowed origins (comma-separated)                     |
+| `--cors-origin <origins>`            | `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`) | (blank)     | CORS allowed origins (comma-separated)                     |
 | `--oauth-enabled`                    | `OAUTH_ENABLED`                   | `false`               | Enable OAuth 2.1 authentication                            |
 | `--auth-token <token>`               | `MCP_AUTH_TOKEN`                  | —                     | Bearer token for authentication                            |
 | `--auth-scopes <scopes>`             | `MCP_AUTH_SCOPES`                 | `read`                | Comma-separated scopes granted to static Bearer token requests |
@@ -346,7 +346,7 @@ src/transports/http/
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
 | `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM`           | `false`               | Include team DB entries in briefing                        |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = count only)                |
-| `--briefing-prs <n>`                 | `BRIEFING_PR_COUNT`               | `0`                   | PRs to list in briefing (0 = count only)                   |
+| `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = count only)                   |
 | `--briefing-pr-status`               | `BRIEFING_PR_STATUS`              | `false`               | Show PR status breakdown (open/merged/closed)              |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |

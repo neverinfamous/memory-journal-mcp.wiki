@@ -82,13 +82,12 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
 
-Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`) update the following resources (`memory://team/recent`, `memory://briefing`, `memory://flags`):
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`) update the following resources (`memory://team/recent`, `memory://briefing`):
 
 - `memory://team/recent`
-- `memory://flags`
 - `memory://briefing`
 
-This enables seamless collaboration, ensuring you're instantly notified when teammates raise blockers or add entries, without needing to manually refresh.
+This enables seamless collaboration, ensuring you're instantly notified when teammates add or update shared entries, without needing to manually refresh.
 
 ## 🛠️ Team Tools Reference
 
@@ -110,7 +109,7 @@ Create an entry in the team database with author attribution.
 | `workspace_id`      | string   | ✅       | Workspace ID for data isolation                  |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
 | `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)   |
-| `tags`              | string[] | ❌       | Tags to attach                                   |
+| `tags`              | string[] | ❌       | Tags to attach (when `tags` includes `"session-summary"`, `TeamCreateEntrySchema` requires the 4 session-summary markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) |
 | `significance_type` | string   | ❌       | Significance marker                              |
 | `project_owner`     | string   | ❌       | Link to GitHub project owner                     |
 | `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
@@ -131,13 +130,13 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
-1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `email` / `preferred_username` / `subject`, trimmed, case preserved) when OAuth is active (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` checks OAuth claims first; `resolveAuthor()` checks `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`)
+1. Authenticated OAuth JWT claim (`team_create_entry` resolves `sub` -> `email` -> `preferred_username` -> `subject`; `getCallerIdentity()` / `resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject`, trimmed, case preserved) when OAuth is active (`resolveAuthor()` checks `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`)
 2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, authenticated identity claims (`sub`, `email`, `preferred_username`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims (`sub`, `email`, `preferred_username`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`sub` -> `email` -> `preferred_username` -> `subject`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -212,7 +211,7 @@ team_get_recent({ project_number: 1, limit: 5 });
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency } }`).
+Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
 
 **Parameters:**
 
@@ -471,7 +470,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. All 5 `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). Note that `workspace_id` on author alias tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
+Tools for managing author identities and consolidating attributions. All `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). Note that `workspace_id` on author alias tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
 
 #### team_add_author_alias
 
@@ -783,7 +782,7 @@ Create a typed relationship between two team entries.
 | ------------------- | ------ | -------- | --------------------------------------------------- |
 | `from_entry_id`     | number | ✅       | Source entry ID                                     |
 | `to_entry_id`       | number | ✅       | Target entry ID                                     |
-| `relationship_type` | string | ❌       | Type: `references`, `implements`, `clarifies`, etc. (default: `references`) |
+| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved_by`, `caused` (default: `references`) |
 | `description`       | string | ❌       | Description of the relationship                     |
 | `project_number`    | number | ✅       | REQUIRED. GitHub Project number                     |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
@@ -1095,8 +1094,11 @@ cross_team_search({
   entry_type: "project_decision",
   start_date: "2026-01-01",
   end_date: "2026-03-31",
-// Excluded limit_per_team (use limit instead)
-  limit: 20,          // Default: 20, max: 500
+  team_dbs: ["primary", "Platform"], // Optional subset of configured team DB labels
+  sort_by: "importance",             // "timestamp" (default) or "importance"
+  include_archived: false,           // Default: false
+  fuzzy_match: true,                 // Default: true
+  limit: 20,                         // Default: 20, max: 500
   workspace_id: "memory-journal-mcp"
 });
 ```

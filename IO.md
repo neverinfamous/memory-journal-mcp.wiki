@@ -467,7 +467,7 @@ import_markdown({
 
 - Files without `mj_id` frontmatter are created as new entries
 - Files with `mj_id` are matched to existing entries and automatically updated/upserted (unless `dry_run: true`)
-- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Note that `team_import_markdown` returns `{ success, created, updated, skipped, errors, dry_run }` (`TeamImportMarkdownOutputSchema`), whereas `import_markdown`, `import_external`, and `team_import_external` include `relationshipsLinked` and `vectorsIndexed` when `errors` is empty.
+- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Note that `team_import_markdown` and `team_import_external` return `{ success, created, updated, skipped, errors, dry_run }` (`TeamImportMarkdownOutputSchema`), whereas `import_markdown` and `import_external` also include `relationshipsLinked` and `vectorsIndexed`.
 
 ---
 

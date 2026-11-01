@@ -502,7 +502,7 @@ GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and re
 // Standard board view (up to 25 items per column by default)
 get_kanban_board({ project_number: 5 });
 
-// Compact summary (column counts only) or custom per-column limit
+// Compact summary (returns summaryOnly: true and an itemDirectory with column counts only) or custom per-column limit
 get_kanban_board({
   project_number: 5,
   summary_only: false,
@@ -526,7 +526,7 @@ Kanban board queries are cached in a bounded LRU cache (5-minute TTL, fetching u
 move_kanban_item({
   project_number: 5,
   item_id: "PVTI_lADOA...", // From get_kanban_board response
-  target_status: "Done", // Use add_kanban_item({ project_number: 5, content_id: "I_kwDO..." }) or delete_kanban_item({ project_number: 5, item_id: "PVTI_lADOA..." }) to add/remove items
+  target_status: "Done", // Use add_kanban_item({ project_number: 5, issue_number: 123 }) or delete_kanban_item({ project_number: 5, item_id: "PVTI_lADOA..." }) to add/remove items
 });
 ```
 

@@ -57,20 +57,19 @@ The modular architecture makes it easier to identify and optimize performance bo
 
 ```typescript
 // Non-blocking background initialization with shared promise deduplication
-async initialize(): Promise<boolean> {
-  if (this.initialized) return true;
-  if (this.initializationPromise) return this.initializationPromise;
+async initialize(): Promise<void> {
+  if (this.initialized) return;
+  if (this.initPromise) return this.initPromise;
 
-  this.initializationPromise = (async () => {
+  this.initPromise = (async () => {
     const { pipeline } = await import('@huggingface/transformers');
-    this.extractor = await pipeline('feature-extraction', this.modelName, {
+    this.pipeline = await pipeline('feature-extraction', this.modelName, {
       dtype: 'fp32',
     });
     this.initialized = true;
-    return true;
   })();
 
-  return this.initializationPromise;
+  return this.initPromise;
 }
 ```
 
@@ -133,7 +132,9 @@ CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_recent
-  ON memory_journal(timestamp DESC, id DESC)
+  ON memory_journal(deleted_at, timestamp DESC, id DESC);
+CREATE INDEX idx_memory_journal_active_timestamp
+  ON memory_journal(timestamp DESC)
   WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_type_timestamp
   ON memory_journal(entry_type, timestamp DESC)
@@ -690,7 +691,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that `--vacuum-interval` (and `memory-journal-mcp admin vacuum`) runs `PRAGMA optimize` and a WAL checkpoint/flush (`flushSave()`), whereas physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` (`flushSave()`), while `memory-journal-mcp admin vacuum` (and clean server shutdown) runs `PRAGMA optimize` followed by `PRAGMA wal_checkpoint(TRUNCATE)` on connection close; physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 

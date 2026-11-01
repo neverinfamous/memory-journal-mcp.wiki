@@ -475,14 +475,14 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
-- `MCP_CORS_ORIGIN` (or `CORS_ORIGIN`) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
-- `TEAM_AUTHOR` - Author name for team entries in non-OAuth environments (falls back to authenticated OAuth/Bearer token claims, or OS `USERNAME` / `USER` lowercased, then `'unknown'`)
+- `TEAM_AUTHOR` - Author name for team entries in non-OAuth environments (when OAuth is active, authenticated OAuth token claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and `team_create_entry` author binding; otherwise `resolveAuthor()` falls back to `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS `USERNAME` / `USER` lowercased -> `'unknown'`)
 - `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`)
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
-- `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings
+- `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings (CLI: `--embedding-model`; default: `Xenova/all-MiniLM-L6-v2`)
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
 - `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `read`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
@@ -602,8 +602,9 @@ Instead of maintaining separate SQLite database files per project, Memory Journa
   1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` aliases and mapped to its registered `project_number`).
   2. Explicit `project_number` lookup against `PROJECT_REGISTRY` (maps the project number to its registered workspace key before `process.cwd()` path matching).
   3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` and known project aliases.
-  4. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
-  5. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or `MCP_WORKSPACE_ID`, defaulting to `'default'`).
+  4. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY`).
+  5. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
+  6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id`, defaulting to `'default'`).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
 
@@ -682,7 +683,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 1. Creates a **safety backup** of the database before any deletions
 2. Identifies entries older than the configured threshold (days)
 3. Filters to entries with an importance score **below** the configured threshold
-4. Soft-deletes matching entries (recoverable via `restore_backup`)
+4. Soft-deletes matching entries (recoverable individually via `restore_entry` or via full database rollback with `restore_backup`)
 5. Cleans up associated vector index data
 
 **Importance scores** (0.0–1.0) are computed by the analytics engine based on relationship density, tag richness, significance markers, and recency. Higher scores indicate structurally important entries.
@@ -707,7 +708,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | Moderate | `30` | `0.15` | Default threshold, monthly cleanup |
 | Aggressive | `14` | `0.30` | Frequent cleanup, keeps only meaningful entries |
 
-> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_backup` to recover if needed. You can also manually trigger this process at any time using the `run_auto_prune` tool, which supports a `dry_run` mode to preview deletions.
+> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_entry` to restore individual soft-deleted entries or `restore_backup` for a full database rollback if needed. You can also manually trigger this process at any time using the `run_auto_prune` tool, which supports a `dry_run` mode to preview deletions.
 
 ---
 

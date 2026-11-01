@@ -46,7 +46,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
 - `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` enables both `fuzzy_match: true` and `auto_correct: true`)
-- `auto_correct` (`boolean`, optional): Auto-correct typos before FTS query (when `fuzzy_match: true` or `exact_match: false`, automatically runs a search with the best suggestion)
+- `auto_correct` (`boolean`, optional): Auto-correct single-character typos (`distance <= 1` for tokens with `length > 3`) before FTS query (when `fuzzy_match: true` or `exact_match: false`, automatically runs a search with the best suggestion)
 
 **Basic Usage (Finding Past Decisions):**
 
@@ -106,8 +106,8 @@ search_entries({
 
 The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
-- `semantic` - Vector similarity search (diverting the query to ML embeddings on the personal vector index; use `team_semantic_search` for team embeddings).
-- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index, merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
+- `semantic` - Vector similarity search (diverting the query to ML embeddings on the personal vector index with a default `0.25` similarity threshold; use `team_semantic_search` for team embeddings).
+- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index (using a broader `0.15` vector similarity threshold to maximize candidate recall), merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision.
 - `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
   1. **Quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
@@ -385,7 +385,7 @@ semantic_search({
 
 ### `cross_team_search` Tool
 
-Search across multiple configured team databases (`ADDITIONAL_TEAM_DBS` JSON map or `TEAM_DB_PATH`) simultaneously in parallel for organization-wide discovery. Each returned entry is tagged with its originating `team_db` label, and unreachable databases degrade gracefully without failing the overall query.
+Search across multiple configured team databases (`TEAM_DB_PATH`—automatically included under label `"primary"`—plus any `ADDITIONAL_TEAM_DBS` JSON map entries) simultaneously in parallel for organization-wide discovery. Each returned entry is tagged with its originating `team_db` label, and unreachable databases degrade gracefully without failing the overall query.
 
 **Parameters:**
 
@@ -427,7 +427,7 @@ Search across multiple configured team databases (`ADDITIONAL_TEAM_DBS` JSON map
 
 ## Importance-Sorted Search
 
-All three search tools (`search_entries`, `search_by_date_range`, `get_recent_entries`) support a `sort_by` parameter that switches result ordering from chronological to importance-ranked.
+Personal and team search/listing tools (`search_entries`, `search_by_date_range`, `get_recent_entries`, `cross_team_search`, `team_search`, `team_search_by_date_range`, `team_get_recent`) support a `sort_by` parameter that switches result ordering from chronological to importance-ranked.
 
 ### Usage
 
@@ -660,10 +660,10 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 **Check:**
 
-- Dependencies installed
-- Server restarted after install
-- Check logs for errors
-- Check index status using `get_vector_index_stats`
+- Check vector index status using `get_vector_index_stats` (or `team_get_vector_index_stats`)
+- Rebuild the index if `itemCount` is `0` using `rebuild_vector_index` (or `team_rebuild_vector_index`)
+- Lower `similarity_threshold` (default: `0.25`) if valid conceptual matches are being filtered out
+- Check server logs for model initialization or network errors during initial HuggingFace model download (`Xenova/all-MiniLM-L6-v2`)
 
 ---
 

@@ -183,7 +183,7 @@ Compute aggregate statistics over recent commit history, returning `{ success: t
 
 ### 6. `check_entry_staleness`
 
-Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, automatically extracted from file paths in `create_entry` content or managed via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
+Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show` from commit SHAs in `auto_context`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
   - `entry_id` / `entryId` (`number`, required): Journal entry ID to evaluate

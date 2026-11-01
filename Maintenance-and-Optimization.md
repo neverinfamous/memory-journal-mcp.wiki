@@ -48,7 +48,7 @@ The `run_auto_prune` administrative tool scans the database for entries that hav
 
 ## 3. Session Summary Filtering
 
-Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt structures summaries around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus a `## Commits` section when validated via the direct MCP tool `CreateEntrySchema`), alongside the `auto_context.commits` payload to securely bind session activity to the knowledge graph.
+Agents are instructed to generate Session Summaries (`entry_type: "retrospective"`) at the conclusion of work bursts using the `session-summary` prompt. The prompt structures summaries around `## Accomplished`, `## Unfinished / Blocked`, and `## Context for Next Session` headers (plus a `## Commits` section when validated via the direct MCP tools `CreateEntrySchema` / `TeamCreateEntrySchema`), alongside the `auto_context.commits` payload to securely bind session activity to the knowledge graph.
 
 When retrieving historical context to construct these retrospectives, agents execute `get_recent_entries` utilizing the `sort_by: "importance"` parameter. Because of the heuristic scoring rules, this guarantees that critical architectural context (`impact_score: 0.9`) and successfully verified implementations (`validation_status: "passed"`) surface to the absolute top of the context window, bypassing trivial or unverified scratchpad notes.
 

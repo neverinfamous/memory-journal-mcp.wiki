@@ -149,7 +149,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     skipped?: number;
   }
   ```
-- **Import (`import_markdown`, `import_external`, `team_import_external`)**:
+- **Import (`import_markdown`, `import_external`)**:
   ```typescript
   {
     success: boolean;
@@ -162,7 +162,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
-- **Team Markdown Import (`team_import_markdown`)**:
+- **Team Markdown & External Import (`team_import_markdown`, `team_import_external`)**:
   ```typescript
   {
     success: boolean;
@@ -173,7 +173,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
-  > **Note:** When one or more files encounter parse or validation errors (`errors.length > 0`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) caught by `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "validation", recoverable: true, details: { errors } }` while still committing any valid non-dry-run entries processed before/alongside the failed files. By contrast, `team_import_markdown` returns `{ success: false, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
+  > **Note:** When all processed files fail with parse or validation errors (`errors.length > 0 && created === 0 && updated === 0`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) caught by `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`. On partial success (`created > 0 || updated > 0`), they return the import summary object with `success: false` and the per-file `errors` array. By contrast, `team_import_markdown` always returns `{ success: errors.length === 0, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

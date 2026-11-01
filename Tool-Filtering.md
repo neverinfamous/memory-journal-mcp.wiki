@@ -121,12 +121,12 @@ docker run -i --rm \
 ### Examples
 
 ```bash
-# Disable then enable = tool is ENABLED
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
+# Disable then enable (starting from full preset) = tool is ENABLED
+MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin,+update_entry"
 # Result: update_entry is enabled, delete_entry is disabled
 
 # Enable then disable = tool is DISABLED
-MEMORY_JOURNAL_MCP_TOOL_FILTER="+update_entry,-admin"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="full,+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
 
@@ -250,7 +250,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-gi
 Disable admin group but keep update_entry:
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,+update_entry"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin,+update_entry"
 ```
 
 ### Analytics Focus

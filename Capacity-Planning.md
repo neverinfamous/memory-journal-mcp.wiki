@@ -14,7 +14,7 @@ Memory Journal is built on top of `better-sqlite3` and `sqlite-vec`. Because it 
 The size of your journal database depends primarily on the length of your entries, the number of tags, and whether you have Semantic Search enabled (which maintains a vector index).
 
 ### Average Payload Assumptions
-- **Base Entry:** ~1.5KB to 2.5KB of text.
+- **Base Entry:** ~1.5KB to 2.5KB of text (for verbose agent-authored entries, plus FTS5 and B-tree index overhead; see [Schema → Database Size Estimates](Schema#database-size-estimates) for raw row payload sizes on ~500B notes).
 - **Relational Metadata:** Tags, revisions, and relationships add roughly 0.5KB per entry.
 - **Vector Embeddings (if enabled):** The default `Xenova/all-MiniLM-L6-v2` model produces 384-dimensional vectors. In `sqlite-vec`, each embedding takes about ~1.5KB of space plus chunk metadata overhead (`chunk_size=256`).
 
@@ -71,7 +71,7 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 You can soft-delete or archive old or low-importance entries to exclude them from default search results, while keeping them recoverable.
 - Set `is_archived: true` via `update_entry` or `batch_update_entries` (or use `run_auto_prune`) to hide historical entries from default queries.
 - Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Run `--auto-prune-interval` to schedule it as a background job.
-- Use `--vacuum-interval` (or `memory-journal-mcp admin vacuum`) to run `PRAGMA optimize` + WAL checkpointing, or execute a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
+- Use `--vacuum-interval` to run periodic `PRAGMA optimize` (or `memory-journal-mcp admin vacuum` / server shutdown to run `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close), or execute a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
 
 ### Strategy 2: Sharding (Project Splitting)
 If a journal gets excessively large, it might be holding data for too many distinct projects.

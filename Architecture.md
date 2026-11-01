@@ -556,37 +556,35 @@ export async function getProjectContext(): Promise<ProjectContext> {
 import { pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
 
 export class VectorSearchManager {
-  private embedder: FeatureExtractionPipeline | null = null;
+  private pipeline: FeatureExtractionPipeline | null = null;
   private initialized = false;
 
-  async initialize(): Promise<boolean> {
-    if (this.initialized) return true;
+  async initialize(): Promise<void> {
+    if (this.initialized) return;
 
-    // Load embeddings model (lazy, ~5s first time)
-    this.embedder = await pipeline(
+    // Load embeddings model (lazy, ~2-5s first time)
+    this.pipeline = await pipeline(
       "feature-extraction",
       "Xenova/all-MiniLM-L6-v2",
+      { dtype: "fp32" },
     );
 
     // Initialize vec_embeddings virtual table (sqlite-vec is loaded by NativeConnectionManager.initialize())
-    this.db.createVecTable(384);
+    this.dbAdapter.createVecTable(384);
 
     this.initialized = true;
-    return true;
   }
 
   async search(query: string, limit = 10, threshold = 0.25, workspaceId?: string): Promise<VectorSearchResult[]> {
     if (!this.initialized) await this.initialize();
     const queryEmbedding = await this.generateEmbedding(query);
-    // sqlite-vec KNN query
-    const results = this.dbAdapter.searchVectors(queryEmbedding, limit, workspaceId);
+    // sqlite-vec KNN query (oversampled when filtering by workspaceId, then hydrated via getEntriesByIds)
+    const results = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
     const mapped = results.map((row) => ({
       entryId: row.entryId,
       similarity: Math.max(-1, 1 - (row.distance * row.distance) / 2),
     })).filter((r) => r.similarity >= threshold);
     return mapped; // KNN cosine similarity filtered by threshold (default: 0.25)
-
-
   }
 }
 ```
@@ -647,7 +645,7 @@ export class GitHubIntegration {
 - **LRU Eviction Bounds**: Capped at `1000` entries or `50MB` total (`10MB` maximum per individual cache entry) in `GitHubClient`
 - Default API & Kanban Board cache: 5 minutes (auto-invalidated on mutations)
 - Repository traffic & insights: 10 minutes
-- Rate-limit status: 30 seconds
+- Rate-limit status: Tracked passively in real time from `x-ratelimit-*` response headers via Octokit `hook.after('request')`
 
 ### 5. Git Integration
 
@@ -1068,7 +1066,7 @@ const CreateEntrySchema = z.object({
 });
 
 // Parameterized queries prevent SQL injection
-db.run('INSERT INTO memory_journal (content) VALUES (?)', [content]);
+db.prepare('INSERT INTO memory_journal (content) VALUES (?)').run(content);
 ```
 
 ### Output Schema Compatibility
@@ -1202,7 +1200,7 @@ export function getDbManager(): DatabaseManager {
 ## Platform & API Technical Improvements
 
 > [!NOTE]
-> These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`child_process.execSync()` with `stdio: ['pipe', 'pipe', 'pipe']` for subprocess handling, `cwd` option for working directory management).
+> These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`simple-git` configured with `spawnOptions: { windowsHide: true }` and `child_process` helpers with isolated `stdio` for subprocess handling, plus `cwd` / `baseDir` options for working directory management).
 
 ### Windows Platform Fixes
 
@@ -1210,7 +1208,7 @@ export function getDbManager(): DatabaseManager {
 
 - **Issue**: Git commands hung indefinitely on Windows when MCP server used stdio communication
 - **Root Cause**: Subprocess calls inherited stdin from MCP server's stdio channel, causing deadlocks
-- **Solution**: Isolated stdin for all subprocess calls (TypeScript: `execSync()` with `stdio: ['pipe', 'pipe', 'pipe']`)
+- **Solution**: Isolated subprocess execution (`simple-git` with `spawnOptions: { windowsHide: true }` and isolated `stdio`)
 - **Impact**: All Git operations now work reliably on Windows
 
 **Working Directory Management:**

@@ -163,7 +163,7 @@ mj.io.md("/path/to/export");  // mj.io.exportMarkdown()
 mj.io.importMd("/path/to/md");// mj.io.importMarkdown()
 mj.io.importNotion("/path");  // mj.io.importExternal({ source_format: "notion" })
 mj.io.importObsidian("/path");// mj.io.importExternal({ source_format: "obsidian" })
-mj.export.save("json");       // mj.export.exportEntries() (Legacy Alias)
+mj.export.dump("json");       // mj.export.exportEntries() (Legacy Alias; also mj.export("json"))
 
 // Team
 mj.team.create("Update");     // mj.team.teamCreateEntry()
@@ -239,7 +239,8 @@ mj.relationships.linkEntries(1, 2, "implements");
 
 To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
 - `query` ← `search`, `q`
-- `output_dir` ← `path`, `filepath`
+- `output_dir` ← `path`, `filepath` (on `export_markdown` / `team_export_markdown`)
+- `source_dir` ← `path`, `filepath`, `dir`, `directory` (on `import_markdown` / `import_external`)
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
 - `workspace_id` ← `workspace`, `workspaceId`, `repo`, `repository`, `team` (and `project` maps to `project_number` when numeric or `tags` when string)
@@ -283,7 +284,7 @@ Code Mode provides several built-in quality-of-life enhancements for agents:
 - **Auto-Serialization:** The `auto_context` parameter now accepts plain objects and automatically serializes them to JSON strings, preventing errors when agents pass objects directly to creation tools.
 - **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
 - **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
-- **URI-Aware Resource Routing & Guidance:** Calling `mj.core.readResource({ uri: 'memory://...' })` (or `mj.readResource('memory://...')`) in the sandbox automatically resolves mapped `memory://` URIs (such as `memory://briefing`, `memory://recent`, `memory://statistics`, and `memory://tags`), or returns a URI-aware guidance response (`RESOURCE_ACCESS_IN_SANDBOX`) suggesting the exact `mj.*` API method for unmapped URIs.
+- **URI-Aware Resource Guidance & MCP Tool Fallback:** Inside the Code Mode sandbox, calling `mj.core.readResource({ uri: 'memory://...' })` (or `mj.readResource('memory://...')`) returns a recoverable `VALIDATION_ERROR` (`RESOURCE_ACCESS_IN_SANDBOX`) with a URI-specific suggestion pointing to the exact `mj.*` API method (e.g., `mj.core.getRecentEntries()` for `memory://recent` or `mj.analytics.getStatistics()` for `memory://statistics`). Outside the sandbox, the top-level MCP tool fallback `read_resource` (`mj_read_resource`, `memory_read_resource`) directly resolves `memory://` URIs when invoked as a tool.
 - **Autonomous Healing:** The result proxy intercepts specific API errors and prefixes them with "AUTONOMOUS HEALING:" to actively trigger the agent's self-correction loops when missing context or encountering schema violations.
 
 ---

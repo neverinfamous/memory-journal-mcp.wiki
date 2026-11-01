@@ -138,7 +138,7 @@ visualize_relationships({
 
 - Finds all entries with ANY of the specified tags
 - Includes up to `limit` matched entries
-- Renders all relationships connected to those matched entries and hydrates their directly linked neighbor entries
+- Renders relationships where both `from_entry_id` and `to_entry_id` are within the matched entry set
 
 ---
 
@@ -161,7 +161,7 @@ visualize_relationships();
 
 - Gets `limit` (default: 20) most recent entries that have relationships
 - Ordered by timestamp (newest first)
-- Renders all relationships connected to those entries and hydrates their directly linked neighbor entries
+- Renders relationships where both `from_entry_id` and `to_entry_id` are within those matched entries
 
 ---
 
