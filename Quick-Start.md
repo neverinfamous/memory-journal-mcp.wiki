@@ -115,11 +115,18 @@ create_entry({
 
 **Output:**
 
-```
-✅ Created journal entry #1 (structured JSON: `{ "success": true, "entry": { "id": 1, "entryType": "technical_achievement", "significanceType": "milestone", "isPersonal": false, "projectNumber": 1, "tags": ["setup", "context-management", "ai-assistant"] } }`)
-Type: technical_achievement
-Personal: False
-Tags: setup, context-management, ai-assistant
+```json
+{
+  "success": true,
+  "entry": {
+    "id": 1,
+    "entryType": "technical_achievement",
+    "significanceType": "milestone",
+    "isPersonal": false,
+    "projectNumber": 1,
+    "tags": ["setup", "context-management", "ai-assistant"]
+  }
+}
 ```
 
 ### Step 6: Query Your Knowledge Graph Instantly (30 seconds)
@@ -133,12 +140,21 @@ search_entries({
 
 **Output:**
 
-```
-Found 1 entries (structured JSON: `{ "entries": [{ "id": 1, "entryType": "technical_achievement", "significanceType": "milestone", "isPersonal": false, "projectNumber": 1, "tags": ["setup", "context-management", "ai-assistant"] }], "count": 1 }`):
-
-#1 (milestone) - 2025-10-04 16:30:22
-Personal: False
-Snippet: Set up Memory **Journal** for project context management...
+```json
+{
+  "entries": [
+    {
+      "id": 1,
+      "entryType": "technical_achievement",
+      "significanceType": "milestone",
+      "isPersonal": false,
+      "projectNumber": 1,
+      "tags": ["setup", "context-management", "ai-assistant"],
+      "content": "Set up Memory Journal for project context management. Now AI can access complete project history across all threads."
+    }
+  ],
+  "count": 1
+}
 ```
 
 ---
@@ -296,8 +312,8 @@ search_by_date_range({
 // Batch create multiple entries
 batch_create_entries({
   entries: [
-    { content: "First batched entry", entry_type: "other" },
-    { content: "Second batched entry", entry_type: "other" }
+    { content: "First batched entry", entry_type: "other", project_number: 1 },
+    { content: "Second batched entry", entry_type: "other", project_number: 1 }
   ]
 });
 
@@ -444,14 +460,16 @@ Use the semantic search tool or `codemode` for related entries, or explore conne
 
 ### Relationship Types
 
-- **`references`** - General connection between entries
+- **`references`** - General connection between entries (inline alias: `relates_to`)
 - **`implements`** - Implementation of a spec/plan
 - **`clarifies`** - Explanation or elaboration
 - **`evolves_from`** - Iteration or improvement
 - **`response_to`** - Reply or follow-up
-- **`blocked_by`** - Entry was blocked by another (causal)
-- **`resolved`** - Entry resolved/fixed another (causal)
+- **`blocked_by`** - Entry was blocked by another (causal; inline alias: `depends_on`)
+- **`resolved`** - Entry resolved/fixed another (causal; inline alias: `resolves`)
 - **`caused`** - Entry caused/led to another (causal)
+
+*(Note: Inline `relationships` payloads on `create_entry` automatically normalize aliases: `resolves` → `resolved`, `relates_to` → `references`, and `depends_on` → `blocked_by`.)*
 
 ### Auto-Context Capture (Critical for AI Context)
 
@@ -460,6 +478,7 @@ Pass `auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] })` (o
 - **Repository context** - Repo name, path, working directory
 - **Branch information** - Current branch (e.g., `feature/redis-caching`)
 - **Commit details** - Relevant commit hashes and messages
+- **Automatic file anchors (`entry_anchors`)** - Automatically extracts modified file paths from `auto_context.commits` (up to 10 commits and 25 files per entry) to build file-level knowledge anchors
 - **GitHub integration** - Linked issues and PR context
 
 **Why this matters:** AI can understand WHEN and WHERE work happened, making context reconstruction much more accurate across fragmented threads.

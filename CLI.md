@@ -148,7 +148,7 @@ memory-journal-mcp admin restore <file> [--db <path>] [--config <path>] [--json]
 memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--auto-prune-interval <minutes>] [--db <path>] [--config <path>] [--json]
 
 # Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG)
 memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>] [--db <path>] [--config <path>] [--json]
@@ -179,16 +179,19 @@ Import and export database entries.
 
 ```bash
 # Export database entries to a JSON file
-memory-journal-mcp io export-json [--dest <path>]
+memory-journal-mcp io export-json [--dest <path>] [--db <path>] [--config <path>] [--json]
 
 # Export entries to a directory of markdown files
-memory-journal-mcp io export-markdown --dir <path>
+memory-journal-mcp io export-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
 # Import entries from a directory of markdown files
-memory-journal-mcp io import-markdown --dir <path>
+memory-journal-mcp io import-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
 # Import entries from external knowledge bases (Notion/Obsidian)
-memory-journal-mcp io import-external --dir <path> --format <notion|obsidian>
+memory-journal-mcp io import-external --dir <path> --format <notion|obsidian> [--db <path>] [--config <path>] [--json]
+
+# Import entries from external knowledge bases (alias for import-external)
+memory-journal-mcp io import --dir <path> --format <notion|obsidian> [--db <path>] [--config <path>] [--json]
 ```
 
 ### Visualize
@@ -217,7 +220,7 @@ Manage projects in the memory-journal-mcp global registry.
 
 ```bash
 # Register a new project in the global registry
-memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--config <path>] [--skip-init]
+memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--config <path>] [--skip-init] [--json]
 
 # Update an existing project in the registry
 memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
@@ -239,7 +242,7 @@ Manage journal entries directly from the command line without needing an MCP cli
 memory-journal-mcp entry create [content...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 
 # Update an existing journal entry (--expected-version is required for optimistic concurrency control)
-memory-journal-mcp entry update --id <number> --expected-version <number> [content...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
+memory-journal-mcp entry update --id <number> --expected-version <number> [content] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 ```
 
 > [!NOTE]
@@ -247,15 +250,15 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 
 **Common Entry Flags:**
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
-- `-c, --content <string>` (aliases: `--body`, `-d, --description`, `-s, --summary`): Raw markdown content string (or pass positional `[content...]` / pipe via `stdin`)
+- `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[content...]` on `create` / `[content]` on `update` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
-- `--title <title>`: Prepend an H1 to content
+- `-t, --title <title>` (aliases: `-s, --summary` on `entry create` only; `--title <title>` on `entry update`): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
-- `-p, --project, --project-number <number>`: Project number
+- `--project, --project-number <number>` (short flag `-p` on `entry create` only): Project number
 - `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
-- `--trust, --trust-score <number>` (alias: `--confidence`): Trust score (0.0 to 1.0)
+- `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)
 - `--impact, --impact-score <number>`: Impact score (0.0 to 1.0)
 - `--validation-status <status>` (alias: `--validation`): Validation status (`passed|none|failed`)
 - `--related-to <ids>`: Comma-separated entry IDs to relate to

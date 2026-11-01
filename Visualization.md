@@ -111,6 +111,9 @@ visualize_relationships({
 - `depth: 2` - Entries within 2 hops (friends of friends)
 - `depth: 3` - Extended network (3 hops out)
 
+> [!TIP]
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`, rendering a left-to-right (`graph LR`) Mermaid diagram with `[author]` attribution in node labels and returning `{ success, mermaid, nodeCount, edgeCount }`.
+
 ---
 
 ### Mode 2: Tag-Based Graph

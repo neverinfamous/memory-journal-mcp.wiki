@@ -155,9 +155,9 @@ These settings provide:
 
 **Optimization:**
 
-- Lazy loading of ML dependencies
+- Non-blocking background eager warming of the vector embedding model on startup
 - Startup time: 2-3 seconds
-- First semantic search: ~5s (loads model)
+- Warm semantic search: <1s (or ~5s if queried before background warm-up completes)
 
 **Note:** Semantic search is included by default.
 
@@ -244,7 +244,7 @@ Control how much GitHub state is surfaced in the briefing.
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = count only) |
-| `BRIEFING_PR_COUNT` | `--briefing-pr-count` / `--briefing-prs` | `0` | PRs to list with titles (`0` = count only) |
+| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = count only) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
@@ -382,8 +382,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **Requirements:**
 
-- First search: ~5s (loads model)
-- Subsequent: <1s
+- Vector model warms asynchronously in the background on startup (non-blocking)
+- Subsequent searches: <1s (~5s only if queried before background warm-up finishes)
 - Models cached locally
 
 ---
@@ -431,7 +431,11 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 >
 > **`CLI Flag > Environment Variable > Config File > Default`**
 >
-> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads `.env` and `secrets.env` files from the working directory (existing environment variables take precedence).
+> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads environment files in the following precedence order (first defined value wins, existing process environment variables take highest precedence):
+>   1. `./.env`
+>   2. `./secrets.env`
+>   3. `~/.gemini/config/secrets.env`
+>   4. `~/.gemini/config/.env`
 > - **Automatic Config File Discovery**: If `--config` / `MEMORY_JOURNAL_CONFIG` is not explicitly provided, the server automatically checks the following 6 paths in order:
 >   1. `./memory-journal.config.yaml`
 >   2. `./memory-journal.config.yml`
@@ -534,8 +538,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`, config: `"codemodeInternalFullAccess"`). Note: the CLI flag `--codemode-internal-full-access` defaults to `false` on `serve`, while programmatic `buildServerOptions` falls back to `true` if unset.
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
-- `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation (default: `false`)
-- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (CLI: `--public-origin`)
+- `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
+- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
@@ -577,7 +581,7 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 Built-in security:
 
 - Max entry size: 50KB (`MAX_CONTENT_LENGTH`)
-- Max tag length: 100 chars (`MAX_TAG_LENGTH`)
+- Tag normalization: lowercased and sanitized via slug regex (`[^a-z0-9:@]+` -> `-`)
 - Max query limit: `500` (`MAX_QUERY_LIMIT`)
 - Max batch size: `50` (`MAX_BATCH_SIZE`)
 - Max tool input elements: `25000` (`MAX_TOOL_INPUT_ELEMENTS`)
@@ -592,14 +596,14 @@ Built-in security:
 
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
-- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`), `src/utils/workspace-resolver.ts` automatically resolves the workspace in priority order:
-  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` aliases).
-  2. Explicit `project_number` mapped to its registered project key in `PROJECT_REGISTRY` (evaluated before `process.cwd()` path matching).
-  3. Content and tag keyword matching against registered projects and known project aliases.
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order:
+  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` aliases and mapped to its registered `project_number`).
+  2. Explicit `project_number` lookup against `PROJECT_REGISTRY` (maps the project number to its registered workspace key before `process.cwd()` path matching).
+  3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` and known project aliases.
   4. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
-  5. Fallback to `DEFAULT_WORKSPACE_ID` (`--default-workspace-id`, default: `default`).
+  5. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or `MCP_WORKSPACE_ID`, defaulting to `'default'`).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
-- **Immutability**: Once an entry is created, its `workspace_id` is permanently bound and cannot be mutated.
+- **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
 
 ### Multiple Databases
 

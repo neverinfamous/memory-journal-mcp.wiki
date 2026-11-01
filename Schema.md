@@ -69,7 +69,7 @@ CREATE TABLE memory_journal (
 | ------------------- | ------- | -------- | ---------------------------------------------------------------- |
 | `id`                | INTEGER | No       | Primary key (auto-increment)                                     |
 | `entry_type`        | TEXT    | No       | Type of entry (personal_reflection, technical_achievement, etc.) |
-| `content`           | TEXT    | No       | Entry content (max 50KB)                                         |
+| `content`           | TEXT    | No       | Entry content (non-empty Markdown/text)                          |
 | `timestamp`         | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
 | `is_personal`       | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
 | `significance_type` | TEXT    | Yes      | Significance marker (milestone, breakthrough, architecture, etc.) |
@@ -784,7 +784,7 @@ Planned schema changes:
 ## Architectural Rules
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-The MCP `inputSchema` (SDK-facing) MUST have all fields marked as `.optional()` (e.g., via Zod `.partial().passthrough()`) to prevent raw `-32602` InvalidParams errors from the SDK. Strict validation using standard Zod validators (e.g., `z.string().min(1), z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is enforced in the internal handler schema only. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
+Most MCP `inputSchema` definitions (SDK-facing) mark fields as `.optional()` via `.partial().passthrough()` to prevent raw `-32602` InvalidParams errors from the SDK, while `CreateEntrySchemaMcp` enforces `workspace_id` and `.strict()` at the schema boundary. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
 
 ### Error Handling
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.

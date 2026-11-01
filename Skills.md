@@ -16,7 +16,7 @@ In addition to workflow prompts, the server natively bundles the `memory-journal
 
 ### Core Capability Areas (`SKILL.md`)
 
-The bundled `memory-journal-mcp` skill reinforces 5 core capability areas for AI agents:
+The bundled `memory-journal-mcp` skill reinforces the following core capability areas for AI agents:
 
 1. **Accessing Detailed Server Instructions** — Dynamic capability discovery via `memory://help` (tool group index), `memory://help/gotchas` (critical field notes and usage patterns), and `memory://help/{group}` (per-group parameter references).
 2. **Core Agent Directives** — Session initialization rules (`memory://briefing/{repo_name}` without unsolicited task execution), mandatory context integrity fields (`workspace_id`, `session_id`, `project_number`, `impact_score`, `trust_score`, `validation_status`), and lightweight mid-task context recovery via `memory://agent-id`.

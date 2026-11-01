@@ -44,7 +44,7 @@ Once bootstrapped, the `workspace_id` is automatically tracked and injected into
 At the end of a productive session, agents should record a session summary. You can create a personal summary or a team summary if you're collaborating in a shared workspace.
 
 ### Option 1: MCP Code Mode / MCP Tool (Recommended)
-Execute directly in Code Mode via `mj.core.createEntry` (or `create_entry` / `team_create_entry`):
+Execute directly in Code Mode via `mj.core.createEntry` (`create_entry`) or `mj.team.teamCreateEntry` (`team_create_entry`):
 ```javascript
 await mj.core.createEntry({
   content: "## Accomplished\n- ...\n\n## Unfinished / Blocked\n- None\n\n## Context for Next Session\n- ...\n\n## Commits\n- `<sha>`",
@@ -54,7 +54,8 @@ await mj.core.createEntry({
   impact_score: 0.8,
   trust_score: 0.9,
   validation_status: "passed",
-  // share_with_team: true // for team session summaries
+  // Note: for full team session summaries that persist auto_context, session_id, and relationships,
+  // call mj.team.teamCreateEntry (team_create_entry) directly instead of share_with_team: true.
 });
 ```
 
@@ -91,7 +92,10 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolved"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
-> When `auto_context` includes commit SHAs or `content` references repository file paths, `create_entry` automatically extracts code anchors (`entry_anchors`) and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
+> `create_entry` populates `entry_anchors` from explicit `anchors` or modified files resolved from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
+
+### Option 4: MCP Prompt (`/session-summary` or `/team-session-summary`)
+You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`, and for full team session summaries that persist `auto_context`, `session_id`, and `relationships`, prefer `mj.team.teamCreateEntry` (`team_create_entry`).
 
 ### 📏 Size Limits
 See [Schema](Schema) for all size and length constraints.

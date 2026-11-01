@@ -269,7 +269,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
 
-3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured error response (`"Tool '${name}' is disabled by the active --tool-filter configuration."`, `code: 'CONFIGURATION_ERROR'`, `suggestion: 'Update the active tool filter or use an enabled tool.'`). Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
+3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured error response (`"Tool '${name}' is disabled by the active --tool-filter configuration."`, `code: 'TOOL_DISABLED'`, `category: 'authorization'`, `recoverable: false`, `suggestion: 'Update the active tool filter or use an enabled tool.'`). Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
 
 4. **Startup & Dynamic Updates**: CLI flags and environment variables are applied at startup. At runtime, you can dynamically update the active tool filter via `update_configuration({ tool_filter: "..." })`, which re-evaluates enabled tools and emits `notifications/tools/list_changed` without restarting the server.
 

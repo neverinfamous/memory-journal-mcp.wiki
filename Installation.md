@@ -137,7 +137,9 @@ For supply chain security (SHA-pinned):
 
 ```bash
 # Find SHA tags at: https://hub.docker.com/r/writenotenow/memory-journal-mcp/tags
-docker pull writenotenow/memory-journal-mcp:sha256-<manifest-digest>
+docker pull writenotenow/memory-journal-mcp:sha-<short-commit>
+# Or pin by immutable manifest digest:
+docker pull writenotenow/memory-journal-mcp@sha256:<manifest-digest>
 ```
 
 **2. Create Data Directory**
@@ -318,6 +320,8 @@ docker run --rm -p 3000:3000 \
 > **Fail-Closed HTTP Startup Guards:**
 > 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
 > 2. **Authentication is mandatory on `0.0.0.0`**: Binding to `0.0.0.0` (public interface) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). The server fails closed if exposed on `0.0.0.0` without authentication.
+> 3. **Wildcard CORS (`*`) requires authentication**: Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`).
+> 4. **Non-loopback OAuth requires `PUBLIC_ORIGIN`**: Enabling `--oauth-enabled` (`OAUTH_ENABLED=true`) when bound to a non-loopback interface (e.g., `0.0.0.0`) requires `--public-origin` (`PUBLIC_ORIGIN`) to be explicitly configured.
 
 ### Stateful vs Stateless Modes
 
@@ -384,7 +388,7 @@ curl -X POST http://localhost:3000/mcp \
 # All requests are independent - no session ID needed
 curl -X POST http://localhost:3000/mcp \
   -H "Content-Type: application/json" \
-  -H "Accept: application/json" \
+  -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"test_simple","arguments":{"message":"Hello"}}}'
 ```
 
@@ -446,7 +450,7 @@ The server should provide:
 
 ### Slow Startup (>10 seconds)
 
-This shouldn't happen by default! ML models are lazy-loaded. If it does:
+This shouldn't happen by default! The embedding model warms asynchronously in the background on startup so server startup stays fast (~2–3s) while avoiding cold-start latency. If it does:
 
 - Check you're on latest version
 - Check system resources (CPU/memory)
@@ -456,7 +460,7 @@ This shouldn't happen by default! ML models are lazy-loaded. If it does:
 Semantic search is included by default using @huggingface/transformers. If issues occur:
 
 - Check server logs for "Vector search capabilities available"
-- First search may be slower (model loading)
+- Because the embedding model warms asynchronously in the background on startup, a search issued immediately before background warm-up completes may wait briefly for initialization
 
 ### Database Errors
 

@@ -323,13 +323,13 @@ get_entry_by_id({
 Generate Mermaid diagrams showing relationships:
 
 **Parameters:**
-- `entry_id` (optional): Root entry ID for subgraph traversal
-- `tags` (optional): Filter entries by tags
-- `depth` (optional): Traversal depth (`1`–`3`, default: `2`)
-- `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`)
-- `relationship_type` (optional): Filter edges to a specific relationship type
-- `project_number` (optional): Filter entries by GitHub project number
-- `workspace_id` (optional): Workspace identifier for multi-tenant isolation
+- `entry_id` (optional): Root entry ID for subgraph traversal (alias: `id`)
+- `tags` (optional): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
+- `depth` (optional): Traversal depth (`1`–`3`, default: `2`; alias: `path`)
+- `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`; alias: `keep`)
+- `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type`, `rel`, `mode`)
+- `project_number` (optional): Accepted for schema compatibility
+- `workspace_id` (optional): Validates workspace ownership of the root `entry_id` when specified
 
 ```javascript
 visualize_relationships({
@@ -523,7 +523,7 @@ visualize_relationships({
 
 ### Tag-Based & Scoped Relationship Discovery
 
-Find all relationships for a specific project, relationship type, or workspace:
+Find all relationships for a specific tag or relationship type (`workspace_id` validates root `entry_id` ownership when specified, and `project_number` is accepted for schema compatibility):
 
 ```javascript
 visualize_relationships({

@@ -64,7 +64,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `mjSessionSummary`, `loadBriefing`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `mjSessionSummary`, `loadBriefing`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource`, `mjReadResource`, `memoryReadResource` | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
@@ -75,6 +75,8 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
 | `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+
+**Virtual Helper Namespaces:** In addition to the primary tool groups above, the sandbox exposes virtual helper namespaces—`mj.projects` (project registry operations), `mj.tags` (tag listing and merging), `mj.schema` (schema and type inspection helpers), and `mj.memory` (core entry alias helpers)—that route directly to their underlying `mj.core.*` and `mj.admin.*` methods.
 
 ### Naming Convention
 
@@ -248,7 +250,7 @@ Use `mj.help()` to list all available groups and methods:
 
 ```javascript
 const api = await mj.help(); // Returns { groups: { [group]: string[] }, totalMethods: number, usage: string }
-const coreApi = await mj.core.help(); // Returns { group: string, methods: string[], aliases: Record<string, string>, examples: string[] }
+const coreApi = await mj.core.help(); // Returns { group: string, methods: string[], examples: string[] }
 ```
 
 **Runtime `.schema()` Introspection:**
@@ -265,7 +267,7 @@ To maximize type safety when agents write Code Mode scripts, the server can dyna
 
 ### Context Parameter for Large Strings
 
-When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` also supports `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout`, and `max_result_size` (up to 50MB per call).
+When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout`, and `max_result_size` (up to 50MB per call).
 
 ```javascript
 // Access the provided context string via the `context` global variable

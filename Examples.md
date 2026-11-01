@@ -762,8 +762,8 @@ create_entry({content: "Bug: Slow startup...",
 
 ```javascript
 // Bulk import historical decisions using batch_create_entries
-// (Note: auto_context, relationships, impact_score, trust_score, and validation_status
-// belong on single create_entry calls)
+// (Note: single create_entry calls are preferred when you need to attach full CMS quality
+// telemetry [impact_score, trust_score, validation_status], auto_context, or relationships)
 batch_create_entries({
   entries: [
     {
@@ -842,6 +842,9 @@ search_entries({
   limit: 10,
 });
 ```
+
+> [!TIP]
+> **Composite GitHub Issue + Entry Tools:** When opening or closing a GitHub issue alongside a journal entry, use `create_github_issue_with_entry` or `close_github_issue_with_entry` to perform both the GitHub API action and linked journal entry creation in a single tool call.
 
 ### GitHub Actions Resources
 

@@ -97,7 +97,7 @@ semantic_search({
 - `query` (optional if using `entry_id`): Natural language query
 - `entry_id` (optional): Find entries semantically related to this specific existing entry
 - `limit` (optional): Max results, default 10
-- `similarity_threshold` (optional): Min similarity 0.0-1.0, default 0.25
+- `similarity_threshold` (optional): Min similarity 0.0-1.0, default `0.3` (or `0.15` when `hint_low_threshold: true`; vector manager fallback `0.25`)
 - `is_personal` (optional): Filter by personal vs project
 - `workspace_id` (optional): Workspace identifier for multi-tenant isolation
 - `project_number` (optional): Filter results by GitHub project number
@@ -121,14 +121,14 @@ semantic_search({
 
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
-- **Size:** ~23MB (self-contained local execution via `@huggingface/transformers` ONNX Runtime and `sqlite-vec`)
+- **Size:** ~80–90MB on disk, ~100MB in memory (`dtype: 'fp32'`, self-contained local execution via `@huggingface/transformers` ONNX Runtime and `sqlite-vec`)
 - **Quality:** Excellent for semantic similarity
 - **Content Limits:** See [Schema](Schema) for all size and length constraints. (Note: Embedding model has a 256 token context window, so only the beginning of long entries directly affects the embedding.)
 
 **Process:**
 
 1. Entry content → Embedding (384D vector)
-2. Store in SQLite (BLOB) + sqlite-vec index
+2. Store directly in the `vec_embeddings` (`sqlite-vec` `vec0`) virtual table
 3. Query → Query embedding
 4. sqlite-vec finds nearest neighbors
 5. Fetch and rank results
@@ -148,7 +148,7 @@ Semantic search uses **cosine similarity**:
 | 0.25–0.5 | Loosely related                       |
 | <0.25    | Not similar (filtered out by default) |
 
-**Default threshold:** 0.25
+**Default threshold:** `0.3` (`0.15` when `hint_low_threshold: true`, `0.25` vector manager fallback)
 
 ---
 
@@ -393,7 +393,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 
 - Uses vector index for fast approximate search
 - Efficient for typical journal sizes (<50,000 entries)
-- Persistent storage in SQLite BLOB columns
+- Persistent storage directly in the `vec_embeddings` (`sqlite-vec` `vec0`) virtual table
 
 ### Auto-Rebuild on Startup
 
@@ -574,7 +574,7 @@ semantic_search({
 
 - Inference speed: 50-100ms per entry
 - Memory: ~100MB loaded
-- Disk: ~23MB ONNX model (~80MB total with tokenizer)
+- Disk: ~80–90MB on disk (`dtype: 'fp32'` ONNX model + tokenizer)
 
 ---
 
@@ -582,9 +582,10 @@ semantic_search({
 
 ```typescript
 async generateEmbedding(text: string): Promise<Float32Array> {
-  await this.ensureInitialized();
-  // Entries are indexed with contextual prefixing: `[${entryType}] [Tags: ${tags}] ${content}`
-  const output = await this.extractor(text, {
+  await this.initialize();
+  // Entries are indexed with contextual prefixing (conditional [Tags: ...] when tags exist):
+  // `[${entryType}]${tags.length ? ` [Tags: ${tags.join(', ')}]` : ''} ${content}`
+  const output = await this.pipeline(text, {
     pooling: 'mean',
     normalize: true,
   });
@@ -607,7 +608,7 @@ async search(
   return this.searchByVector(queryEmbedding, limit, similarityThreshold);
 }
 
-// Inside searchByVector (delegates to dbAdapter.searchVectors over vec_embeddings):
+// Inside searchByVector (delegates to this.dbAdapter.searchVectors over vec_embeddings):
 const rawResults = this.dbAdapter.searchVectors(embedding, fetchLimit);
 // Cosine similarity for normalized vectors from L2 distance:
 const score = Math.max(0, 1 - (row.distance * row.distance) / 2);
@@ -626,7 +627,7 @@ You can configure a custom embedding model at startup using the `--embedding-mod
 
 - Fast inference
 - Good quality
-- Small size (80MB)
+- Compact size (~80–90MB on disk, ~100MB in memory)
 - Low RAM usage
 
 **Cons:**

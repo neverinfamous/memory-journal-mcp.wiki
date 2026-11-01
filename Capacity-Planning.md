@@ -41,7 +41,7 @@ Memory Journal is extremely lightweight, designed to run constantly in the backg
 - **SQLite Page & Statement Cache:** Configured with `PRAGMA cache_size = -64000` (~64 MB page cache), `PRAGMA temp_store = MEMORY`, and a bounded 256-entry LRU prepared-statement cache.
 
 ### Semantic Search Overhead
-When semantic search is enabled, the server warms up the HuggingFace Transformers embedding model asynchronously in the background at startup (`<1s` server readiness, with an on-demand `ensureInitialized()` guard if queried before warmup completes).
+When semantic search is enabled, the server warms up the HuggingFace Transformers embedding model asynchronously in the background at startup (`<1s` server readiness, with an on-demand `initialize()` guard if queried before warmup completes).
 - **Model Size:** `Xenova/all-MiniLM-L6-v2` consumes roughly **80 MB to 100 MB** of RAM when active.
 - **Vector Search Cache:** `sqlite-vec` maintains small search caches.
 

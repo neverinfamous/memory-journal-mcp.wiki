@@ -26,7 +26,7 @@
 
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
-- [JSON Export & IO](IO)
+- [Data Export & IO](IO)
 - [Markdown Interoperability](Markdown-Interoperability)
 
 ---

@@ -25,7 +25,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
-| `TEAM_AUTHOR` | `--team-author` | Override author name for team entries (when OAuth is active, authenticated `authCtx.claims.sub` / `name` / `preferred_username` claims take precedence for RBAC and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
+| `TEAM_AUTHOR` | _(env only)_ | Override author name for team entries (when OAuth is active, authenticated `authCtx.claims.sub` / `email` / `preferred_username` / `subject` claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
@@ -70,8 +70,8 @@ volumes:
 
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
-- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage roles and all 5 author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, rebuild vector index).
-- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_merge_tags`, `team_backup`, or the 5 `team_*_author*` alias tools).
+- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage all 5 author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`).
+- **Member**: Can create entries, update or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, or the 5 `team_*_author*` alias tools).
 - **Viewer**: Read-only access. Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
@@ -82,7 +82,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
 
-Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`) update the following resources:
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`) update the following resources (`memory://team/recent`, `memory://briefing`, `memory://flags`):
 
 - `memory://team/recent`
 - `memory://flags`
@@ -131,13 +131,13 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthor()`) & Principal Binding:**
 
-1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `name` / `preferred_username`, trimmed, case preserved) when OAuth is active
+1. Authenticated OAuth JWT claim (`authCtx.claims.sub` / `email` / `preferred_username` / `subject`, trimmed, case preserved) when OAuth is active
 2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, authenticated identity claims take precedence over `TEAM_AUTHOR` for RBAC and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims (`sub`, `email`, `preferred_username`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`authCtx.claims.sub`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -205,13 +205,14 @@ team_get_recent({ project_number: 1, limit: 5 });
       "author": "Alice"
     }
   ],
-  "count": 1
+  "count": 1,
+  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ=="
 }
 ```
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
+Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency } }`).
 
 **Parameters:**
 
@@ -335,7 +336,7 @@ List all recently soft-deleted team entries that can be restored.
 
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
-> **Note:** Each entry in the array MUST include `project_number`, `impact_score`, `trust_score`, `validation_status`, and `relationships` anchors.
+> **Note:** Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are optional. To attach `relationships`, `auto_context`, or quality telemetry (`impact_score`, `trust_score`, `validation_status`), use single `team_create_entry` calls.
 
 **Parameters:**
 
@@ -455,7 +456,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 | ------------ | ------ | -------- | ------------------------------ |
 | `source_tag` | string | ✅       | Tag to merge from (deleted)    |
 | `target_tag` | string | ✅       | Tag to merge into (kept)       |
-| `workspace_id` | string | ❌   | Filter by workspace ID         |
+| `workspace_id` | string | ❌   | Accepted for multi-workspace agent compatibility (tag merging operates globally across the team database) |
 
 **Response:**
 
@@ -470,7 +471,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. All 5 `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`).
+Tools for managing author identities and consolidating attributions. All 5 `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). Note that `workspace_id` on author alias tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
 
 #### team_add_author_alias
 
@@ -625,7 +626,7 @@ Evaluate team health and interactions by generating a matrix of cross-author int
 | -------------- | ------- | -------- | ------------------------------------------------------------------ |
 | `period`       | string  | ❌       | Time granularity: `week`, `month`, `quarter` (default: `month`)    |
 | `limit`        | integer | ❌       | Max authors to include (default: 20, max: 100)                     |
-| `workspace_id` | string  | ❌       | Filter by workspace ID                                             |
+| `workspace_id` | string  | ❌       | Accepted for multi-workspace agent compatibility (collaboration matrix is computed globally across the team database) |
 
 **Example:**
 
@@ -710,7 +711,8 @@ team_semantic_search({
       "similarity": 0.69
     }
   ],
-  "count": 1
+  "count": 1,
+  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ=="
 }
 ```
 
@@ -797,6 +799,17 @@ Generate a Mermaid diagram of team entry relationships.
 | `tag`          | string | ❌       | Filter entries by a single tag   |
 | `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
 | `workspace_id` | string | ❌       | Filter by workspace ID           |
+
+**Response:**
+
+```json
+{
+  "success": true,
+  "mermaid": "graph LR\n    E15[\"#15 [Alice] Decision: Switched to event-driven...\"] -->|implements| E12[\"#12 [Bob] Spec: Order processing...\"]",
+  "nodeCount": 3,
+  "edgeCount": 2
+}
+```
 
 ### IO
 
@@ -890,7 +903,7 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 ```json
 {
   "success": true,
-  "message": "Team database backed up to team-backup-2026-03-20.db",
+  "message": "Team database backup created successfully",
   "filename": "team-backup-2026-03-20.db",
   "path": "team-backup-2026-03-20.db",
   "sizeBytes": 524288
@@ -923,7 +936,7 @@ List all available team database backup files.
 
 ### Members
 
-Tools for managing team members and Role-Based Access Control (RBAC).
+Tools for managing team members and Role-Based Access Control (RBAC). Note that `workspace_id` on member management tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
 
 #### team_add_member
 
@@ -1001,6 +1014,7 @@ Returns the 10 most recent team entries, enriched with author information.
     }
   ],
   "count": 1,
+  "next_cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAzLTA1IDE5OjAwOjAwIiwiaWQiOjE1fQ==",
   "source": "team",
   "_meta": {
     "tokenEstimate": 42
@@ -1081,13 +1095,13 @@ cross_team_search({
   entry_type: "project_decision",
   start_date: "2026-01-01",
   end_date: "2026-03-31",
-  limit_per_team: 10, // Default: 10, max: 100
-  limit: 25,          // Default: 25, max: 500
+// Excluded limit_per_team (use limit instead)
+  limit: 20,          // Default: 20, max: 500
   workspace_id: "memory-journal-mcp"
 });
 ```
 
-Each returned entry includes a `teamName` field (`"primary"` for `TEAM_DB_PATH`, or the configured label from `ADDITIONAL_TEAM_DBS`), along with `totalCount`, `teamsSearched`, and `resultsByTeam`.
+Each returned entry includes a `team_db` field (`"primary"` for `TEAM_DB_PATH`, or the configured label from `ADDITIONAL_TEAM_DBS`), along with `count`, `searched_dbs`, `degraded`, and optional `errors` when a configured database could not be queried.
 
 ## 📊 Integration Points
 
@@ -1096,7 +1110,7 @@ Team data is surfaced in several existing resources:
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
 | `memory://briefing` | Includes "Team DB" row with team entry count |
-| `memory://health`   | Includes `teamDatabase` block with `configured`, `entryCount`, `authors` |
+| `memory://health`   | Includes `teamDatabase` block with `{ database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup } }` |
 
 ## 🎨 Use Cases
 
@@ -1190,7 +1204,7 @@ If you encounter `"no such column"` errors after upgrading, the server automatic
 # Option 1: Set TEAM_AUTHOR env var (recommended)
 export TEAM_AUTHOR="Your Name"
 
-# Option 2: Pass --team-author CLI flag or authenticate with OAuth (claims.sub)
+# Option 2: Authenticate with OAuth (claims.sub / email / preferred_username / subject)
 ```
 
 ## 📚 Related Documentation

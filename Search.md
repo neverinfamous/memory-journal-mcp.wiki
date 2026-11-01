@@ -45,8 +45,8 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, which sets `fuzzy_match = !exact_match`)
-- `auto_correct` (`boolean`, optional): Auto-correct typos before FTS query (when `fuzzy_match: true`, automatically runs a search with the best suggestion)
+- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` enables both `fuzzy_match: true` and `auto_correct: true`)
+- `auto_correct` (`boolean`, optional): Auto-correct typos before FTS query (when `fuzzy_match: true` or `exact_match: false`, automatically runs a search with the best suggestion)
 
 **Basic Usage (Finding Past Decisions):**
 
@@ -119,7 +119,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - Content search via FTS5 MATCH with BM25 relevance ranking
 - Special character escaping for safe queries
 - Rank-ordered results
-- Query term highlighting (when `include_highlights: true` in `mode: "fts"`, returned in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags)
+- Query term highlighting (when `include_highlights: true` in `mode: "fts"`, returned in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` via `snippet(fts_content, 0, '«', '»', '…', 64)`)
 
 **How Multi-Keyword Matching Works:**
 
@@ -127,11 +127,11 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
-- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` only), returning snippets in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags
+- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` only), returning snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`)
 - Queries containing unsafe FTS5 characters fall back to LIKE matching
 
 > [!NOTE]
-> This uses FTS5 for ranked full-text search. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` only) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using `<mark>...</mark>` tags. Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` only) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`). Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -275,7 +275,7 @@ Find conceptually similar entries using ML embeddings.
 - `query` (optional if using `entry_id`): Natural language search query
 - `entry_id` (optional): Find entries semantically related to this existing entry ID
 - `limit` (optional): Max results (default: 10)
-- `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: 0.25)
+- `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: `0.3`, or `0.15` when `hint_low_threshold: true`; vector manager fallback `0.25`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team`, `include_archived`, `hint_on_empty` (optional): Filtering and response flags
 
@@ -338,7 +338,7 @@ semantic_search({
 
 **First Use:**
 
-- Loads model (~100MB download)
+- Loads model (~80–90MB on disk, ~100MB in memory)
 - Takes ~5 seconds first time
 - Subsequent searches: <1 second
 
@@ -385,7 +385,7 @@ semantic_search({
 
 ### `cross_team_search` Tool
 
-Search across multiple configured team databases (`TEAM_DB_PATHS` JSON map or `TEAM_DB_PATH`) simultaneously in parallel for organization-wide discovery. Each returned entry is tagged with its originating `team_db` label, and unreachable databases degrade gracefully without failing the overall query.
+Search across multiple configured team databases (`ADDITIONAL_TEAM_DBS` JSON map or `TEAM_DB_PATH`) simultaneously in parallel for organization-wide discovery. Each returned entry is tagged with its originating `team_db` label, and unreachable databases degrade gracefully without failing the overall query.
 
 **Parameters:**
 
@@ -455,7 +455,7 @@ search_by_date_range({
 
 ### How It Works
 
-When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (0.0–1.0) based on four core factors modified by anchor and trust multipliers:
+When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (base score `0.0–1.0` from four core factors, scaled by anchor and trust/validation multipliers up to `2.0`):
 
 | Factor               | Weight | Calculation                       |
 | -------------------- | ------ | --------------------------------- |
@@ -502,7 +502,7 @@ When `sort_by` is omitted or set to `"timestamp"` (default), entries still inclu
 | **Speed**        | Fast      | Fast        | Medium      | Medium       |
 | **Precision**    | High      | High        | Variable    | Highest      |
 | **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
-| **Highlighting** | Yes (`include_highlights: true`, `mode: "fts"` only -> `highlights: [{ id, snippet }]` with `<mark>...</mark>`) | No          | No          | No           |
+| **Highlighting** | Yes (`include_highlights: true`, `mode: "fts"` only -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | All filters | All filters | All filters |
 | **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |

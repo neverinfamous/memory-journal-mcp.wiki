@@ -211,10 +211,13 @@ src/ (TypeScript modules)
 │   │   ├── admin/                # Admin tools (modularized)
 │   │   │   ├── index.ts          # Admin tools barrel
 │   │   │   ├── schemas.ts        # Admin Zod schemas
-│   │   │   ├── entry-admin-tools.ts # Update, delete, merge, auto-prune
-│   │   │   ├── index-tools.ts    # Vector index rebuild/stats/add
-│   │   │   ├── config-tools.ts   # Runtime update_configuration
-│   │   │   └── maintenance-tools.ts # Staleness & anchor checks
+│   │   │   ├── core-tools.ts     # Entry update, delete, restore, merge
+│   │   │   ├── batch-tools.ts    # Batch create, update, delete
+│   │   │   ├── vector-tools.ts   # Vector index rebuild/stats/add
+│   │   │   ├── misc-tools.ts     # Audit log search & maintenance tools
+│   │   │   ├── lifecycle-tools.ts # Auto-prune & lifecycle management
+│   │   │   ├── project-tools.ts  # Project registry management tools
+│   │   │   └── update_configuration.ts # Runtime update_configuration
 │   │   ├── backup.ts             # backup tools
 │   │   ├── team/                 # team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
@@ -234,9 +237,14 @@ src/ (TypeScript modules)
 │   │   │   └── helpers.ts        # Team tool helpers
 │   │   ├── codemode/             # Code Mode tools (modularized)
 │   │   │   ├── index.ts          # Barrel: getCodeModeTools()
-│   │   │   ├── execute-code.ts   # mj_execute_code handler & sandbox execution
-│   │   │   ├── api-builder.ts    # Sandboxed mj.* API namespace builder
-│   │   │   └── error-healer.ts   # Autonomous healing suggestions for Code Mode
+│   │   │   ├── handler.ts        # mj_execute_code handler & sandbox execution
+│   │   │   ├── schemas.ts        # Code Mode Zod schemas
+│   │   │   ├── singleton-state.ts # Shared Code Mode singleton state
+│   │   │   ├── code-healer.ts    # Autonomous healing suggestions for Code Mode
+│   │   │   ├── json-entry-recovery.ts # JSON entry payload recovery
+│   │   │   ├── sql-recovery.ts   # SQL hallucination recovery
+│   │   │   ├── payload-synthesizer.ts # Payload synthesis from query/payload/entry
+│   │   │   └── secure-dispatcher.ts # Secure RPC method dispatcher
 │   │   ├── git.ts                # git tools
 │   │   ├── github.ts             # Barrel (re-exports from github/)
 │   │   └── github/               # GitHub tools
@@ -440,7 +448,7 @@ export async function initializeDependencies(): Promise<void> {
   await dbAdapter.initialize();
 
   // Vector search manager (sqlite-vec + transformers)
-  vectorManager = new VectorSearchManager(dbPath);
+  vectorManager = new VectorSearchManager(db, { modelName: options.embeddingModel });
   // Note: Embedding model warmed up asynchronously in background at startup (with ensureInitialized() guard)
 
   // GitHub integration
@@ -559,8 +567,8 @@ export class VectorSearchManager {
       "Xenova/all-MiniLM-L6-v2",
     );
 
-    // sqlite-vec extension loaded via better-sqlite3
-    this.db.loadExtension('vec0');
+    // Initialize vec_embeddings virtual table (sqlite-vec is loaded by NativeConnectionManager.initialize())
+    this.db.createVecTable(384);
 
     this.initialized = true;
   }
@@ -1052,7 +1060,7 @@ try {
 import { z } from 'zod';
 
 const CreateEntrySchema = z.object({
-  content: z.string().max(50 * 1024), // 50KB limit
+  content: z.string().min(1),
   entry_type: z.enum(['project_decision', 'technical_achievement', ...]).optional(),
   tags: z.array(z.string().max(100)).optional(),
 });

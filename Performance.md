@@ -128,10 +128,17 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
--- Composite & partial indexes for active workspace queries, revisions, and code anchors
+-- Composite & partial indexes for active workspace queries, revisions, and code anchors (migrations 005–012)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
+CREATE INDEX idx_memory_journal_recent
+  ON memory_journal(timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_type_timestamp
+  ON memory_journal(entry_type, timestamp DESC)
+  WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, version DESC);
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
@@ -683,7 +690,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that `--vacuum-interval` (and `memory-journal-mcp admin vacuum`) runs `PRAGMA optimize` and a WAL checkpoint/flush (`flushAndSave()`), whereas physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that `--vacuum-interval` (and `memory-journal-mcp admin vacuum`) runs `PRAGMA optimize` and a WAL checkpoint/flush (`flushSave()`), whereas physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 

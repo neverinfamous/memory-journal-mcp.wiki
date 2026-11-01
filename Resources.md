@@ -449,7 +449,25 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
 **Contains:**
 
 - `success`: `true`
-- `matrix`: `{ authorActivity, crossAuthorLinks, impactFactor }` mapping author entry/relationship metrics and cross-author collaboration links
+- `matrix`: `{ totalAuthors, totalEntries, authorActivity, crossAuthorLinks, impactFactor }` mapping total author/entry counts, author entry/relationship metrics, and cross-author collaboration links
+
+**Example Response:**
+
+```json
+{
+  "success": true,
+  "matrix": {
+    "totalAuthors": 3,
+    "totalEntries": 42,
+    "authorActivity": [],
+    "crossAuthorLinks": [],
+    "impactFactor": {}
+  },
+  "_meta": {
+    "tokenEstimate": 45
+  }
+}
+```
 - `_meta`: `{ tokenEstimate }`
 
 ---

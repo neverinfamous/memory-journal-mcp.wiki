@@ -1,7 +1,7 @@
 # Markdown Interoperability
 
 > [!TIP]
-> **Value Proposition:** Memory Journal prevents data lock-in with bidirectional knowledge portability across Obsidian, Logseq, Notion, Hugo, and Jekyll—featuring deterministic YAML/JSON frontmatter round-tripping and sandboxed filesystem safety.
+> **Value Proposition:** Memory Journal prevents data lock-in with bidirectional knowledge portability across Obsidian, Logseq, Notion, Hugo, and Jekyll—featuring deterministic JSON frontmatter round-tripping and one-way YAML frontmatter ingestion from external vaults with sandboxed filesystem safety.
 
 Memory Journal is built to be an open ecosystem, designed to permanently eliminate data lock-in. 
 
@@ -149,7 +149,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     skipped?: number;
   }
   ```
-- **Import (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`)**:
+- **Import (`import_markdown`, `import_external`, `team_import_external`)**:
   ```typescript
   {
     success: boolean;
@@ -162,7 +162,18 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
-  > **Note:** When one or more files encounter parse or validation errors (`errors.length > 0`), the tool throws an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) caught by `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "validation", recoverable: true, details: { errors } }` while still committing any valid non-dry-run entries processed before/alongside the failed files.
+- **Team Markdown Import (`team_import_markdown`)**:
+  ```typescript
+  {
+    success: boolean;
+    created: number;
+    updated: number;
+    skipped: number;
+    errors: { file: string; error: string }[];
+    dry_run: boolean;
+  }
+  ```
+  > **Note:** When one or more files encounter parse or validation errors (`errors.length > 0`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) caught by `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "validation", recoverable: true, details: { errors } }` while still committing any valid non-dry-run entries processed before/alongside the failed files. By contrast, `team_import_markdown` returns `{ success: false, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 
