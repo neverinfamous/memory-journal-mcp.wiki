@@ -262,7 +262,7 @@ Returns database stats, backup info, vector index status, and tool filter config
 ### Get Recent Entries
 
 ```javascript
-get_recent_entries({
+get_recent_entries({ // Filter for project-level entries (create_entry defaults is_personal: true)
   limit: 5,
   is_personal: false,
 });
@@ -275,7 +275,7 @@ get_recent_entries({
 ### Creating Entries
 
 ```javascript
-// Minimal entry
+// Minimal entry (defaults is_personal: true)
 create_entry({
   content: "Quick note about the API refactor",
   workspace_id: "my-app",
@@ -332,11 +332,11 @@ batch_create_entries({
 update_entry({
   entry_id: 1,
   content: "Updated content...",
-  tags: ["new-tag"],
+  tags: ["new-tag"], workspace_id: "my-app", project_number: 1,
 });
 
 // Batch update multiple entries
-batch_update_entries({
+batch_update_entries({ workspace_id: "my-app", project_number: 1,
   updates: [
     { entry_id: 1, tags: ["updated"] },
     { entry_id: 2, tags: ["updated"] }
@@ -346,13 +346,13 @@ batch_update_entries({
 // Soft delete (recoverable)
 delete_entry({
   entry_id: 1,
-  permanent: false,
+  permanent: false, workspace_id: "my-app", project_number: 1, workspace_id: "my-app", project_number: 1,
 });
 
 // Batch soft delete
 batch_delete_entries({
   entry_ids: [1, 2],
-  permanent: false
+  permanent: false, workspace_id: "my-app", project_number: 1
 });
 
 // Get specific entry with relationships

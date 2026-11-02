@@ -348,13 +348,13 @@ docker run --rm -p 3000:3000 \
 | -------- | ----------- | ------------------------------------------------ | -------- |
 | `GET`    | `/`         | Server info and available endpoints              | Both     |
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
-| `GET`    | `/mcp`      | SSE stream for active session (in stateless mode: `POST /mcp` uses per-request transports, `GET /mcp` returns `405`, `GET /sse` returns `404`, and `POST /messages` returns `400`) | Stateful |
+| `GET`    | `/mcp`      | SSE stream for active session (requires `mcp-session-id` header or `?sessionId=` in stateful mode, returning `405` if omitted and `400` if unknown; in stateless mode: `POST /mcp` uses per-request transports, `GET /mcp` returns `405`, `GET /sse` returns `404`, and `POST /messages` returns `400`) | Stateful |
 | `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Both     |
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |
 | `GET`    | `/metrics`  | Prometheus metrics export (when enabled)         | Both     |
-| `GET`    | `/.well-known/oauth-protected-resource` | RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled) | Both |
+| `GET`    | `/.well-known/oauth-protected-resource` | RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both |
 
 ### Session Management
 

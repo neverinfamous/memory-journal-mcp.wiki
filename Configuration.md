@@ -450,7 +450,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **All environment variables:**
 
-- `LOG_LEVEL` - Log level: `debug`, `info`, `notice`, `warning`, `error`, `critical` (default: `info`). Also set via `--log-level` CLI flag.
+- `LOG_LEVEL` - Log level: `debug`, `info`, `notice`, `warning`, `error`, `critical` (default: `info`). Also set via `--log-level` CLI flag (which accepts `debug`, `info`, `warning`, `error`).
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
@@ -467,7 +467,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
-- `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`, evaluated in `createServer()` when `--cors-origin`, `CORS_ORIGIN`, and config file `corsOrigin` are unset) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
@@ -593,15 +593,15 @@ Built-in security:
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
 - **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`, noting that `MCP_WORKSPACE_ID` is also applied as a schema-preprocessor fallback before `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order:
-  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and mapped to its registered `project_number`).
+  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and mapped to its registered `project_number`, or falling back to CWD path matching and `DEFAULT_PROJECT_NUMBER` if no `project_number` is registered for that workspace).
   2. Explicit `project_number` lookup against `PROJECT_REGISTRY` and the config file's `projectRegistry` (maps the project number to its registered workspace key before `process.cwd()` path matching).
   3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` / config file `projectRegistry` and known project aliases.
   4. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY` or `projectRegistry`).
-  5. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry`.
-  6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`).
+  5. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` if the matched registry entry has no `project_number`).
+  6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` if configured).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
-- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) dynamically updates `tool_filter`, `project_number`, and `briefingConfig` fields (`briefing_entries`, `briefing_summaries`, `briefing_include_team`, `briefing_issues`, `briefing_prs`, `briefing_pr_status`, `briefing_milestones`, `briefing_workflows`, `briefing_workflow_status`, `briefing_copilot`) and persists them when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce) dynamically reloads `toolFilter`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime updates and hot-reloads cannot escalate privileges to `true`.
+- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads, normalizes `filter` -> `tool_filter`, and accepts `project_number` for agent call compatibility) dynamically updates and persists `tool_filter` and the 10 `briefingConfig` fields (`briefing_entries`, `briefing_summaries`, `briefing_include_team`, `briefing_issues`, `briefing_prs`, `briefing_pr_status`, `briefing_milestones`, `briefing_workflows`, `briefing_workflow_status`, `briefing_copilot`) when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce) dynamically reloads `toolFilter`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime updates and hot-reloads cannot escalate privileges to `true`.
 
 ### Multiple Databases
 

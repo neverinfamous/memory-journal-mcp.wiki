@@ -55,6 +55,7 @@ Two protected environments must exist with appropriate approval rules:
 
 - **Docker Hub:** `writenotenow/memory-journal-mcp:latest`, `writenotenow/memory-journal-mcp:v<version>`, and `writenotenow/memory-journal-mcp:sha-<short>` (plus platform-specific `sha-<short>-amd64` and `sha-<short>-arm64`). Multi-arch: `linux/amd64` + `linux/arm64`.
 - **npm:** `memory-journal-mcp` (public, with provenance). Version is read from `package.json`. If the current version is already on npm, publish is skipped silently.
+- **Local Docker Compose (`docker-compose.yml`):** The repository includes a `docker-compose.yml` defining `memory-journal-mcp` (default `stdio` service) and `memory-journal-mcp-http` (HTTP/SSE service activated via `docker compose --profile http up -d`, exposing port `3000` and Prometheus metrics port `9465` with a built-in `/health` healthcheck).
 
 ## Version bump checklist (before deploying)
 

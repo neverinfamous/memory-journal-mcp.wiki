@@ -72,7 +72,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 - **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`).
 - **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), index entries (`team_add_to_vector_index`), import/export Markdown (`team_export_markdown`, `team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, or the `team_*_author*` alias tools).
-- **Viewer**: Read-only access. Cannot create, update, or delete entries.
+- **Viewer**: Read-only access (`readOnlyHint: true`, including `team_export_entries` and `team_list_deleted_entries`). Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
 
@@ -182,7 +182,7 @@ Retrieve recent entries from the team database.
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
 | `project_number`   | number  | ❌       | Filter by GitHub Project (optional; if omitted, returns recent entries without project filtering) |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
-| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
+| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` (returned entries always include `importanceScore`) |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
 | `include_archived` | boolean | ❌       | Accepted for schema compatibility (default: false; use `team_search` with `include_archived: true` to query archived entries) |
@@ -204,7 +204,8 @@ team_get_recent({ project_number: 1, limit: 5 });
       "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
-      "author": "Alice"
+      "author": "Alice",
+      "importanceScore": 0.45
     }
   ],
   "count": 1
@@ -297,8 +298,8 @@ Search team entries within a date range with optional filters.
 
 | Parameter    | Type     | Required | Description                    |
 | ------------ | -------- | -------- | ------------------------------ |
-| `start_date` | string   | ✅       | Start date (YYYY-MM-DD)        |
-| `end_date`   | string   | ✅       | End date (YYYY-MM-DD)          |
+| `start_date` | string   | ✅       | Start date (YYYY-MM-DD; defaults to sentinel `"1970-01-01"` if omitted) |
+| `end_date`   | string   | ✅       | End date (YYYY-MM-DD; defaults to sentinel `"2999-12-31"` if omitted)   |
 | `entry_type` | string   | ❌       | Filter by entry type           |
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
@@ -711,6 +712,7 @@ team_semantic_search({
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
       "author": "Alice",
+      "importanceScore": 0.45,
       "similarity": 0.69
     }
   ],
@@ -1013,7 +1015,8 @@ Returns the 10 most recent team entries, enriched with sanitized author informat
       "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
-      "author": "Alice"
+      "author": "Alice",
+      "importanceScore": 0.45
     }
   ],
   "count": 10,

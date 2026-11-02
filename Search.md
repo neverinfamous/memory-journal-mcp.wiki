@@ -79,7 +79,7 @@ search_entries({
       "id": 42,
       "entryType": "technical_achievement",
       "content": "Implemented lazy loading for ML dependencies - startup improved...",
-      "timestamp": "2025-10-04 16:45:30",
+      "timestamp": "2025-10-04T16:45:30.000Z",
       "isPersonal": false,
       "importanceScore": 0.68,
       "source": "personal"
@@ -88,7 +88,7 @@ search_entries({
       "id": 38,
       "entryType": "research",
       "content": "Researching lazy initialization patterns for performance...",
-      "timestamp": "2025-10-03 14:20:15",
+      "timestamp": "2025-10-03T14:20:15.000Z",
       "isPersonal": false,
       "importanceScore": 0.42,
       "source": "personal"
@@ -173,8 +173,8 @@ Filter entries by date with additional criteria.
 
 **Parameters:**
 
-- `start_date` (required): Start date (`YYYY-MM-DD`)
-- `end_date` (required): End date (`YYYY-MM-DD`)
+- `start_date` (required, `YYYY-MM-DD`; defaults to sentinel `"1970-01-01"` if omitted)
+- `end_date` (required, `YYYY-MM-DD`; defaults to sentinel `"2999-12-31"` if omitted, or today's UTC `YYYY-MM-DD` when `start_date` is provided without `end_date` in Code Mode)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"`
@@ -214,7 +214,7 @@ search_by_date_range({
       "id": 42,
       "entryType": "technical_achievement",
       "content": "Implemented lazy loading for ML dependencies...",
-      "timestamp": "2025-10-04 16:45:30",
+      "timestamp": "2025-10-04T16:45:30.000Z",
       "isPersonal": false,
       "source": "personal"
     },
@@ -222,7 +222,7 @@ search_by_date_range({
       "id": 38,
       "entryType": "research",
       "content": "Researching lazy initialization patterns...",
-      "timestamp": "2025-10-03 14:20:15",
+      "timestamp": "2025-10-03T14:20:15.000Z",
       "isPersonal": false,
       "source": "personal"
     }
@@ -315,7 +315,7 @@ semantic_search({
       "id": 42,
       "entryType": "technical_achievement",
       "content": "Implemented lazy loading for ML dependencies...",
-      "timestamp": "2025-10-04 16:45:30",
+      "timestamp": "2025-10-04T16:45:30.000Z",
       "isPersonal": false,
       "similarity": 0.69
     },
@@ -323,7 +323,7 @@ semantic_search({
       "id": 38,
       "entryType": "research",
       "content": "Researching lazy initialization patterns...",
-      "timestamp": "2025-10-03 14:20:15",
+      "timestamp": "2025-10-03T14:20:15.000Z",
       "isPersonal": false,
       "similarity": 0.52
     }
@@ -415,7 +415,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
       "id": 15,
       "entryType": "architectural_decision",
       "content": "Adopted shared OAuth JWKS discovery across services...",
-      "timestamp": "2026-03-10 14:00:00",
+      "timestamp": "2026-03-10T14:00:00.000Z",
       "isPersonal": false,
       "team_db": "platform-team",
       "author": "alice",

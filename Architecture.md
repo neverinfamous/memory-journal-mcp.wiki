@@ -132,9 +132,8 @@ src/ (TypeScript modules)
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
-│   ├── core/                      # Core database interfaces
-│   │   ├── interfaces.ts         # DatabaseAdapter interface
-│   │   └── entry-columns.ts      # Column definitions
+│   ├── core/                      # Core database interfaces (`interfaces.ts`)
+│   │   └── interfaces.ts         # DatabaseAdapter interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   ├── migrations/                # Version-controlled migrations
 │   │   ├── 001-init.ts ... 013-add-session-id.ts
 │   │   ├── migration.ts          # Migration interface contract
@@ -178,10 +177,9 @@ src/ (TypeScript modules)
 │   ├── audit-resource.ts           # memory://audit resource
 │   └── interceptor.ts
 ├── markdown/                       # Markdown import/export
-│   ├── index.ts
-│   ├── types.ts
+│   ├── index.ts                    # Barrel re-exports (`FrontmatterData`, `ExportSummary`, `ImportSummary`)
 │   ├── exporter.ts
-│   ├── converters/                 # External vault converters (index, obsidian, notion, logseq, yaml-parser)
+│   ├── converters/                 # External vault converters (index, obsidian, notion, logseq, yaml-parser, utils)
 │   ├── frontmatter.ts
 │   └── importer.ts
 ├── observability/                  # Metrics & token tracking

@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
-| `GET /metrics`                             | Prometheus metrics export (when enabled)          | Both     |
+| `GET /metrics`                             | Prometheus metrics export (when enabled; public in Simple Bearer mode and on standalone `--metrics-port`, requires `read` scope when OAuth 2.1 is active on the main HTTP port) | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both     |
 
 ### Root Info (`GET /`)
@@ -144,7 +144,7 @@ Optionally, when `--enable-hsts` is set:
 ### DNS Rebinding Protection (Host Header Validation)
 
 - When bound to loopback (`localhost`, `127.0.0.1`, or `::1`), the server enforces `localhostHostValidation()` to block DNS rebinding attacks.
-- When bound to a custom hostname, the server enforces `hostHeaderValidation([host, 'localhost', '127.0.0.1', '[::1]'])`.
+- When bound to a custom hostname or `0.0.0.0` (`--server-host`), the server enforces `hostHeaderValidation([host, 'localhost', '127.0.0.1', '[::1]'])`. When running behind a reverse proxy with `--server-host 0.0.0.0`, configure the proxy to forward `Host: localhost` or set `--server-host` to the public hostname.
 
 ### CORS
 
@@ -187,7 +187,7 @@ In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `N
 - **Stateful session initialization (`POST /mcp`)**: Initializing a new stateful session on `POST /mcp` requires the `Accept` header to include `text/event-stream` (e.g., `Accept: application/json, text/event-stream`). Otherwise, un-sessioned `POST /mcp` requests route to `statelessMcpHandler`.
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
-- **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
+- **Legacy `/messages` validation**: `POST /messages?sessionId=<id>` responds with `202 Accepted` while delivering the JSON-RPC response over the `GET /sse` stream; missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
 - **Streamable HTTP `/mcp` validation**: `POST /mcp`, `GET /mcp`, and `DELETE /mcp` extract the session ID from the `?sessionId=` query parameter (checked first) or the `mcp-session-id` header. Missing session IDs return `405 Method Not Allowed` (`{"error":"Method Not Allowed (Streamable HTTP requires POST initialization)"}`) on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
 - **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 

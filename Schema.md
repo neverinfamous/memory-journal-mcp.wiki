@@ -189,7 +189,7 @@ CREATE INDEX idx_tags_name ON tags(name);
 
 - Auto-created on first use (`INSERT OR IGNORE`)
 - `usage_count` updated automatically
-- Automatically normalized to lowercase kebab-case (preserving `:` and `@`) on entry creation and updates
+- Automatically normalized to lowercase kebab-case (preserving `:` and `@`) on entry creation and updates (note: `merge_tags` / `team_merge_tags` matches `source_tag` and inserts `target_tag` verbatim, so supply normalized lowercase hyphenated tag names when merging)
 
 ---
 

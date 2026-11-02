@@ -123,7 +123,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`exec`, `admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit the Core and Database option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <paths>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`), while `project` subcommands inherit the Core option group and `--json`. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
+> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin`, `search`, `session`, `analytics`, `io`, `entry`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <paths>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec` also inherits the Workspace, Vector, Code Mode, and Audit option groups, while `visualize` inherits Core and Database options without `--json`). For `project`, `project create` inherits Core, Database, and `--json`, `project list` supports `--json`, and `project update` / `project delete` take only their subcommand-specific flags. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -162,10 +162,10 @@ memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] 
 
 ### Search
 
-Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
+Search journal entries, returning results in JSON format optimized for agents. Pass the search query positionally (`<query>`) or via `--term <string>` / `--keyword <string>` (prefer positional `[query]` or `--term` / `--keyword` over `-q` / `--query`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
 
 ```bash
-memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp search [query] [--term|--keyword <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Session
@@ -255,7 +255,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
-- `--project, --project-number <number>` (short flag `-p` on `entry create` only): Project number
+- `-p, --project <number>`: Project number (`entry create`; on `entry update`, pass `"project_number"` via `--metadata` JSON or YAML frontmatter)
 - `-w, --workspace, --workspace-id, --workspace_id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
 - `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)

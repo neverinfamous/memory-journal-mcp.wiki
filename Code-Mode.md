@@ -69,7 +69,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
-| `mj.export`        | Legacy group alias for `mj.io` (exposes all `mj.io` methods and aliases: `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`, `dump`, `md`, `importMd`, `importNotion`, `importObsidian`) | `mj.export.exportEntries({ format: "json" })`               |
+| `mj.export`        | Top-level method alias in the Worker Sandbox for `mj.io.exportEntries` (`mj.export({ format: "json" })` or `mj.export("json")`; host-side `JournalApi` also exposes `mj.export.*` as a legacy group alias for `mj.io.*`) | `mj.export({ format: "json" })`               |
 | `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
@@ -163,7 +163,7 @@ mj.io.md("/path/to/export");  // mj.io.exportMarkdown()
 mj.io.importMd("/path/to/md");// mj.io.importMarkdown()
 mj.io.importNotion({ source_dir: "/path", source_format: "notion", project_number: 1 });   // direct method alias for mj.io.importExternal()
 mj.io.importObsidian({ source_dir: "/path", source_format: "obsidian", project_number: 1 }); // direct method alias for mj.io.importExternal()
-mj.export.dump("json");       // mj.export.exportEntries() (Legacy Alias; also mj.export("json"))
+mj.export("json");            // Top-level Worker Sandbox alias for mj.io.exportEntries() (or mj.export({ format: "json" }))
 
 // Team
 mj.team.create("Update");     // mj.team.teamCreateEntry()
@@ -270,7 +270,7 @@ To maximize type safety when agents write Code Mode scripts, the server can dyna
 
 ### Context Parameter for Large Strings
 
-When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout`, and `max_result_size` (up to 50MB per call).
+When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout` (alias: `timeout_ms`), and `max_result_size` (aliases: `maxResultSize`, `max_result_size_kb`, `max_result_size_bytes`; up to 50MB per call).
 
 ```javascript
 // Access the provided context string via the `context` global variable
@@ -302,7 +302,7 @@ Code Mode enforces **pre-validation rate limiting, 50KB byte caps, a single-pass
 | Pattern | Purpose |
 | --- | --- |
 | `require()` | No module imports |
-| `import()` / `import ... from` | No dynamic or static ES module imports |
+| `import()` / `import ... from` / `import { ... }` / `import *` | No dynamic or static ES module imports |
 | `process.*` | No process access |
 | `global.*` | No global scope access |
 | `globalThis.*` | No globalThis scope access |

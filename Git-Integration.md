@@ -9,7 +9,7 @@ Seamlessly capture Git and GitHub context with every entry, empowering AI to ins
 
 ## Overview
 
-Memory Journal links Git/GitHub state to journal entries and exposes live repository inspection via `get_github_context`, `memory://briefing/{repo}`, and `memory://agent-context/{repo}`, providing **critical context** for AI to understand:
+Memory Journal links Git/GitHub state to journal entries and exposes live repository inspection via `get_github_context`, `memory://briefing/{+repo}`, and `memory://agent-context/{+repo}`, providing **critical context** for AI to understand:
 
 - **Which repository** and **branch** work was done in
 - **What commit** was current at the time
@@ -311,8 +311,8 @@ gh auth login
 **Captured data (`get_github_context`):**
 
 - `repoName`, `branch`, `commit`, and `remoteUrl`
-- `issues`: flat array of up to 10 `{ number, title, url, state }` objects
-- `pullRequests`: flat array of up to 10 `{ number, title, url, state }` objects
+- `issues`: flat array of up to 10 `{ number, title, url, state, milestone: { number, title } | null }` objects (with remote `title` / `body` wrapped in `<untrusted_remote_content>` tags)
+- `pullRequests`: flat array of up to 10 `{ number, title, url, state, headRef? }` objects (with remote `title` / `body` wrapped in `<untrusted_remote_content>` tags)
 - `issueCount` and `prCount` (returns empty arrays and `0` counts if GitHub API inspection is unavailable)
 
 ---
@@ -541,7 +541,7 @@ memory://actions/recent/memory-journal-mcp
 **Returns:** Lightweight context for mid-thread agent reorientation as YAML.
 
 **Why Use This?**
-During long threads, agents may lose their `project_number` or workspace details. Querying `memory://briefing` uses too many tokens. `memory://agent-context/{repo}` is a low-token alternative that returns only the essential routing parameters.
+During long threads, agents may lose their `project_number` or workspace details. Querying `memory://briefing` uses too many tokens. `memory://agent-context/{+repo}` is a low-token alternative that returns only the essential routing parameters.
 
 **Output:**
 ```yaml
@@ -560,7 +560,7 @@ Instructions: Use your Conversation ID as the session_id for all tool calls.
 
 ### `memory://briefing`
 
-Get comprehensive project context as compact Markdown (`text/markdown`, via `memory://briefing` or `memory://briefing/{repo}`), or structured JSON via `memory://github/status` / `get_github_context`.
+Get comprehensive project context as compact Markdown (`text/markdown`, via `memory://briefing` or `memory://briefing/{+repo}`), or structured JSON via `memory://github/status` / `get_github_context`.
 
 **Usage:**
 
@@ -625,6 +625,9 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
         "completionPercentage": 80
       }
     ]
+  },
+  "_meta": {
+    "tokenEstimate": 180
   }
 }
 ```
@@ -661,7 +664,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ### Git Inspection vs Entry Creation
 
-Live Git and GitHub inspection is performed by `get_github_context`, `memory://briefing/{repo}`, and `memory://agent-context/{repo}` (whereas `create_entry` does not spawn `git` subprocesses directly, instead accepting `auto_context` as a JSON string—or an object in Code Mode):
+Live Git and GitHub inspection is performed by `get_github_context`, `memory://briefing/{+repo}`, and `memory://agent-context/{+repo}` (whereas `create_entry` does not spawn `git` subprocesses directly, instead accepting `auto_context` as a JSON string—or an object in Code Mode):
 
 ```typescript
 // Live inspection in GitHubIntegration (used by get_github_context & briefing resources)
@@ -1014,7 +1017,7 @@ create_entry({
 
 **3. Use context bundles for AI:**
 
-Use the `load-briefing` MCP prompt (or read `memory://briefing/{repo}`).
+Use the `load-briefing` MCP prompt (or read `memory://briefing/{+repo}`).
 
 Then share with AI for better context.
 

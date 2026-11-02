@@ -26,8 +26,8 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 - Server version and surface area (available capabilities)
 - Project name and recent activity summary
-- Latest journal entry snapshots
-- Latest session summary snapshot (`latestSessionSummary`)
+- Latest journal entry snapshots (rendered in the `userMessage` Markdown table; count controlled by `BRIEFING_ENTRY_COUNT`)
+- Latest session summary snapshots (rendered in the `userMessage` Markdown table; count controlled by `BRIEFING_SUMMARY_COUNT`)
 - Active issues and PRs summary
 - Local Git tree status (clean, modified, untracked)
 - Explicit CI workflow outcomes
@@ -50,7 +50,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Configurable via env vars / CLI flags:**
 
-`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--rules-file`, `--skills-dir`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, `--workflow-summary` (workflow summary for `memory://workflows`). See [Configuration](Configuration).
+`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
 
 ---
 
@@ -105,7 +105,7 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 
 **Contains:**
 
-- Full entry data with `importance` field (0.0-1.0)
+- Full entry data enriched with numeric `importance` (`0.0-1.0`) and `timestampMs` (`number`) fields
 - Sorted by importance (highest first), not by timestamp
 
 **Importance Formula:**
@@ -130,7 +130,7 @@ Returns the latest analytics digest using a 3-tier resolution strategy:
 2. Live on-demand computation via `db.computeDigest()`
 3. Fallback to the latest persisted snapshot in `analytics_snapshots`
 
-**Contains (`{ success, snapshot, source, computedAt, _meta }` envelope wrapping `DigestSnapshot`):**
+**Contains (`{ success, snapshot, _meta }` envelope wrapping `DigestSnapshot`, plus `source: 'computed'` in Tier 2 live compute or `source: 'persisted'` and `computedAt` in Tier 3 DB fallback; `snapshot.computedAt` is always present inside `snapshot`):**
 
 - `currentPeriodEntries` and `previousPeriodEntries`
 - `activityGrowthPercent`, `currentPeriodSignificant`, `historicalAvgSignificant`, and `significanceMultiplier`
@@ -283,7 +283,7 @@ JSON data of recent GitHub Actions workflow runs, presented as virtual journal e
 
 **Contains:**
 
-- Virtual entry objects (`id: -run.id`, `entryType: 'tool_output'`, `timestamp: run.createdAt`, `workflowRunId`, `workflowName`, `workflowStatus`) whose `content` summarizes workflow name, status, conclusion, branch (`headBranch`), and workflow URL (`url`) from live GitHub Actions runs (`source: 'github_api'`)
+- Virtual entry objects (`id: -run.id`, `entryType: 'tool_output'`, `timestamp: run.createdAt`, `isPersonal: false`, `significanceType: null`, `workflowRunId`, `workflowName`, `workflowStatus`) whose `content` summarizes workflow name, status, conclusion, branch (`headBranch`), and workflow URL (`url`) from live GitHub Actions runs (`source: 'github_api'`)
 - Automatic fallback on base `memory://actions/recent` to local journal entries linked to `workflowRunId` (`source: 'database'`) when the GitHub API is unavailable (whereas `memory://actions/recent/{+repo}` requires a resolvable registered repo and live GitHub API response), plus `count` and `_meta.tokenEstimate`
 
 > [!NOTE]

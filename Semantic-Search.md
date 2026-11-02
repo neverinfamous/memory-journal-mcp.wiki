@@ -146,10 +146,10 @@ Semantic search uses **cosine similarity**:
 | Score    | Meaning                               |
 | -------- | ------------------------------------- |
 | 1.0      | Identical                             |
-| 0.8-1.0  | Extremely similar                     |
-| 0.6-0.8  | Very similar                          |
-| 0.4-0.6  | Moderately similar                    |
-| 0.25–0.5 | Loosely related                       |
+| 0.8–1.0  | Extremely similar                     |
+| 0.6–0.8  | Very similar                          |
+| 0.4–0.6  | Moderately similar                    |
+| 0.25–0.4 | Loosely related                       |
 | <0.25    | Not similar (filtered out by default) |
 
 **Default threshold:** `0.25`
@@ -290,7 +290,7 @@ const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
 ```
 
 > [!TIP]
-> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`), which supports an optional `project_number` filter. When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
+> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`), which requires `project_number` for tenant isolation. When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
 
 ---
 
