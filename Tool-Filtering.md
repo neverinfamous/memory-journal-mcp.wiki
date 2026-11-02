@@ -42,16 +42,14 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 >
 > *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` in `src/server/mcp-server/initialization.ts` is **only** a `ConfigManager.rawToolFilter` display fallback and does **not** activate tool filtering at startup on its own (`server-options-builder.ts` and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 
-### Cursor / Windsurf (npm)
+### Cursor / Windsurf / Antigravity (npm)
 
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
-      "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin,-backup"
-      }
+      "args": ["--tool-filter", "-admin,-backup"]
     }
   }
 }
@@ -64,9 +62,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
-      "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin"
-      }
+      "args": ["--tool-filter", "-admin"]
     }
   }
 }
@@ -83,11 +79,11 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
         "run",
         "-i",
         "--rm",
-        "-e",
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER=-admin,-backup",
         "-v",
         "./data:/app/data",
-        "writenotenow/memory-journal-mcp:latest"
+        "writenotenow/memory-journal-mcp:latest",
+        "--tool-filter",
+        "-admin,-backup"
       ]
     }
   }
@@ -409,15 +405,15 @@ Then restart the server.
 
 ## Examples in Context
 
-### Example 1: Cursor Configuration
+### Example 1: Cursor / Antigravity Configuration
 
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
+      "args": ["--tool-filter", "-admin"],
       "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "-admin",
         "GITHUB_TOKEN": "ghp_your_token_here"
       }
     }

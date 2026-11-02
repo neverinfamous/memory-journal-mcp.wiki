@@ -827,16 +827,14 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 }
 ```
 
-### Lightweight (Core Only - 90% Token Savings)
+### Lightweight (Code Mode Only - 90% Token Savings)
 
 ```json
 {
   "mcpServers": {
     "memory-journal-mcp": {
       "command": "memory-journal-mcp",
-      "env": {
-        "MEMORY_JOURNAL_MCP_TOOL_FILTER": "core"
-      }
+      "args": ["--tool-filter", "codemode", "--codemode-internal-full-access"]
     }
   }
 }
