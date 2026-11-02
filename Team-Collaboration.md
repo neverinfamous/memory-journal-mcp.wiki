@@ -25,7 +25,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
-| `TEAM_AUTHOR` | _(env only)_ | Override author name for team entries (when OAuth is active, authenticated `authCtx.claims.sub` / `email` / `preferred_username` / `subject` claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
+| `TEAM_AUTHOR` | _(env only)_ | Override author name for team entries (when OAuth is active, authenticated `email` / `preferred_username` / `sub` / `subject` claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
@@ -130,13 +130,13 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
-1. Authenticated OAuth JWT claim (`team_create_entry` resolves `sub` -> `email` -> `preferred_username` -> `subject`; `getCallerIdentity()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `client_id` -> `TEAM_AUTHOR` -> `'unknown'`, while `resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `resolveAuthor()` (`TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`), trimmed, case preserved)
+1. Authenticated OAuth JWT claim (`resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `resolveAuthor()` (`TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`), and `getCallerIdentity()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `client_id` -> `TEAM_AUTHOR` -> `'unknown'`, trimmed, case preserved)
 2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, authenticated identity claims (`sub`, `email`, `preferred_username`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`sub` -> `email` -> `preferred_username` -> `subject`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims (`email`, `preferred_username`, `sub`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`email` -> `preferred_username` -> `sub` -> `subject`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -1206,7 +1206,7 @@ If you encounter `"no such column"` errors after upgrading, the server automatic
 # Option 1: Set TEAM_AUTHOR env var (recommended)
 export TEAM_AUTHOR="Your Name"
 
-# Option 2: Authenticate with OAuth (claims.sub / email / preferred_username / subject)
+# Option 2: Authenticate with OAuth (email / preferred_username / sub / subject)
 ```
 
 ## 📚 Related Documentation

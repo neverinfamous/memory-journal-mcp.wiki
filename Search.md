@@ -464,12 +464,12 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 
 | Factor               | Weight | Calculation                       |
 | -------------------- | ------ | --------------------------------- |
-| Significance / Impact| 30%    | Combines `significanceType` and `impact_score` (`MAX(impact_score, 0.5)` in search rankings via `buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`; `MAX(impact_score, 1.0)` in single-entry inspection via `calculateImportance` in `get_entry_by_id`) |
+| Significance / Impact| 30%    | Combines `significanceType` and `impact_score` (`MAX(impact_score, significance_type ? 0.5 : 0.0)`) |
 | Relationship Count   | 35%    | min(relationshipCount / 5, 1.0)   |
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. In search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`), whereas single-entry inspection (`calculateImportance` in `get_entry_by_id`) uses `MAX(impact_score, 1.0)`. When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. Across both search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`) and single-entry inspection (`calculateImportance` in `get_entry_by_id`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`). When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 

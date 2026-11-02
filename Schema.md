@@ -788,7 +788,7 @@ Planned schema changes:
 
 ### Importance Scoring Alignment
 
-SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) use `significance_type ? 0.5 : 0.0` as the fallback floor (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score`, while single-entry `calculateImportance` (`get_entry_by_id`) uses `significance_type ? 1.0 : 0.0` (weighted at 30%).
+Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%).
 
 ### Dual-Schema Pattern (MCP Builder Standards)
 Most MCP `inputSchema` definitions (SDK-facing) mark fields as `.optional()` via `.partial().passthrough()` to prevent raw `-32602` InvalidParams errors from the SDK, while `CreateEntrySchemaMcp` enforces `workspace_id` and `.strict()` at the schema boundary. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.

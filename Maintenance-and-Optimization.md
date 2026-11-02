@@ -29,7 +29,7 @@ To maintain high performance, the journal uses an automated garbage collection s
 
 ### Importance Calculation
 The SQLite adapter (`src/database/sqlite-adapter/entries/importance.ts`) dynamically computes a live `importance` score for each entry using four weighted base components:
-1. **Significance / Impact (`30%`)**: `Math.max(impact_score, significance_type ? 1.0 : 0.0) * 0.30` (or `0.5` for `significance_type` in batch/SQL scoring).
+1. **Significance / Impact (`30%`)**: `Math.max(impact_score, significance_type ? 0.5 : 0.0) * 0.30`.
 2. **Relationships (`35%`)**: `Math.min(rel_count / 5, 1.0) * 0.35`, reaching its maximum at 5 linked entries.
 3. **Causal Relationships (`20%`)**: `Math.min(causal_count / 3, 1.0) * 0.20` for `blocked_by`, `resolved`, and `caused` links, reaching its maximum at 3 causal links.
 4. **Recency (`15%`)**: `Math.max(0, 1 - daysSince / 90) * 0.15`, which provides up to a `+0.15` boost for newly created entries and decays linearly over a 90-day window.

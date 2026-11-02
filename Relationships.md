@@ -341,7 +341,7 @@ visualize_relationships({
 });
 ```
 
-See **[Visualization](Visualization)** page for complete guide. *(Note: In `importanceBreakdown`, `significance` uses `max(impactScore, significanceType ? 0.5 : 0.0)` in batch/SQL importance queries and `1.0` in single-entry `calculateImportance`, weighted at 30%.)*
+See **[Visualization](Visualization)** page for complete guide. *(Note: In `importanceBreakdown`, `significance` uses `max(impactScore, significanceType ? 0.5 : 0.0)`, weighted at 30%.)*
 
 ---
 
