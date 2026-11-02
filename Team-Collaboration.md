@@ -102,7 +102,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 #### team_create_entry
 
-Create an entry in the team database with author attribution.
+Create an entry in the team database with author attribution and automatic vector indexing (`autoIndexEntry`).
 
 **Parameters:**
 
@@ -185,7 +185,7 @@ Retrieve recent entries from the team database.
 | `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` (returned entries always include `importanceScore`) |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
-| `include_archived` | boolean | ❌       | Accepted for schema compatibility (default: false; use `team_search` with `include_archived: true` to query archived entries) |
+| `include_archived` | boolean | ❌       | Include archived entries (default: `false`)                                                      |
 
 **Example:**
 

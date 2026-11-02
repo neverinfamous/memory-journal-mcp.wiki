@@ -162,10 +162,10 @@ memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] 
 
 ### Search
 
-Search journal entries, returning results in JSON format optimized for agents. Pass the search query positionally (`<query>`) or via `--term <string>` / `--keyword <string>` (prefer positional `[query]` or `--term` / `--keyword` over `-q` / `--query`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
+Search journal entries, returning results in JSON format optimized for agents. Pass the search query positionally (`<query>`) or via `-q` / `--query <string>` (aliases: `--term <string>`, `--keyword <string>`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
 
 ```bash
-memory-journal-mcp search [query] [--term|--keyword <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp search [query] [-q|--query|--term|--keyword <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Session
@@ -255,7 +255,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
-- `-p, --project <number>`: Project number (`entry create`; on `entry update`, pass `"project_number"` via `--metadata` JSON or YAML frontmatter)
+- `-p, --project, --project-number <number>`: Project number (`entry create`; on `entry update`, pass `"project_number"` via `--metadata` JSON or YAML frontmatter)
 - `-w, --workspace, --workspace-id, --workspace_id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
 - `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)
