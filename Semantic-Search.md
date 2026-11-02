@@ -619,13 +619,13 @@ public async search(
   query: string,
   limit = 10,
   threshold = 0.0,
-  workspaceId?: string,
 ): Promise<SemanticSearchResult[]> {
   // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
-  // Query sqlite-vec k-NN (oversampled when filtering by workspaceId)
-  const rawResults = this.db.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
-  // Hydrate entries via getEntriesByIds() and filter by similarity >= threshold (and workspaceId if set)
+  // Query sqlite-vec k-NN (filter oversampling is performed by the calling tool handlers
+  // semantic_search / search_entries before invoking vectorManager.search())
+  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
+  // Hydrate entries via getEntriesByIds() and filter by similarity >= threshold
 }
 
 // Cosine similarity for normalized vectors from sqlite-vec L2 distance:

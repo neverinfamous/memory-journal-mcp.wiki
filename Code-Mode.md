@@ -161,8 +161,8 @@ mj.backup.cleanup(5);         // mj.backup.cleanupBackups()
 mj.io.dump("json");           // mj.io.exportEntries()
 mj.io.md("/path/to/export");  // mj.io.exportMarkdown()
 mj.io.importMd("/path/to/md");// mj.io.importMarkdown()
-mj.io.importNotion("/path");  // mj.io.importExternal({ source_format: "notion" })
-mj.io.importObsidian("/path");// mj.io.importExternal({ source_format: "obsidian" })
+mj.io.importNotion({ source_dir: "/path", source_format: "notion", project_number: 1 });   // direct method alias for mj.io.importExternal()
+mj.io.importObsidian({ source_dir: "/path", source_format: "obsidian", project_number: 1 }); // direct method alias for mj.io.importExternal()
 mj.export.dump("json");       // mj.export.exportEntries() (Legacy Alias; also mj.export("json"))
 
 // Team
@@ -239,8 +239,8 @@ mj.relationships.linkEntries(1, 2, "implements");
 
 To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
 - `query` ← `search`, `q`
-- `output_dir` ← `path`, `file`, `filepath`, `dir`, `directory`, `folder`, `target` (on `export_markdown` / `team_export_markdown`)
-- `source_dir` ← `path`, `file`, `filepath`, `dir`, `directory`, `folder`, `source` (on `import_markdown` / `import_external`)
+- `output_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`, `importMarkdown`, `importExternal`)
+- `source_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`, `importMarkdown`, `importExternal`)
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
 - `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team_id` (plus `repo` / `repository` on entry/search schemas; note `team` maps to `share_with_team` on entry-creation schemas, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)

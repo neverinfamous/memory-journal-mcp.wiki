@@ -84,7 +84,7 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> `export_entries` and `team_export_entries` also accept `limit` (default: `100`, max: `5000`), `workspace_id` (primary workspace filter), and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
+> `export_entries` and `team_export_entries` accept `limit` (default: `100`, max: `5000`), while `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB byte limit or `limit` cap is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
 
 ### By Date Range
 
@@ -467,7 +467,7 @@ import_markdown({
 
 - Files without `mj_id` frontmatter are created as new entries
 - Files with `mj_id` are matched to existing entries and automatically updated/upserted (unless `dry_run: true`)
-- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Note that `team_import_markdown` and `team_import_external` return `{ success, created, updated, skipped, errors, dry_run }` (`TeamImportMarkdownOutputSchema`), whereas `import_markdown` and `import_external` also include `relationshipsLinked` and `vectorsIndexed`.
+- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Note that `TeamImportMarkdownOutputSchema` / `TeamImportExternalOutputSchema` declare `{ success, created, updated, skipped, errors, dry_run }`, while the underlying `ImportResult` at runtime (and `import_markdown` / `import_external` output schema) also includes `relationshipsLinked` and `vectorsIndexed`.
 
 ---
 
@@ -779,7 +779,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`). Similarly, `batch_update_entries` accepts per-entry `entry_id`, `content`, `entry_type`, `tags`, `is_personal`, `significance_type`, `auto_context`, `relationships`, `anchors`, `impact_score`, `trust_score`, `validation_status`, `session_id`, `workspace_id`, `target_workspace_id`, `expected_version`, and GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), plus top-level `workspace_id` and `auto_version`.*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`). Similarly, `batch_update_entries` accepts per-entry `entry_id`, `content`, `entry_type`, `tags`, `is_personal`, `significance_type`, `is_archived`, `auto_context`, `impact_score`, `trust_score`, `validation_status`, `session_id`, `workspace_id`, `target_workspace_id`, `expected_version`, and GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), plus top-level `workspace_id`, `project_number`, and `auto_index` (optional, boolean, default: `true`).*
 
 ---
 

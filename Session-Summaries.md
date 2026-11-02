@@ -19,10 +19,10 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 > **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` (or `memory://agent-context/{repo}`) resource rather than reloading the full `memory://briefing`.
 
 The briefing assembles a live contextual snapshot, including:
-- **Journal Health & Guardrails**: Anti-hallucination guardrails, the Server Bug Protocol, and orchestration alerts (recommending `optimize-journal` when orphan ratio exceeds 20%).
+- **Journal Health & Guardrails**: `memory://briefing` surfaces the Journal Health orphan alert (recommending `mj-mcp-optimize` / `optimize-journal` when orphan ratio exceeds 20%) and deprecation warnings, while `memory://instructions` enforces the Server Bug Protocol (`mcp-heal`).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
-- **Recent Journal Context**: Extracts of pending tasks ("Unfinished / Blocked") and next steps directly from the previous Session Summary.
-- **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes, whereas entries tagged `session-summary` automatically bypass `briefingImportanceThreshold` in `memory://briefing`.
+- **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, timestamp, and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
+- **Git History & Velocity**: Recent Git commits are displayed with their impact/confidence scores, while `briefingImportanceThreshold` filters low-importance personal journal entries in the briefing (`session-summary`-tagged entries automatically bypass `briefingImportanceThreshold`).
 - **Active Workspace Details**: Active projects, environment configurations, and metrics.
 
 ---
@@ -89,7 +89,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
   Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
 - `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}` (`auto_context.commits` also powers `memory://commits/{project_number}`, `memory://commits/{project_number}/by-issue`, and `memory://commits/{project_number}/by-pr`).
-- `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolved"}]`). Always link to the previous session summary to maintain the causal chain.
+- `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolved"}]`; note that `create_entry` also auto-heals `target_id`/`relation_type`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
 > `create_entry` populates `entry_anchors` from explicit `anchors` or modified files resolved from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.

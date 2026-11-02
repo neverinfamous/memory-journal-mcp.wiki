@@ -235,13 +235,21 @@ create_github_issue_with_entry({
   body: "Description...",
   tags: ["oauth", "security"],
   project_number: 5,       // Optional if repo is dynamically registered or DEFAULT_PROJECT_NUMBER is set
-  milestone_number: 2      // Optional: assign to milestone (note: impact_score, trust_score, validation_status are only on create_entry)
+  milestone_number: 2      // Optional: assign to milestone
+})
+
+# 2. Agent links work to journal (with quality telemetry scores)
+create_entry({
+  content: "Scoped OAuth support requirements for issue #42",
+  entry_type: "planning",
+  issue_number: 42,
+  tags: ["oauth", "security"],
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
 })
 
-# 2. Agent links work to journal
+# 2b. Agent logs implementation progress in journal
 create_entry({
   content: "Started implementing OAuth support...",
   entry_type: "feature_implementation",
@@ -300,22 +308,57 @@ sudo apt install gh
 gh auth login
 ```
 
-**Captured data:**
+**Captured data (`get_github_context`):**
 
-- Issue numbers
-- Issue titles
-- Issue states (OPEN/CLOSED)
-- Recent issues only (limit 5)
+- `repoName`, `branch`, `commit`, and `remoteUrl`
+- `issues`: flat array of up to 10 `{ number, title, url, state }` objects
+- `pullRequests`: flat array of up to 10 `{ number, title, url, state }` objects
+- `issueCount`, `prCount`, and optional `degraded: true` when GitHub API inspection is unavailable or fails
 
 ---
 
-### `get_github_context` Output (`{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }`)
+### `get_github_context` Output (`{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount, degraded? }`)
 
 ```json
 {
-  "repoName": "memory-journal-mcp", "branch": "main", "commit": "5ee4651ab3d", "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git", "issueCount": 2, "prCount": 1, "issues": {
-    "count": 2,
-    "recentIssues": [
+  "repoName": "memory-journal-mcp",
+  "branch": "main",
+  "commit": "5ee4651ab3d",
+  "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git",
+  "issues": [
+    {
+      "number": 15,
+      "title": "Add visual relationship mapping",
+      "url": "https://github.com/neverinfamous/memory-journal-mcp/issues/15",
+      "state": "CLOSED"
+    },
+    {
+      "number": 14,
+      "title": "Database locking under concurrent updates",
+      "url": "https://github.com/neverinfamous/memory-journal-mcp/issues/14",
+      "state": "CLOSED"
+    }
+  ],
+  "pullRequests": [
+    {
+      "number": 21,
+      "title": "GitHub Issues & Pull Requests Integration",
+      "url": "https://github.com/neverinfamous/memory-journal-mcp/pull/21",
+      "state": "OPEN"
+    }
+  ],
+  "issueCount": 2,
+  "prCount": 1
+}
+```
+
+**Issues Section in `memory://github/status`:**
+
+```json
+{
+  "issues": {
+    "openCount": 2,
+    "items": [
       {
         "number": 15,
         "title": "Add visual relationship mapping",
@@ -601,11 +644,18 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ## GitHub & CI Workflow Prompts
 
-- **`actions-failure-digest`**: Analyze recent CI/CD failures from GitHub Actions (`memory://actions/recent` / `memory://github/status`) and correlate with journal history.
-- **`issue-commander`**: Orchestrate GitHub issue triage, investigation, and resolution with journal entry linking (`create_github_issue_with_entry`, `close_github_issue_with_entry`).
-- **`pr-commander`**: Manage pull request review, Copilot review triage (`get_copilot_reviews`), CI checks, and journal timeline documentation (`memory://prs/{n}/timeline`).
-- **`project-status-summary`**: Generate an executive status report for a GitHub Project (`project_number`).
-- **`project-milestone-tracker`**: Track milestone completion progress and blockers across a GitHub Project (`project_number`).
+| Prompt | Description |
+| :--- | :--- |
+| **`commit`** | Stage, validate, and commit changes with a structured journal entry and `auto_context`. |
+| **`quickcommit`** | Fast-path commit workflow with journal entry creation for low-friction changes. |
+| **`pr-summary`** | Generate a comprehensive pull request description from journal entries and Git history. |
+| **`code-review-prep`** | Prepare context, linked journal decisions, and verification notes ahead of code review. |
+| **`pr-retrospective`** | Summarize lessons learned, review feedback, and architectural outcomes after a PR merges. |
+| **`actions-failure-digest`** | Analyze recent CI/CD failures from GitHub Actions (`memory://actions/recent` / `memory://github/status`) and correlate with journal history. |
+| **`issue-commander`** | Orchestrate GitHub issue triage, investigation, and resolution with journal entry linking (`create_github_issue_with_entry`, `close_github_issue_with_entry`). |
+| **`pr-commander`** | Manage pull request review, Copilot review triage (`get_copilot_reviews`), CI checks, and journal timeline documentation (`memory://prs/{n}/timeline`). |
+| **`project-status-summary`** | Generate an executive status report for a GitHub Project (`project_number`). |
+| **`project-milestone-tracker`** | Track milestone completion progress and blockers across a GitHub Project (`project_number`). |
 
 ---
 

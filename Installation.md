@@ -348,7 +348,7 @@ docker run --rm -p 3000:3000 \
 | -------- | ----------- | ------------------------------------------------ | -------- |
 | `GET`    | `/`         | Server info and available endpoints              | Both     |
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
-| `GET`    | `/mcp`      | SSE stream (`POST /mcp` per-request transports; `GET /mcp` returns `405`; `GET /sse` returns `404`; `POST /messages` returns `400` in stateless mode) | Stateful |
+| `GET`    | `/mcp`      | SSE stream for active session (in stateless mode: `POST /mcp` uses per-request transports, `GET /mcp` returns `405`, `GET /sse` returns `404`, and `POST /messages` returns `400`) | Stateful |
 | `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Stateful |
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
@@ -485,7 +485,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 **Google AntiGravity IDE:**
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
-- **Session start**: Use the `/load-briefing` prompt. When called without arguments (and `PROJECT_REGISTRY` is configured), it displays an interactive `Available Projects` table and asks which project(s) to load (supporting `--show` to inspect the table), or accepts an optional `projects` argument (`"my-app,1"` / `--show`) to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.
+- **Session start**: Use the `/load-briefing` prompt. When called without arguments (and a project registry is configured), it displays an interactive `Available Projects` table and asks which project(s) to load (where the user can append `--show` to their reply to print the loaded briefing table in chat instead of silent ingestion), or accepts an optional `projects` argument (`"my-app,1"`) to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.
 - **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` (or `memory://agent-id`) to efficiently reorient yourself.
 - **Prompts**: All workflow prompts are accessible via MCP prompts support.
 

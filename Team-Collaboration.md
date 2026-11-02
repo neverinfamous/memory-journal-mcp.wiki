@@ -12,7 +12,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Separate database** — Team entries are stored in a dedicated file configured via `TEAM_DB_PATH`
 - **Workspace isolation** — Like personal journals, team entries are scoped to specific projects. You must bootstrap a workspace (via `memory-journal-mcp project create` or `mj.admin.registerProject`) before collaborating to ensure proper context routing.
 - **Author attribution** — Every team entry records who created it
-- **Dedicated tools** — Multiple tools across sub-categories for team operations
+- **Dedicated tools** — `team` (core, search, analytics, relationships, io, backup, admin, and vector tools) for team operations
 - **Team resources** — Read-only resources for browsing team data
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
 - **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
@@ -89,7 +89,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates add or update shared entries, without needing to manually refresh.
 
-## 🛠️ Team Tools Reference
+## Team Tools
 
 > **Note:** Equip your AI workforce with a comprehensive suite of `team_*` tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. All `team_*` tools support workspace isolation, structured error reporting, and role checks. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
@@ -106,7 +106,7 @@ Create an entry in the team database with author attribution.
 | Parameter           | Type     | Required | Description                                      |
 | ------------------- | -------- | -------- | ------------------------------------------------ |
 | `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
-| `workspace_id`      | string   | ✅       | Workspace ID for data isolation                  |
+| `workspace_id`      | string   | ✅       | Workspace ID for data isolation (defaults to `'default'` if unresolved) |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
 | `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)   |
 | `tags`              | string[] | ❌       | Tags to attach (when `tags` includes `"session-summary"`, `TeamCreateEntrySchema` requires the 4 session-summary markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) |
@@ -117,7 +117,7 @@ Create an entry in the team database with author attribution.
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
 | `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
-| `project_number`    | number   | ✅*      | Link to GitHub Project (Required; auto-resolves from project registry or `DEFAULT_PROJECT_NUMBER` if configured) |
+| `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly or resolved via the project registry / `DEFAULT_PROJECT_NUMBER`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
@@ -462,7 +462,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 ```json
 {
   "success": true,
-  "message": "Merged tag 'arch' into 'architecture'",
+  "message": "Merged tag \"arch\" into \"architecture\". Updated 5 entries.",
   "entriesUpdated": 5,
   "sourceDeleted": true
 }

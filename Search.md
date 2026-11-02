@@ -43,7 +43,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
 - `include_team`, `include_archived` (optional): Boolean flags
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
-- `include_highlights` (optional): Include snippets with matched terms highlighted (only applies to fts mode)
+- `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
 - `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` enables both `fuzzy_match: true` and `auto_correct: true`)
 - `auto_correct` (`boolean`, optional): Auto-correct single-character typos (`distance <= 1` for tokens with `length > 3`) before FTS query (when `fuzzy_match: true` or `exact_match: false`, automatically runs a search with the best suggestion)
@@ -464,12 +464,12 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 
 | Factor               | Weight | Calculation                       |
 | -------------------- | ------ | --------------------------------- |
-| Significance / Impact| 30%    | Combines `significanceType` and `impact_score` |
+| Significance / Impact| 30%    | Combines `significanceType` and `impact_score` (`MAX(impact_score, 0.5)` in search rankings via `buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`; `MAX(impact_score, 1.0)` in single-entry inspection via `calculateImportance` in `get_entry_by_id`) |
 | Relationship Count   | 35%    | min(relationshipCount / 5, 1.0)   |
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. In search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`), whereas single-entry inspection (`calculateImportance` in `get_entry_by_id`) uses `MAX(impact_score, 1.0)`. When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 
@@ -493,7 +493,7 @@ When `sort_by: "importance"` is active, each entry includes the computed score:
 }
 ```
 
-When `sort_by` is omitted or set to `"timestamp"` (default), entries still include their computed `importanceScore` (hydrated in a single batched pass), while results are ordered chronologically rather than by importance.
+In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass) even when `sort_by` is `"timestamp"` (default). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` is explicitly set.
 
 > [!TIP]
 > **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.
@@ -507,7 +507,7 @@ When `sort_by` is omitted or set to `"timestamp"` (default), entries still inclu
 | **Speed**        | Fast      | Fast        | Medium      | Medium       |
 | **Precision**    | High      | High        | Variable    | Highest      |
 | **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
-| **Highlighting** | Yes (`include_highlights: true`, `mode: "fts"` only -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
+| **Highlighting** | Yes (`include_highlights: true`, when `mode: "fts"` or `"auto"` resolves to FTS5 -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | All filters | All filters | All filters |
 | **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |
@@ -569,7 +569,7 @@ semantic_search({ query: "optimization techniques" });
 ## Search Limitations
 
 > [!NOTE]
-> Full-text search uses FTS5 with BM25 relevance ranking. Uppercase boolean operators (`AND`/`OR`/`NOT`), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported. Queries with unsafe FTS5 characters fall back to LIKE matching.
+> Full-text search uses FTS5 with BM25 relevance ranking. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported. Queries with unsafe FTS5 characters fall back to LIKE matching.
 
 **Size limits:**
 See [Schema](Schema) for all size and length constraints.

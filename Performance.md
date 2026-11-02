@@ -57,19 +57,19 @@ The modular architecture makes it easier to identify and optimize performance bo
 
 ```typescript
 // Non-blocking background initialization with shared promise deduplication
-async initialize(): Promise<boolean> {
-  if (this.initialized) return true;
-  if (this.initializationPromise) return this.initializationPromise;
+public async initialize(): Promise<void> {
+  if ((this.dbAdapter as unknown) == null) {
+    throw new Error('Vector database not available');
+  }
 
-  this.initializationPromise = (async () => {
-    const { pipeline } = await import('@huggingface/transformers');
-    this.extractor = await pipeline('feature-extraction', this.modelName, {
-      dtype: 'fp32',
-    });
-    this.initialized = true;
-    return true;
-  })();
+  if (this.initializationPromise) {
+    return this.initializationPromise;
+  }
 
+  this.initializationPromise = this._initialize().catch((error: unknown) => {
+    this.initializationPromise = null;
+    throw error;
+  });
   return this.initializationPromise;
 }
 ```

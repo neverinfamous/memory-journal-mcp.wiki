@@ -20,7 +20,7 @@ Resources act as the read-only eyes of your AI. They provide instant, token-effi
 
 **Session Initialization Context**
 
-A compact, high-value summary of the project state designed to be read by AI agents at the start of every session.
+A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health `mj-mcp-optimize` and Deprecation alerts, and the closing Directive footer.)
 
 **Contains:**
 
@@ -32,20 +32,20 @@ A compact, high-value summary of the project state designed to be read by AI age
 - Local Git tree status (clean, modified, untracked)
 - Explicit CI workflow outcomes
 - Test health indicators (unit, E2E, coverage from README badges)
-- Unreleased change summary (from `UNRELEASED.md`)
+- Active issues, PRs, and milestones summary (`GitHub` section)
 - Analytics metrics (repo health, relationship density, and team context)
-- **Behavioral Guidance & Guardrails** (condensed instructions, plus explicit guardrails to stop agents and run `mcp-heal` when bugs are encountered)
+- **Journal Health (`mj-mcp-optimize`), Deprecation Alerts, & Closing Directive Footer**
 - Local time (timestamp for chronological grounding)
 - Links to other key resources
 
 **Advanced Capabilities:**
 
 - Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
-- Includes `templateResources` listing for discoverability.
+- Supports dynamic `{+repo}` routing (`memory://briefing/{+repo}`) for multi-project setups.
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), optional Journal Health (`mj-mcp-optimize`) and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
@@ -184,6 +184,7 @@ Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMM
 
 - `configured`: `true` when the env var is set
 - `summary`: Free-text workflow summary string
+- `_meta`: `{ tokenEstimate: number }`
 
 **Example config:**
 
@@ -236,7 +237,7 @@ A compact summary of the GitHub repository status (supports `{+repo}` for `owner
 - Open PRs count
 - `kanbanSummary` (board column counts when linked)
 - Open Milestones summary (with completion percentages)
-- Link to repo
+- Fetch status (`'complete' | 'partial'`), any section failures, `repository` (`"owner/repo"`), and `_meta.tokenEstimate`
 
 ---
 
@@ -280,8 +281,8 @@ JSON data of recent GitHub Actions workflow runs, presented as virtual journal e
 **Contains:**
 
 - Run IDs, names, status, conclusions
-- Triggering commits/PRs
-- Links to logs
+- Merged view of live GitHub Actions runs (virtual entries with negative IDs) and local journal entries linked to `workflowRunId`, branch name, workflow run URL (`URL`), execution timestamps, and `_meta.tokenEstimate`
+- Branch name, workflow run URL (`URL`), execution timestamps, and `_meta.tokenEstimate`
 
 > [!NOTE]
 > **Virtual Entry IDs**: Entries from this resource have negative IDs (e.g., `-21033653780`), which is the workflow run ID negated. This distinguishes live API data from persisted journal entries. These virtual entries are not stored in the database.
@@ -301,7 +302,7 @@ Diagnostic information about the server instance.
 - Database size and location
 - Vector search index status
 - Backup count and location
-- Uptime and version info
+- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'healthy' | 'degraded'`), and metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`, `_meta.tokenEstimate`)
 - Tool filter configuration
 
 ---
@@ -433,7 +434,7 @@ Provides team database statistics including author breakdown.
 - `configured`: Whether team DB is active
 - `totalEntries`: Total team entry count
 - `entriesByType`: Breakdown by entry type
-- `authors`: Author list with entry counts
+- `entriesByPeriod`, `decisionDensity`, `relationshipComplexity`, `activityTrend`, `causalMetrics`, `authors` (`{ author, count }[]`), `source: 'team'`, and `_meta.tokenEstimate` (matching `getStatistics('week')`)
 
 **Usage:**
 
@@ -510,7 +511,7 @@ Detailed reference for a specific tool group or static help topic (such as `memo
 
 **Contains:**
 
-- Static-only topics (`memory://help/gotchas` and `memory://help/templates`) return their Markdown documentation string directly (`text/plain`), whereas tool group URIs return `{ group, description, toolCount, tools, helpContent?, _meta: { tokenEstimate } }` (`application/json`).
+- **MIME Type:** `application/json` (returns a JSON object for tool groups, or a raw Markdown string payload for static guide topics). Static-only topics (`memory://help/gotchas` and `memory://help/templates`) return their Markdown documentation string directly (`text/plain`), whereas tool group URIs return `{ group, description, toolCount, tools, helpContent?, _meta: { tokenEstimate } }` (`application/json`).
 - `description`, `toolCount`
 - `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
 
@@ -646,7 +647,7 @@ Returns a list of open GitHub milestones with completion tracking.
 
 **Contains:**
 
-- Complete milestone metadata
+- `milestone`: Complete milestone metadata object (with `completionPercentage`, `openIssues`, and `closedIssues` nested inside the `milestone` object), alongside top-level `repository`, `hint`, and `_meta.tokenEstimate`
 - `completionPercentage`: Calculated completion percentage
 - `openIssues` and `closedIssues`: Open and closed issue counts for the milestone
 - `hint`: Actionable suggestion for inspecting milestone issues

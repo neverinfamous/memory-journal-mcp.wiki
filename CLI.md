@@ -127,16 +127,10 @@ In addition to starting the server, the CLI provides several subcommands for loc
 
 ### Exec
 
-Execute a Code Mode script or single tool call locally without starting a server. This runs your script within the same execution environment as Code Mode tools, and also supports `stdin` piping for both single tool arguments and full scripts.
+Execute a Code Mode JavaScript file locally without starting a server. This reads the JavaScript file at `<file>` and executes it in the isolated Code Mode VM sandbox via `mj_execute_code` against the local SQLite journal (automatically setting `LOG_LEVEL=error` when `LOG_LEVEL` is unset).
 
 ```bash
-memory-journal-mcp exec [file_or_tool] [options]
-
-# Pipe JSON arguments into a single tool execution via stdin
-echo '{"limit":5}' | memory-journal-mcp exec get_recent_entries
-
-# Pipe a Code Mode script via stdin
-cat script.js | memory-journal-mcp exec
+memory-journal-mcp exec <file> [options]
 ```
 
 ### Admin
@@ -159,7 +153,7 @@ memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <ta
 # Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 50 and output is always JSON)
 memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
 
-# Rebuild semantic search vector index
+# Rebuild FTS5 and vector search indexes (always outputs JSON)
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
 ```
 
@@ -181,7 +175,7 @@ memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team]
 
 ### IO
 
-Import and export database entries.
+Import and export database entries. All `io` subcommands always write formatted JSON to `stdout`.
 
 ```bash
 # Export database entries to a JSON file
@@ -219,7 +213,7 @@ memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [
 
 ### Project
 
-Manage projects in the memory-journal-mcp global registry. Note that `project create` registers `--config <path>` directly and defaults `--number` to `0` for the initialization entry when omitted, whereas `project list`, `project update`, and `project delete` resolve custom config paths via the `MEMORY_JOURNAL_CONFIG` environment variable.
+Manage projects in the memory-journal-mcp global registry. Note that `project create` registers `--config <path>` directly and defaults `--number` to `0` for the initialization entry when omitted, whereas `project list`, `project update`, and `project delete` resolve custom config paths via the `MEMORY_JOURNAL_CONFIG` environment variable. Among the `project` subcommands, `--json` formats `project list` as JSON while `project create`, `project update`, and `project delete` always emit human-readable status messages.
 
 ```bash
 # Register a new project in the global registry (defaults --number to 0 for the init entry when omitted)

@@ -173,7 +173,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
-  > **Note:** Whenever one or more files fail with parse or validation errors (`errors.length > 0`, setting `result.success = false`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`. By contrast, `team_import_markdown` returns `{ success: errors.length === 0, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
+  > **Note:** `TeamImportMarkdownOutputSchema` / `TeamImportExternalOutputSchema` declare `{ success, created, updated, skipped, errors, dry_run }`, while the underlying `ImportResult` returned at runtime also includes `relationshipsLinked` and `vectorsIndexed`. Whenever one or more files fail with parse or validation errors (`errors.length > 0`, setting `result.success = false`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`. By contrast, `team_import_markdown` returns `{ success: errors.length === 0, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

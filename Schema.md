@@ -601,7 +601,7 @@ The database schema is updated incrementally across sequential stages:
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
 | **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
-| **9** | `009-add-entry-version` (`add-entry-version`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
+| **9** | `add-entry-version` (`009-add-entry-version.ts`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
 | **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
@@ -785,6 +785,10 @@ Planned schema changes:
 - New columns have defaults
 
 ## Architectural Rules
+
+### Importance Scoring Alignment
+
+SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) use `significance_type ? 0.5 : 0.0` as the fallback floor (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score`, while single-entry `calculateImportance` (`get_entry_by_id`) uses `significance_type ? 1.0 : 0.0` (weighted at 30%).
 
 ### Dual-Schema Pattern (MCP Builder Standards)
 Most MCP `inputSchema` definitions (SDK-facing) mark fields as `.optional()` via `.partial().passthrough()` to prevent raw `-32602` InvalidParams errors from the SDK, while `CreateEntrySchemaMcp` enforces `workspace_id` and `.strict()` at the schema boundary. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.

@@ -15,6 +15,9 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ## Core Workflows
 
+> [!NOTE]
+> Analytics prompts (`prepare-standup`, `prepare-retro`, `weekly-digest`, `goal-tracker`, and `actions-failure-digest`) automatically inject `[Analytics Context]` (activity signals, top tags, and CADS hotspots) when a persisted analytics snapshot is available.
+
 ### `prepare-standup`
 **PRIMARY USE:** Prepare a daily standup summary (Yesterday, Today, Blockers).
 **Arguments:** None
@@ -63,7 +66,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and auto-healed in Code Mode when `session-summary` or `retrospective` entries omit headers). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema`; schema preprocessing/Code Mode normalizes synonym headers such as `## Accomplishments` -> `## Accomplished`, `## Blockers` -> `## Unfinished / Blocked`, and `## Next Steps` -> `## Context for Next Session`, deduplicates repeated headers, and auto-appends missing required headers when `session-summary` or `retrospective` entries omit them). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`
@@ -150,7 +153,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition and enforce **Mandatory Deep Gates** (`0` issues permitted; automatic re-audit loop when issues are discovered).
+> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (AST/type-safety, OWASP/CWE taint analysis, and algorithmic/I/O profiling) before the HITL approval gate.
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).

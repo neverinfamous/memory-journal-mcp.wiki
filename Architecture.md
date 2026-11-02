@@ -36,6 +36,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │              (Cursor, Claude Desktop, etc.)             │
 └─────────────────┬───────────────────────────────────────┘
                   │ stdio (default) or HTTP/SSE
+                  │
                   ▼
 ┌─────────────────────────────────────────────────────────────┐
 │              Memory Journal Server                           │
@@ -66,6 +67,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │            │                      │                │         │
 └────────────┼──────────────────────┼────────────────┼─────────┘
              │                      │                │
+             │                      │                │
              ▼                      ▼                ▼
     ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
     │SQLite Database  │   │ GitHub API   │  │  ML Models   │
@@ -89,7 +91,7 @@ src/ (TypeScript modules)
 │   ├── index.ts                   # CLI entry point
 │   ├── option-groups.ts           # CLI flags and option groups
 │   ├── program.ts                 # CLI program definition
-│   └── server-options-builder.ts  # Server options mapping
+│   ├── server-options-builder.ts  # Server options mapping
 │   └── commands/                  # Modular CLI command definitions
 ├── index.ts                        # Module exports
 ├── version.ts                      # Current package version
@@ -146,12 +148,20 @@ src/ (TypeScript modules)
 │       ├── backup.ts              # Backup/restore operations
 │       ├── tags.ts                # Tag CRUD & batch linking
 │       ├── relationships.ts       # Relationship queries
+│       ├── aliases.ts             # Author alias management
+│       ├── members.ts             # Team member & RBAC operations
+│       ├── health-operations.ts   # Database health & statistics operations
+│       ├── lifecycle-operations.ts # Archive, auto-prune & lifecycle operations
+│       ├── insights-operations.ts # Cross-project & collaboration insights
+│       ├── vector-operations.ts   # sqlite-vec vector table operations
 │       └── entries/               # Entry operations
 │           ├── index.ts           # Entry manager barrel
+│           ├── anchors.ts         # File anchor extraction & queries
 │           ├── crud.ts            # CRUD barrel re-export
-│           ├── crud-write.ts      # Create/update/delete/merge
+│           ├── crud-write.ts      # Create, update, and soft/hard delete operations
 │           ├── crud-read.ts       # Get by ID, recent, deleted
-│           └── revisions.ts       # Entry revision history
+│           ├── fuzzy-matcher.ts   # Levenshtein / token-overlap duplicate matching
+│           ├── revisions.ts       # Entry revision history
 │           ├── search/            # FTS5 & date range search
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
@@ -174,7 +184,10 @@ src/ (TypeScript modules)
 ├── observability/                  # Metrics & token tracking
 │   ├── index.ts
 │   ├── interceptor.ts
+│   ├── latency-tracker.ts          # Rolling P50/P95/P99 latency percentiles
 │   ├── metrics.ts
+│   ├── metrics-server.ts           # Standalone Prometheus /metrics HTTP server
+│   ├── prometheus-formatter.ts     # Prometheus text exposition formatter
 │   └── token-estimator.ts          # Powers memory://metrics/* resources
 ├── github/                         # GitHub API integration
 │   └── github-integration/        # REST + GraphQL + caching
@@ -191,6 +204,7 @@ src/ (TypeScript modules)
 │   ├── tools/                     # comprehensive MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
 │   │   ├── schemas.ts            # Shared Zod output schemas
+│   │   ├── schemas/              # Constants, hallucination healer, and output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
 │   │   ├── core/                 # core tools
 │   │   ├── search/               # search tools
@@ -327,7 +341,11 @@ src/ (TypeScript modules)
 │   ├── filtering.ts               # Tool filtering types
 │   └── github.ts                  # GitHub integration types
 ├── utils/                          # Shared utilities
+│   ├── config-manager.ts          # Runtime configuration state manager
+│   ├── config-resolver.ts         # 4-tier config & .env/secrets.env discovery
 │   ├── mcp-logger.ts              # MCP logging utility
+│   ├── issue-logger.ts            # Autonomous healing telemetry logger
+│   ├── workspace-resolver.ts      # Multi-tenant workspace & project context resolver
 │   ├── logger.ts                  # General logger
 │   ├── maintenance-lock.ts        # Background maintenance lock
 │   ├── query-helpers.ts           # Shared query helpers
@@ -391,8 +409,8 @@ This creates a navigable project history that semantic search can traverse.
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
-- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` to prompt agents to run `optimize-journal` when health drops.
-- **Session Briefing Guardrails**: Preprocessing layer validates context structures, actively stopping agents and directing them to run the `mcp-heal` prompt when schema inconsistencies or bugs are encountered.
+- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` and emits a warning when `orphanRatio > 0.2` recommending `mj-mcp-optimize` (or the `optimize-journal` prompt).
+- **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`) and appends the `Context ingested. Await explicit user instruction before execution.` directive (while `mcp-heal` is enforced via `memory://instructions`).
 
 ## Core Components
 
@@ -410,7 +428,8 @@ The system employs advanced preprocessing to construct the `memory://briefing` r
 **Key Setup:**
 
 ```typescript
-import { McpServer, StdioServerTransport } from "@modelcontextprotocol/server";
+import { McpServer } from "@modelcontextprotocol/server";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 
 // Create MCP server with capabilities
 const server = new McpServer(
@@ -442,19 +461,24 @@ let dbAdapter: DatabaseAdapter | null = null;
 let vectorManager: VectorSearchManager | null = null;
 let githubIntegration: GitHubIntegration | null = null;
 
-export async function initializeDependencies(): Promise<void> {
-  const dbPath = getDbPath();
+export async function initializeDependencies(options: ServerOptions): Promise<ServerContext> {
+  const { dbPath, testDbPath } = options;
 
   // Database adapter (better-sqlite3)
-  dbAdapter = new DatabaseAdapter(dbPath);
-  await dbAdapter.initialize();
+  const primaryDb = await DatabaseAdapterFactory.create(dbPath, options);
+  await primaryDb.initialize();
+  const db = DatabaseAdapterProxy.create(primaryDb, testDb);
+
 
   // Vector search manager (sqlite-vec + transformers)
-  vectorManager = new VectorSearchManager(db, { modelName: options.embeddingModel });
+  const primaryVectorManager = new VectorSearchManager(primaryDb, { modelName: options.embeddingModel });
+  const vectorManager = VectorSearchManagerProxy.create(primaryVectorManager, testVectorManager);
   // Note: Embedding model warmed up asynchronously in background at startup (with ensureInitialized() guard)
 
   // GitHub integration
-  githubIntegration = new GitHubIntegration();
+  const github = getGitHubIntegration(githubPath, runtime);
+  await github.getRepoInfo(); // Pre-populates repository cache
+  return { db, vectorManager, github, runtime, configManager, scheduler, allowedIoRoots };
 }
 ```
 
@@ -514,30 +538,36 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
 **Key Functions:**
 
 ```typescript
-// src/utils/workspace-resolver.ts & src/handlers/tools/github/read-tools.ts
-export async function getGitHubProjectContext(args: Record<string, unknown>, github: GitHubIntegration, db: IDatabaseAdapter, config?: ProjectAutoDetectConfig) {
-  const resolved = await resolveProjectContext(args, github, db, config);
-  const context = await github.getGitHubContext(resolved.owner, resolved.repo, {
-    includeDiscussions: false,
-    includeWorkflows: true,
-  });
+export async function getGitHubProjectContext(context: ToolContext, input: Record<string, unknown>) {
+  // 1. Synchronous workspace & project number resolution (src/utils/workspace-resolver.ts)
+const { workspaceId, projectNumber } = resolveProjectContext(input, context.config);
+
+// 2. Async GitHub owner/repo resolution & repository context (src/handlers/tools/github/read-tools.ts)
+const resolved = await resolveOwnerRepo(context, input, "would you like the context for");
+const targetGithub = "error" in resolved ? context.github : resolved.github;
+const ctx = await targetGithub.getRepoContext();
 
 
 
-  return {
-    owner: resolved.owner,
-    repo: resolved.repo,
-    branch: context.branch,
-    openIssues: context.openIssues,
-    openPrs: context.openPrs,
-    workflowRuns: context.workflowRuns,
+return {
+  workspaceId,
+  projectNumber,
+  repoName: ctx.repoName,
+  branch: ctx.branch,
+  commit: ctx.commit,
+  remoteUrl: ctx.remoteUrl,
+  issues: ctx.issues,
+  pullRequests: ctx.pullRequests,
+  issueCount: ctx.issues.length,
+  prCount: ctx.pullRequests.length,
+};
 
 
 
 
 
 
-  };
+// Returned directly from get_github_context handler
 }
 ```
 
@@ -598,9 +628,9 @@ export class VectorSearchManager {
     const queryEmbedding = await this.generateEmbedding(query);
     if (!queryEmbedding) return [];
     // sqlite-vec KNN query (oversampled when filtering by workspaceId, then hydrated via getEntriesByIds)
-    const results = this.db.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
+    const results = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
     const mapped = results.map((row) => ({
-      entryId: row.entryId,
+      entryId: row.entry_id,
       similarity: Math.max(-1, 1 - (row.distance * row.distance) / 2),
     })).filter((r) => r.similarity >= threshold);
     return mapped;
@@ -705,32 +735,45 @@ export async function getRepoContext(): Promise<ProjectContext> {
 ```
 User Request
     │
+    │
     ▼
 MCP Tool Call (create_entry)
     │
-    ▼
-Async Git Context Capture ─────┐
-    │                           │
-    ▼                           │
-Database Transaction Start      │
-    │                           │
-    ▼                           │
-Insert Entry                    │
-    │                           │
-    ▼                           │
-Create Tags (INSERT OR IGNORE) ◄┘
+    │
+    │
+    │
+    │
+    │
+    │
+    │
+    │
+    │
     │
     ▼
-Link Entry-Tags
+Resolve Workspace & File Anchors (auto_context / workspaceId)
     │
     ▼
-Generate Embedding (if enabled)
+Database Transaction Start (better-sqlite3 atomic tx)
     │
     ▼
-Store in sqlite-vec
+Insert Entry into memory_journal
+    │
     │
     ▼
-Commit Transaction
+Upsert Tags & Link Entry-Tags (tags / entry_tags)
+    │
+    │
+    ▼
+Insert File Anchors (entry_anchors) & Commit Transaction
+    │
+    │
+    ▼
+Link Relationships (if provided)
+    │
+    │
+    ▼
+Async Vector Indexing (Generate 384-dim embedding -> Store in vec_embeddings)
+    │
     │
     ▼
 Return Entry ID
@@ -743,6 +786,7 @@ Return Entry ID
 ```
 User Query
     │
+    │
     ▼
 Check VectorSearchManager
     │
@@ -750,17 +794,22 @@ Check VectorSearchManager
     │                              │
     └──────────────────────────────┘
     │
+    │
     ▼
 Generate Query Embedding
+    │
     │
     ▼
 sqlite-vec Similarity Search
     │
+    │
     ▼
 Retrieve Top-K Entry IDs
     │
+    │
     ▼
 Fetch Full Entry Details (SQLite)
+    │
     │
     ▼
 Return Ranked Results
@@ -773,6 +822,7 @@ Return Ranked Results
 ```
 User Request (entry_id or tags)
     │
+    │
     ▼
 Async Database Query
     │
@@ -780,11 +830,14 @@ Async Database Query
     ├─ Tag-Based ────► Tag lookup + relationships
     └─ Recent ───────► ORDER BY timestamp
     │
+    │
     ▼
 Build Entry Dictionary
     │
+    │
     ▼
 Build Relationship List
+    │
     │
     ▼
 Generate Mermaid Syntax
@@ -792,6 +845,7 @@ Generate Mermaid Syntax
     ├─ Nodes: Entry ID + Preview + Type
     ├─ Edges: Relationship arrows
     └─ Styles: Personal (blue) vs Project (orange)
+    │
     │
     ▼
 Return Formatted Diagram
@@ -1107,6 +1161,7 @@ const backupOutputSchema = z.object({
 
 ```
 npm install -g memory-journal-mcp
+    │
     │
     ▼
 ~/.npm/lib/node_modules/memory-journal-mcp/

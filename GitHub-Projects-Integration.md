@@ -510,7 +510,13 @@ GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and re
 // Standard board view (up to 25 items per column by default)
 get_kanban_board({ project_number: 5 });
 
-// Compact summary (returns summaryOnly: true and an itemDirectory with column counts only) or custom per-column limit
+// Compact summary (returns summaryOnly: true, columns with itemCount and empty items[], plus itemDirectory of { id, title, status })
+get_kanban_board({
+  project_number: 5,
+  summary_only: true,
+});
+
+// Full board view with custom per-column limit
 get_kanban_board({
   project_number: 5,
   summary_only: false,

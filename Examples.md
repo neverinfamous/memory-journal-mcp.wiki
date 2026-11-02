@@ -831,6 +831,7 @@ batch_create_entries({
     }
   ]
 });
+// Returns: { success: true, count: 3, entries: [...], indexStatuses: [...] }
 ```
 
 ---
@@ -861,20 +862,27 @@ create_entry({content:
 
 ### CI Status in Context
 
-Reading the `memory://github/status` resource (or loading session context via `memory://briefing` and the `load-briefing` prompt) returns live CI status for the current branch:
+Reading `memory://briefing` (or running the `load-briefing` prompt) returns a compact `text/markdown` session briefing table:
+
+```markdown
+# 📋 Session Briefing: owner/repo (Project #1)
+
+| Metric | Value |
+| :--- | :--- |
+| **Branch / HEAD** | `main` (`abc1234`) |
+| **CI Status** | ✅ `passing` |
+| **Open Issues / PRs** | 2 issues / 1 PR |
+| **Kanban Summary** | Todo: 3 \| In Progress: 1 \| Done: 18 |
+```
+
+Reading the `memory://github/status` resource returns structured JSON with live CI status for the current branch:
 
 ```json
 {
   "status": "ok",
   "repository": "owner/repo",
   "branch": "main",
-  "remoteUrl": "https://github.com/owner/repo.git",
-  "issues": { "openCount": 2, "items": [] },
-  "pullRequests": { "openCount": 1, "items": [] },
-  "kanbanSummary": { "Todo": 3, "In Progress": 1, "Done": 18 },
-  "milestones": { "openCount": 1, "items": [] },
-  "recentEntries": [],
-  "_meta": { "tokenEstimate": 180 },
+  "commit": "abc1234",
   "ci": {
     "status": "passing",
     "latestRun": {
@@ -882,7 +890,16 @@ Reading the `memory://github/status` resource (or loading session context via `m
       "conclusion": "success",
       "headSha": "abc1234"
     }
-  }
+  },
+  "issues": { "openCount": 2, "items": [] },
+  "pullRequests": { "openCount": 1, "items": [] },
+  "kanbanSummary": [
+    { "column": "Todo", "count": 3 },
+    { "column": "In Progress", "count": 1 },
+    { "column": "Done", "count": 18 }
+  ],
+  "milestones": { "openCount": 1, "items": [] },
+  "_meta": { "tokenEstimate": 180 }
 }
 ```
 
@@ -916,6 +933,29 @@ memory://actions/recent
 ```
 // Target a specific registered repository via {repo}
 memory://actions/recent/memory-journal-mcp
+```
+
+**Response (`memory://actions/recent` JSON):**
+
+```json
+{
+  "entries": [
+    {
+      "id": 108,
+      "entryType": "bug_fix",
+      "content": "Fixed flaky test - was timing-dependent...",
+      "timestamp": "2026-03-05T10:00:00Z",
+      "workflowRunId": 12345678,
+      "workflowName": "CI Tests",
+      "workflowStatus": "completed"
+    }
+  ],
+  "count": 1,
+  "source": "database",
+  "_meta": {
+    "tokenEstimate": 150
+  }
+}
 ```
 
 ---
@@ -1028,7 +1068,11 @@ Mark important entries:
 significance_type: "breakthrough"; // Technical or conceptual breakthrough
 significance_type: "milestone"; // Project milestone
 significance_type: "architecture"; // Architecture decision
-significance_type: "security"; // Security hardening
+significance_type: "decision"; // Key project or design decision
+significance_type: "lesson_learned"; // Important takeaway or retrospective insight
+significance_type: "blocker_resolved"; // Unblocked a critical path or dependency
+significance_type: "release"; // Version or deployment release
+significance_type: "security"; // Security hardening or vulnerability fix
 ```
 
 ### Regular Visualization

@@ -519,8 +519,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (and also mounts `GET /metrics` on the main HTTP server in `http` mode).
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
-- `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`)
-- `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`)
+- `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled on the CLI and `14` is the standard retention window / programmatic fallback in `buildServerOptions` when enabled)
+- `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`, where `0` = disabled on the CLI and `30` is the standard retention window / programmatic fallback in `buildServerOptions` when enabled)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)
 - `STALENESS_ACTIVE_HOURS` - Hours before an entry is no longer considered 'active' (default: `24`)
 - `STALENESS_RECENT_DAYS` - Days before an entry is no longer considered 'recent' (default: `7`)
@@ -687,8 +687,8 @@ The server can automatically soft-delete old, low-importance entries on startup.
 
 | Env Var | CLI Flag | Default | Description |
 |---------|----------|---------|-------------|
-| `ARCHIVE_OLDER_THAN_DAYS` | `--archive-older-than-days` | `0` (disabled) | Archive active entries older than N days with importance below threshold |
-| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled) | Minimum age in days before an entry is eligible for soft-deletion |
+| `ARCHIVE_OLDER_THAN_DAYS` | `--archive-older-than-days` | `0` (disabled on CLI; `14` programmatic fallback in `buildServerOptions`) | Archive active entries older than N days with importance below threshold |
+| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled on CLI; `30` programmatic fallback in `buildServerOptions`) | Minimum age in days before an entry is eligible for soft-deletion |
 | `HARD_DELETE_OLDER_THAN_DAYS` | `--hard-delete-older-than-days` | `0` (disabled) | Permanently delete soft-deleted entries that have been dead for N days |
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |

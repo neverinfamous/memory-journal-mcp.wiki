@@ -83,7 +83,7 @@ For AI clients that don't auto-inject server instructions (or where injection is
 /load-briefing
 ```
 
-*(Under the hood, when called without arguments and `PROJECT_REGISTRY` is configured, this prompt displays an interactive `Available Projects` table and asks which project(s) to load—supporting `--show` to inspect the table—or accepts an optional `projects` argument such as `"my-app,1"` or `--show` to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.)*
+*(Under the hood, when called without arguments and a project registry is configured, this prompt displays an interactive `Available Projects` table and asks which project(s) to load—where the user can append `--show` to their reply to print the loaded briefing table in chat instead of silent ingestion—or accepts an optional `projects` argument such as `"my-app,1"` to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.)*
 
 This provides:
 
@@ -400,7 +400,7 @@ export_entries({
 // Use the comprehensive suite of Git mining tools to extract knowledge from repository history
 search_commits({
   query: "architecture",
-  limit: 10,
+  maxCount: 10, // (limit is also auto-healed to maxCount)
 });
 ```
 
@@ -432,7 +432,7 @@ Access prompts through your MCP client's prompt palette (type `/` in Cursor):
 
 ### Find Related Entries
 
-Use the semantic search tool or `codemode` for related entries, or explore connections via `/adversarial-audit-workflow`.
+Use `semantic_search` (passing `entry_id` to find similar entries without re-embedding), `visualize_relationships`, or Code Mode (`mj.search.semanticSearch` / `mj.relationships.visualizeRelationships`) to explore connected entries.
 
 ---
 

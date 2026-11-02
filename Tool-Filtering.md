@@ -371,7 +371,7 @@ No filtering - use all tools for maximum capability.
 
 1. **Check configuration**: Ensure `MEMORY_JOURNAL_MCP_TOOL_FILTER` (env var), `--tool-filter` (CLI flag), or `"toolFilter"` (in `memory-journal.config.json`) is set accurately
 2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
-3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`) or prefix exclusion/inclusion rules with `-` or `+` (e.g., `-admin,+update_entry`)
+3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`), prefix pure exclusion rules with `-` (e.g., `-admin,-github`), or combine a base preset with `-` and `+` overrides (e.g., `full,-admin,+update_entry`)
 4. **Check logs**: Look for filter warnings in stderr
 
 ### Tool Still Appears

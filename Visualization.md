@@ -160,7 +160,7 @@ visualize_relationships();
 **How It Works:**
 
 - Gets `limit` (default: 20) most recent entries that have relationships
-- Ordered by timestamp (newest first)
+- Ordered by entry ID descending (`ORDER BY mj.id DESC`, newest entries first)
 - Renders relationships where both `from_entry_id` and `to_entry_id` are within those matched entries
 
 ---
@@ -421,11 +421,11 @@ See [Schema](Schema) for all size and length constraints.
 
 ### CLI Graph Export (`memory-journal-mcp visualize`)
 
-You can generate and export a self-contained HTML or Mermaid visualization directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`:
+You can generate and export a fenced Mermaid relationship diagram (`depth: 3`, `limit: 200`, printed to `stdout` when `--out` is omitted) directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`:
 
 ```bash
-memory-journal-mcp visualize --out ./graph.html
-memory-journal-mcp visualize --team --out ./team-graph.html
+memory-journal-mcp visualize --out ./graph.md
+memory-journal-mcp visualize --team --out ./team-graph.md
 ```
 
 ### Related Resources & Graph Hub Metrics
