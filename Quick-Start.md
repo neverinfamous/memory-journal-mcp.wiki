@@ -144,6 +144,8 @@ search_entries({
 
 ```json
 {
+  "success": true,
+  "searchMode": "auto",
   "entries": [
     {
       "id": 1,
@@ -151,6 +153,7 @@ search_entries({
       "significanceType": "milestone",
       "isPersonal": false,
       "projectNumber": 1,
+      "impactScore": 0.5,
       "tags": ["setup", "context-management", "ai-assistant"],
       "content": "Set up Memory Journal for project context management. Now AI can access complete project history across all threads."
     }
@@ -214,7 +217,7 @@ visualize_relationships({
 ```javascript
 // Create a named backup
 backup_journal({ name: "before_migration" });
-// → { success: true, filename: "before_migration.db", sizeBytes: 524288 }
+// → { success: true, message: "Backup created successfully", filename: "before_migration.db", path: "before_migration.db", sizeBytes: 524288 }
 
 // List available backups
 list_backups();

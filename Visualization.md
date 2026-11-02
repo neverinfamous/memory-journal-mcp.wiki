@@ -112,7 +112,7 @@ visualize_relationships({
 - `depth: 3` - Extended network (3 hops out)
 
 > [!TIP]
-> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`, rendering a left-to-right (`graph LR`) Mermaid diagram with `#<id>: <content preview>` node labels and returning `{ success, mermaid, nodeCount, edgeCount }`.
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`, returning a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`.
 
 ---
 
@@ -421,7 +421,7 @@ See [Schema](Schema) for all size and length constraints.
 
 ### CLI Graph Export (`memory-journal-mcp visualize`)
 
-You can generate and export a fenced Mermaid relationship diagram (`depth: 3`, `limit: 200`, printed to `stdout` when `--out` is omitted) directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`:
+You can generate and export a fenced Mermaid relationship diagram (`depth: 3`, `limit: 200`, printed to `stdout` when `--out` is omitted) directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`. Unlike the MCP `team_visualize_relationships` tool (which returns a raw `graph LR` string without markdown code fences, lowercase `e<id>` nodes, and uniform `-->|<type>|` edges), the CLI `memory-journal-mcp visualize --team` command runs the full `db.visualizeRelationships({ depth: 3, limit: 200 })` (`graph TD`) engine against the team database:
 
 ```bash
 memory-journal-mcp visualize --out ./graph.md

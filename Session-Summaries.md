@@ -92,7 +92,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolved"}]`; note that `create_entry` also auto-heals `target_id`/`relation_type`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
-> `create_entry` populates `entry_anchors` from explicit `anchors` or modified files resolved from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
+> `create_entry` (personal journal) populates `entry_anchors` via `resolveEntryAnchors` from explicit `anchors` or modified files automatically extracted from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
 
 ### Option 3: MCP Prompt (`/session-summary` or `/team-session-summary`)
 You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`, and for full team session summaries that persist `auto_context`, `session_id`, and `relationships`, prefer `mj.team.teamCreateEntry` (`team_create_entry`).
@@ -123,7 +123,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. Both `CreateEntrySchema`/`TeamCreateEntrySchema` and the standalone CLI (`memory-journal-mcp entry create`) enforce the 4-header structure (with `healSessionSummaryContent` automatically normalizing common header synonyms in MCP tool calls and appending `- None.` placeholders if a section was omitted).
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. `CreateEntrySchema` and `TeamCreateEntrySchema` on the MCP and Code Mode tool paths enforce the 4-header structure (with `healSessionSummaryContent` automatically normalizing common header synonyms and appending `- None.` placeholders if a section was omitted), whereas the standalone CLI (`memory-journal-mcp entry create`) writes directly via `DatabaseAdapter.createEntry` so CLI callers must provide the 4 headers directly.
 
 ---
 

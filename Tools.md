@@ -1,6 +1,6 @@
 # Tool Reference
 
-Memory Journal MCP organizes its comprehensive toolset into 11 functional groups across project memory, semantic vector search, GitHub workflows, and multi-agent team collaboration.
+Memory Journal MCP organizes its comprehensive toolset into modular functional groups across project memory, semantic vector search, GitHub workflows, and multi-agent team collaboration.
 
 > [!IMPORTANT]
 > **Value Proposition:** Equip AI agents with a comprehensive, specialized toolkit to seamlessly execute workflows, orchestrate collaborative team contexts, and navigate complex knowledge graphs with precision.
@@ -21,7 +21,7 @@ Sandboxed JavaScript execution that exposes all tool groups through the `mj.*` A
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*` (legacy alias: `mj.export.*`), `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. Key parameters: `code` (aliases: `script`, `source`, `query`), `context`, `readonly`, `dry_run`, `auto_version`, `timeout`, `max_result_size`, `workspace_id`, `project_number`, and `repo`. Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (`path`, `filepath`, `target_dir`, `dir` on `export_markdown`), `source_dir` (`path`, `filepath`, `target_dir`, `dir` on `import_markdown` and `import_external`), `keep_count` (keep), `target_user` (user, assignee), `workspace_id` (`workspace`, `workspaceId`, `repo`, `repository`, `repo_name` on direct tools; plus `ws`, `ws_id` in Code Mode; note that `team_id` maps to `workspace_id` in Code Mode while `team` maps to `share_with_team` on entry-creation schemas, and numeric `project` maps to `project_number`). |
+| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*`, `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*` (legacy alias: `mj.export.*`), `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. Key parameters: `code` (aliases: `script`, `source`, `query`), `context`, `readonly`, `dry_run`, `auto_version`, `timeout`, `max_result_size`, `workspace_id`, `project_number`, and `repo`. Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (`path`, `filepath`, `target_dir`, `dir` on `export_markdown`), `source_dir` (`path`, `filepath`, `target_dir`, `dir` on `import_markdown` and `import_external`), `keep_count` (keep), `target_user` (user, assignee), `workspace_id` (`workspace`, `workspaceId`, `repo`, `repository`, `repo_name` on direct tools; plus `ws`, `ws_id` in Code Mode; note that `team_id` maps to `workspace_id` in Code Mode while `team` maps to `share_with_team` on entry-creation schemas, and numeric `project` maps to `project_number`). |
 
 ---
 
@@ -160,7 +160,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
-| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Requires `entry_id` (or `entryId`) and accepts optional `workspace_id` and `project_number`. |
+| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Accepts optional `entry_id` (or `entryId`) — when provided, evaluates that specific entry; when omitted, scans and evaluates the 20 most recent active entries in the workspace. Also accepts optional `workspace_id` and `project_number`. |
 
 ---
 
@@ -194,8 +194,8 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                        | Description                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `team_search`               | Search team entries using FTS5 full-text search or tag filtering. Supports `sort_by` (timestamp or importance), cursor pagination, `include_archived`, `fuzzy_match` (typo tolerance), and `auto_correct`. |
-| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (timestamp or importance), and cursor pagination. |
+| `team_search`               | Search team entries using FTS5 full-text search or tag filtering. Requires `project_number`. Supports `sort_by` (timestamp or importance), cursor pagination, `include_archived`, `fuzzy_match` (typo tolerance), and `auto_correct`. |
+| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (timestamp or importance), and cursor pagination. Requires `project_number`. |
 | `team_list_deleted_entries` | List recently soft-deleted team entries that can be restored. Requires TEAM_DB_PATH. |
 
 ### Admin
@@ -203,8 +203,8 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | Tool                | Description                                                                                                                                               |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `team_update_entry` | Update a team entry (content, type, tags, and project/GitHub/CI/quality metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Requires entry author or admin role. |
-| `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable). Pass `expected_version` for optimistic locking. Requires entry author or admin role.                                                                                                 |
-| `team_restore_entry`| Restore a soft-deleted team entry. Requires TEAM_DB_PATH.                                                                                                 |
+| `team_delete_entry` | Soft-delete a team entry (marks as deleted, preservable). Requires `project_number`. Pass `expected_version` for optimistic locking. Requires entry author or admin role.                                                                                                 |
+| `team_restore_entry`| Restore a soft-deleted team entry. Requires `project_number` and TEAM_DB_PATH.                                                                                                 |
 | `team_merge_tags`   | Merge a source tag into a target tag in the team database. Admins only.                                                                                                |
 | `team_batch_create_entries` | Create multiple team journal entries at once (Max 50). Requires an `{ entries: [...] }` array wrapper where each item requires `content` (plus top-level `project_number`, auto-resolved if configured). Agent directives recommend populating `impact_score`, `trust_score`, `validation_status`, and `relationships`/`related_to` per entry. |
 | `team_batch_update_entries` | Update multiple existing team journal entries in a single transaction (Max 50). Requires array inputs. REQUIRED: `project_number`. Pass `expected_version` per entry for optimistic locking. Non-admins can only update their own entries. |
@@ -230,9 +230,9 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
 | `team_export_entries`  | Export team entries in JSON or Markdown format with optional date range, type, and tag filters. |
-| `team_export_markdown` | Export team journal to a structured directory of Markdown files.                                |
-| `team_import_markdown` | Import team entries from a structured directory of Markdown files.                              |
-| `team_import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the team journal.           |
+| `team_export_markdown` | Export team journal to a structured directory of Markdown files. Requires `project_number`.     |
+| `team_import_markdown` | Import team entries from a structured directory of Markdown files. Requires `project_number`.   |
+| `team_import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the team journal. Requires `project_number`. |
 
 ### Backup
 
@@ -245,7 +245,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                          | Description                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings. Requires TEAM_DB_PATH.                |
+| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings. Requires `project_number` and TEAM_DB_PATH. |
 | `team_get_vector_index_stats` | Get statistics about the team vector search index (item count, model, dimensions). Requires TEAM_DB_PATH. |
 | `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH. Admins only.      |
 | `team_add_to_vector_index`    | Add a specific team entry to the semantic search vector index. Requires TEAM_DB_PATH.                     |

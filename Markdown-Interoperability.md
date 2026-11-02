@@ -69,9 +69,9 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 ### ⬆️ Importing a Vault (`import_markdown`)
 
-Conversely, you can batch-import up to 500 `.md` files per call into the SQLite and Vector databases directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter.
+Conversely, you can batch-import up to 500 `.md` files per call into the SQLite and Vector databases directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter (any `.md` files without a `---` frontmatter block are imported directly as body content with default metadata, e.g., `entry_type: 'personal_reflection'`).
 
-It runs dual-schema validation logic parsing strict Zod patterns over the JSON frontmatter (strictly separating input validation from strict internal domain type validation). 
+It runs dual-schema validation logic parsing strict Zod patterns (`FrontmatterSchema`, enforcing bounds including `tags` max `50` and `relationships` max `100`) over the JSON frontmatter (strictly separating input validation from strict internal domain type validation). 
 
 ```json
 {

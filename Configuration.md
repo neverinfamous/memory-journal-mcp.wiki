@@ -518,8 +518,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (and also mounts `GET /metrics` on the main HTTP server in `http` mode).
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
-- `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled on the CLI and `14` is the standard retention window / programmatic fallback in `buildServerOptions` when enabled)
-- `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`, where `0` = disabled on the CLI and `30` is the standard retention window / programmatic fallback in `buildServerOptions` when enabled)
+- `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled and `14` is the recommended retention window when enabled)
+- `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`, where `0` = disabled and `30` is the recommended retention window when enabled)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)
 - `STALENESS_ACTIVE_HOURS` - Hours before an entry is no longer considered 'active' (default: `24`)
 - `STALENESS_RECENT_DAYS` - Days before an entry is no longer considered 'recent' (default: `7`)
@@ -529,7 +529,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)
-- `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`, config: `"codemodeInternalFullAccess"`). Note: the CLI flag `--codemode-internal-full-access` defaults to `false` on `serve`, while programmatic `buildServerOptions` falls back to `true` if unset.
+- `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`, config: `"codemodeInternalFullAccess"`; default: `false`).
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
@@ -577,7 +577,7 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 Built-in security:
 
 - Max entry size: 50KB (`MAX_CONTENT_LENGTH`)
-- Tag normalization: lowercased and sanitized via slug regex (`[^a-z0-9:@]+` -> `-`)
+- Tag normalization: lowercased and sanitized via slug regex (`[^a-z0-9:@]+` -> `-`), with leading and trailing hyphens stripped via `.replace(/^-+|-+$/g, '')`
 - Max query limit: `500` (`MAX_QUERY_LIMIT`)
 - Max batch size: `50` (`MAX_BATCH_SIZE`)
 - Max tool input elements: `25000` (`MAX_TOOL_INPUT_ELEMENTS`)
@@ -592,15 +592,16 @@ Built-in security:
 
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
-- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order:
-  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` aliases and mapped to its registered `project_number`).
-  2. Explicit `project_number` lookup against `PROJECT_REGISTRY` (maps the project number to its registered workspace key before `process.cwd()` path matching).
-  3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` and known project aliases.
-  4. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY`).
-  5. Current working directory (`process.cwd()`) path matching against `PROJECT_REGISTRY`.
-  6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id`, defaulting to `'default'`).
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`, noting that `MCP_WORKSPACE_ID` is also applied as a schema-preprocessor fallback before `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order:
+  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and mapped to its registered `project_number`).
+  2. Explicit `project_number` lookup against `PROJECT_REGISTRY` and the config file's `projectRegistry` (maps the project number to its registered workspace key before `process.cwd()` path matching).
+  3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` / config file `projectRegistry` and known project aliases.
+  4. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY` or `projectRegistry`).
+  5. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry`.
+  6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
+- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) and configuration file hot-reloading (`fs.watchFile`) dynamically update `logLevel`, `toolFilter`, `briefingConfig`, `auditConfig`, and `codemodeInternalFullAccess` at runtime. Note that `codemodeInternalFullAccess` is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime updates and hot-reloads cannot escalate privileges to `true`.
 
 ### Multiple Databases
 
@@ -686,8 +687,8 @@ The server can automatically soft-delete old, low-importance entries on startup.
 
 | Env Var | CLI Flag | Default | Description |
 |---------|----------|---------|-------------|
-| `ARCHIVE_OLDER_THAN_DAYS` | `--archive-older-than-days` | `0` (disabled on CLI; `14` programmatic fallback in `buildServerOptions`) | Archive active entries older than N days with importance below threshold |
-| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled on CLI; `30` programmatic fallback in `buildServerOptions`) | Minimum age in days before an entry is eligible for soft-deletion |
+| `ARCHIVE_OLDER_THAN_DAYS` | `--archive-older-than-days` | `0` (disabled; `14` recommended retention window when enabled) | Archive active entries older than N days with importance below threshold |
+| `PRUNE_OLDER_THAN_DAYS` | `--prune-older-than-days` | `0` (disabled; `30` recommended retention window when enabled) | Minimum age in days before an entry is eligible for soft-deletion |
 | `HARD_DELETE_OLDER_THAN_DAYS` | `--hard-delete-older-than-days` | `0` (disabled) | Permanently delete soft-deleted entries that have been dead for N days |
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |

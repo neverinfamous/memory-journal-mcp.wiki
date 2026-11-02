@@ -9,7 +9,7 @@ Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` envi
 
 ## Overview
 
-Memory Journal MCP organizes its comprehensive toolset into 11 functional groups out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
+Memory Journal MCP organizes its comprehensive toolset into modular functional groups out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
 
@@ -114,7 +114,7 @@ docker run -i --rm \
 | `tool_name`      | Enable a specific tool (whitelist)   | `create_entry,search_entries` enables only those tools |
 | `-group`         | Disable all tools in a group         | `-analytics` disables analytics tools    |
 | `-tool`          | Disable a specific tool              | `-delete_entry` disables only delete_entry |
-| `+tool`          | Re-enable a tool after group disable | `+update_entry` re-enables update          |
+| `+tool`          | Re-enable a tool after group disable | `full,-admin,+update_entry` re-enables update |
 
 **Rules are processed left-to-right**, so order matters.
 
@@ -137,7 +137,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="full,+update_entry,-admin"
 You can list individual tool names (without `+` prefix) to create a fully custom whitelist — only the tools you specify will be enabled:
 
 ```bash
-# Enable exactly 3 tools (whitelist mode)
+# Enable specific tools only (whitelist mode; plus always-enabled mj_execute_code and update_configuration)
 MEMORY_JOURNAL_MCP_TOOL_FILTER="create_entry,search_entries,semantic_search"
 
 # Mix tools from different groups

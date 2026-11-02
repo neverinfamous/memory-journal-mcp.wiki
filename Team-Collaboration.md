@@ -109,7 +109,7 @@ Create an entry in the team database with author attribution.
 | `workspace_id`      | string   | ✅       | Workspace ID for data isolation (defaults to `'default'` if unresolved) |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
 | `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)   |
-| `tags`              | string[] | ❌       | Tags to attach (when `tags` includes `"session-summary"`, `TeamCreateEntrySchema` requires the 4 session-summary markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) |
+| `tags`              | string[] | ❌       | Tags to attach (when `tags` includes `"session-summary"`, `TeamCreateEntrySchema` requires the 4 session-summary markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`, and rejects content containing duplicate session-summary headers) |
 | `significance_type` | string   | ❌       | Significance marker                              |
 | `project_owner`     | string   | ❌       | Link to GitHub project owner                     |
 | `issue_number`      | number   | ❌       | Link to GitHub issue (auto-populates `issueUrl`) |
@@ -121,12 +121,12 @@ Create an entry in the team database with author attribution.
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
-| `auto_context`      | string   | ❌       | JSON string of Git/GitHub context                |
+| `auto_context`      | string   | ❌       | JSON string of Git/GitHub context (when `tags` includes `"commit-narrative"`, or `"session-summary"` with `auto_context` provided, `auto_context` must contain a non-empty `commits` array) |
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
-| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed; do not manually call `team_link_entries`) |
+| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, and `depends_on` -> `blocked_by`; do not manually call `team_link_entries`) |
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
@@ -397,7 +397,7 @@ Update an existing team entry.
 | Parameter          | Type     | Required | Description                                          |
 | ------------------ | -------- | -------- | ---------------------------------------------------- |
 | `entry_id`         | number   | ✅       | ID of entry to update                                |
-| `content`          | string   | ❌       | New content                                          |
+| `content`          | string   | ❌       | New content (a `.refine()` guard rejects partial session-summary overwrites where content starts with `## Context for Next Session`, `## Unfinished / Blocked`, or `## Commits` unless `## Accomplished` is also present) |
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
@@ -474,7 +474,7 @@ Tools for managing author identities and consolidating attributions. All `team_*
 
 #### team_add_author_alias
 
-Map a raw author name to a canonical identity.
+Map a raw author name to a canonical identity. Enforces canonical member collision protection: rejects an `alias` that collides with a different registered member's canonical `author` in `team_members` (preventing identity hijacking).
 
 **Parameters:**
 
@@ -774,16 +774,16 @@ Add or re-index a specific team entry in the vector index (requires `member` or 
 
 #### team_link_entries
 
-Create a typed relationship between two team entries.
+Create a typed relationship between two team entries. Duplicate links are handled idempotently, returning `{ success: true, duplicate: true, relationship, message: "Relationship already exists" }`.
 
 **Parameters:**
 
 | Parameter           | Type   | Required | Description                                         |
 | ------------------- | ------ | -------- | --------------------------------------------------- |
-| `from_entry_id`     | number | ✅       | Source entry ID                                     |
-| `to_entry_id`       | number | ✅       | Target entry ID                                     |
-| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`) |
-| `description`       | string | ❌       | Description of the relationship                     |
+| `from_entry_id`     | number | ✅       | Source entry ID (MCP wire aliases: `from`, `from_id`, `source_id`) |
+| `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
+| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`) |
+| `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
 | `project_number`    | number | ✅       | REQUIRED. GitHub Project number                     |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
 
@@ -815,7 +815,7 @@ Generate a Mermaid diagram of team entry relationships.
 
 #### team_export_entries
 
-Export team entries to JSON or Markdown.
+Export team entries to JSON or Markdown. Returns `{ success: true, format, data, count, truncated }` (where `data` contains the exported entries array when `format: "json"` or the formatted Markdown string when `format: "markdown"`, and `truncated` indicates whether the `limit` or 5MB payload cap was reached).
 
 **Parameters:**
 
@@ -936,7 +936,7 @@ List all available team database backup files.
 
 ### Members
 
-Tools for managing team members and Role-Based Access Control (RBAC). Note that `workspace_id` on member management tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
+Tools for managing team members and Role-Based Access Control (RBAC). Note that `workspace_id` on member management tools is accepted for multi-workspace agent compatibility and operates globally across the team database. Enforces 3 RBAC safety invariants: (1) empty-table bootstrap (`team_add_member` allows bootstrapping when `team_members` is empty only if the caller matches `TEAM_ADMIN`, or if `TEAM_ADMIN` is unconfigured and the first added member has `role: "admin"`), (2) admin self-removal block (`team_remove_member` blocks administrators from removing themselves), and (3) last-admin demotion protection (`team_remove_member` and `team_update_member_role` block removing or demoting the last remaining `admin`).
 
 #### team_add_member
 
@@ -1085,7 +1085,7 @@ Team entries are merged into results with `source: "team"` markers.
 
 ### cross_team_search
 
-When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` to run a federated search across all configured team databases simultaneously:
+When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` (registered in the `search` tool group and exposed in Code Mode as `mj.search.crossTeamSearch`; requires `query` of `1–250` characters) to run a federated search across all configured team databases simultaneously:
 
 ```javascript
 cross_team_search({

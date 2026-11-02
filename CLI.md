@@ -26,7 +26,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM-L6-v2` | HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup (env: `AUTO_REBUILD_INDEX`) |
-| `--log-level <level>`        | `info`                | Log level: debug, info, warning, error (env: `LOG_LEVEL`) |
+| `--log-level <level>`        | `info`                | Log level: debug, info, notice, warning, error, critical (env: `LOG_LEVEL`) |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN` or `MCP_CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
@@ -122,6 +122,9 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
+> [!NOTE]
+> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit `--db <path>`, `--team-db <path>`, `--config <path>`, and `--log-level <level>`. In addition, human-readable mutation confirmations across `admin`, `entry`, and `io` emit to `stderr` so `stdout` stays pipe-safe for `--json`.
+
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
 
@@ -151,7 +154,7 @@ memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--auto-prune-interval <minutes>] [--db <path>] [--config <path>] [--json]
 
 # Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and output is always JSON)
-memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
 
 # Rebuild semantic search vector index (always outputs JSON)
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
@@ -175,13 +178,13 @@ memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team]
 
 ### IO
 
-Import and export database entries. All `io` subcommands always write formatted JSON to `stdout`.
+Import and export database entries. Note that on `io export` (`io export-markdown`), omitting both `--out <dir>` (`--dir <path>`) and `--json` runs as a dry-run count check on `stderr`.
 
 ```bash
 # Export database entries to a JSON file
 memory-journal-mcp io export-json [--dest <path>] [--db <path>] [--config <path>] [--json]
 
-# Export entries to a directory of markdown files
+# Export entries to a directory of markdown files (omitting both --out/--dir and --json runs a dry-run count check on stderr)
 memory-journal-mcp io export-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
 # Import entries from a directory of markdown files

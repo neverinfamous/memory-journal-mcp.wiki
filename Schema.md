@@ -562,8 +562,8 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 -- Full-text search uses FTS5 MATCH with CROSS JOIN (forcing virtual table scan first) and BM25 ranking:
 SELECT e.* FROM fts_content fts
 CROSS JOIN memory_journal e ON e.id = fts.rowid
-WHERE fts_content MATCH ? AND e.deleted_at IS NULL
-ORDER BY bm25(fts_content)
+WHERE fts_content MATCH ? AND e.deleted_at IS NULL AND e.is_archived = 0
+ORDER BY rank, e.timestamp DESC, e.id DESC
 LIMIT ?;
 ```
 
@@ -663,7 +663,8 @@ FROM fts_content fts
 CROSS JOIN memory_journal e ON e.id = fts.rowid
 WHERE fts_content MATCH ?
   AND e.deleted_at IS NULL
-ORDER BY bm25(fts_content)
+  AND e.is_archived = 0
+ORDER BY rank, e.timestamp DESC, e.id DESC
 LIMIT ?;
 ```
 

@@ -85,6 +85,11 @@ export_entries({
 
 > [!NOTE]
 > `export_entries` and `team_export_entries` accept `limit` (default: `100`, max: `5000`), while `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB byte limit or `limit` cap is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
+>
+> **Supported Preprocessor Aliases:**
+> - `type` -> `format` on `export_entries` and `team_export_entries`
+> - `path` / `filepath` / `target_dir` / `dir` -> `output_dir` (on `export_markdown` / `team_export_markdown`) or `source_dir` (on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external`)
+> - `source` -> `source_format` on `import_external` and `team_import_external`
 
 ### By Date Range
 

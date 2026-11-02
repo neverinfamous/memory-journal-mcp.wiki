@@ -166,9 +166,9 @@ Default: `blank` (strict opt-in). Use specific origins to enable CORS access. Re
 > [!IMPORTANT]
 > **Wildcard CORS (`*`) Requires Authentication:** Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). Otherwise, the server refuses to start (fail-closed).
 
-### Body Size Limit
+### Body Size Limit & Malformed JSON Envelopes
 
-Request bodies are limited to **1 MB** to prevent memory exhaustion. Requests exceeding this limit receive `413 Payload Too Large`.
+Request bodies are limited to **1 MB** to prevent memory exhaustion. Body-size violations (`413 Payload Too Large`) and malformed JSON payloads (`400 Bad Request`) return standard JSON-RPC 2.0 error envelopes (`code: -32000` for `413` and `code: -32700` for `400`).
 
 ### 404 Handler
 
@@ -184,10 +184,11 @@ Unknown paths return a structured JSON response:
 
 In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and route requests across `/mcp`, `/sse`, and `/messages` while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
 
+- **Stateful session initialization (`POST /mcp`)**: Initializing a new stateful session on `POST /mcp` requires the `Accept` header to include `text/event-stream` (e.g., `Accept: application/json, text/event-stream`). Otherwise, un-sessioned `POST /mcp` requests route to `statelessMcpHandler`.
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: Missing `mcp-session-id` headers return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired `mcp-session-id` headers return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
+- **Streamable HTTP `/mcp` validation**: `extractSessionId` accepts either the `mcp-session-id` header or the `?sessionId=` query parameter on `GET /mcp` and `DELETE /mcp`. Missing session IDs return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
 - **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
@@ -383,7 +384,7 @@ src/transports/http/
 | —                                    | `ALLOW_INSECURE_WEBHOOK_HTTP`     | `false`               | Allow plaintext `http://` URLs for report webhooks (dev/testing only) |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
-| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |
+| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `notice`, `warning`, `error`, `critical`) |
 | `--json`                             | —                                 | `false`               | Output structured JSON                                     |
 | `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`       | `102400`              | Max bytes returned by code execution                       |
 | `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Bypass tool filter constraints within the Code Mode sandbox (all groups accessible via mj.*) |

@@ -63,6 +63,7 @@ View and manage GitHub Projects v2 as Kanban boards:
 
 - **GitHub Actions Integration** - Workflow run tracking and CI status
 - **GraphQL API** - Native integration for all Projects v2 operations
+- **Auto-Healed Parameter Aliases** - GitHub and Kanban tool schemas automatically normalize common LLM parameter aliases: `number` / `id` -> `issue_number` (on `get_github_issue`, `close_github_issue_with_entry`, `add_kanban_item`) or `pr_number` (on `get_github_pr`, `get_copilot_reviews`); `status` -> `state` (on `get_github_milestones`, `get_github_issues`, `get_github_prs`); `content` / `description` / `message` -> `body` (on `create_github_issue_with_entry`); and `itemId` / `id` -> `item_id` plus `targetStatus` / `status` / `column` -> `target_status` (on `move_kanban_item`)
 
 ## Configuration
 
@@ -536,7 +537,7 @@ memory://kanban/memory-journal-mcp/5
 Kanban board queries are cached in a bounded LRU cache (5-minute TTL, fetching up to 100 items per board from GraphQL and slicing per column via `item_limit` with a per-column `truncated: true` indicator) and automatically invalidated whenever items are moved, added, or deleted (`move_kanban_item`, `add_kanban_item`, `delete_kanban_item`):
 
 ```javascript
-// Move an item to "Done"
+// Move an item to "Done" (supports aliases itemId/id -> item_id and targetStatus/status/column -> target_status)
 move_kanban_item({
   project_number: 5,
   item_id: "PVTI_lADOA...", // From get_kanban_board response

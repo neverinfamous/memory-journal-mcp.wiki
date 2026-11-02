@@ -62,7 +62,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `update-entry`
-**PRIMARY USE:** Safely update an existing mid-thread entry or session summary. When `entry_id` is omitted, the server pre-fetches the latest entry and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
+**PRIMARY USE:** Safely update an existing mid-thread entry or session summary. The server pre-fetches the latest entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
 **Arguments:** None
 
 ### `session-summary`
@@ -74,7 +74,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `update-team-entry`
-**PRIMARY USE:** Safely update an existing team entry or team session summary. When `entry_id` is omitted, the server pre-fetches the latest team entry and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
+**PRIMARY USE:** Safely update an existing team entry or team session summary. The server pre-fetches the latest team entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
 **Arguments:** None
 
 ### `team-session-summary`
@@ -88,7 +88,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `issue-commander`
 **PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
 **Arguments:**
-- `project_number` (optional): GitHub Project number
+- `project_number` (optional): GitHub Project number (when omitted, renders `{project_number}` placeholders instructing the agent to infer from the user's request or ask)
 - `workflow_type` (optional): `triage | milestone | roadmap` (default: triage)
 *(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
 
@@ -105,7 +105,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `pr-commander`
 **PRIMARY USE:** Comprehensive context for pull requests (summaries, review prep, retrospectives).
 **Arguments:**
-- `pr_number` (optional): Pull request number
+- `pr_number` (optional): Pull request number (when omitted, renders `{pr_number}` placeholders instructing the agent to infer from the user's request or ask)
 - `workflow_type` (optional): `summary | review | deps | changelog` (default: summary)
 *(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
 

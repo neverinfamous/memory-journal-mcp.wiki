@@ -133,7 +133,7 @@ When a commit contains these references, the `memory://commits/{project_number}/
 
 ---
 
-## Git History & Commit Intelligence Tools (`-G git`)
+## Git Tools Reference (`-G git`)
 
 Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts`) with deterministic Git history and commit intelligence tools:
 
@@ -170,7 +170,7 @@ Inspect tag and release boundaries in the repository, returning `{ success: true
 
 ### 4. `get_unreleased_commits`
 
-Return all commits since the latest semantic version tag for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`).
+Return up to 50 commits since the latest semantic version tag for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`). When no Git tags exist in the repository, falls back to returning `latestTag: null` and up to 100 recent commits.
 
 - **Parameters:** `{}` (accepts empty object)
 
@@ -186,7 +186,7 @@ Compute aggregate statistics over recent commit history, returning `{ success: t
 Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show` from commit SHAs in `auto_context`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
-  - `entry_id` / `entryId` (`number`, required): Journal entry ID to evaluate
+  - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, evaluates the 20 most recent active entries in the workspace)
   - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation
   - `project_number` / `projectNumber` (`number`, optional): Project number for repository path resolution
 

@@ -245,13 +245,14 @@ A compact summary of the GitHub repository status (supports `{+repo}` for `owner
 
 **Commit References by Issue**
 
-Returns GitHub commits parsed and grouped by issue references (e.g., `fixes #N`, `resolves #N`).
+Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `auto_context` for `project_number`, enriches them via local git into `{ hash, subject, authorName, date }`, and groups them under `issues` alongside live GitHub issue metadata.
 
 **Contains:**
 
-- Commit SHAs and messages
-- Parsed issue references
-- Associated milestones (if any)
+- `projectNumber`: Target GitHub Project number
+- `issues`: Map/group of issue references with enriched commits (`{ hash, subject, authorName, date }`) and live GitHub issue metadata
+- `unlinkedCommits`: Commits without explicit issue references
+- `_meta.tokenEstimate`
 
 ---
 
@@ -259,12 +260,14 @@ Returns GitHub commits parsed and grouped by issue references (e.g., `fixes #N`,
 
 **Commit References by PR**
 
-Returns GitHub commits parsed and grouped by pull request references (e.g., `PR #N`).
+Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `auto_context` for `project_number`, enriches them via local git into `{ hash, subject, authorName, date }`, and groups them under `pullRequests` alongside live GitHub PR metadata.
 
 **Contains:**
 
-- Commit SHAs and messages
-- Parsed PR references
+- `projectNumber`: Target GitHub Project number
+- `pullRequests`: Map/group of pull request references with enriched commits (`{ hash, subject, authorName, date }`) and live GitHub PR metadata
+- `unlinkedCommits`: Commits without explicit PR references
+- `_meta.tokenEstimate`
 
 ---
 
@@ -276,12 +279,12 @@ Returns GitHub commits parsed and grouped by pull request references (e.g., `PR 
 
 **Recent Workflow Runs**
 
-JSON data of recent GitHub Actions workflow runs, presented as virtual journal entries. Automatically falls back to local database workflow entries (`source: 'database'`) when the GitHub API is offline or unconfigured.
+JSON data of recent GitHub Actions workflow runs, presented as virtual journal entries. Base `memory://actions/recent` automatically falls back to local database workflow entries (`source: 'database'`) when the GitHub API is offline or unconfigured, whereas explicit `memory://actions/recent/{+repo}` requires a resolvable registered repo and a live GitHub API response.
 
 **Contains:**
 
 - Virtual entry objects (`id: -run.id`, `entryType: 'tool_output'`, `timestamp: run.createdAt`, `workflowRunId`, `workflowName`, `workflowStatus`) whose `content` summarizes workflow name, status, conclusion, branch (`headBranch`), and workflow URL (`url`) from live GitHub Actions runs (`source: 'github_api'`)
-- Automatic fallback to local journal entries linked to `workflowRunId` (`source: 'database'`) when the GitHub API is unavailable, plus `count` and `_meta.tokenEstimate`
+- Automatic fallback on base `memory://actions/recent` to local journal entries linked to `workflowRunId` (`source: 'database'`) when the GitHub API is unavailable (whereas `memory://actions/recent/{+repo}` requires a resolvable registered repo and live GitHub API response), plus `count` and `_meta.tokenEstimate`
 
 > [!NOTE]
 > **Virtual Entry IDs**: Entries from this resource have negative IDs (e.g., `-21033653780`), which is the workflow run ID negated. This distinguishes live API data from persisted journal entries. These virtual entries are not stored in the database.
@@ -303,6 +306,8 @@ Diagnostic information about the server instance.
 - Backup count and location
 - Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), and metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`, `_meta.tokenEstimate`)
 - Tool filter configuration
+- `teamDatabase`: Team database status (`configured` boolean plus team DB health stats when configured)
+- `scheduler`: Background scheduler status (`active` boolean and `jobs` status list)
 
 ---
 
@@ -554,7 +559,7 @@ These resources require parameters in the URI.
 
 **Agent Context**
 
-- Lightweight context for mid-thread agent reorientation. Returns project number, workspace ID, and session rules.
+- Lightweight context (`text/yaml` MIME type) for mid-thread agent reorientation. Returns 4 YAML fields: `Project`, `Project Number` (`-1` if unresolvable), `Workspace ID`, and `Instructions`.
 - Example: `memory://agent-context/my-repo` or `memory://agent-id/my-repo`
 
 **Usage:**

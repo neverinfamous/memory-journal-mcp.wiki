@@ -409,7 +409,7 @@ This creates a navigable project history that semantic search can traverse.
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
-- **Health Metrics**: Automatically calculates the `orphanRatio` (entries with 0 relationships) per active `workspaceId` and emits a warning when `orphanRatio > 0.2` recommending `mj-mcp-optimize` (or the `optimize-journal` prompt).
+- **Health Metrics**: Automatically calculates the `orphanRatio` (low-importance entries with `importanceScore < 0.2` and 0 relationships) per active `workspaceId` and emits a warning when `orphanRatio > 0.2` recommending `mj-mcp-optimize` (or the `optimize-journal` prompt).
 - **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`) and appends the `Context ingested. Await explicit user instruction before execution.` directive (while `mcp-heal` is enforced via `memory://instructions`).
 
 ## Core Components
@@ -621,35 +621,49 @@ export class VectorSearchManager {
 
   private async _initialize(): Promise<void> {
     const { pipeline } = await import("@huggingface/transformers");
-    this.extractor = await pipeline("feature-extraction", this.modelName);
+    this.extractor = await pipeline("feature-extraction", this.modelName, {
+      dtype: "fp32",
+    });
     this.initialized = true;
+  }
+
+  async generateEmbedding(text: string): Promise<Float32Array> {
+    if (!this.initialized) {
+      await this.initialize();
+    }
+    const output = await this.extractor!(text, {
+      pooling: "mean",
+      normalize: true,
+    });
+    return new Float32Array(output.data);
   }
 
   async search(
     query: string,
     limit = 10,
-    threshold = 0.3,
+    threshold = 0.0,
     workspaceId?: string
   ): Promise<SemanticSearchResult[]> {
     if (!this.initialized) {
       await this.initialize();
     }
     const queryEmbedding = await this.generateEmbedding(query);
-    // sqlite-vec KNN query (performs 4x KNN oversampling and deleted_at IS NULL filtering in SQLite)
+    // sqlite-vec KNN query (calling tool handlers apply filter oversampling before invoking search())
     const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
     const candidates = rawResults
-      .map((row) => ({
-        entryId: row.entryId,
-        similarity: Number(Math.max(0, Math.min(1, 1 - row.distance)).toFixed(4)),
+      .map((result) => ({
+        entryId: result.entryId,
+        similarity: Math.max(-1, 1 - (result.distance * result.distance) / 2),
       }))
       .filter((r) => r.similarity >= threshold);
-    // Batch hydrate entries and tags via getEntriesByIds
-    const entriesMap = this.dbAdapter.getEntriesByIds(
-      candidates.map((c) => c.entryId),
-      workspaceId
-    );
+    // Batch hydrate entries and tags via getEntriesByIds, then enforce workspaceId in memory
+    const entryIds = candidates.map((c) => c.entryId);
+    const entriesMap = this.dbAdapter.getEntriesByIds(entryIds);
     return candidates
-      .filter((c) => entriesMap.has(c.entryId))
+      .filter((c) => {
+        const entry = entriesMap.get(c.entryId);
+        return entry !== undefined && (!workspaceId || entry.workspaceId === workspaceId);
+      })
       .map((c) => ({ ...c, entry: entriesMap.get(c.entryId)! }));
   }
 }
@@ -845,7 +859,7 @@ Async Database Query
     │
     ├─ Entry-Centric ──► Recursive CTE (depth traversal)
     ├─ Tag-Based ────► Tag lookup + relationships
-    └─ Recent ───────► ORDER BY timestamp
+    └─ Recent ───────► ORDER BY mj.id DESC
     │
     │
     ▼
