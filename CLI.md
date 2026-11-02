@@ -123,7 +123,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit `--db <path>`, `--team-db <path>`, `--config <path>`, and `--log-level <level>`. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
+> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`exec`, `admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit the Core and Database option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <paths>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`), while `project` subcommands inherit the Core option group and `--json`. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -238,19 +238,19 @@ memory-journal-mcp project list [--json]
 Manage journal entries directly from the command line without needing an MCP client connection. Content can be supplied via `--file` / `--content-file`, `-c` / `--content`, positional `[content...]`, `stdin` piping, or interactive TTY mode when invoked in a terminal without content flags.
 
 ```bash
-# Create a new journal entry
-memory-journal-mcp entry create [content...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
+# Create a new journal entry (positional [args...] are joined as inline content)
+memory-journal-mcp entry create [args...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 
 # Update an existing journal entry (--expected-version is required for optimistic concurrency control)
 memory-journal-mcp entry update --id <number> --expected-version <number> [content] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
 ```
 
 > [!NOTE]
-> **Metadata Precedence (`CLI flags > --metadata > YAML frontmatter`):** The `entry create` and `entry update` commands support parsing YAML frontmatter embedded in the markdown file (`-f` / `--file` / `--content-file`) as well as JSON metadata via `--metadata <path>`. Explicit CLI flags take highest priority, overriding `--metadata <path>`, which in turn overrides YAML frontmatter (`CLI flags > --metadata > YAML frontmatter`, except `relationships` where `metadata.relationships` is checked before `--rel-file` / `--rel` / frontmatter).
+> **Metadata Precedence (`CLI flags > --metadata > YAML frontmatter`):** The `entry create` and `entry update` commands support parsing YAML frontmatter embedded in the markdown file (`-f` / `--file` / `--content-file`) as well as JSON metadata via `--metadata <path>`. Explicit CLI flags take highest priority, overriding `--metadata <path>`, which in turn overrides YAML frontmatter (`CLI flags > --metadata > YAML frontmatter`, except `relationships` where `frontmatter` and `--metadata` are merged into `metadata` first and checked before `--rel-file` / `--rel`, resulting in `--metadata` > YAML frontmatter > `--rel-file` > `--rel`).
 
 **Common Entry Flags:**
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
-- `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[content...]` on `create` / `[content]` on `update` / pipe via `stdin`)
+- `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[args...]` on `create` / `[content]` on `update` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
@@ -264,7 +264,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--related-to <ids>`: Comma-separated entry IDs to relate to
 - `--rel, --relationships <json>`: JSON string of relationships
 - `--auto-context <json>`: JSON string for auto context
-- `--metadata <path>`: Load unified metadata JSON from a file (overrides YAML frontmatter; explicit CLI flags take precedence over `--metadata`, except `metadata.relationships`)
+- `--metadata <path>`: Load unified metadata JSON from a file (overrides YAML frontmatter; explicit CLI flags take precedence over `--metadata`, except `relationships` where `--metadata` > YAML frontmatter > `--rel-file` > `--rel`)
 - `--rel-file <path>`: Load relationships JSON from a file
 - `--auto-context-file <path>`: Load auto context JSON from a file
 - `--team`: Route to team database

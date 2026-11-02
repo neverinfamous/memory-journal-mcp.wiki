@@ -170,7 +170,7 @@ Inspect tag and release boundaries in the repository, returning `{ success: true
 
 ### 4. `get_unreleased_commits`
 
-Return up to 50 commits since the latest semantic version tag for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`). When no Git tags exist in the repository, falls back to returning `latestTag: null` and up to 100 recent commits.
+Return up to 50 commits since the latest reachable Git tag (`git describe --tags --abbrev=0`) for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`). When no Git tags exist in the repository, falls back to returning `latestTag: null` and up to 100 recent commits.
 
 - **Parameters:** `{}` (accepts empty object)
 
@@ -183,12 +183,12 @@ Compute aggregate statistics over recent commit history, returning `{ success: t
 
 ### 6. `check_entry_staleness`
 
-Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show` from commit SHAs in `auto_context`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) and return `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
+Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show --name-only` for up to 25 unique file paths across up to 10 commit SHAs in `auto_context.commits`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate and automatically persist anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) in the database, returning `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
   - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, evaluates the 20 most recent active entries in the workspace)
   - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation
-  - `project_number` / `projectNumber` (`number`, optional): Project number for repository path resolution
+  - `project_number` / `projectNumber` (`number`, optional): Project number for workspace ID resolution when querying entries
 
 ---
 
@@ -569,14 +569,14 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 **Output (`memory://briefing` Markdown table):**
 
 ```markdown
-# 📋 Session Briefing: memory-journal-mcp (Project #14)
+| Context | Details |
+|---------|---------|
+| **GitHub** | **neverinfamous/memory-journal-mcp**<br>main<br>✅ [CI Tests](https://github.com/neverinfamous/memory-journal-mcp/actions/runs/123) |
+| **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
+| **Journal** | 128 entries · Team: 42<br>Latest: #128 (technical_achievement): Implemented check_entry_staleness... |
+| **Git History** | **Velocity (Last 10):** 2 High Impact \| 8 Low Impact \| Avg Conf: 0.95<br>**Recent Changes:**<br>`a1187e8` [feat] feat: add staleness check |
 
-| Metric | Value |
-| :--- | :--- |
-| **Branch / HEAD** | `main` (`a1187e8`) |
-| **CI Status** | ✅ `passing` |
-| **Open Issues / PRs** | 2 issues / 1 PR |
-| **Kanban Summary** | Todo: 3 \| In Progress: 1 \| Done: 18 |
+> **Directive:** Context ingested. Await explicit user instruction before execution.
 ```
 
 **Structured JSON (`memory://github/status`):**

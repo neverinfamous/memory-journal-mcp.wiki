@@ -163,7 +163,7 @@ src/ (TypeScript modules)
 │           ├── crud-read.ts       # Get by ID, recent, deleted
 │           ├── fuzzy-matcher.ts   # Levenshtein / token-overlap duplicate matching
 │           ├── revisions.ts       # Entry revision history
-│           ├── search/            # FTS5, fuzzy, date-range, and filter search modules (index, fts, date-range, filters, helpers)
+│           ├── search/            # FTS5, fuzzy, date-range, and entity lookup modules (index, query, fts-and-hybrid, date-and-pagination, entity-lookups, cursor, fts-sanitizer)
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
 │           ├── digest.ts          # Digest generation
@@ -239,12 +239,12 @@ src/ (TypeScript modules)
 │   │   │   └── update_configuration.ts # Runtime update_configuration
 │   │   ├── backup.ts             # backup tools
 │   │   ├── team/                 # team tools
-│   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
+│   │   │   ├── index.ts          # Barrel: getTeamTools()
 │   │   │   ├── schemas.ts        # Team Zod schemas barrel (input + output)
 │   │   │   ├── schemas/          # Modular team input/output schemas
 │   │   │   ├── core-tools.ts     # core tools (create, get_by_id, get_recent, list_tags)
 │   │   │   ├── search-tools.ts   # search tools (search, search_by_date_range, list_deleted)
-│   │   │   ├── admin-tools/      # admin tools (update, delete, restore, merge, batch ops)
+│   │   │   ├── admin-tools/      # admin tools (index, crud, batch)
 │   │   │   ├── analytics-tools.ts # analytics tools (get_statistics, get_cross_project_insights, get_collaboration_matrix)
 │   │   │   ├── relationship-tools.ts # relationship tools (link, visualize)
 │   │   │   ├── export-tools.ts   # export tools (export_entries)
@@ -453,10 +453,10 @@ const server = new McpServer(
   },
 );
 
-// Register tool, resource, and prompt handlers
-registerTools(server, context, options, prompts, configManager);
-registerResources(server, context, options);
-registerPrompts(server, prompts);
+// Register tool, resource, and prompt handlers (via createServerInstance in register-tools.ts)
+// Tools are registered via server.registerTool(...) alongside attachListToolsInterceptor & attachCallToolInterceptor
+registerResources(server, resources, handleResourceRead, runtime);
+registerPrompts(server, prompts, db, teamDb ?? undefined, runtime, context.github, briefingConfig);
 
 // Start server
 const transport = new StdioServerTransport();
@@ -652,9 +652,15 @@ export class VectorSearchManager {
     return candidates
       .filter((c) => {
         const entry = entriesMap.get(c.entryId);
-        return entry !== undefined && (!workspaceId || entry.workspaceId === workspaceId);
+        return entry !== undefined && (!workspaceId || workspaceId === "*" || entry.workspaceId === workspaceId);
       })
-      .map((c) => ({ ...c, entry: entriesMap.get(c.entryId)! }));
+      .map((c) => ({
+        entryId: c.entryId,
+        entry: entriesMap.get(c.entryId)!,
+        distance: c.distance,
+        score: c.similarity,
+        similarityScore: c.similarity,
+      }));
   }
 }
 ```
@@ -1248,9 +1254,12 @@ The refactoring is **100% backward compatible**:
 ```typescript
 // src/server/mcp-server/tool-registration/index.ts & register-tools.ts — server.registerTool() loop + attachListToolsInterceptor / attachCallToolInterceptor
 for (const tool of allTools) {
-  server.registerTool(tool.name, buildToolRegistrationOptions(tool), async (args: unknown) => {
-    const result = await executeWithContextAndInterceptors(tool.name, args, context, options, prompts, allToolNames, customToolHandlerConfig);
-    return formatToolResponse(result, tool.outputSchema !== undefined);
+  server.registerTool(tool.name, buildToolRegistrationOptions(tool), async (args: unknown, extra: unknown) => {
+    const result = await callTool(tool.name, toolArgs, db, vectorManager, github, customToolHandlerConfig, progressContext, teamDb ?? undefined, teamVectorManager ?? undefined);
+    // Broadcasts resource update notifications on mutations and formats structuredContent
+    return hasOutputSchema
+      ? { content: [{ type: "text", text: textContent }], structuredContent: result as Record<string, unknown> }
+      : { content: [{ type: "text", text: textContent }] };
   });
 }
 attachListToolsInterceptor(requestHandlers, configManager, allToolNames);

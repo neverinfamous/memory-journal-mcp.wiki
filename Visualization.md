@@ -112,7 +112,7 @@ visualize_relationships({
 - `depth: 3` - Extended network (3 hops out)
 
 > [!TIP]
-> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`, returning a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`.
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id` (using a fixed limit of 50 nodes when filtering by `entry_id` or `tag`, and 20 nodes sorted by `timestamp DESC` for recent connected entries), returning a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`. For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
 
 ---
 

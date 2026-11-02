@@ -152,13 +152,13 @@ Configurable via CLI or environment variable. Supports comma-separated multiple 
 
 ```bash
 # Single origin
-memory-journal-mcp --transport http --cors-origin "http://localhost:3000"
+memory-journal-mcp --transport http --allowed-io-roots "/path/to/workspace" --cors-origin "http://localhost:3000"
 
 # Multiple origins (comma-separated)
-memory-journal-mcp --transport http --cors-origin "http://localhost:3000,https://app.example.com"
+memory-journal-mcp --transport http --allowed-io-roots "/path/to/workspace" --cors-origin "http://localhost:3000,https://app.example.com"
 
 # Environment variable
-CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
+ALLOWED_IO_ROOTS=/path/to/workspace CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 ```
 
 Default: `blank` (strict opt-in). Use specific origins to enable CORS access. Requests with a disallowed `Origin` header receive an explicit `403 Forbidden` response (`{"error":"CORS policy violation"}`).
@@ -188,7 +188,7 @@ In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `N
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: `extractSessionId` accepts either the `mcp-session-id` header or the `?sessionId=` query parameter on `GET /mcp` and `DELETE /mcp`. Missing session IDs return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
+- **Streamable HTTP `/mcp` validation**: `POST /mcp`, `GET /mcp`, and `DELETE /mcp` extract the session ID from the `?sessionId=` query parameter (checked first) or the `mcp-session-id` header. Missing session IDs return `405 Method Not Allowed` (`{"error":"Method Not Allowed (Streamable HTTP requires POST initialization)"}`) on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
 - **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.

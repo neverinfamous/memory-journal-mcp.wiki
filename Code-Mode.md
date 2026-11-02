@@ -243,7 +243,7 @@ To gracefully handle common parameter hallucinations without failing the executi
 - `source_dir` ← `path`, `file`, `filepath`, `filename`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `importMarkdown`, `importExternal`)
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
-- `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team`, `team_id` (plus `repo` / `repository` on entry/search schemas; note `shareWithTeam` / `share_team` map to `share_with_team` in Code Mode while `team` maps to `share_with_team` on direct MCP tool calls, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)
+- `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team`, `team_id` (plus `repo` / `repository` on entry/search schemas; note in Code Mode `team` maps to `workspace_id`, so use `share_with_team` / `shareWithTeam` / `share_team` to share an entry with the team, whereas `team` maps to `share_with_team` on direct MCP tool calls; `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)
 
 ### Discovery & Introspection
 

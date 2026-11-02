@@ -123,7 +123,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. `CreateEntrySchema` and `TeamCreateEntrySchema` on the MCP and Code Mode tool paths enforce the 4-header structure (with `healSessionSummaryContent` automatically normalizing common header synonyms and appending `- None.` placeholders if a section was omitted), whereas the standalone CLI (`memory-journal-mcp entry create`) writes directly via `DatabaseAdapter.createEntry` so CLI callers must provide the 4 headers directly.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. `CreateEntrySchema` and `TeamCreateEntrySchema` on the MCP and Code Mode tool paths enforce the 4-header structure (with `healSessionSummaryContent` automatically normalizing common header synonyms and appending `- None.` or `- None` placeholders if a section was omitted), whereas the standalone CLI (`memory-journal-mcp entry create`) writes directly via `DatabaseAdapter.createEntry` so CLI callers must provide the 4 headers directly.
 
 ---
 

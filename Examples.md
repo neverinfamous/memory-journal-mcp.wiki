@@ -867,11 +867,11 @@ Reading `memory://briefing` (or running the `load-briefing` prompt) returns a co
 ```markdown
 | Context | Details |
 | :--- | :--- |
-| **Repo & Git** | `owner/repo` • Branch: `main` • Modified: 0 |
-| **GitHub** | Issues: 2 open • PRs: 1 open • CI: ✅ passing (CI) |
-| **Kanban (#1)** | Todo: 3 \| In Progress: 1 \| Done: 18 |
-| **Journal (50 entries)** | Latest (2h ago): [bug_fix] Fixed flaky test - was timing-dependent... |
+| **GitHub** | **owner/repo**<br>main<br>✅ [CI](https://github.com/owner/repo/actions/runs/123) |
+| **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
+| **Journal** | 50 entries · Team: 12<br>Latest: #50 (bug_fix): Fixed flaky test - was timing-dependent... |
 | **Graph** | 64 relationships<br>Causal: implements: 24, resolved: 12 (use `visualize_relationships`)<br>Context Hubs: #140 Architecture Decision |
+| **Git History** | **Velocity (Last 10):** 2 High Impact \| 8 Low Impact \| Avg Conf: 0.95<br>**Recent Changes:**<br>`abc1234` [fix] fix: resolve timing-dependent test |
 
 > **Directive:** Context ingested. Await explicit user instruction before execution.
 ```

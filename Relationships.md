@@ -337,6 +337,7 @@ Generate Mermaid diagrams showing relationships:
 - `tag` (optional, singular `string`): Filter entries by a single tag
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)
 - `workspace_id` (optional): Optional workspace isolation identifier
+*(Note: `team_visualize_relationships` does not accept `relationship_type` or `limit` parameters—it uses a fixed limit of 50 nodes when filtering by `entry_id` or `tag`, and 20 nodes for recent connected entries when both are omitted. Similarly, `team_link_entries` supports the same MCP wire and Code Mode parameter aliases as `link_entries`.)*
 
 ```javascript
 visualize_relationships({

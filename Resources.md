@@ -73,7 +73,7 @@ Returns the 10 most recent journal entries in reverse chronological order.
 - Full text content
 - Tags and types
 - Timestamps
-- Relationship links
+- Workspace, GitHub/CI metadata, and token estimate (`_meta: { tokenEstimate }`)
 
 ---
 
@@ -250,7 +250,7 @@ Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `aut
 **Contains:**
 
 - `projectNumber`: Target GitHub Project number
-- `issues`: Array of issue groups (`{ issueNumber, commits, entries }` alongside live GitHub issue `title`, `state`, and `url` when available), with enriched commits (`{ hash, subject, authorName, date }`)
+- `issues`: Array of issue groups (`{ number, title?, state?, milestone?: { number, title }, commits }`), where `title`, `state`, and `milestone` are enriched from live GitHub issue metadata when available, and `commits` contains `{ hash, subject, authorName, date }[]`
 
 - `_meta.tokenEstimate`
 
@@ -265,7 +265,7 @@ Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `aut
 **Contains:**
 
 - `projectNumber`: Target GitHub Project number
-- `pullRequests`: Array of pull request groups (`{ prNumber, prState, commits, entries }` alongside live GitHub PR `title`, `state`, `merged`, and `url` when available), with enriched commits (`{ hash, subject, authorName, date }`)
+- `pullRequests`: Array of pull request groups (`{ number, title?, state?, commits }`), where `title` and `state` are enriched from live GitHub PR metadata when available, and `commits` contains `{ hash, subject, authorName, date }[]`
 
 - `_meta.tokenEstimate`
 
@@ -598,7 +598,7 @@ These resources require parameters in the URI.
 
 **PR Timeline**
 
-- Combined timeline of PR events (commits, comments) and linked journal entries.
+- Combined view of live Pull Request metadata and linked journal entries (`{ prNumber, prMetadata, entries, count, timelineNote, hint?, _meta: { tokenEstimate } }`).
 - Example: `memory://prs/123/timeline`
 
 **Response Fields:**

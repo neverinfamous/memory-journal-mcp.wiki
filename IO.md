@@ -407,7 +407,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 - `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions in 50-file chunks, verifying `realpathSync.native` on the output directory after opening each file (`O_CREAT | O_WRONLY | O_TRUNC | O_NOFOLLOW`) and re-validating `assertSafeDirectoryPath` every 50 files.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
-- `tags` (optional, array): Filter by tags
+- `tags` (optional, array): Filter by tags (in `team_export_markdown`, applied when `start_date` or `end_date` is specified)
 - `entry_types` (optional, array): Filter by entry types
 - `limit` (optional, integer): Maximum entries to export (default: 100, max: 500)
 - `workspace_id` (optional, string): Primary workspace isolation filter.

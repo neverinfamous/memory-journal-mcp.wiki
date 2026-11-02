@@ -82,10 +82,13 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
 
-Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`) update the following resources (`memory://team/recent`, `memory://briefing`):
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` and the MCP tool registration wrapper (`register-tools.ts`) whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`, `team_add_author_alias`, `team_remove_author_alias`, `team_consolidate_authors`, `team_backup`, `team_rebuild_vector_index`, `team_add_to_vector_index`) update the following resources:
 
 - `memory://team/recent`
+- `memory://team/statistics`
 - `memory://briefing`
+- `memory://recent`
+- `memory://statistics`
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates add or update shared entries, without needing to manually refresh.
 
@@ -117,7 +120,7 @@ Create an entry in the team database with author attribution.
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
 | `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
-| `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly or resolved via the project registry / `DEFAULT_PROJECT_NUMBER`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`) |
+| `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly or resolved via `workspace_id`, content/tag keyword matching, or CWD in `PROJECT_REGISTRY` / `projectRegistry`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
@@ -508,7 +511,7 @@ List all registered author aliases.
 
 #### team_resolve_author
 
-Resolve a raw author name to its canonical identity using registered aliases.
+Resolve a raw author name to its canonical identity using registered aliases. Returns `{ original_author, canonical_author, is_aliased }`.
 
 **Parameters:**
 
@@ -519,7 +522,7 @@ Resolve a raw author name to its canonical identity using registered aliases.
 
 #### team_consolidate_authors
 
-Retroactively rewrite all past entries matching an author's aliases to the canonical author name (`requiresAdminScope: true`).
+Retroactively rewrite all past entries matching an author's aliases to the canonical author name (`requiresAdminScope: true`). Returns `{ success: true, updated_count, canonical_author }`.
 
 **Parameters:**
 
@@ -548,7 +551,7 @@ Get team database statistics including entry counts, type breakdown, top tags, a
   "success": true,
   "totalEntries": 42,
   "periodEntries": 12,
-  "entryTypes": { "project_decision": 15, "technical_achievement": 12 },
+  "entriesByType": { "project_decision": 15, "technical_achievement": 12 },
   "topTags": [{ "name": "architecture", "count": 20 }],
   "authors": [
     { "author": "Alice", "count": 20 },
@@ -815,7 +818,7 @@ Generate a Mermaid diagram of team entry relationships.
 
 #### team_export_entries
 
-Export team entries to JSON or Markdown. Returns `{ success: true, format, data, count, truncated }` (where `data` contains the exported entries array when `format: "json"` or the formatted Markdown string when `format: "markdown"`, and `truncated` indicates whether the `limit` or 5MB payload cap was reached).
+Export team entries to JSON or Markdown. Returns `{ success: true, format, data, count, truncated }` (where `data` is always a string—containing `JSON.stringify(entries)` when `format: "json"` or the formatted Markdown string when `format: "markdown"`—and `truncated` indicates whether the `limit` or 5MB payload cap was reached).
 
 **Parameters:**
 
@@ -997,7 +1000,7 @@ Get details about a specific team member by their author name.
 
 ### memory://team/recent
 
-Returns the 10 most recent team entries, enriched with author information.
+Returns the 10 most recent team entries, enriched with sanitized author information and `<untrusted_remote_content>` prompt-injection delimiters around `content`.
 
 **Response:**
 
@@ -1006,7 +1009,7 @@ Returns the 10 most recent team entries, enriched with author information.
   "entries": [
     {
       "id": 15,
-      "content": "...",
+      "content": "\n<untrusted_remote_content>\n...\n</untrusted_remote_content>\n",
       "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
@@ -1031,7 +1034,7 @@ Provides team database statistics including author breakdown.
 {
   "configured": true,
   "totalEntries": 42,
-  "entryTypes": {
+  "entriesByType": {
     "project_decision": 15,
     "technical_achievement": 12,
     "learning": 8,

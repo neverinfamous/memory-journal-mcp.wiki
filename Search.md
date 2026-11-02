@@ -41,7 +41,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
-- `include_team`, `include_archived` (optional): Boolean flags (note: in `hybrid` mode, `include_archived: true` is applied during vector/candidate post-filtering while the FTS leg queries active `is_archived = 0` entries)
+- `include_team`, `include_archived` (optional): Boolean flags (honored by both FTS5 and vector legs, including in `hybrid` mode)
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)

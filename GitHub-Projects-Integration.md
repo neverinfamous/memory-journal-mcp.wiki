@@ -135,7 +135,7 @@ Memory Journal works perfectly without GitHub authentication:
 
 #### Automatic Project Detection
 
-When `project_number` is omitted on `create_entry`, the server automatically resolves `project_number` from `workspace_id` / `projectRegistry`, content and tag heuristics against registered project names, or `DEFAULT_PROJECT_NUMBER` (whereas `auto_context.commits` auto-populates `entry_anchors` with up to 25 modified file paths via `git show --name-only`):
+When `project_number` is omitted on `create_entry`, the server automatically resolves `project_number` from `workspace_id` / `projectRegistry`, content and tag heuristics against registered project names, or CWD matching in `projectRegistry` (whereas `auto_context.commits` auto-populates `entry_anchors` with up to 25 modified file paths across up to 10 commit SHAs via `git show --name-only`):
  
  ```javascript
  create_entry({
