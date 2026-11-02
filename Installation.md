@@ -319,7 +319,7 @@ docker run --rm -p 3000:3000 \
 > [!NOTE]
 > **Fail-Closed HTTP Startup Guards:**
 > 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
-> 2. **Authentication is mandatory on `0.0.0.0`**: Binding to `0.0.0.0` (public interface) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). The server fails closed if exposed on `0.0.0.0` without authentication.
+> 2. **Authentication is mandatory on `0.0.0.0` (or any non-loopback address)**: Binding to `0.0.0.0` or any non-loopback address (anything other than `localhost`, `127.0.0.1`, or `::1`) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). The server fails closed if exposed on a non-loopback interface without authentication.
 > 3. **Wildcard CORS (`*`) requires authentication**: Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`).
 > 4. **Non-loopback OAuth requires `PUBLIC_ORIGIN`**: Enabling `--oauth-enabled` (`OAUTH_ENABLED=true`) when bound to a non-loopback interface (e.g., `0.0.0.0`) requires `--public-origin` (`PUBLIC_ORIGIN`) to be explicitly configured.
 
@@ -349,7 +349,7 @@ docker run --rm -p 3000:3000 \
 | `GET`    | `/`         | Server info and available endpoints              | Both     |
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
 | `GET`    | `/mcp`      | SSE stream for active session (in stateless mode: `POST /mcp` uses per-request transports, `GET /mcp` returns `405`, `GET /sse` returns `404`, and `POST /messages` returns `400`) | Stateful |
-| `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Stateful |
+| `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Both     |
 | `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |

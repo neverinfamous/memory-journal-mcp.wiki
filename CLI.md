@@ -123,7 +123,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit `--db <path>`, `--team-db <path>`, `--config <path>`, and `--log-level <level>`. In addition, human-readable mutation confirmations across `admin`, `entry`, and `io` emit to `stderr` so `stdout` stays pipe-safe for `--json`.
+> **Shared Subcommand Options & Output Streams:** All database-backed subcommands (`admin`, `search`, `visualize`, `analytics`, `io`, `entry`) inherit `--db <path>`, `--team-db <path>`, `--config <path>`, and `--log-level <level>`. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -178,13 +178,13 @@ memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team]
 
 ### IO
 
-Import and export database entries. Note that on `io export` (`io export-markdown`), omitting both `--out <dir>` (`--dir <path>`) and `--json` runs as a dry-run count check on `stderr`.
+Import and export database entries. All `io` subcommands emit JSON results to `stdout`, and `--dir <path>` is required for `io export-markdown`, `io import-markdown`, and `io import-external`.
 
 ```bash
 # Export database entries to a JSON file
 memory-journal-mcp io export-json [--dest <path>] [--db <path>] [--config <path>] [--json]
 
-# Export entries to a directory of markdown files (omitting both --out/--dir and --json runs a dry-run count check on stderr)
+# Export entries to a directory of markdown files (--dir <path> is required)
 memory-journal-mcp io export-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
 # Import entries from a directory of markdown files

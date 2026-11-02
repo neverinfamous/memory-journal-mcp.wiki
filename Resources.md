@@ -250,8 +250,8 @@ Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `aut
 **Contains:**
 
 - `projectNumber`: Target GitHub Project number
-- `issues`: Map/group of issue references with enriched commits (`{ hash, subject, authorName, date }`) and live GitHub issue metadata
-- `unlinkedCommits`: Commits without explicit issue references
+- `issues`: Array of issue groups (`{ issueNumber, commits, entries }` alongside live GitHub issue `title`, `state`, and `url` when available), with enriched commits (`{ hash, subject, authorName, date }`)
+
 - `_meta.tokenEstimate`
 
 ---
@@ -265,8 +265,8 @@ Extracts commit SHAs from `session-summary` and `commit-narrative` entries' `aut
 **Contains:**
 
 - `projectNumber`: Target GitHub Project number
-- `pullRequests`: Map/group of pull request references with enriched commits (`{ hash, subject, authorName, date }`) and live GitHub PR metadata
-- `unlinkedCommits`: Commits without explicit PR references
+- `pullRequests`: Array of pull request groups (`{ prNumber, prState, commits, entries }` alongside live GitHub PR `title`, `state`, `merged`, and `url` when available), with enriched commits (`{ hash, subject, authorName, date }`)
+
 - `_meta.tokenEstimate`
 
 ---

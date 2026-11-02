@@ -153,6 +153,7 @@ src/ (TypeScript modules)
 │       ├── health-operations.ts   # Database health & statistics operations
 │       ├── lifecycle-operations.ts # Archive, auto-prune & lifecycle operations
 │       ├── insights-operations.ts # Cross-project & collaboration insights
+│       ├── insights/              # Modular insight query helpers (entry-digest-queries, cross-project, team-collaboration)
 │       ├── vector-operations.ts   # sqlite-vec vector table operations
 │       └── entries/               # Entry operations
 │           ├── index.ts           # Entry manager barrel
@@ -162,7 +163,7 @@ src/ (TypeScript modules)
 │           ├── crud-read.ts       # Get by ID, recent, deleted
 │           ├── fuzzy-matcher.ts   # Levenshtein / token-overlap duplicate matching
 │           ├── revisions.ts       # Entry revision history
-│           ├── search/            # FTS5 & date range search
+│           ├── search/            # FTS5, fuzzy, date-range, and filter search modules (index, fts, date-range, filters, helpers)
 │           ├── statistics.ts      # Analytics queries
 │           ├── importance.ts      # Significance scoring
 │           ├── digest.ts          # Digest generation
@@ -178,7 +179,9 @@ src/ (TypeScript modules)
 │   └── interceptor.ts
 ├── markdown/                       # Markdown import/export
 │   ├── index.ts
+│   ├── types.ts
 │   ├── exporter.ts
+│   ├── converters/                 # External vault converters (index, obsidian, notion, logseq, yaml-parser)
 │   ├── frontmatter.ts
 │   └── importer.ts
 ├── observability/                  # Metrics & token tracking
@@ -203,6 +206,7 @@ src/ (TypeScript modules)
 ├── handlers/                       # MCP protocol handlers
 │   ├── tools/                     # comprehensive MCP tools (modularized)
 │   │   ├── index.ts              # Barrel: getTools(), callTool()
+│   │   ├── arg-interceptions.ts  # Pre-validation argument alias & coercion interceptors
 │   │   ├── schemas.ts            # Shared Zod output schemas
 │   │   ├── schemas/              # Constants, hallucination healer, and output schemas
 │   │   ├── error-fields-mixin.ts  # ErrorFieldsMixin stub (re-exports from utils/errors/error-response-fields.ts)
@@ -224,7 +228,8 @@ src/ (TypeScript modules)
 │   │   ├── io/                   # IO tools (export_entries, export_markdown, import_markdown, import_external)
 │   │   ├── admin/                # Admin tools (modularized)
 │   │   │   ├── index.ts          # Admin tools barrel
-│   │   │   ├── schemas.ts        # Admin Zod schemas
+│   │   │   ├── schemas.ts        # Admin Zod schemas barrel
+│   │   │   ├── schemas/          # Modular admin input/output schemas
 │   │   │   ├── core-tools.ts     # Entry update, delete, restore, merge
 │   │   │   ├── batch-tools.ts    # Batch create, update, delete
 │   │   │   ├── vector-tools.ts   # Vector index rebuild/stats/add
@@ -235,7 +240,8 @@ src/ (TypeScript modules)
 │   │   ├── backup.ts             # backup tools
 │   │   ├── team/                 # team tools
 │   │   │   ├── index.ts          # Barrel: getTeamTools(), callTeamTool()
-│   │   │   ├── schemas.ts        # Team Zod schemas (input + output)
+│   │   │   ├── schemas.ts        # Team Zod schemas barrel (input + output)
+│   │   │   ├── schemas/          # Modular team input/output schemas
 │   │   │   ├── core-tools.ts     # core tools (create, get_by_id, get_recent, list_tags)
 │   │   │   ├── search-tools.ts   # search tools (search, search_by_date_range, list_deleted)
 │   │   │   ├── admin-tools/      # admin tools (update, delete, restore, merge, batch ops)
@@ -542,20 +548,11 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
 **Key Functions:**
 
 ```typescript
-export async function getGitHubProjectContext(context: ToolContext, input: Record<string, unknown>) {
-  // 1. Synchronous workspace & project number resolution (src/utils/workspace-resolver.ts)
-const { workspaceId, projectNumber } = resolveProjectContext(input, context.config);
-
-// 2. Async GitHub owner/repo resolution & repository context (src/handlers/tools/github/read-tools.ts)
+// src/handlers/tools/github/read-tools.ts — get_github_context handler
 const resolved = await resolveOwnerRepo(context, input, "would you like the context for");
-const targetGithub = "error" in resolved ? context.github : resolved.github;
-const ctx = await targetGithub.getRepoContext();
-
-
-
+if ("error" in resolved) return resolved.error;
+const ctx = await resolved.github.getRepoContext();
 return {
-  workspaceId,
-  projectNumber,
   repoName: ctx.repoName,
   branch: ctx.branch,
   commit: ctx.commit,
@@ -565,14 +562,7 @@ return {
   issueCount: ctx.issues.length,
   prCount: ctx.pullRequests.length,
 };
-
-
-
-
-
-
-// Returned directly from get_github_context handler
-}
+// Returned directly from the get_github_context tool handler
 ```
 
 **Connection Management:**
@@ -641,7 +631,7 @@ export class VectorSearchManager {
   async search(
     query: string,
     limit = 10,
-    threshold = 0.0,
+    similarityThreshold = 0.0,
     workspaceId?: string
   ): Promise<SemanticSearchResult[]> {
     if (!this.initialized) {
@@ -649,16 +639,16 @@ export class VectorSearchManager {
     }
     const queryEmbedding = await this.generateEmbedding(query);
     // sqlite-vec KNN query (calling tool handlers apply filter oversampling before invoking search())
-    const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
+    const rawResults = this.db.searchVectors(queryEmbedding, limit);
     const candidates = rawResults
-      .map((result) => ({
-        entryId: result.entryId,
-        similarity: Math.max(-1, 1 - (result.distance * result.distance) / 2),
+      .map((r) => ({
+        entryId: r.entry_id,
+        similarity: Math.max(-1, 1 - (r.distance * r.distance) / 2),
       }))
-      .filter((r) => r.similarity >= threshold);
-    // Batch hydrate entries and tags via getEntriesByIds, then enforce workspaceId in memory
+      .filter((r) => r.similarity >= similarityThreshold);
+    // Batch hydrate entries via getEntriesByIds, then enforce workspaceId in memory
     const entryIds = candidates.map((c) => c.entryId);
-    const entriesMap = this.dbAdapter.getEntriesByIds(entryIds);
+    const entriesMap = this.db.getEntriesByIds(entryIds);
     return candidates
       .filter((c) => {
         const entry = entriesMap.get(c.entryId);
@@ -1178,10 +1168,16 @@ db.prepare('INSERT INTO memory_journal (content) VALUES (?)').run(content);
 Tools strictly separate input and output validations.
 
 ```typescript
-const backupOutputSchema = z.object({
-  filename: z.string(), // present on success
-  sizeBytes: z.number(), // present on success
-});
+export const BackupResultOutputSchema = z
+  .object({
+    success: z.boolean().optional(),
+    message: z.string().optional(),
+    filename: z.string().optional(), // present on success
+    path: z.string().optional(),
+    sizeBytes: z.number().optional(), // present on success
+    error: z.string().optional(),
+  })
+  .extend(ErrorFieldsMixin.shape);
 ```
 
 ---
@@ -1252,7 +1248,10 @@ The refactoring is **100% backward compatible**:
 ```typescript
 // src/server/mcp-server/tool-registration/index.ts & register-tools.ts — server.registerTool() loop + attachListToolsInterceptor / attachCallToolInterceptor
 for (const tool of allTools) {
-  server.registerTool(tool.name, { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema, annotations: tool.annotations }, async () => ({ content: [] }));
+  server.registerTool(tool.name, buildToolRegistrationOptions(tool), async (args: unknown) => {
+    const result = await executeWithContextAndInterceptors(tool.name, args, context, options, prompts, allToolNames, customToolHandlerConfig);
+    return formatToolResponse(result, tool.outputSchema !== undefined);
+  });
 }
 attachListToolsInterceptor(requestHandlers, configManager, allToolNames);
 attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, allToolNames, customToolHandlerConfig);
@@ -1262,20 +1261,21 @@ attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, 
 
 ```typescript
 // Each domain module (src/handlers/tools/core/, search/, github/, etc.) exports ToolDefinition[] via getTools(db, vectorManager, config)
-const toolHandlers: Map<string, ToolHandler> = new Map([
-  ["create_entry", handleCreateEntry],
-  ["search_entries", handleSearchEntries],
-  ["semantic_search", handleSemanticSearch],
-  // ... additional tools
-]);
+// src/handlers/tools/index.ts — getTools() aggregates domain ToolDefinition[] and callTool() dispatches by tool.name
+export function getTools(db: IDatabaseAdapter, vectorManager?: VectorSearchManager | null, config?: ToolFilterConfig): ToolDefinition[] {
+  const allTools: ToolDefinition[] = [
+    ...getCoreTools({ db, vectorManager }),
+    ...getSearchTools({ db, vectorManager }),
+    ...getAnalyticsTools({ db, vectorManager }),
+    // ... relationships, io, admin, github, backup, codemode, team
+  ];
+  return config ? allTools.filter((t) => config.enabledTools.has(t.name)) : allTools;
+}
 
-export async function handleToolCall(
-  name: string,
-  args: unknown,
-): Promise<ToolResult> {
-  const handler = toolHandlers.get(name);
-  if (!handler) throw new Error(`Unknown tool: ${name}`);
-  return await handler(args);
+export async function callTool(name: string, args: Record<string, unknown>, db: IDatabaseAdapter, vectorManager?: VectorSearchManager | null): Promise<unknown> {
+  const tool = getTools(db, vectorManager).find((t) => t.name === name);
+  if (!tool) return formatHandlerError(new ResourceNotFoundError(`Unknown tool: ${name}`, "tool", name));
+  return await tool.handler(args);
 }
 ```
 

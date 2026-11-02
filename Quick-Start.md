@@ -145,7 +145,8 @@ search_entries({
 ```json
 {
   "success": true,
-  "searchMode": "auto",
+  "searchMode": "fts (auto)",
+  "degraded": false,
   "entries": [
     {
       "id": 1,

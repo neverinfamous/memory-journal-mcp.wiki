@@ -9,7 +9,7 @@ Export project context and development history in JSON or Markdown formats for a
 
 ## Overview
 
-The `export_entries` (and `team_export_entries`) tool lets you export project context (accepting `format`, `start_date`, `end_date`, `entry_types` / `entry_type`, `tags`, `limit`, `workspace_id`, and `project_number`) for:
+The `export_entries` (and `team_export_entries`) tool lets you export project context (`export_entries` accepts `format`, `start_date`, `end_date`, `entry_types` array, `tags`, `limit`, `workspace_id`, and `project_number`, while `team_export_entries` accepts `format`, `start_date`, `end_date`, singular `entry_type`, `tags`, and `limit`) for:
 
 - Backups
 - Reports
@@ -84,12 +84,13 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> `export_entries` and `team_export_entries` accept `limit` (default: `100`, max: `5000`), while `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB byte limit or `limit` cap is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
+> `export_entries` and `team_export_entries` accept `limit` (default: `100`, max: `5000`), while `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB byte limit or `limit` cap is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`), whereas `team_import_markdown` returns `{ success: errors.length === 0, ...result }` directly.
 >
-> **Supported Preprocessor Aliases:**
+> **Supported Preprocessor & Interceptor Aliases:**
 > - `type` -> `format` on `export_entries` and `team_export_entries`
-> - `path` / `filepath` / `target_dir` / `dir` -> `output_dir` (on `export_markdown` / `team_export_markdown`) or `source_dir` (on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external`)
-> - `source` -> `source_format` on `import_external` and `team_import_external`
+> - `path` / `filepath` / `target_dir` / `dir` (plus global interceptor `file` / `folder` / `target`) -> `output_dir` (on `export_markdown` / `team_export_markdown`) or `source_dir` (on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external`)
+> - `source` (plus global interceptor `format`) -> `source_format` on `import_external` and `team_import_external`
+> - `keep` -> `limit` via the global IO argument interceptor (`applyIoInterceptions`)
 
 ### By Date Range
 
@@ -290,7 +291,7 @@ export_entries({
 });
 ```
 
-**Save as `journal-backup-2025-10-04.json`**
+**Save as `journal-backup-2025-10-04.json`** *(Note: For SQLite database file snapshots in `backups/`, use `backup_journal` / `restore_backup`. Because `restore_backup` uses a temporary `.old_tmp_<uuid>` atomic rollback copy that is unlinked once database re-initialization succeeds, run `backup_journal` beforehand if you want a persistent pre-restore snapshot in `backups/`.)*
 
 ---
 
@@ -403,7 +404,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions, and chunked TOCTOU `realpathSync.native` verification runs every 50 files.
+- `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions in 50-file chunks, verifying `realpathSync.native` on the output directory after opening each file (`O_CREAT | O_WRONLY | O_TRUNC | O_NOFOLLOW`) and re-validating `assertSafeDirectoryPath` every 50 files.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags

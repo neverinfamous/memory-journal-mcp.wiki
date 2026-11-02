@@ -13,10 +13,10 @@ Traditional AI interactions suffer from amnesia, forcing you to repeatedly re-es
 
 ## 📋 The Session Briefing
 
-When starting a new session, users can trigger the `load-briefing` prompt to have the agent read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{repo_name}`) resource.
+When starting a new session, users can trigger the `load-briefing` prompt to have the agent read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{+repo}`) resource.
 
 > [!TIP]
-> **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` (or `memory://agent-context/{repo}`) resource rather than reloading the full `memory://briefing`.
+> **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` / `memory://agent-id/{+repo}` (or `memory://agent-context` / `memory://agent-context/{+repo}`) resource rather than reloading the full `memory://briefing`.
 
 The briefing assembles a live contextual snapshot, including:
 - **Journal Health & Guardrails**: `memory://briefing` surfaces the Journal Health orphan alert (recommending `mj-mcp-optimize` / `optimize-journal` when orphan ratio exceeds 20%) and deprecation warnings, while `memory://instructions` enforces the Server Bug Protocol (`mcp-heal`).
