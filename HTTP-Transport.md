@@ -74,7 +74,7 @@ docker run --rm -p 3000:3000 \
 | `GET /`                                    | Server info (name, version, description, endpoints) | Both     |
 | `POST /mcp`                                | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
 | `GET /mcp`                                 | SSE stream for server-to-client notifications     | Stateful |
-| `DELETE /mcp`                              | Session termination                               | Stateful |
+| `DELETE /mcp`                              | Session termination (`200 OK` `{ status: 'terminated' }` in stateful mode; `204 No Content` graceful no-op in stateless mode or for unknown session IDs) | Both |
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
@@ -137,7 +137,7 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per minute fixed window** per SHA-256 hashed client identity/IP (configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
+- **100 requests per 60-second fixed window** per subject/IP (SHA-256 hashed client identity or IP, configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
 - Returns `429 Too Many Requests` when exceeded
 - In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
 
@@ -187,8 +187,8 @@ In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `N
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: Missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: Missing `mcp-session-id` headers return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; unknown or expired `mcp-session-id` headers return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
-- **Stateless mode (`--stateless`)**: `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
+- **Streamable HTTP `/mcp` validation**: Missing `mcp-session-id` headers return `405 Method Not Allowed` on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `200 OK` (`{"status":"terminated"}`) on `DELETE /mcp`, whereas unknown or expired `mcp-session-id` headers return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
+- **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
 
@@ -297,7 +297,7 @@ src/transports/http/
 
 - **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — Zero-dependency fixed-window rate limiter (`MCP_RATE_LIMIT_MAX`, default `100`/min per SHA-256 hashed client identity/IP, 10,000-entry LRU cap)
+- **Built-in rate limiting** — Zero-dependency per-subject/IP 60-second fixed-window rate limiter (`MCP_RATE_LIMIT_MAX`, default `100` per 60s per SHA-256 hashed client identity/IP, 10,000-entry LRU cap)
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
@@ -378,6 +378,9 @@ src/transports/http/
 | `--persist-metrics`                  | `PERSIST_METRICS`                 | `false`               | Persist metrics across restarts                            |
 | `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
+| —                                    | `MJ_METRICS_HOST`                 | `127.0.0.1`           | Bind host for standalone Prometheus `/metrics` server      |
+| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window per subject/IP |
+| —                                    | `ALLOW_INSECURE_WEBHOOK_HTTP`     | `false`               | Allow plaintext `http://` URLs for report webhooks (dev/testing only) |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
 | `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |

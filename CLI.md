@@ -9,7 +9,7 @@ The Memory Journal CLI provides complete administrative control for managing and
 memory-journal-mcp [command] [options]
 ```
 
-If no command is provided, it defaults to `serve` (starts the MCP server). Passing `--help --json` outputs a machine-readable JSON CLI manifest of all commands, options, and examples. The CLI also automatically normalizes `snake_case` long flags (e.g., `--project_number`, `--expected_version`) to `kebab-case` (`--project-number`, `--expected-version`).
+If no command is provided, it defaults to `serve` (starts the MCP server). Passing `--help --json` outputs a machine-readable JSON CLI manifest of all commands, options, arguments, and AI usage instructions. The CLI also automatically normalizes `snake_case` long flags (e.g., `--project_number`, `--expected_version`) to `kebab-case` (`--project-number`, `--expected-version`).
 
 | Option                       | Default               | Description                                         |
 | ---------------------------- | --------------------- | --------------------------------------------------- |
@@ -127,10 +127,16 @@ In addition to starting the server, the CLI provides several subcommands for loc
 
 ### Exec
 
-Execute a Code Mode script locally without starting a server. This runs your script within the same execution environment as Code Mode tools.
+Execute a Code Mode script or single tool call locally without starting a server. This runs your script within the same execution environment as Code Mode tools, and also supports `stdin` piping for both single tool arguments and full scripts.
 
 ```bash
-memory-journal-mcp exec <file> [options]
+memory-journal-mcp exec [file_or_tool] [options]
+
+# Pipe JSON arguments into a single tool execution via stdin
+echo '{"limit":5}' | memory-journal-mcp exec get_recent_entries
+
+# Pipe a Code Mode script via stdin
+cat script.js | memory-journal-mcp exec
 ```
 
 ### Admin
@@ -150,8 +156,8 @@ memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 # Run autonomous database pruning
 memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--auto-prune-interval <minutes>] [--db <path>] [--config <path>] [--json]
 
-# Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG)
-memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <string>] [--db <path>] [--config <path>] [--json]
+# Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 50 and output is always JSON)
+memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
 
 # Rebuild semantic search vector index
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
@@ -159,7 +165,7 @@ memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] 
 
 ### Search
 
-Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`. In the CLI, `--mode semantic` runs vector search, `--mode auto` (default) runs FTS5 search with fuzzy matching and auto-correction enabled, and `--mode fts` runs exact FTS5 search.
+Search journal entries, returning results in JSON format optimized for agents. The `query` can be passed positionally (`<query>`) or via `-q, --query <string>` (aliases: `--term`, `--keyword`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
 
 ```bash
 memory-journal-mcp search [query] [-q|--query <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
@@ -201,32 +207,32 @@ memory-journal-mcp visualize [--out <path>] [--team] [--db <path>] [--config <pa
 
 ### Analytics
 
-Database analytics and cross-project insights.
+Database analytics and cross-project insights. Both `analytics stats` and `analytics insights` always emit formatted JSON output to `stdout`.
 
 ```bash
-# Get basic database statistics
+# Get basic database statistics (always emits formatted JSON to stdout)
 memory-journal-mcp analytics stats [--team] [--db <path>] [--config <path>] [--json]
 
-# Get cross-project insights
+# Get cross-project insights (always emits formatted JSON to stdout)
 memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Project
 
-Manage projects in the memory-journal-mcp global registry.
+Manage projects in the memory-journal-mcp global registry. Note that `project create` registers `--config <path>` directly and defaults `--number` to `0` for the initialization entry when omitted, whereas `project list`, `project update`, and `project delete` resolve custom config paths via the `MEMORY_JOURNAL_CONFIG` environment variable.
 
 ```bash
-# Register a new project in the global registry
+# Register a new project in the global registry (defaults --number to 0 for the init entry when omitted)
 memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--team-db <path>] [--config <path>] [--log-level <level>] [--dump-config] [--skip-init] [--json]
 
-# Update an existing project in the registry
+# Update an existing project in the registry (custom config path via MEMORY_JOURNAL_CONFIG)
 memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
 
-# Remove a project from the registry (`delete` or `remove`)
+# Remove a project from the registry (`delete` or `remove`; custom config path via MEMORY_JOURNAL_CONFIG)
 memory-journal-mcp project delete <name>
 memory-journal-mcp project remove <name>
 
-# List all registered projects
+# List all registered projects (supports [--json]; custom config path via MEMORY_JOURNAL_CONFIG)
 memory-journal-mcp project list [--json]
 ```
 
@@ -253,7 +259,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
 - `--project, --project-number <number>` (short flag `-p` on `entry create` only): Project number
-- `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create`)
+- `-w, --workspace, --workspace-id, --workspace_id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
 - `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)
 - `--impact, --impact-score <number>`: Impact score (0.0 to 1.0)

@@ -337,33 +337,26 @@ create_entry({
 
 ### GitHub Issues
 
-**Enable GitHub issue capture:**
+**Enable GitHub issue & project integration:**
 
-1. Install GitHub CLI:
+Memory Journal uses `@octokit/rest` and `@octokit/graphql` directly (no `gh` CLI dependency required):
 
-```bash
-# macOS
-brew install gh
+1. Create a GitHub Personal Access Token (`GITHUB_TOKEN`) with the following scopes:
+   - `repo` (for repository issues, pull requests, milestones, and insights)
+   - `project` / `read:project` (for GitHub Projects v2 Kanban boards)
 
-# Windows
-winget install GitHub.cli
-
-# Linux
-sudo apt install gh
-```
-
-2. Authenticate:
+2. Configure `GITHUB_TOKEN` in your MCP client environment (`env.GITHUB_TOKEN`) or in `secrets.env` / `.env`:
 
 ```bash
-gh auth login
+GITHUB_TOKEN=ghp_your_personal_access_token
 ```
 
-3. Issues now appear in context bundles!
+3. Issues, PRs, and Projects v2 boards now appear in context bundles and GitHub tools!
 
 **Disable issue capture:**
 
-- Uninstall `gh` or ensure it's not in PATH
-- Context capture continues without issues
+- Omit or unset `GITHUB_TOKEN`
+- Local git context capture continues without GitHub API calls
 
 ---
 
@@ -457,7 +450,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **All environment variables:**
 
-- `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`). Also set via `--log-level` CLI flag.
+- `LOG_LEVEL` - Log level: `debug`, `info`, `notice`, `warning`, `error`, `critical` (default: `info`). Also set via `--log-level` CLI flag.
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
 - `DEBUG` - Enable verbose debug logging for specific modules
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
@@ -542,9 +535,11 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
 - `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
-- `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP for HTTP transport (default: `100`)
+- `MCP_RATE_LIMIT_MAX` - Max requests per minute per authenticated subject or fallback client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
+- `MCP_WORKSPACE_ID` - Environment fallback for `workspace_id` when omitted or set to `'default'`
+- `DISABLE_ISSUE_LOGGING` - Set to `true` to disable writing autonomous healing telemetry to `logs/agent-issues.jsonl`
 - `TEST_DB_PATH` - Test database path override used by E2E and test suites
 - `TEST_TEAM_DB_PATH` - Test team database path override used by E2E and test suites
 

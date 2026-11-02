@@ -510,7 +510,7 @@ Detailed reference for a specific tool group or static help topic (such as `memo
 
 **Contains:**
 
-- `group`: Group name (or `{ group, helpContent, _meta: { tokenEstimate } }` for static topics like `memory://help/gotchas` and `memory://help/templates`)
+- Static-only topics (`memory://help/gotchas` and `memory://help/templates`) return their Markdown documentation string directly (`text/plain`), whereas tool group URIs return `{ group, description, toolCount, tools, helpContent?, _meta: { tokenEstimate } }` (`application/json`).
 - `description`, `toolCount`
 - `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
 

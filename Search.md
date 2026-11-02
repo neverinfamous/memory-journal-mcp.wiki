@@ -208,23 +208,27 @@ search_by_date_range({
 
 ```json
 {
+  "success": true,
   "entries": [
     {
       "id": 42,
       "entryType": "technical_achievement",
       "content": "Implemented lazy loading for ML dependencies...",
       "timestamp": "2025-10-04 16:45:30",
-      "isPersonal": false
+      "isPersonal": false,
+      "source": "personal"
     },
     {
       "id": 38,
       "entryType": "research",
       "content": "Researching lazy initialization patterns...",
       "timestamp": "2025-10-03 14:20:15",
-      "isPersonal": false
+      "isPersonal": false,
+      "source": "personal"
     }
   ],
-  "count": 5
+  "count": 5,
+  "degraded": false
 }
 ```
 
@@ -277,7 +281,7 @@ Find conceptually similar entries using ML embeddings.
 - `limit` (optional): Max results (default: 10)
 - `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: `0.25`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
-- `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team`, `include_archived`, `hint_on_empty` (optional): Filtering and response flags
+- `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team` (accepted for schema compatibility; `semantic_search` queries the personal vector index via `context.vectorManager`—use `team_semantic_search` to query the team vector index directly), `include_archived`, `hint_on_empty` (optional): Filtering and response flags
 
 **Basic Usage:**
 
@@ -304,6 +308,7 @@ semantic_search({
 
 ```json
 {
+  "success": true,
   "query": "improving application startup time",
   "entries": [
     {
@@ -714,5 +719,7 @@ In addition to the built-in search tools, you can use the **[Adamic AI Search](h
 - Getting comprehensive answers about the MCP ecosystem
 
 ---
+
+- **[Prompts](Prompts)** — Guided workflow prompts for standups, retrospectives, and journal optimization
 
 **Next:** Explore [Examples](Examples) or learn about [Tools](Tools).

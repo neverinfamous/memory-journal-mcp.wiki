@@ -70,7 +70,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
     ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
     │SQLite Database  │   │ GitHub API   │  │  ML Models   │
     │ • Native file DB │   │ • GraphQL v2 │  │• Transformers│
-    │ • FTS5 search    │   │ • gh CLI     │  │• sqlite-vec  │
+    │ • FTS5 search    │   │ • REST+Octokit │  │• sqlite-vec  │
     │ • Relationships │   │ • Kanban     │  │(lazy loaded) │
     └─────────────────┘   └──────────────┘  └──────────────┘
 ```
@@ -126,7 +126,7 @@ src/ (TypeScript modules)
 │   └── worker-script.ts           # Worker entry point
 ├── constants/                      # Configuration & constants
 │   ├── instructions/              # Modular instruction segments & markdown fragments
-│   ├── server-instructions.ts     # HELP_CONTENT map + generateInstructions() + composable segments
+│   ├── server-instructions.ts     # HELP_CONTENT map + generateStandardInstructions() / generateCodeModeInstructions() + composable segments
 │   └── icons.ts                   # MCP icon constants
 ├── database/                       # Storage layer
 │   ├── adapter-factory.ts         # Database adapter factory
@@ -341,6 +341,7 @@ src/ (TypeScript modules)
 │   └── errors/                    # Error-specific utilities
 │       ├── error-response-fields.ts # Formatted error fields
 │       └── suggestions.ts         # Error suggestions
+├── vendor/                         # Vendored internal packages (lib-agent-exec, lib-git-history)
 └── vector/                         # ML/semantic search
     └── vector-search-manager/     # sqlite-vec + transformers
 ```
@@ -513,17 +514,29 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
 **Key Functions:**
 
 ```typescript
-export async function getProjectContext(): Promise<ProjectContext> {
-  const gitContext = await getRepoContext();
-  const githubContext = await getGitHubContext();
+// src/utils/workspace-resolver.ts & src/handlers/tools/github/read-tools.ts
+export async function getGitHubProjectContext(args: Record<string, unknown>, github: GitHubIntegration, db: IDatabaseAdapter, config?: ProjectAutoDetectConfig) {
+  const resolved = await resolveProjectContext(args, github, db, config);
+  const context = await github.getGitHubContext(resolved.owner, resolved.repo, {
+    includeDiscussions: false,
+    includeWorkflows: true,
+  });
+
+
 
   return {
-    repoName: gitContext?.repoName ?? null,
-    branch: gitContext?.branch ?? null,
-    commit: gitContext?.commit ?? null,
-    issues: githubContext?.issues ?? [],
-    pullRequests: githubContext?.pullRequests ?? [],
-    ciStatus: githubContext?.ciStatus ?? "unknown",
+    owner: resolved.owner,
+    repo: resolved.repo,
+    branch: context.branch,
+    openIssues: context.openIssues,
+    openPrs: context.openPrs,
+    workflowRuns: context.workflowRuns,
+
+
+
+
+
+
   };
 }
 ```
@@ -556,35 +569,41 @@ export async function getProjectContext(): Promise<ProjectContext> {
 import { pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
 
 export class VectorSearchManager {
-  private pipeline: FeatureExtractionPipeline | null = null;
+  private extractor: FeatureExtractionPipeline | null = null;
   private initialized = false;
+  private initializationPromise: Promise<boolean> | null = null;
 
-  async initialize(): Promise<void> {
-    if (this.initialized) return;
+  async initialize(): Promise<boolean> {
+    if (this.initialized) return true;
+    if (this.initializationPromise !== null) return this.initializationPromise;
 
-    // Load embeddings model (lazy, ~2-5s first time)
-    this.pipeline = await pipeline(
-      "feature-extraction",
-      "Xenova/all-MiniLM-L6-v2",
-      { dtype: "fp32" },
-    );
-
-    // Initialize vec_embeddings virtual table (sqlite-vec is loaded by NativeConnectionManager.initialize())
-    this.dbAdapter.createVecTable(384);
-
-    this.initialized = true;
+    this.initializationPromise = this.doInitialize();
+    try {
+      return await this.initializationPromise;
+    } finally {
+      this.initializationPromise = null;
+    }
   }
 
-  async search(query: string, limit = 10, threshold = 0.25, workspaceId?: string): Promise<VectorSearchResult[]> {
-    if (!this.initialized) await this.initialize();
+  async search(
+    query: string,
+    limit = 10,
+    threshold = 0.0,
+    workspaceId?: string
+  ): Promise<SemanticSearchResult[]> {
+    if (!this.initialized) {
+      const success = await this.initialize();
+      if (!success) return [];
+    }
     const queryEmbedding = await this.generateEmbedding(query);
+    if (!queryEmbedding) return [];
     // sqlite-vec KNN query (oversampled when filtering by workspaceId, then hydrated via getEntriesByIds)
-    const results = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
+    const results = this.db.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
     const mapped = results.map((row) => ({
       entryId: row.entryId,
       similarity: Math.max(-1, 1 - (row.distance * row.distance) / 2),
     })).filter((r) => r.similarity >= threshold);
-    return mapped; // KNN cosine similarity filtered by threshold (default: 0.25)
+    return mapped;
   }
 }
 ```
@@ -1062,7 +1081,7 @@ import { z } from 'zod';
 const CreateEntrySchema = z.object({
   content: z.string().min(1),
   entry_type: z.enum(['project_decision', 'technical_achievement', ...]).optional(),
-  tags: z.array(z.string().max(100)).optional(),
+  tags: z.array(z.string()).optional(),
 });
 
 // Parameterized queries prevent SQL injection
@@ -1145,10 +1164,10 @@ The refactoring is **100% backward compatible**:
 **1. `McpServer` Tool Registration & Interceptors**
 
 ```typescript
-// src/server/mcp-server/tool-registration/register-tools.ts — server.registerTool(tool.name, schema, executeWithInterceptors)
-server.setRequestHandler(CallToolRequestSchema, async (request) => {
-  const { name, arguments: args } = request.params;
-  return await handleToolCall(name, args ?? {});
+// src/server/mcp-server/tool-registration/index.ts & register-tools.ts — server.registerTool() + attachListToolsInterceptor / attachCallToolInterceptor
+server.registerTool(tool.name, { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema, annotations: tool.annotations }, async (args) => {
+  // Wrapped with attachListToolsInterceptor(server, allTools, configManager) and attachCallToolInterceptor(server, allTools, executeWithInterceptors)
+  return await executeWithInterceptors(tool, args);
 });
 ```
 
@@ -1177,12 +1196,13 @@ export async function handleToolCall(
 
 ```typescript
 // src/server/mcp-server/initialization.ts — ServerContext wires DatabaseAdapterProxy, teamDbAdapter, vectorManager, github, and configManager
-let dbManager: DatabaseManager | null = null;
+const primaryDb = await DatabaseAdapterFactory.create(dbPath);
+await primaryDb.initialize();
 let vectorManager: VectorSearchManager | null = null;
 
-export function getDbManager(): DatabaseManager {
-  if (!dbManager) throw new Error("Database not initialized");
-  return dbManager;
+export function createServerDatabase(primaryDb: IDatabaseAdapter, testDb: IDatabaseAdapter | null): IDatabaseAdapter {
+  const db = DatabaseAdapterProxy.create(primaryDb, testDb);
+  return db;
 }
 ```
 

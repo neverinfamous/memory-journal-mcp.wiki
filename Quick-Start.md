@@ -83,7 +83,7 @@ For AI clients that don't auto-inject server instructions (or where injection is
 /load-briefing
 ```
 
-*(Under the hood, this prompt instructs the AI to read `memory://briefing/{repo_name}` or fall back to `memory://briefing`.)*
+*(Under the hood, when called without arguments and `PROJECT_REGISTRY` is configured, this prompt displays an interactive `Available Projects` table and asks which project(s) to load—supporting `--show` to inspect the table—or accepts an optional `projects` argument such as `"my-app,1"` or `--show` to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.)*
 
 This provides:
 
@@ -108,6 +108,7 @@ create_entry({
   entry_type: "technical_achievement",
   significance_type: "milestone",
   tags: ["setup", "context-management", "ai-assistant"],
+  workspace_id: "my-app",
   project_number: 1,
   is_personal: false,
 });
@@ -118,6 +119,7 @@ create_entry({
 ```json
 {
   "success": true,
+  "id": 1,
   "entry": {
     "id": 1,
     "entryType": "technical_achievement",
@@ -170,6 +172,7 @@ create_entry({
   entry_type: "project_decision",
   tags: ["architecture", "caching", "decision"],
   significance_type: "decision",
+  workspace_id: "my-app",
   project_number: 1,
 });
 ```
@@ -183,6 +186,7 @@ create_entry({
     "Implemented Redis session caching with 1-hour TTL and automatic refresh on activity.",
   entry_type: "technical_achievement",
   tags: ["caching", "redis", "implementation"],
+  workspace_id: "my-app",
   project_number: 1,
   impact_score: 0.8,
   validation_status: "passed",
@@ -270,6 +274,7 @@ get_recent_entries({
 // Minimal entry
 create_entry({
   content: "Quick note about the API refactor",
+  workspace_id: "my-app",
   project_number: 1,
 });
 
@@ -279,6 +284,7 @@ create_entry({
   entry_type: "project_decision",
   is_personal: false,
   tags: ["api", "refactor", "breaking-change"],
+  workspace_id: "my-app",
   project_number: 1,
   significance_type: "milestone",
   auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] }), // Captures Git info
@@ -311,9 +317,10 @@ search_by_date_range({
 ```javascript
 // Batch create multiple entries
 batch_create_entries({
+  workspace_id: "my-app",
   entries: [
-    { content: "First batched entry", entry_type: "other", project_number: 1 },
-    { content: "Second batched entry", entry_type: "other", project_number: 1 }
+    { content: "First batched entry", entry_type: "other", workspace_id: "my-app", project_number: 1 },
+    { content: "Second batched entry", entry_type: "other", workspace_id: "my-app", project_number: 1 }
   ]
 });
 

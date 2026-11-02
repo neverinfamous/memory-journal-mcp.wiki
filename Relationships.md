@@ -48,7 +48,7 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
-  - Note on alias normalization: Relationship type value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in both `create_entry`'s `relationships` array and `link_entries`, while `link_entries` also normalizes parameter key aliases (`from`/`to`, `from_id`/`to_id`, `source_id`/`target_id` -> `from_entry_id`/`to_entry_id`, `type`/`rel` -> `relationship_type`, `message`/`text` -> `description`).
+  - Note on alias normalization: Relationship type value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in both `create_entry`'s `relationships` array and `link_entries`, while `link_entries` also normalizes parameter key aliases (`from`/`to`, `from_id`/`to_id`, `source_id`/`target_id` -> `from_entry_id`/`to_entry_id`, `type` / `relation_type` / `relationshipType` / `rel` -> `relationship_type`, `message`/`text` -> `description`).
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
@@ -327,7 +327,7 @@ Generate Mermaid diagrams showing relationships:
 - `tags` (optional): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
 - `depth` (optional): Traversal depth (`1`–`3`, default: `2`; alias: `path`)
 - `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`; alias: `keep`)
-- `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type`, `rel`, `mode`)
+- `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type` / `relation_type` / `relationshipType` → `relationship_type`, plus `rel`, `mode`)
 - `project_number` (optional): Passed to `resolveWorkspaceId()` alongside `workspace_id` to validate workspace ownership of the root `entry_id`
 - `workspace_id` (optional): Validates workspace ownership of the root `entry_id` when specified
 
@@ -563,14 +563,22 @@ visualize_relationships({
 
 ---
 
-## Finding Related Entries
+## Discovering Related Entries
 
-### Related Entries Search
+### Related Entries Workflow (`semantic_search` + `link_entries`)
 
-Discover entries semantically related to a specific existing entry using `semantic_search` with `entry_id`:
+Discover entries semantically related to a specific existing entry using `semantic_search({ entry_id })` and link them with `link_entries`:
 
 ```javascript
-semantic_search({ entry_id: 42 })
+// 1. Discover semantically related entries by ID
+const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
+
+// 2. Link relevant matches
+await mj.relationships.linkEntries({
+  from_entry_id: 42,
+  to_entry_id: related.entries[0].id,
+  relationship_type: "references",
+});
 ```
 
 **Output:**
@@ -753,5 +761,7 @@ See **[Examples](Examples)** page for complete workflows using relationships.
 - Sprint Work Visualization
 
 ---
+
+**Related Resources:** `memory://actions/recent` (`memory://actions/recent/{+repo}`) and `memory://insights/digest`.
 
 **Next:** Learn about [Visualization](Visualization) or explore [Examples](Examples).

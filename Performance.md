@@ -57,19 +57,20 @@ The modular architecture makes it easier to identify and optimize performance bo
 
 ```typescript
 // Non-blocking background initialization with shared promise deduplication
-async initialize(): Promise<void> {
-  if (this.initialized) return;
-  if (this.initPromise) return this.initPromise;
+async initialize(): Promise<boolean> {
+  if (this.initialized) return true;
+  if (this.initializationPromise) return this.initializationPromise;
 
-  this.initPromise = (async () => {
+  this.initializationPromise = (async () => {
     const { pipeline } = await import('@huggingface/transformers');
-    this.pipeline = await pipeline('feature-extraction', this.modelName, {
+    this.extractor = await pipeline('feature-extraction', this.modelName, {
       dtype: 'fp32',
     });
     this.initialized = true;
+    return true;
   })();
 
-  return this.initPromise;
+  return this.initializationPromise;
 }
 ```
 
@@ -111,7 +112,8 @@ PRAGMA temp_store = MEMORY;          -- Keep temporary B-trees in RAM
 
 ```sql
 -- Entry lookups
-CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp DESC);
+CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
+CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
 CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
 CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
@@ -637,7 +639,7 @@ PRAGMA integrity_check;
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
 - **Metrics Tracked**: Tool execution counts, latencies (p50/p95/p99), and token estimates.
-- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag — exposed at `/metrics` on the HTTP transport or on a standalone HTTP port via `--metrics-port` (`MJ_METRICS_PORT`).
+- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag — exposed at `/metrics` on the HTTP transport or on a standalone HTTP port via `--metrics-port` (`MJ_METRICS_PORT`, bound to `MJ_METRICS_HOST`, default `127.0.0.1`).
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
 ---
@@ -691,7 +693,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` (`flushSave()`), while `memory-journal-mcp admin vacuum` (and clean server shutdown) runs `PRAGMA optimize` followed by `PRAGMA wal_checkpoint(TRUNCATE)` on connection close; physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` (`flushSave()`), `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close, and clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close; physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 

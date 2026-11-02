@@ -327,6 +327,7 @@ CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 Entry revisions for history tracking. Updates to entries automatically save content snapshots (capped at 10 revisions per entry) in this table.
 
 ```sql
+-- Revisions table (004-revisions.ts / 005-add-entry-revisions.ts)
 CREATE TABLE entry_revisions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL,
@@ -444,7 +445,7 @@ CREATE TABLE team_members (
 | -------------- | ------- | -------- | -------------------------------------------- |
 | `id`           | INTEGER | No       | Primary key (auto-increment)                 |
 | `author`       | TEXT    | No       | Author identity (unique)                     |
-| `role`         | TEXT    | No       | RBAC role: admin, member, viewer             |
+| `role`         | TEXT    | No       | RBAC role: `'admin'`, `'member'`, or `'viewer'` (enforced at the Zod/application validation layer as well as SQL `CHECK`) |
 | `display_name` | TEXT    | Yes      | Optional display name                        |
 | `added_by`     | TEXT    | Yes      | Author who added this member                 |
 | `created_at`   | TEXT    | No       | Creation timestamp                           |
@@ -722,7 +723,7 @@ ANALYZE;
 - After schema changes
 - Typically monthly
 
-**Note:** automatic ANALYZE from startup was removed (too expensive).
+**Note:** automatic ANALYZE from startup was removed (too expensive). Startup pragmas (`journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `temp_store = MEMORY`, `busy_timeout = 5000`, `cache_size = -64000`) run in `NativeConnectionManager.initialize()`, whereas `PRAGMA optimize` runs during `admin vacuum` and scheduled vacuum maintenance.
 
 ### Integrity Check
 

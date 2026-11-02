@@ -22,7 +22,7 @@ The briefing assembles a live contextual snapshot, including:
 - **Journal Health & Guardrails**: Anti-hallucination guardrails, the Server Bug Protocol, and orchestration alerts (recommending `optimize-journal` when orphan ratio exceeds 20%).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: Extracts of pending tasks ("Unfinished / Blocked") and next steps directly from the previous Session Summary.
-- **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes.
+- **Git History & Velocity**: The most recent commits and their impact/confidence scores. Trivial commits are automatically filtered out (controlled by the `briefingImportanceThreshold` setting) to keep the context window focused on substantive changes, whereas entries tagged `session-summary` automatically bypass `briefingImportanceThreshold` in `memory://briefing`.
 - **Active Workspace Details**: Active projects, environment configurations, and metrics.
 
 ---
@@ -60,12 +60,12 @@ await mj.core.createEntry({
 ```
 
 ### Option 2: CLI Scratch File (YAML Frontmatter or `--metadata`)
-Write a markdown file (with YAML frontmatter or a companion `--metadata` JSON file) to your scratch directory, then execute:
+`memory-journal-mcp entry create --file <scratch_dir>/session-summary.md` natively parses YAML frontmatter (`--- ... ---`) directly from the Markdown file (or accepts a companion `--metadata` JSON file):
 
 **Standard Session Summary:**
 ```bash
 memory-journal-mcp entry create \
-  --file <scratch_dir>/session.md \
+  --file <scratch_dir>/session-summary.md \
   [--metadata <scratch_dir>/metadata.json]
 ```
 
@@ -73,7 +73,7 @@ memory-journal-mcp entry create \
 If you are prompted to run the `team-session-summary` prompt for a shared workspace, simply append the `--team` flag:
 ```bash
 memory-journal-mcp entry create --team \
-  --file <scratch_dir>/session.md \
+  --file <scratch_dir>/session-summary.md \
   [--metadata <scratch_dir>/metadata.json]
 ```
 
@@ -88,7 +88,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
   Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
-- `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}`
+- `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}` (`auto_context.commits` also powers `memory://commits/{project_number}`, `memory://commits/{project_number}/by-issue`, and `memory://commits/{project_number}/by-pr`).
 - `relationships`: An array of links to previous entries (e.g., `[{"target_id": 123, "relation_type": "resolved"}]`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]

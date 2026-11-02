@@ -21,7 +21,7 @@ Sandboxed JavaScript execution that exposes all tool groups through the `mj.*` A
 
 | Tool              | Description                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*` (legacy alias: `mj.export.*`), `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. (Accepts `code` and aliases `script`, `source`, `query`, plus `context` injection). Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (path, filepath on export tools), `source_dir` (path, filepath, dir, directory on import tools), `keep_count` (keep), `target_user` (user, assignee), `workspace_id` (workspace, workspaceId, repo, repository, team; while numeric `project` maps to `project_number`). |
+| `mj_execute_code` | Execute JavaScript in a sandboxed environment with access to all journal tools via the `mj.*` API, plus global functions like `sleep()` and `setTimeout()`. Enables multi-step workflows in a single call, reducing token usage by 70-90%. API groups: `mj.core.*` (or `journal.*`), `mj.search.*`, `mj.analytics.*`, `mj.relationships.*`, `mj.io.*` (legacy alias: `mj.export.*`), `mj.admin.*`, `mj.github.*`, `mj.git.*`, `mj.backup.*`, `mj.team.*`. Use `mj.help()` for method listing. Returns the last expression value. Key parameters: `code` (aliases: `script`, `source`, `query`), `context`, `readonly`, `dry_run`, `auto_version`, `timeout`, `max_result_size`, `workspace_id`, `project_number`, and `repo`. Includes built-in alias fallbacks for common tool (e.g. new batch tools) and parameter hallucinations. Aliases: `query` (search, q), `output_dir` (path, filepath on export tools), `source_dir` (path, filepath, dir, directory on import tools), `keep_count` (keep), `target_user` (user, assignee), `workspace_id` (workspace, workspaceId, repo, repository, team_id; note that `team_id` maps to `workspace_id` in Code Mode while `team` maps to `share_with_team` on entry-creation schemas, and numeric `project` maps to `project_number`). |
 
 ---
 
@@ -35,7 +35,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
-| `test_simple`          | Simple test tool that just returns a message.                                      |
+| `test_simple`          | Simple test tool that just returns a message. Accepts optional `message` (or `msg`, default `"Hello"`). |
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
 | `list_tags`            | List all available tags.                                                           |
@@ -89,10 +89,10 @@ Export and import journal data in multiple formats, including Markdown roundtrip
 
 | Tool              | Description                                                                |
 | ----------------- | -------------------------------------------------------------------------- |
-| `export_entries`  | Export journal entries to JSON or Markdown format.                         |
-| `export_markdown` | Export the entire journal to a structured directory of Markdown files.     |
-| `import_markdown` | Import a structured directory of Markdown files into the journal database. |
-| `import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the journal. Normalizes wikilinks, YAML frontmatter, and block hierarchies. |
+| `export_entries`  | Export journal entries to JSON or Markdown format. Accepts optional `limit`, `project_number`, and `workspace_id`. |
+| `export_markdown` | Export the entire journal to a structured directory of Markdown files. Accepts optional `limit`, `project_number`, and `workspace_id`. |
+| `import_markdown` | Import a structured directory of Markdown files into the journal database. Accepts optional `limit`, `project_number`, and `workspace_id`. |
+| `import_external` | Import knowledge management exports (Notion, Obsidian, Logseq) into the journal. Normalizes wikilinks, YAML frontmatter, and block hierarchies. Accepts optional `limit`, `project_number`, and `workspace_id`. |
 
 ---
 
@@ -160,7 +160,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
-| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes.   |
+| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Requires `entry_id` (or `entryId`) and accepts optional `workspace_id` and `project_number`. |
 
 ---
 

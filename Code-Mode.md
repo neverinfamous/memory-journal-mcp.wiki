@@ -64,7 +64,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 
 | Group              | Methods                                                                                        | Example                                                     |
 | ------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `mjSessionSummary`, `loadBriefing`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource`, `mjReadResource`, `memoryReadResource` | `mj.core.createEntry({ content: "..." })`                   |
+| `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `mjSessionSummary`*, `loadBriefing`*, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource`*, `mjReadResource`*, `memoryReadResource`* (*anti-hallucination fallback interceptors*) | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
@@ -76,7 +76,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
 | `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
-**Virtual Helper Namespaces:** In addition to the primary tool groups above, the sandbox exposes virtual helper namespaces—`mj.projects` (project registry operations), `mj.tags` (tag listing and merging), `mj.schema` (schema and type inspection helpers), and `mj.memory` (core entry alias helpers)—that route directly to their underlying `mj.core.*` and `mj.admin.*` methods.
+**Virtual Helper Namespaces:** In addition to the primary tool groups above, the sandbox exposes virtual helper namespaces—`mj.entries` (or `mj.journal`), `mj.projects` (project registry operations), `mj.tags` (tag listing and merging), `mj.schema` (schema and type inspection helpers), `mj.memory` (core entry alias helpers), `mj.system` / `mj.adapters` (configuration and index helpers), and `mj.context` (context/briefing helpers)—that route directly to their underlying `mj.core.*`, `mj.admin.*`, and `mj.github.*` methods.
 
 ### Naming Convention
 
@@ -239,11 +239,11 @@ mj.relationships.linkEntries(1, 2, "implements");
 
 To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
 - `query` ← `search`, `q`
-- `output_dir` ← `path`, `filepath` (on `export_markdown` / `team_export_markdown`)
-- `source_dir` ← `path`, `filepath`, `dir`, `directory` (on `import_markdown` / `import_external`)
+- `output_dir` ← `path`, `file`, `filepath`, `dir`, `directory`, `folder`, `target` (on `export_markdown` / `team_export_markdown`)
+- `source_dir` ← `path`, `file`, `filepath`, `dir`, `directory`, `folder`, `source` (on `import_markdown` / `import_external`)
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
-- `workspace_id` ← `workspace`, `workspaceId`, `repo`, `repository`, `team` (and `project` maps to `project_number` when numeric or `tags` when string)
+- `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team_id` (plus `repo` / `repository` on entry/search schemas; note `team` maps to `share_with_team` on entry-creation schemas, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)
 
 ### Discovery & Introspection
 
@@ -251,7 +251,7 @@ Use `mj.help()` to list all available groups and methods:
 
 ```javascript
 const api = await mj.help(); // Returns { groups: string[], totalMethods: number, usage: string }
-const coreApi = await mj.core.help(); // Returns { group: string, methods: string[], examples: string[] }
+const coreApi = await mj.core.help(); // Returns: { group: string, methods: string[] } (note: `examples` is only on host-side `JournalApi` instances)
 ```
 
 **Runtime `.schema()` Introspection:**
@@ -284,7 +284,7 @@ Code Mode provides several built-in quality-of-life enhancements for agents:
 - **Auto-Serialization:** The `auto_context` parameter now accepts plain objects and automatically serializes them to JSON strings, preventing errors when agents pass objects directly to creation tools.
 - **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
 - **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
-- **URI-Aware Resource Guidance & MCP Tool Fallback:** Inside the Code Mode sandbox, calling `mj.core.readResource({ uri: 'memory://...' })` (or `mj.readResource('memory://...')`) returns a recoverable `VALIDATION_ERROR` (`RESOURCE_ACCESS_IN_SANDBOX`) with a URI-specific suggestion pointing to the exact `mj.*` API method (e.g., `mj.core.getRecentEntries()` for `memory://recent` or `mj.analytics.getStatistics()` for `memory://statistics`). Outside the sandbox, the top-level MCP tool fallback `read_resource` (`mj_read_resource`, `memory_read_resource`) directly resolves `memory://` URIs when invoked as a tool.
+- **URI-Aware Resource Guidance & MCP Tool Fallback:** Inside the Code Mode sandbox, calling `mj.core.readResource({ uri: 'memory://...' })` (or `mj.readResource('memory://...')`) returns a recoverable `VALIDATION_ERROR` with a URI-specific suggestion pointing to the exact `mj.*` API method (e.g., `mj.core.getRecentEntries()` for `memory://recent` or `mj.analytics.getStatistics()` for `memory://statistics`). Outside the sandbox, the top-level MCP tool fallback `read_resource` (`mj_read_resource`, `memory_read_resource`) directly resolves `memory://` URIs when invoked as a tool.
 - **Autonomous Healing:** The result proxy intercepts specific API errors and prefixes them with "AUTONOMOUS HEALING:" to actively trigger the agent's self-correction loops when missing context or encountering schema violations.
 
 ---

@@ -134,7 +134,7 @@ Memory Journal works perfectly without GitHub authentication:
 
 #### Automatic Project Detection
 
-Create an entry linked to a specific project:
+When `project_number` is omitted on `create_entry`, the server automatically resolves `project_number` from `workspace_id` / `projectRegistry`, content and tag heuristics against registered project names, or `DEFAULT_PROJECT_NUMBER` (whereas `auto_context.commits` auto-populates `entry_anchors` with up to 25 modified file paths via `git show --name-only`):
  
  ```javascript
  create_entry({
@@ -295,7 +295,15 @@ Memory Journal uses the **GitHub GraphQL API** for all Projects v2 operations. T
 - `read:project` or `project` - GitHub Projects v2 access
 
 > [!NOTE]
-> All GitHub Projects v2 queries use `@octokit/graphql` directly inside the MCP server. See [GitHub's Projects v2 API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) for details.
+> All GitHub Projects v2 queries use `@octokit/graphql` directly inside the MCP server, while repository/issue/PR/milestone/workflow queries use `@octokit/rest` and local repository inspection uses `simple-git` (backed by a 5-minute API / 10-minute traffic LRU cache). See [GitHub's Projects v2 API documentation](https://docs.github.com/en/issues/planning-and-tracking-with-projects/automating-your-project/using-the-api-to-manage-projects) for details.
+
+### GitHub & Project Workflow Prompts
+
+- **`project-status-summary`**: Generate a comprehensive status report for a GitHub Project (`project_number`).
+- **`project-milestone-tracker`**: Track milestone progress, completion percentages, and remaining work (`project_number`).
+- **`actions-failure-digest`**: Analyze recent GitHub Actions CI failures and correlate with journal history.
+- **`issue-commander`**: Triage, investigate, and resolve GitHub issues with automatic journal linking.
+- **`pr-commander`**: Orchestrate pull request reviews, Copilot review triage, and PR timeline logging.
 
 ## Error Handling
 
@@ -388,7 +396,7 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 
 ### 1. Use Auto-Context for Development Work
 
-Enable automatic project detection for development-related entries:
+Pass `workspace_id` (or rely on `projectRegistry`, content/tag heuristics, or `DEFAULT_PROJECT_NUMBER`) for automatic `project_number` detection, and supply `auto_context.commits` to auto-populate `entry_anchors` (up to 25 modified file paths via `git show --name-only`):
 
 ```javascript
 create_entry({

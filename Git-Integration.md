@@ -235,7 +235,7 @@ create_github_issue_with_entry({
   body: "Description...",
   tags: ["oauth", "security"],
   project_number: 5,       // Optional if repo is dynamically registered or DEFAULT_PROJECT_NUMBER is set
-  milestone_number: 2,     // Optional: assign to milestone
+  milestone_number: 2      // Optional: assign to milestone (note: impact_score, trust_score, validation_status are only on create_entry)
   impact_score: 0.5,
   trust_score: 1.0,
   validation_status: "passed"
@@ -275,7 +275,9 @@ create_entry({
 
 This workflow ensures complete audit trail with minimal friction - each tool does what it does best.
 
-### GitHub CLI (`gh`)
+### GitHub API (`@octokit/rest` + `@octokit/graphql`) & `simple-git`
+
+The MCP server uses `@octokit/rest` and `@octokit/graphql` authenticated via `GITHUB_TOKEN` (requiring `repo` and `project` / `read:project` scopes) alongside `simple-git` for local repository inspection, with a bounded LRU cache (5-minute TTL for API queries, 10-minute TTL for repository traffic/insights, and 30-second TTL for rate-limit status). Agents can also optionally use the `gh` CLI directly in terminal workflows.
 
 Agents can also use the `gh` CLI directly in terminal workflows alongside the server's `GITHUB_TOKEN`-authenticated Octokit REST/GraphQL tools.
 
@@ -307,11 +309,11 @@ gh auth login
 
 ---
 
-### GitHub Context Example
+### `get_github_context` Output (`{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }`)
 
 ```json
 {
-  "githubIssues": {
+  "repoName": "memory-journal-mcp", "branch": "main", "commit": "5ee4651ab3d", "remoteUrl": "https://github.com/neverinfamous/memory-journal-mcp.git", "issueCount": 2, "prCount": 1, "issues": {
     "count": 2,
     "recentIssues": [
       {
@@ -359,7 +361,7 @@ create_entry({
 **Inspected PR data (`get_github_pr` / `memory://github/status`):**
 
 - PR number, title, and URL
-- PR state (`open`, `closed`, `merged`, `draft`)
+- PR `state` (`'OPEN' | 'CLOSED' | 'MERGED'`) and `draft` (`boolean`) on `get_github_pr`
 - Author and lifecycle timestamps (`createdAt`, `updatedAt`, `mergedAt`, `closedAt`), plus Copilot review summaries via `get_copilot_reviews`
 - Open PR count and summary items (`pullRequests: { openCount, items }`)
 
@@ -457,7 +459,7 @@ MCP resources `memory://actions/recent` and `memory://actions/recent/{+repo}` ex
 
 ### `memory://actions/recent` & `memory://actions/recent/{+repo}`
 
-**Returns:** JSON with recent workflow-linked entries and CI metadata.
+**Returns:** JSON with recent workflow runs and CI metadata. Queries live GitHub Actions workflow runs first (`source: "github_api"`, mapping runs to negative virtual IDs) and falls back to local database entries (`source: "database"`) when offline or when `GITHUB_TOKEN` is unconfigured.
 
 **Example Request:**
 
@@ -493,7 +495,7 @@ memory://actions/recent/memory-journal-mcp
 
 ## Context Bundle & Agent Context
 
-### `memory://agent-context/{repo}` (alias: `memory://agent-id` / `memory://agent-id/{repo}`)
+### `memory://agent-context/{+repo}` (alias: `memory://agent-id` / `memory://agent-id/{+repo}`)
 
 **Returns:** Lightweight context for mid-thread agent reorientation as YAML.
 
@@ -597,6 +599,16 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ---
 
+## GitHub & CI Workflow Prompts
+
+- **`actions-failure-digest`**: Analyze recent CI/CD failures from GitHub Actions (`memory://actions/recent` / `memory://github/status`) and correlate with journal history.
+- **`issue-commander`**: Orchestrate GitHub issue triage, investigation, and resolution with journal entry linking (`create_github_issue_with_entry`, `close_github_issue_with_entry`).
+- **`pr-commander`**: Manage pull request review, Copilot review triage (`get_copilot_reviews`), CI checks, and journal timeline documentation (`memory://prs/{n}/timeline`).
+- **`project-status-summary`**: Generate an executive status report for a GitHub Project (`project_number`).
+- **`project-milestone-tracker`**: Track milestone completion progress and blockers across a GitHub Project (`project_number`).
+
+---
+
 ## Execution
 
 ### Git Inspection vs Entry Creation
@@ -697,13 +709,13 @@ create_entry({
   trust_score: 1.0,
   validation_status: "passed"
 });
-// Captures: branch = "feature/visualization"
+// auto_context.commits auto-populates entry_anchors (up to 25 modified file paths via git show --name-only)
 ```
 
-**Later, find all entries from that branch:**
+**Later, filter entries by repository/workspace or search content:**
 
 ```javascript
-search_entries({ query: "feature/visualization" });
+search_entries({ query: "visualization", workspace_id: "memory-journal-mcp" });
 ```
 
 ---
@@ -722,7 +734,7 @@ create_entry({
   trust_score: 1.0,
   validation_status: "passed"
 });
-// Captures: commit = "a3b5c7d, Fix database locking issues"
+// Populates entry_anchors from commit a3b5c7d (up to 25 modified file paths via git show --name-only)
 ```
 
 **Later, find the code change:**
@@ -776,7 +788,7 @@ git rev-parse --show-toplevel
 
 **Check:**
 
-- Is `gh` CLI installed?
+- Is `GITHUB_TOKEN` configured with `repo` and `project` / `read:project` scopes (or `gh` CLI authenticated for manual terminal usage)?
 - Are you authenticated?
 - Does repo have issues enabled?
 
@@ -831,7 +843,7 @@ gh auth login
 
 **Token Scopes Required:**
 
-- `repo` - Access repositories
+- `repo` - Access repositories, issues, PRs, milestones, and workflow runs (`project` / `read:project` for GitHub Projects v2 Kanban boards)
 - `read:org` - Read organization data (optional, for org repos)
 
 ---
@@ -848,7 +860,7 @@ gh auth login
 - Omit `issue_number` / `pr_number` on `create_entry` when offline to skip URL resolution
 - Reduce briefing counts (`--briefing-issues 0`, `--briefing-prs 0`, `--briefing-workflows 0`)
 - Check Git repository size (large repos are slower to inspect)
-- Verify `GITHUB_TOKEN` is set to avoid slower `gh` CLI fallbacks
+- Verify `GITHUB_TOKEN` is set for `@octokit/rest` and `@octokit/graphql` (backed by a 5-minute API / 10-minute traffic LRU cache) and `simple-git` local repository inspection
 
 ---
 
@@ -913,13 +925,14 @@ get_entry_by_id({ entry_id: 42 })
 Search for entries from specific branches:
 
 ```javascript
-search_entries({ query: "feature/visualization" });
+search_entries({ query: "visualization", workspace_id: "memory-journal-mcp" });
 ```
 
 Search for entries from specific repos:
 
 ```javascript
-search_entries({ query: "memory-journal-mcp" });
+search_entries({ query: "visualization", workspace_id: "memory-journal-mcp" });
+// Note: workspace_id filters by repository/workspace; auto_context.commits populates entry_anchors (up to 25 modified files via git show --name-only)
 ```
 
 ---

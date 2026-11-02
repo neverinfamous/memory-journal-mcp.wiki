@@ -120,7 +120,7 @@ Create an entry in the team database with author attribution.
 | `project_number`    | number   | ✅*      | Link to GitHub Project (Required; auto-resolves from project registry or `DEFAULT_PROJECT_NUMBER` if configured) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
-| `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed    |
+| `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
 | `auto_context`      | string   | ❌       | JSON string of Git/GitHub context                |
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
@@ -130,7 +130,7 @@ Create an entry in the team database with author attribution.
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
-1. Authenticated OAuth JWT claim (`team_create_entry` resolves `sub` -> `email` -> `preferred_username` -> `subject`; `getCallerIdentity()` / `resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject`, trimmed, case preserved) when OAuth is active (`resolveAuthor()` checks `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`)
+1. Authenticated OAuth JWT claim (`team_create_entry` resolves `sub` -> `email` -> `preferred_username` -> `subject`; `getCallerIdentity()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `client_id` -> `TEAM_AUTHOR` -> `'unknown'`, while `resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `resolveAuthor()` (`TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`), trimmed, case preserved)
 2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
 3. Lowercase OS `USERNAME` or `USER` environment variable
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
@@ -211,7 +211,7 @@ team_get_recent({ project_number: 1, limit: 5 });
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
+Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency } }`).
 
 **Parameters:**
 
@@ -782,7 +782,7 @@ Create a typed relationship between two team entries.
 | ------------------- | ------ | -------- | --------------------------------------------------- |
 | `from_entry_id`     | number | ✅       | Source entry ID                                     |
 | `to_entry_id`       | number | ✅       | Target entry ID                                     |
-| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved_by`, `caused` (default: `references`) |
+| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`) |
 | `description`       | string | ❌       | Description of the relationship                     |
 | `project_number`    | number | ✅       | REQUIRED. GitHub Project number                     |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
@@ -1097,7 +1097,7 @@ cross_team_search({
   team_dbs: ["primary", "Platform"], // Optional subset of configured team DB labels
   sort_by: "importance",             // "timestamp" (default) or "importance"
   include_archived: false,           // Default: false
-  fuzzy_match: true,                 // Default: true
+  fuzzy_match: false,                // Optional (default: false)
   limit: 20,                         // Default: 20, max: 500
   workspace_id: "memory-journal-mcp"
 });

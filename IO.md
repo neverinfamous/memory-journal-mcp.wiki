@@ -9,7 +9,7 @@ Export project context and development history in JSON or Markdown formats for a
 
 ## Overview
 
-The `export_entries` tool lets you export project context for:
+The `export_entries` (and `team_export_entries`) tool lets you export project context (accepting `format`, `start_date`, `end_date`, `entry_types` / `entry_type`, `tags`, `limit`, `workspace_id`, and `project_number`) for:
 
 - Backups
 - Reports
@@ -84,7 +84,7 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> `export_entries` also accepts `limit` (default: `100`, max: `5000`), `workspace_id` (primary workspace filter), and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached).
+> `export_entries` and `team_export_entries` also accept `limit` (default: `100`, max: `5000`), `workspace_id` (primary workspace filter), and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB limit or `limit` cap is reached). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
 
 ### By Date Range
 
@@ -779,7 +779,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`).*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`). Similarly, `batch_update_entries` accepts per-entry `entry_id`, `content`, `entry_type`, `tags`, `is_personal`, `significance_type`, `auto_context`, `relationships`, `anchors`, `impact_score`, `trust_score`, `validation_status`, `session_id`, `workspace_id`, `target_workspace_id`, `expected_version`, and GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), plus top-level `workspace_id` and `auto_version`.*
 
 ---
 

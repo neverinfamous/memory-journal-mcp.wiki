@@ -63,6 +63,7 @@ semantic_search({
 
 ```json
 {
+  "success": true,
   "query": "strategies for improving application performance",
   "entries": [
     {
@@ -108,7 +109,7 @@ semantic_search({
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
-- `include_team` (optional): Accepted for schema compatibility across search tools, default `true` (`semantic_search` queries the personal vector index; use `team_semantic_search` to query team embeddings)
+- `include_team` (optional): Accepted for schema compatibility across search tools, default `true` (`semantic_search` queries the personal vector index via `context.vectorManager`; use `team_semantic_search` to query the team vector index directly)
 - `include_archived` (optional): Include archived entries, default `false`
 
 ---
@@ -269,6 +270,22 @@ semantic_search({
 ```
 
 **Finds relevant entries even if you don't remember exact words used.**
+
+---
+
+### Finding Related Entries by ID
+
+Pass `entry_id` instead of `query` to find entries semantically related to an existing entry:
+
+```javascript
+semantic_search({
+  entry_id: 42,
+  limit: 5,
+});
+
+// Or in Code Mode:
+const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
+```
 
 ---
 
@@ -598,22 +615,22 @@ async generateEmbedding(text: string): Promise<Float32Array> {
 ### Similarity Calculation
 
 ```typescript
-async search(
+public async search(
   query: string,
-  limit: number = 10,
-  similarityThreshold: number = 0.25,
+  limit = 10,
+  threshold = 0.0,
   workspaceId?: string,
-): Promise<Array<{ entryId: number; similarity: number }>> {
+): Promise<SemanticSearchResult[]> {
   // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
   // Query sqlite-vec k-NN (oversampled when filtering by workspaceId)
-  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
-  // Hydrate entries via getEntriesByIds() and filter by similarity >= similarityThreshold (and workspaceId if set)
+  const rawResults = this.db.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
+  // Hydrate entries via getEntriesByIds() and filter by similarity >= threshold (and workspaceId if set)
 }
 
 // Cosine similarity for normalized vectors from sqlite-vec L2 distance:
 const similarity = Math.max(-1, 1 - (row.distance * row.distance) / 2);
-// Filtered by similarity >= similarityThreshold (default: 0.25)
+// Tool handler default threshold: similarity_threshold = 0.25
 ```
 
 ---

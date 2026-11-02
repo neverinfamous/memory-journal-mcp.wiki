@@ -53,7 +53,7 @@ Two protected environments must exist with appropriate approval rules:
 
 ## What gets published
 
-- **Docker Hub:** `writenotenow/memory-journal-mcp:latest`, `writenotenow/memory-journal-mcp:v<version>`, and a short SHA tag. Multi-arch: linux/amd64 + linux/arm64.
+- **Docker Hub:** `writenotenow/memory-journal-mcp:latest`, `writenotenow/memory-journal-mcp:v<version>`, and `writenotenow/memory-journal-mcp:sha-<short>` (plus platform-specific `sha-<short>-amd64` and `sha-<short>-arm64`). Multi-arch: `linux/amd64` + `linux/arm64`.
 - **npm:** `memory-journal-mcp` (public, with provenance). Version is read from `package.json`. If the current version is already on npm, publish is skipped silently.
 
 ## Version bump checklist (before deploying)

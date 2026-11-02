@@ -70,11 +70,11 @@ visualize_relationships({
 
 - `entry_id` (optional, integer): Root entry for visualization (alias: `id`)
 - `tags` (optional, array): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
-- `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel`, `mode`)
+- `relationship_type` (optional, string): Filter by relationship type (aliases: `type` / `relation_type` / `relationshipType` → `relationship_type`, plus `rel`, `mode`)
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2; alias: `path`)
 - `limit` (optional, integer): Max entries to include (default: 20, max: 500; alias: `keep`)
-- `project_number` (optional, integer): Validate workspace access for the root `entry_id` by GitHub Project number
-- `workspace_id` (optional, string): Validate workspace access for the root `entry_id` by workspace ID
+- `project_number` (optional, integer): Validate workspace ownership of the root `entry_id` in Mode 1 by GitHub Project number
+- `workspace_id` (optional, string): Validates workspace ownership of the root `entry_id` in Mode 1
 
 ---
 
@@ -100,7 +100,7 @@ visualize_relationships({
 
 **How It Works:**
 
-- Starts at the specified entry
+- Starts at the specified entry (validating workspace ownership of the root `entry_id` when `workspace_id` or `project_number` is supplied)
 - Traverses relationships up to `depth` hops
 - Includes entries `depth` connections away
 - Shows all relationships between included entries
@@ -414,6 +414,25 @@ See [Schema](Schema) for all size and length constraints.
 - Mermaid rendering happens client-side
 - Large graphs (50+ nodes) may be slow to render
 - Consider splitting into multiple focused graphs
+
+---
+
+## CLI Visualization & Graph Metrics in Resources
+
+### CLI Graph Export (`memory-journal-mcp visualize`)
+
+You can generate and export a self-contained HTML or Mermaid visualization directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`:
+
+```bash
+memory-journal-mcp visualize --out ./graph.html
+memory-journal-mcp visualize --team --out ./team-graph.html
+```
+
+### Related Resources & Graph Hub Metrics
+
+- **`memory://briefing` (`memory://briefing/{+repo}`):** Includes graph hub summary metrics (such as orphan ratio alerts recommending `optimize-journal` when >20% of entries lack relationships).
+- **`memory://actions/recent` (`memory://actions/recent/{+repo}`):** Provides recent GitHub Actions workflow runs and linked CI failure entries.
+- **`memory://kanban/{project_number}` (`memory://kanban/{+repo}/{project_number}`):** Provides structured JSON board state for GitHub Projects v2 Kanban boards.
 
 ---
 

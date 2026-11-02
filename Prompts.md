@@ -87,6 +87,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `project_number` (optional): GitHub Project number
 - `workflow_type` (optional): `triage | milestone | roadmap` (default: triage)
+*(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
 
 ### `project-status-summary`
 **PRIMARY USE:** Quick overview of the current status of a GitHub project.
@@ -103,6 +104,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `pr_number` (optional): Pull request number
 - `workflow_type` (optional): `summary | review | deps | changelog` (default: summary)
+*(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
 
 ### `pr-summary`
 **PRIMARY USE:** Generate a concise summary for a specific PR.
