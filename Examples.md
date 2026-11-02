@@ -77,7 +77,7 @@ AI now has: Your recent work, decisions made, blockers encountered
 **2. Get full project state for AI:**
 
 ```
-Use the load-briefing prompt to show current project status
+Read memory://briefing (or use the load-briefing prompt) to ingest workspace context
 ```
 
 AI receives: Git branch, recent commits, open issues, project state
@@ -99,7 +99,7 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 
 > [!NOTE]
 > **Best Practices for `create_entry`:**
-> - **Auto-Resolution:** `workspace_id` and `project_number` auto-resolve from `PROJECT_REGISTRY` / the active workspace when configured (or can be passed explicitly, e.g., `workspace_id: "my-repo"`).
+> - **Auto-Resolution:** The examples below assume `DEFAULT_PROJECT_NUMBER` (or `PROJECT_REGISTRY` / `MCP_WORKSPACE_ID`) is configured so `workspace_id` and `project_number` auto-resolve. If running without a default project configured, include `workspace_id` and `project_number` explicitly in `create_entry` calls.
 > - **Heuristic Scoring:** Always include `impact_score` (`0.0–1.0`), `trust_score` (`0.0–1.0`), and `validation_status` (`"passed" | "none" | "failed"`) to ensure high-signal context ranking.
 > - **Session Summaries:** When tagging an entry with `"session-summary"`, `CreateEntrySchema` requires all 4 Markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`.
 
@@ -871,6 +871,9 @@ Reading `memory://briefing` (or running the `load-briefing` prompt) returns a co
 | **GitHub** | Issues: 2 open • PRs: 1 open • CI: ✅ passing (CI) |
 | **Kanban (#1)** | Todo: 3 \| In Progress: 1 \| Done: 18 |
 | **Journal (50 entries)** | Latest (2h ago): [bug_fix] Fixed flaky test - was timing-dependent... |
+| **Graph** | 64 relationships<br>Causal: implements: 24, resolved: 12 (use `visualize_relationships`)<br>Context Hubs: #140 Architecture Decision |
+
+> **Directive:** Context ingested. Await explicit user instruction before execution.
 ```
 
 Reading the `memory://github/status` resource returns structured JSON with live CI status for the current branch:
@@ -1054,6 +1057,7 @@ Don't wait to link related entries:
 create_entry({ 
   content: "...",
   workspace_id: "memory-journal-mcp",
+  project_number: 1,
   relationships: [{ targetId: 104, relationType: "implements" }]
 });
 ```

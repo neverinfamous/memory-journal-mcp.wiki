@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Value Proposition:** Semantic search uses local machine learning embeddings to understand the *meaning* of your entries, allowing AI agents to connect related architectures, bugs, and concepts based on conceptual similarity.
 
-Unleash local, zero-dependency ML similarity search. Empower your AI to instantly connect conceptually related architectures, bugs, and implementations—even when terminology shifts over time.
+Run local ML similarity search directly on your machine. Empower your AI to instantly connect conceptually related architectures, bugs, and implementations—even when terminology shifts over time.
 
 **Primary Use Case:** Find past decisions and implementations by **concept** rather than exact wording - critical when you can't remember the exact terms you used.
 
@@ -60,6 +60,9 @@ semantic_search({
 ```
 
 **Output:**
+
+> [!NOTE]
+> In Code Mode (`mj.search.semanticSearch`), if vector search returns 0 entries for a string `query`, the sandbox wrapper automatically falls back to `mj.search.searchEntries` so queries still resolve against FTS/hybrid search when the vector index is empty or below threshold.
 
 ```json
 {

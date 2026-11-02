@@ -472,7 +472,7 @@ const topTags = recent.entries
   }, {});
 
 return {
-  totalEntries: stats.total_entries,
+  totalEntries: stats.totalEntries,
   recentActivity: typeBreakdown,
   topTags: Object.entries(topTags)
     .sort(([, a], [, b]) => b - a)

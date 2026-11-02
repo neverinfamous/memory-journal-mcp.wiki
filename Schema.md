@@ -176,7 +176,7 @@ CREATE TABLE tags (
 | Column        | Type    | Nullable | Description                      |
 | ------------- | ------- | -------- | -------------------------------- |
 | `id`          | INTEGER | No       | Primary key (auto-increment)     |
-| `name`        | TEXT    | No       | Tag name (unique, max 100 chars) |
+| `name`        | TEXT    | No       | Tag name (unique, normalized to lowercase kebab-case on entry write) |
 | `usage_count` | INTEGER | No       | Number of entries using this tag |
 
 **Indexes:**
@@ -189,7 +189,7 @@ CREATE INDEX idx_tags_name ON tags(name);
 
 - Auto-created on first use (`INSERT OR IGNORE`)
 - `usage_count` updated automatically
-- Lowercase recommended (not enforced)
+- Automatically normalized to lowercase kebab-case (preserving `:` and `@`) on entry creation and updates
 
 ---
 
@@ -595,7 +595,7 @@ The database schema is updated incrementally across sequential stages:
 | :---: | --- | --- |
 | **1** | `001-init` | Baseline core tables (`memory_journal` core fields, `tags`, `entry_tags`, `relationships`, and legacy `embeddings` table for backward compatibility; active semantic search uses the `sqlite-vec` `vec_embeddings` `vec0` virtual table) and FTS5 search index + triggers. |
 | **2** | `002-add-significance-and-context` | Adds `significance_type` and `auto_context` columns to `memory_journal`. |
-| **3** | `003-add-deleted-and-archived` | Adds soft deletes (`deleted_at`), archiving (`is_archived`), composite soft-delete index, and FTS5 soft-delete trigger. |
+| **3** | `003-add-deleted-and-archived` | Adds soft deletes (`deleted_at`), archiving (`is_archived`), soft-delete index (`idx_memory_journal_deleted`), and FTS5 soft-delete trigger. |
 | **4** | `004-add-github-and-workflow-integration` | Adds GitHub project/PR/issue/workflow metadata fields and performance indexes. |
 | **5** | `005-add-entry-revisions` | Creates `entry_revisions` table for entry change tracking and covering performance indexes. |
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
@@ -757,7 +757,7 @@ backup_journal({ name: "pre-migration" });
 // List available backups
 list_backups();
 
-// Restore from backup (auto-creates safety backup first)
+// Restore from backup (validates integrity and maintains an automatic rollback copy during swap)
 restore_backup({ filename: "backup_pre-migration.db", confirm: true });
 
 // Clean up old backups

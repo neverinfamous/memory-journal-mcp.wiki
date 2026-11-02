@@ -9,7 +9,7 @@ Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` envi
 
 ## Overview
 
-The Memory Journal MCP Server is a powerhouse, exposing a vast array of specialized tools out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
+Memory Journal MCP organizes its comprehensive toolset into 11 functional groups out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
 
@@ -40,7 +40,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
 > 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json` (such as `~/.gemini/config/memory-journal.config.json`)
 >
-> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` in `src/server/mcp-server/initialization.ts:314` is **only** a `ConfigManager.rawToolFilter` display fallback and does **not** activate tool filtering at startup on its own (`server-options-builder.ts` and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
+> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` in `src/server/mcp-server/initialization.ts` is **only** a `ConfigManager.rawToolFilter` display fallback and does **not** activate tool filtering at startup on its own (`server-options-builder.ts` and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 
 ### Cursor / Windsurf (npm)
 
@@ -129,6 +129,8 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin,+update_entry"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
+
+> **Important:** When combining group exclusions (`-group`) with specific tool re-inclusions (`+tool`), always start the filter with an explicit base such as `full` or a meta-group (e.g., `full,-admin,+update_entry`). Pure exclusion strings starting with `-` only evaluate exclusion rules.
 
 ### Custom Tool Selection
 

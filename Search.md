@@ -45,8 +45,8 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (`boolean`, optional): Enable trigram/Levenshtein typo-tolerant matching when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` enables both `fuzzy_match: true` and `auto_correct: true`)
-- `auto_correct` (`boolean`, optional): Auto-correct single-character typos (`distance <= 1` for tokens with `length > 3`) before FTS query (when `fuzzy_match: true` or `exact_match: false`, automatically runs a search with the best suggestion)
+- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` — or `fuzzy_match: true` when `auto_correct` is omitted on single-DB search tools — enables both `fuzzy_match: true` and `auto_correct: true`)
+- `auto_correct` (optional, boolean): Automatically re-run search with the corrected query when Levenshtein fuzzy matching finds a high-confidence match (`distance <= 1`)
 
 **Basic Usage (Finding Past Decisions):**
 
@@ -128,7 +128,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
 - Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` or when `mode: "auto"` resolves to FTS5), returning snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`)
-- Queries containing unsafe FTS5 characters fall back to LIKE matching
+- Queries whose FTS5 expression fails after sanitization (such as punctuation-only queries like `()[]{}`) fall back to `LIKE` matching (`degraded: true`)
 
 > [!NOTE]
 > This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` or when `mode: "auto"` resolves to FTS5) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`). Use `semantic_search` for conceptual matching.
@@ -159,7 +159,7 @@ search_entries({ query: "C++ memory-leak (urgent)", mode: "fts" });
 
 **Poor queries:**
 
-- ❌ `()[]{}` - Only special characters / punctuation (sanitized to empty or LIKE fallback)
+- ❌ `()[]{}` - Unsafe characters like `()[]{}` are stripped before FTS5 execution; queries containing only special characters fall back to `LIKE` matching (`degraded: true`)
 - ❌ `a` - Too common
 - ❌ Single letter searches
 

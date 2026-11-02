@@ -70,7 +70,7 @@ visualize_relationships({
 
 - `entry_id` (optional, integer): Root entry for visualization (alias: `id`)
 - `tags` (optional, array): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
-- `relationship_type` (optional, string): Filter by relationship type (aliases: `type` / `relation_type` / `relationshipType` → `relationship_type`, plus `rel`, `mode`)
+- `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel`, `mode` → `relationship_type`)
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2; alias: `path`)
 - `limit` (optional, integer): Max entries to include (default: 20, max: 500; alias: `keep`)
 - `project_number` (optional, integer): Validate workspace ownership of the root `entry_id` in Mode 1 by GitHub Project number
@@ -407,7 +407,7 @@ See [Schema](Schema) for all size and length constraints.
 
 - Entry-centric: Fast (recursive CTE query)
 - Tag-based: Fast (indexed tag lookup)
-- Recent: Fast (sorted by timestamp)
+- Recent: Fast (sorted by entry ID descending, `ORDER BY mj.id DESC`)
 
 **Rendering:**
 

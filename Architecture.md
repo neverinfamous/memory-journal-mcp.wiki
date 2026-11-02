@@ -273,7 +273,7 @@ src/ (TypeScript modules)
 │   │       └── copilot-tools.ts  # Copilot reviews tool
 │   ├── resources/                 # multiple MCP resources (modularized)
 │   │   ├── index.ts              # Barrel: getResources(), readResource(), central registry
-│   │   ├── shared.ts             # Shared resource response helpers & token estimation
+│   │   ├── shared.ts             # Shared resource types, BriefingConfig defaults & GitHub repo guard
 │   │   ├── core/                 # Core resources
 │   │   │   ├── index.ts         # Core resources
 │   │   │   ├── agent-context.ts # Agent context resource
@@ -436,17 +436,21 @@ const server = new McpServer(
   { name: "memory-journal-mcp", version: "<current>" },
   {
     capabilities: {
-      resources: { subscribe: true, listChanged: true },
-      tools: { listChanged: true },
+      logging: {},
       prompts: { listChanged: true },
+      tools: { listChanged: true },
+      resources: { subscribe: true, listChanged: true },
+      experimental: { progress: {} },
     },
+    instructions: getInstructions(),
+    maxToolInputElements: resolveEffectiveMaxToolInputElements(options.maxToolInputElements),
   },
 );
 
 // Register tool, resource, and prompt handlers
-registerTools(server, getFilteredTools());
-registerResources(server);
-registerPrompts(server);
+registerTools(server, context, options, prompts, configManager);
+registerResources(server, context, options);
+registerPrompts(server, prompts);
 
 // Start server
 const transport = new StdioServerTransport();
@@ -473,7 +477,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
   // Vector search manager (sqlite-vec + transformers)
   const primaryVectorManager = new VectorSearchManager(primaryDb, { modelName: options.embeddingModel });
   const vectorManager = VectorSearchManagerProxy.create(primaryVectorManager, testVectorManager);
-  // Note: Embedding model warmed up asynchronously in background at startup (with ensureInitialized() guard)
+  // Note: Embedding model warmed up asynchronously in background at startup (with initialize() guard)
 
   // GitHub integration
   const github = getGitHubIntegration(githubPath, runtime);
@@ -588,7 +592,7 @@ return {
 
 **Responsibilities:**
 
-- Non-blocking background ML model warmup at startup (with on-demand `ensureInitialized()` guard)
+- Non-blocking background ML model warmup at startup (with on-demand `initialize()` guard)
 - Generate embeddings via @huggingface/transformers
 - sqlite-vec index management
 - Semantic similarity search
@@ -596,44 +600,57 @@ return {
 **Lazy Loading Pattern:**
 
 ```typescript
-import { pipeline, type FeatureExtractionPipeline } from "@huggingface/transformers";
+import type { FeatureExtractionPipeline } from "@huggingface/transformers";
 
 export class VectorSearchManager {
   private extractor: FeatureExtractionPipeline | null = null;
   private initialized = false;
-  private initializationPromise: Promise<boolean> | null = null;
+  private initializationPromise: Promise<void> | null = null;
 
-  async initialize(): Promise<boolean> {
-    if (this.initialized) return true;
-    if (this.initializationPromise !== null) return this.initializationPromise;
+  async initialize(): Promise<void> {
+    if (this.initialized) return;
+    if (this.initializationPromise) return this.initializationPromise;
 
-    this.initializationPromise = this.doInitialize();
+    this.initializationPromise = this._initialize();
     try {
-      return await this.initializationPromise;
+      await this.initializationPromise;
     } finally {
       this.initializationPromise = null;
     }
   }
 
+  private async _initialize(): Promise<void> {
+    const { pipeline } = await import("@huggingface/transformers");
+    this.extractor = await pipeline("feature-extraction", this.modelName);
+    this.initialized = true;
+  }
+
   async search(
     query: string,
     limit = 10,
-    threshold = 0.0,
+    threshold = 0.3,
     workspaceId?: string
   ): Promise<SemanticSearchResult[]> {
     if (!this.initialized) {
-      const success = await this.initialize();
-      if (!success) return [];
+      await this.initialize();
     }
     const queryEmbedding = await this.generateEmbedding(query);
-    if (!queryEmbedding) return [];
-    // sqlite-vec KNN query (oversampled when filtering by workspaceId, then hydrated via getEntriesByIds)
-    const results = this.dbAdapter.searchVectors(queryEmbedding, workspaceId ? limit * 5 : limit);
-    const mapped = results.map((row) => ({
-      entryId: row.entry_id,
-      similarity: Math.max(-1, 1 - (row.distance * row.distance) / 2),
-    })).filter((r) => r.similarity >= threshold);
-    return mapped;
+    // sqlite-vec KNN query (performs 4x KNN oversampling and deleted_at IS NULL filtering in SQLite)
+    const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
+    const candidates = rawResults
+      .map((row) => ({
+        entryId: row.entryId,
+        similarity: Number(Math.max(0, Math.min(1, 1 - row.distance)).toFixed(4)),
+      }))
+      .filter((r) => r.similarity >= threshold);
+    // Batch hydrate entries and tags via getEntriesByIds
+    const entriesMap = this.dbAdapter.getEntriesByIds(
+      candidates.map((c) => c.entryId),
+      workspaceId
+    );
+    return candidates
+      .filter((c) => entriesMap.has(c.entryId))
+      .map((c) => ({ ...c, entry: entriesMap.get(c.entryId)! }));
   }
 }
 ```
@@ -977,7 +994,7 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 
 To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
 - **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
-- **Token Estimation**: Resource snapshots (`src/handlers/resources/shared.ts`) embed a `_meta.tokenEstimate` property calculated via `Math.ceil(length / 4)` to proactively inform agents of payload constraints, while tool call observability (`src/observability/token-estimator.ts`) uses content-type-aware byte ratios (`4.0` prose, `2.8` JSON, `3.2` code).
+- **Token Estimation**: JSON resource handlers (e.g., `src/handlers/resources/core/utilities.ts`, `health.ts`, `insights.ts`, `team.ts`) embed a `_meta.tokenEstimate` property calculated via `Math.ceil(length / 4)` to proactively inform agents of payload constraints, while tool call observability (`src/observability/token-estimator.ts`) uses content-type-aware byte ratios (`4.0` prose, `2.8` JSON, `3.2` code).
 
 ### SQLite Configuration
 
@@ -1040,7 +1057,7 @@ CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COL
 - Loaded on first semantic search
 - Cached for subsequent uses
 - Triggered asynchronously in the background during server startup (`void vectorManager.initialize()`)
-- Guarded by `ensureInitialized()` so on-demand calls wait safely if warmup is still in progress
+- Guarded by `initialize()` (`initializationPromise`) so on-demand calls wait safely if warmup is still in progress
 - Cached in memory for subsequent semantic and hybrid searches
 - Keeps server startup readiness `<1s` while pre-warming embeddings for instant first queries
 
@@ -1219,11 +1236,12 @@ The refactoring is **100% backward compatible**:
 **1. `McpServer` Tool Registration & Interceptors**
 
 ```typescript
-// src/server/mcp-server/tool-registration/index.ts & register-tools.ts — server.registerTool() + attachListToolsInterceptor / attachCallToolInterceptor
-server.registerTool(tool.name, { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema, annotations: tool.annotations }, async (args) => {
-  // Wrapped with attachListToolsInterceptor(server, allTools, configManager) and attachCallToolInterceptor(server, allTools, executeWithInterceptors)
-  return await executeWithInterceptors(tool, args);
-});
+// src/server/mcp-server/tool-registration/index.ts & register-tools.ts — server.registerTool() loop + attachListToolsInterceptor / attachCallToolInterceptor
+for (const tool of allTools) {
+  server.registerTool(tool.name, { title: tool.title, description: tool.description, inputSchema: tool.inputSchema, outputSchema: tool.outputSchema, annotations: tool.annotations }, async () => ({ content: [] }));
+}
+attachListToolsInterceptor(requestHandlers, configManager, allToolNames);
+attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, allToolNames, customToolHandlerConfig);
 ```
 
 **2. Modular Tool Definitions (`ToolDefinition`)**

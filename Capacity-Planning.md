@@ -70,8 +70,8 @@ Memory Journal scales comfortably up to **100,000+ entries** on modern SSDs. How
 ### Strategy 1: Archiving (Recommended)
 You can soft-delete or archive old or low-importance entries to exclude them from default search results, while keeping them recoverable.
 - Set `is_archived: true` via `update_entry` or `batch_update_entries` (or use `run_auto_prune`) to hide historical entries from default queries.
-- Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Run `--auto-prune-interval` to schedule it as a background job.
-- Use `--vacuum-interval` to run periodic `PRAGMA optimize`, `memory-journal-mcp admin vacuum` to run `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close (while clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close), or execute a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
+- Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Setting `--archive-older-than-days`, `--prune-older-than-days`, or `--hard-delete-older-than-days` (`> 0`) triggers auto-pruning on server startup in both `stdio` and `http` modes, whereas `--auto-prune-interval` schedules recurring background pruning jobs in HTTP mode.
+- Use `--vacuum-interval` to schedule recurring `PRAGMA optimize` jobs in HTTP mode, `memory-journal-mcp admin vacuum` to run `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close (while clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close), or execute a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
 
 ### Strategy 2: Sharding (Project Splitting)
 If a journal gets excessively large, it might be holding data for too many distinct projects.

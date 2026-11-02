@@ -177,7 +177,7 @@ Retrieve recent entries from the team database.
 
 | Parameter          | Type    | Required | Description                                                                                      |
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `project_number`   | number  | ❌       | Filter by GitHub Project (optional; falls back to `DEFAULT_PROJECT_NUMBER` if configured)        |
+| `project_number`   | number  | ❌       | Filter by GitHub Project (optional; if omitted, returns recent entries without project filtering) |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
 | `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
@@ -261,7 +261,7 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
-| `project_number`| number | ❌     | Filter by GitHub Project (required only when both `query` and `tags` are omitted) |
+| `project_number`| number | ✅     | Filter by GitHub Project (REQUIRED on all calls to enforce cross-tenant isolation) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `cursor`  | string   | ❌       | Pagination cursor         |
@@ -271,7 +271,7 @@ Search team entries by text, tags, or both.
 > [!NOTE]
 > `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 
-If neither `query` nor `tags` is provided, falls back to returning recent entries (requires `project_number` or `DEFAULT_PROJECT_NUMBER`).
+> **Note:** `project_number` is required on all `team_search` calls to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the specified `project_number`.
 
 **Examples:**
 
@@ -385,7 +385,7 @@ Restore a soft-deleted team entry. Allowed for both `member` and `admin` roles.
 | Parameter        | Type   | Required | Description                                             |
 | ---------------- | ------ | -------- | ------------------------------------------------------- |
 | `entry_id`       | number | ✅       | ID of team entry to restore                             |
-| `project_number` | number | ✅       | REQUIRED. GitHub Project number                         |
+| `project_number` | number | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                                  |
 
 #### team_update_entry
@@ -401,7 +401,7 @@ Update an existing team entry.
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
-| `project_number`   | number   | ✅       | REQUIRED. GitHub Project number                      |
+| `project_number`   | number   | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation (falls back to the entry's existing `projectNumber` if omitted) |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
 | `expected_version` | number   | ❌       | Pass expected_version for optimistic locking         |
 | `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
@@ -441,7 +441,7 @@ Soft-delete a team entry (marks as deleted, preservable). Members can soft-delet
 | Parameter          | Type   | Required | Description                                                          |
 | ------------------ | ------ | -------- | -------------------------------------------------------------------- |
 | `entry_id`         | number | ✅       | ID of entry to delete                                                |
-| `project_number`   | number | ✅       | REQUIRED. GitHub Project number                                      |
+| `project_number`   | number | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation |
 | `expected_version` | number | ❌       | Expected entry version for optimistic concurrency safety             |
 | `workspace_id`     | string | ❌       | Filter by workspace ID                                               |
 

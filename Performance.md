@@ -571,7 +571,7 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 
 - **FTS5 Outer-Loop Driving**: `searchEntries` and `getSearchFacets` use `FROM fts_content fts CROSS JOIN memory_journal e ON e.id = fts.rowid`, forcing SQLite to drive from the FTS5 inverted index (`0:M1`) and perform O(1) `INTEGER PRIMARY KEY` lookups on `memory_journal`.
 - **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **55.5×** (from ~321ms to ~6.2ms).
-- **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + 23-column `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
+- **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
 
 ### LRU Prepared Statement Cache
 

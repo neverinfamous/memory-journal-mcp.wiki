@@ -62,7 +62,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `update-entry`
-**PRIMARY USE:** Safely update an existing mid-thread entry or session summary.
+**PRIMARY USE:** Safely update an existing mid-thread entry or session summary. When `entry_id` is omitted, the server pre-fetches the latest entry and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
 **Arguments:** None
 
 ### `session-summary`
@@ -74,7 +74,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `update-team-entry`
-**PRIMARY USE:** Safely update an existing team entry or team session summary.
+**PRIMARY USE:** Safely update an existing team entry or team session summary. When `entry_id` is omitted, the server pre-fetches the latest team entry and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
 **Arguments:** None
 
 ### `team-session-summary`

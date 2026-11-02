@@ -215,7 +215,7 @@ The server should start in ~2-3 seconds and show numerous tools (multiple groups
     "-v",
     "./data:/app/data",
     "-e",
-    "DEBUG=true",
+    "LOG_LEVEL=debug",
     "-e",
     "PROJECT_REGISTRY={\"my-repo\":{\"path\":\"/app/repo\",\"project_number\":1}}",
     "writenotenow/memory-journal-mcp:latest"

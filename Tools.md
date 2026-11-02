@@ -1,6 +1,6 @@
 # Tool Reference
 
-Unlock full-spectrum AI autonomy across project memory, semantic vector search, GitHub workflows, and multi-agent team collaboration with Memory Journal's strictly validated MCP toolkit.
+Memory Journal MCP organizes its comprehensive toolset into 11 functional groups across project memory, semantic vector search, GitHub workflows, and multi-agent team collaboration.
 
 > [!IMPORTANT]
 > **Value Proposition:** Equip AI agents with a comprehensive, specialized toolkit to seamlessly execute workflows, orchestrate collaborative team contexts, and navigate complex knowledge graphs with precision.

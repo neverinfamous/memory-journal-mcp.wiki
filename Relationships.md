@@ -48,7 +48,7 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
-  - Note on alias normalization: Relationship type value aliases (`'relates_to'` -> `'references'`, `'resolves'` -> `'resolved'`, `'depends_on'` -> `'blocked_by'`) are normalized in both `create_entry`'s `relationships` array and `link_entries`/`team_link_entries`. Both `create_entry` and `team_create_entry` (as well as batch creation tools) normalize snake_case aliases (`target_id`, `to_entry_id`, `id`, `entry_id` -> `targetId` and `relation_type`, `relationship_type`, `type` -> `relationType`) on inline `relationships` items. Additionally, `link_entries` and `team_link_entries` normalize parameter key aliases (`from_entry_id`: `source`, `from`, `source_id`, `from_id`; `to_entry_id`: `target`, `to`, `target_id`, `to_id`, `dest`; `relationship_type`: `type`, `relation_type`, `relationshipType`, `rel`; `description`: `notes`, `message`, `text`). Both `link_entries`/`team_link_entries` and `visualize_relationships`/`team_visualize_relationships` accept an optional `workspace_id` (`string`, `No`, `-`, `Optional workspace isolation identifier`).
+  - Note on alias normalization: Relationship type value aliases (`'relates_to'` → `'references'`, `'resolves'` → `'resolved'`, `'depends_on'` → `'blocked_by'`) are normalized in `create_entry`'s and `team_create_entry`'s `relationships` arrays as well as `link_entries` (`team_link_entries` requires the canonical relationship type enum values). Both `create_entry` and `team_create_entry` (as well as batch creation tools) normalize inline `relationships` item keys (`target_id`, `to_entry_id`, `toEntryId`, `id` → `targetId` and `relation_type`, `relationship_type`, `relationshipType`, `type` → `relationType`). Additionally, `link_entries` and `team_link_entries` normalize parameter key aliases (`from_entry_id`: `source`, `from`, `source_id`, `from_id`; `to_entry_id`: `target`, `to`, `target_id`, `to_id`, `dest`; `relationship_type`: `type`, `rel`; `description`: `notes`, `message`, `text`). In `visualize_relationships`, `type`, `rel`, and `mode` are normalized to `relationship_type`. Both `link_entries`/`team_link_entries` and `visualize_relationships`/`team_visualize_relationships` accept an optional `workspace_id` (`string`, `No`, `-`, `Optional workspace isolation identifier`).
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
@@ -302,6 +302,7 @@ get_entry_by_id({
       "fromEntryId": 42,
       "toEntryId": 40,
       "relationshipType": "implements",
+      "description": null,
       "createdAt": "2025-10-04T16:45:30.000Z"
     }
   ],

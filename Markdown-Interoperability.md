@@ -69,7 +69,7 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 ### ⬆️ Importing a Vault (`import_markdown`)
 
-Conversely, you can pull massive troves of `.md` files _into_ the Memory Journal directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter.
+Conversely, you can batch-import up to 500 `.md` files per call into the SQLite and Vector databases directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter.
 
 It runs dual-schema validation logic parsing strict Zod patterns over the JSON frontmatter (strictly separating input validation from strict internal domain type validation). 
 
@@ -113,7 +113,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `tags` | string[] | ❌ | Filter by tags (in `team_export_markdown`, applied when `start_date` or `end_date` is specified) |
 | `limit` | number | ❌ | Max entries to export (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
 
 ### `import_markdown` (and `team_import_markdown`)
 
@@ -123,7 +123,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
 
 ### `import_external` (and `team_import_external`)
 
@@ -135,7 +135,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `default_entry_type` | string | ❌ | Fallback entry type if heuristics cannot determine one |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | GitHub Project number |
+| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
 
 ### Return Payloads
 
@@ -177,7 +177,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 
-Like all systems in the Memory Journal environment, these tools have full, zero-latency implementations within Code Mode (`mj_execute_code`). Both standard JSON mapping and File Markdown execution are housed under a localized `mj.io` namespace logic object.
+Like all systems in the Memory Journal environment, these tools have full implementations within Code Mode (`mj_execute_code`), and the team counterparts (`team_export_markdown`, `team_import_markdown`, `team_import_external`) are full team-scoped implementations of the underlying Markdown export and import engines. Both standard JSON mapping and File Markdown execution are housed under a localized `mj.io` namespace logic object.
 
 ```javascript
 // Export directly inside the sandbox mapping

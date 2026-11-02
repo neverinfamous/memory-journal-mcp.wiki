@@ -79,7 +79,7 @@ docker run --rm -p 3000:3000 \
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
 | `GET /metrics`                             | Prometheus metrics export (when enabled)          | Both     |
-| `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled) | Both     |
+| `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both     |
 
 ### Root Info (`GET /`)
 
@@ -105,7 +105,7 @@ Returns server metadata and available endpoints:
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication required). In simple Bearer token mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled`) `publicPaths` are `/health`, `/`, and `/.well-known/*`:
+Always public (no authentication required). In simple Bearer token mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) `publicPaths` are `/health`, `/`, and `/.well-known/*`:
 
 ```json
 {
@@ -137,9 +137,9 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per 60-second fixed window** per subject/IP (SHA-256 hashed client identity or IP, configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
+- **100 requests per 60-second fixed window** per subject/IP (`checkRateLimit()` SHA-256 hashes the authenticated subject `sub` / `client_id` when present on the request or falls back to the client IP `req.ip` / `remoteAddress`; in `HttpTransport` middleware order it runs ahead of authentication middleware to block volumetric floods before JWT/token verification; configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
 - Returns `429 Too Many Requests` when exceeded
-- In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
+- In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
 
 ### DNS Rebinding Protection (Host Header Validation)
 
@@ -297,7 +297,7 @@ src/transports/http/
 
 - **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — Zero-dependency per-subject/IP 60-second fixed-window rate limiter (`MCP_RATE_LIMIT_MAX`, default `100` per 60s per SHA-256 hashed client identity/IP, 10,000-entry LRU cap)
+- **Built-in rate limiting** — Zero-dependency per-subject/IP 60-second fixed-window rate limiter (`checkRateLimit()`, `MCP_RATE_LIMIT_MAX`, default `100` per 60s, 10,000-entry LRU cap; SHA-256 hashes the authenticated subject `sub` / `client_id` when present or falls back to `req.ip` / `remoteAddress`, and runs ahead of authentication middleware in `HttpTransport` to block volumetric floods before JWT/token verification)
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
@@ -386,7 +386,7 @@ src/transports/http/
 | `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |
 | `--json`                             | —                                 | `false`               | Output structured JSON                                     |
 | `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`       | `102400`              | Max bytes returned by code execution                       |
-| `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Grant Code Mode full un-sandboxed internals                |
+| `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Bypass tool filter constraints within the Code Mode sandbox (all groups accessible via mj.*) |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`                | —                     | Comma-separated paths allowed for I/O operations           |
 
 ---

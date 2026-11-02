@@ -435,7 +435,7 @@ create_entry({
 
 ### Workflow Linking & CI Status in `memory://github/status`
 
-Memory Journal links journal entries to GitHub Actions runs via explicit parameters (`workflow_run_id`, `workflow_name`, `workflow_status`) and reports live branch CI status in `memory://github/status` (`ci: { status, latestRun }`) and `get_github_context`.
+Memory Journal links journal entries to GitHub Actions runs via explicit parameters (`workflow_run_id`, `workflow_name`, `workflow_status`) and reports live branch CI status in `memory://github/status` (`ci: { status, latestRun }`), `memory://actions/recent`, and `memory://briefing`.
 
 **Live CI inspection (`memory://github/status`):**
 
@@ -484,11 +484,11 @@ create_entry({
 
 **CI Status Values:**
 
-- `passing` - Latest completed workflow run succeeded
-- `failing` - Latest completed workflow run failed (`failure` or `timed_out`)
-- `pending` - Workflow run is currently `in_progress` or `queued` (or completed with a neutral/other conclusion)
-- `cancelled` - Latest completed workflow run was cancelled
-- `unknown` - No recent workflow runs found
+- `passing` - Latest completed workflow run succeeded (`conclusion === 'success'`)
+- `failing` - Latest completed workflow run failed (`conclusion === 'failure'`)
+- `pending` - Workflow run is currently `in_progress` or `queued` (`status !== 'completed'`)
+- `cancelled` - Latest completed workflow run was cancelled (`conclusion === 'cancelled'`)
+- `unknown` - Unable to determine status (no runs, API unavailable, or another conclusion such as `neutral`, `skipped`, or `timed_out`)
 
 ---
 

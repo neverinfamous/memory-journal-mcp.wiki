@@ -280,7 +280,7 @@ JSON data of recent GitHub Actions workflow runs, presented as virtual journal e
 
 **Contains:**
 
-- Run IDs, names, status, conclusions, head SHA, branch name, workflow run URL (`url`), and execution timestamps (`createdAt`, `updatedAt`) from live GitHub Actions runs (`source: 'github_api'`)
+- Virtual entry objects (`id: -run.id`, `entryType: 'tool_output'`, `timestamp: run.createdAt`, `workflowRunId`, `workflowName`, `workflowStatus`) whose `content` summarizes workflow name, status, conclusion, branch (`headBranch`), and workflow URL (`url`) from live GitHub Actions runs (`source: 'github_api'`)
 - Automatic fallback to local journal entries linked to `workflowRunId` (`source: 'database'`) when the GitHub API is unavailable, plus `count` and `_meta.tokenEstimate`
 
 > [!NOTE]
@@ -401,7 +401,7 @@ Per-tool latency percentile tracking using a sliding-window sorted-insert algori
 
 ## Team Resources
 
-These resources are available when `TEAM_DB_PATH` is configured. If team collaboration is not configured, they return structured error messages.
+These resources require `TEAM_DB_PATH` to be configured. If team collaboration is not configured, `memory://team/recent` and `memory://team/statistics` return structured JSON error payloads (`code: -32002`), while `memory://insights/team-collaboration` raises an MCP `InternalError` (`-32603`).
 
 ### `memory://team/recent`
 
@@ -647,9 +647,7 @@ Returns a list of open GitHub milestones with completion tracking.
 **Contains:**
 
 - `milestone`: Complete milestone metadata object (with `completionPercentage`, `openIssues`, and `closedIssues` nested inside the `milestone` object), alongside top-level `repository`, `hint`, and `_meta.tokenEstimate`
-- `completionPercentage`: Calculated completion percentage
-- `openIssues` and `closedIssues`: Open and closed issue counts for the milestone
-- `hint`: Actionable suggestion for inspecting milestone issues
+- `hint` (guidance to fetch issues for this milestone via `get_github_issues`)
 
 **Usage:**
 

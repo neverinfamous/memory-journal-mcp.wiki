@@ -452,7 +452,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 - `LOG_LEVEL` - Log level: `debug`, `info`, `notice`, `warning`, `error`, `critical` (default: `info`). Also set via `--log-level` CLI flag.
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
-- `DEBUG` - Enable verbose debug logging for specific modules
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
 - `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)

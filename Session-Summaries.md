@@ -123,7 +123,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Both `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) to be explicitly included in `content` when calling `create_entry` or `team_create_entry` with the `"session-summary"` tag (`healAgentHallucinations` normalizes top-level `commits` into `auto_context` JSON, not into `content`). Only the standalone CLI (`memory-journal-mcp entry create`) bypasses `CreateEntrySchema` when calling `db.createEntry` directly.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. Both `CreateEntrySchema`/`TeamCreateEntrySchema` and the standalone CLI (`memory-journal-mcp entry create`) enforce the 4-header structure (with `healSessionSummaryContent` automatically normalizing common header synonyms in MCP tool calls and appending `- None.` placeholders if a section was omitted).
 
 ---
 
