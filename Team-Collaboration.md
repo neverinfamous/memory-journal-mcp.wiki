@@ -854,7 +854,7 @@ Export team journal to a structured directory of Markdown files.
 | `project_number` | number   | ✅       | GitHub Project number                                |
 | `start_date`     | string   | ❌       | Start date filter (YYYY-MM-DD)                       |
 | `end_date`       | string   | ❌       | End date filter (YYYY-MM-DD)                         |
-| `tags`           | string[] | ❌       | Filter by tags (applied when `start_date` or `end_date` is specified) |
+| `tags`           | string[] | ❌       | Filter by tags                                       |
 | `limit`          | number   | ❌       | Max entries to export (default: 100, max: 500)       |
 | `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
 
