@@ -258,10 +258,10 @@ const coreApi = await mj.core.help(); // Returns: { group: string, methods: stri
 Tools expose their expected parameters as TypeScript string definitions at runtime. You can dynamically inspect what arguments a method expects without relying on static documentation:
 
 ```javascript
-const schema = await mj.core.getRecentEntries.schema();
-// Returns something like: "{ limit?: number, project_number?: number, workspace_id?: string }"
+const schema = await mj.core.createEntry.schema();
+// Returns something like: "{ entry_type?: string, content?: string, tags?: string[], workspace_id: string, ... }"
 const entrySchema = await mj.schema.help();
-// Inspects CreateEntrySchemaMcp fields directly
+// Inspects CreateEntrySchemaMcp fields and descriptions directly
 ```
 
 ### TypeScript Definition Injection
