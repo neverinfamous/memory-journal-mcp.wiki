@@ -107,7 +107,7 @@ search_entries({
 The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
 - `semantic` - Vector similarity search (diverting the query to ML embeddings on the personal vector index with a default `0.25` similarity threshold; use `team_semantic_search` for team embeddings).
-- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index (using a broader `0.15` vector similarity threshold to maximize candidate recall), merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision. Note that in `hybrid` mode, `include_archived: true` is applied during vector/candidate post-filtering while the FTS leg queries active (`is_archived = 0`) entries.
+- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index (using a broader `0.15` vector similarity threshold to maximize candidate recall), merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision. Both the FTS and vector legs honor `include_archived`.
 - `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
   1. **Quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
@@ -401,7 +401,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `entry_type` (optional, string): Filter by entry type
 - `start_date` / `end_date` (optional, `YYYY-MM-DD`): Date range filter
 - `limit` (optional, integer): Max results (default: 20, max: 500)
-- `sort_by` (optional): `"timestamp"` (default) or `"importance"` (note: `cross_team_search` queries federated adapters via `searchEntries()`, which does not pass `sortBy` when querying individual federated adapters; if `importanceScore` is not hydrated on federated results, `sort_by: "importance"` falls back to timestamp tie-breaking across federated results)
+- `sort_by` (optional): `"timestamp"` (default) or `"importance"` (forwards `sortBy` to each federated team database and merges results by `importanceScore` descending with timestamp tie-breaking)
 - `include_archived` (optional, boolean): Include archived entries (default: `false`)
 - `fuzzy_match` (optional, boolean): Enable typo-tolerant matching (default: `false`)
 
@@ -493,7 +493,7 @@ When `sort_by: "importance"` is active, each entry includes the computed score:
 }
 ```
 
-In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass) even when `sort_by` is `"timestamp"` (default). Note that `cross_team_search` queries federated adapters via `searchEntries()` (which does not hydrate `importanceScore` when `sortBy` is omitted on federated adapters, so `sort_by: "importance"` falls back to timestamp tie-breaking across federated results). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` is explicitly set.
+In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `cross_team_search`, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass when `sort_by` is `"timestamp"`, or computed inline in SQL when `sort_by` is `"importance"`). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` is explicitly set.
 
 > [!TIP]
 > **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.

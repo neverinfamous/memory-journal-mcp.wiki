@@ -245,7 +245,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                          | Description                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings. Requires `project_number` and TEAM_DB_PATH. |
+| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings (optional `project_number` filter). Requires TEAM_DB_PATH. |
 | `team_get_vector_index_stats` | Get statistics about the team vector search index (item count, model, dimensions). Requires TEAM_DB_PATH. |
 | `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH. Admins only.      |
 | `team_add_to_vector_index`    | Add a specific team entry to the semantic search vector index. Requires TEAM_DB_PATH.                     |
