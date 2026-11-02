@@ -62,7 +62,7 @@ Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini
 }
 ```
 
-**Note:** The `cwd` parameter is recommended for local Git context detection when dynamic project routing is not configured. The server inspects `process.cwd()` and walks upward to locate `.git` or `package.json` without changing the process working directory (`chdir`).
+**Note:** The `cwd` parameter is recommended for local Git context detection when dynamic project routing is not configured. The server inspects `process.cwd()` (via `simple-git` and `projectRegistry` path matching) without changing the process working directory (`chdir`).
 
 ---
 
@@ -789,7 +789,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 - **Symptom:** Git context shows "Not a Git repository"
 - **Cause:** MCP server not starting in project directory
 - **Solution:** Add `"cwd": "/path/to/project"` to MCP configuration (or register the project via `memory-journal-mcp project create`)
-- **Note:** The server detects the repository root by walking upward from `process.cwd()` for `.git` or `package.json` without calling `process.chdir()`
+- **Note:** The server inspects `process.cwd()` (via `simple-git` and `projectRegistry` path matching) without calling `process.chdir()`
 
 ---
 

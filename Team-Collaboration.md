@@ -177,7 +177,7 @@ Retrieve recent entries from the team database.
 
 | Parameter          | Type    | Required | Description                                                                                      |
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `project_number`   | number  | ✅       | Filter by GitHub Project                                                                         |
+| `project_number`   | number  | ❌       | Filter by GitHub Project (optional; falls back to `DEFAULT_PROJECT_NUMBER` if configured)        |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
 | `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` — when `"importance"`, entries include `importanceScore` |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
@@ -211,7 +211,7 @@ team_get_recent({ project_number: 1, limit: 5 });
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency } }`).
+Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
 
 **Parameters:**
 
@@ -261,7 +261,7 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
-| `project_number`| number | ✅     | Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`| number | ❌     | Filter by GitHub Project (required only when both `query` and `tags` are omitted) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `cursor`  | string   | ❌       | Pagination cursor         |
@@ -271,7 +271,7 @@ Search team entries by text, tags, or both.
 > [!NOTE]
 > `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 
-If neither `query` nor `tags` is provided, falls back to returning recent entries.
+If neither `query` nor `tags` is provided, falls back to returning recent entries (requires `project_number` or `DEFAULT_PROJECT_NUMBER`).
 
 **Examples:**
 
@@ -324,7 +324,7 @@ List all recently soft-deleted team entries that can be restored.
 
 | Parameter        | Type   | Required | Description                                     |
 | ---------------- | ------ | -------- | ----------------------------------------------- |
-| `project_number` | number | ✅       | REQUIRED. GitHub Project number                 |
+| `project_number` | number | ❌       | Filter by GitHub Project number (optional)      |
 | `limit`          | number | ❌       | Max results (default: 50)                       |
 | `offset`         | number | ❌       | Pagination offset (default: 0)                  |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                          |

@@ -480,8 +480,8 @@ Don't rely on GitHub Projects features exclusively:
 
 Minimum required scopes for GitHub Projects integration:
 
-- `repo` - Repository access (read-only sufficient)
-- `project` - Project access (read-only sufficient)
+- `repo` - Repository access (read-only sufficient for status/issue queries; write access required for creating issues via `create_github_issue_with_entry` or closing issues via `resolve_github_issue`)
+- `read:project` / `project` - Project access (`read:project` is sufficient for viewing Kanban boards and project items; full `project` scope is required for mutating board items via `move_kanban_item`, `add_project_item`, `update_project_item_field`, and `delete_project_item`)
 
 ### Network Security
 

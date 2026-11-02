@@ -30,7 +30,7 @@ Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `dock
 
 ## To trigger a release
 
-**Automatic (push a version tag):** Push a version tag matching `v*` (e.g., `v3.1.0`). When `github.ref` starts with `refs/tags/v`, `gatekeeper.yml` runs all five quality gates and then triggers `docker-publish.yml`, which chains `publish-npm.yml`. _(Note: Pushing directly to `main` without a `v*` tag only runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
+**Automatic (push a version tag):** Push a version tag matching `v*` (e.g., `vX.Y.Z`). When `github.ref` starts with `refs/tags/v`, `gatekeeper.yml` runs all five quality gates and then triggers `docker-publish.yml`, which chains `publish-npm.yml`. _(Note: Pushing directly to `main` without a `v*` tag only runs the five quality gates without triggering `docker-publish.yml` or `publish-npm.yml`)._
 
 ## Required GitHub Secrets
 

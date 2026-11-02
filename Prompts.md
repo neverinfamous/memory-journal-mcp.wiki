@@ -16,7 +16,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ## Core Workflows
 
 > [!NOTE]
-> Analytics prompts (`prepare-standup`, `prepare-retro`, `weekly-digest`, `goal-tracker`, and `actions-failure-digest`) automatically inject `[Analytics Context]` (activity signals, top tags, and CADS hotspots) when a persisted analytics snapshot is available.
+> Digest-aware analytics prompts (`prepare-standup`, `prepare-retro`, and `weekly-digest`) automatically inject `[Analytics Context]` (activity growth trend, significance spikes, and stale project alerts) when a persisted analytics snapshot is available.
 
 ### `prepare-standup`
 **PRIMARY USE:** Prepare a daily standup summary (Yesterday, Today, Blockers).

@@ -237,7 +237,7 @@ A compact summary of the GitHub repository status (supports `{+repo}` for `owner
 - Open PRs count
 - `kanbanSummary` (board column counts when linked)
 - Open Milestones summary (with completion percentages)
-- Fetch status (`'complete' | 'partial'`), any section failures, `repository` (`"owner/repo"`), and `_meta.tokenEstimate`
+- Fetch status (`'ok' | 'degraded' | 'failed'`), any section failures (`failures?: ('context' | 'kanban')[]`), `repository` (`"owner/repo"`), and `_meta.tokenEstimate`
 
 ---
 
@@ -280,9 +280,8 @@ JSON data of recent GitHub Actions workflow runs, presented as virtual journal e
 
 **Contains:**
 
-- Run IDs, names, status, conclusions
-- Merged view of live GitHub Actions runs (virtual entries with negative IDs) and local journal entries linked to `workflowRunId`, branch name, workflow run URL (`URL`), execution timestamps, and `_meta.tokenEstimate`
-- Branch name, workflow run URL (`URL`), execution timestamps, and `_meta.tokenEstimate`
+- Run IDs, names, status, conclusions, head SHA, branch name, workflow run URL (`url`), and execution timestamps (`createdAt`, `updatedAt`) from live GitHub Actions runs (`source: 'github_api'`)
+- Automatic fallback to local journal entries linked to `workflowRunId` (`source: 'database'`) when the GitHub API is unavailable, plus `count` and `_meta.tokenEstimate`
 
 > [!NOTE]
 > **Virtual Entry IDs**: Entries from this resource have negative IDs (e.g., `-21033653780`), which is the workflow run ID negated. This distinguishes live API data from persisted journal entries. These virtual entries are not stored in the database.
@@ -302,7 +301,7 @@ Diagnostic information about the server instance.
 - Database size and location
 - Vector search index status
 - Backup count and location
-- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'healthy' | 'degraded'`), and metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`, `_meta.tokenEstimate`)
+- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), and metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`, `_meta.tokenEstimate`)
 - Tool filter configuration
 
 ---

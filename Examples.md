@@ -831,7 +831,7 @@ batch_create_entries({
     }
   ]
 });
-// Returns: { success: true, count: 3, entries: [...], indexStatuses: [...] }
+// Returns: { success: true, count: 2, entries: [...], indexStatuses: [...] }
 ```
 
 ---
@@ -865,14 +865,12 @@ create_entry({content:
 Reading `memory://briefing` (or running the `load-briefing` prompt) returns a compact `text/markdown` session briefing table:
 
 ```markdown
-# 📋 Session Briefing: owner/repo (Project #1)
-
-| Metric | Value |
+| Context | Details |
 | :--- | :--- |
-| **Branch / HEAD** | `main` (`abc1234`) |
-| **CI Status** | ✅ `passing` |
-| **Open Issues / PRs** | 2 issues / 1 PR |
-| **Kanban Summary** | Todo: 3 \| In Progress: 1 \| Done: 18 |
+| **Repo & Git** | `owner/repo` • Branch: `main` • Modified: 0 |
+| **GitHub** | Issues: 2 open • PRs: 1 open • CI: ✅ passing (CI) |
+| **Kanban (#1)** | Todo: 3 \| In Progress: 1 \| Done: 18 |
+| **Journal (50 entries)** | Latest (2h ago): [bug_fix] Fixed flaky test - was timing-dependent... |
 ```
 
 Reading the `memory://github/status` resource returns structured JSON with live CI status for the current branch:
@@ -893,11 +891,11 @@ Reading the `memory://github/status` resource returns structured JSON with live 
   },
   "issues": { "openCount": 2, "items": [] },
   "pullRequests": { "openCount": 1, "items": [] },
-  "kanbanSummary": [
-    { "column": "Todo", "count": 3 },
-    { "column": "In Progress", "count": 1 },
-    { "column": "Done", "count": 18 }
-  ],
+  "kanbanSummary": {
+    "Todo": 3,
+    "In Progress": 1,
+    "Done": 18
+  },
   "milestones": { "openCount": 1, "items": [] },
   "_meta": { "tokenEstimate": 180 }
 }

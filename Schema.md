@@ -327,7 +327,7 @@ CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 Entry revisions for history tracking. Updates to entries automatically save content snapshots (capped at 10 revisions per entry) in this table.
 
 ```sql
--- Revisions table (004-revisions.ts / 005-add-entry-revisions.ts)
+-- Revisions table (005-add-entry-revisions.ts)
 CREATE TABLE entry_revisions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entry_id INTEGER NOT NULL,
@@ -585,7 +585,7 @@ Memory Journal implements a robust, version-controlled schema migrations framewo
 1. **Transactional Safety**: Migrations run sequentially in a strict database transaction (`db.transaction()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
 2. **Self-Healing Legacy Retrofitting**: When connecting to a pre-existing legacy database created before the migration framework was introduced, `MigrationManager` dynamically inspects the database's schema elements (e.g., columns on `memory_journal`, presence of `entry_revisions` table). It automatically backfills the `schema_migrations` tracking table with the corresponding applied version records to ensure seamless backward compatibility.
 3. **Idempotency**: All migrations check against `schema_migrations` and only execute pending steps. Running migrations multiple times is a safe, fast no-op.
-4. **Conditional Team Schema**: Team-only database migrations (e.g., adding the `author` column) are applied conditionally when running in team mode or when `applyTeamSchema()` is explicitly invoked.
+4. **Conditional Team Schema**: Team-only database migration `007-add-team-author` (adding the `author` column) is applied conditionally when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked.
 
 ### Versioned Migration Stages
 
@@ -600,9 +600,9 @@ The database schema is updated incrementally across sequential stages:
 | **5** | `005-add-entry-revisions` | Creates `entry_revisions` table for entry change tracking and covering performance indexes. |
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
-| **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules (applied in team mode). |
+| **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules. |
 | **9** | `add-entry-version` (`009-add-entry-version.ts`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
-| **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation (applied in team mode). |
+| **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation. |
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
 | **13** | `013-add-session-id` | Adds `session_id` column to `memory_journal`. |
@@ -791,7 +791,7 @@ Planned schema changes:
 Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%).
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-Most MCP `inputSchema` definitions (SDK-facing) mark fields as `.optional()` via `.partial().passthrough()` to prevent raw `-32602` InvalidParams errors from the SDK, while `CreateEntrySchemaMcp` enforces `workspace_id` and `.strict()` at the schema boundary. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
+Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields with explicit `.optional()` modifiers (alongside `.strict()` on entry and search schemas) to prevent raw `-32602` InvalidParams errors on missing required fields from the SDK, while `CreateEntrySchemaMcp` enforces `workspace_id` and `.strict()` at the schema boundary. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
 
 ### Error Handling
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.

@@ -285,7 +285,7 @@ This workflow ensures complete audit trail with minimal friction - each tool doe
 
 ### GitHub API (`@octokit/rest` + `@octokit/graphql`) & `simple-git`
 
-The MCP server uses `@octokit/rest` and `@octokit/graphql` authenticated via `GITHUB_TOKEN` (requiring `repo` and `project` / `read:project` scopes) alongside `simple-git` for local repository inspection, with a bounded LRU cache (5-minute TTL for API queries, 10-minute TTL for repository traffic/insights, and 30-second TTL for rate-limit status). Agents can also optionally use the `gh` CLI directly in terminal workflows.
+The MCP server uses `@octokit/rest` and `@octokit/graphql` authenticated via `GITHUB_TOKEN` (requiring `repo` and `project` / `read:project` scopes) alongside `simple-git` for local repository inspection, with a bounded LRU cache (5-minute TTL for API queries, 10-minute TTL for repository traffic/insights, and 30-second TTL for rate-limit status).
 
 Agents can also use the `gh` CLI directly in terminal workflows alongside the server's `GITHUB_TOKEN`-authenticated Octokit REST/GraphQL tools.
 
@@ -313,11 +313,11 @@ gh auth login
 - `repoName`, `branch`, `commit`, and `remoteUrl`
 - `issues`: flat array of up to 10 `{ number, title, url, state }` objects
 - `pullRequests`: flat array of up to 10 `{ number, title, url, state }` objects
-- `issueCount`, `prCount`, and optional `degraded: true` when GitHub API inspection is unavailable or fails
+- `issueCount` and `prCount` (returns empty arrays and `0` counts if GitHub API inspection is unavailable)
 
 ---
 
-### `get_github_context` Output (`{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount, degraded? }`)
+### `get_github_context` Output (`{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }`)
 
 ```json
 {
@@ -330,13 +330,13 @@ gh auth login
       "number": 15,
       "title": "Add visual relationship mapping",
       "url": "https://github.com/neverinfamous/memory-journal-mcp/issues/15",
-      "state": "CLOSED"
+      "state": "OPEN"
     },
     {
       "number": 14,
       "title": "Database locking under concurrent updates",
       "url": "https://github.com/neverinfamous/memory-journal-mcp/issues/14",
-      "state": "CLOSED"
+      "state": "OPEN"
     }
   ],
   "pullRequests": [
@@ -361,13 +361,11 @@ gh auth login
     "items": [
       {
         "number": 15,
-        "title": "Add visual relationship mapping",
-        "state": "CLOSED"
+        "title": "Add visual relationship mapping"
       },
       {
         "number": 14,
-        "title": "Database locking under concurrent updates",
-        "state": "CLOSED"
+        "title": "Database locking under concurrent updates"
       }
     ]
   }
@@ -486,10 +484,10 @@ create_entry({
 
 **CI Status Values:**
 
-- `passing` - All recent workflow runs succeeded
-- `failing` - At least one recent workflow run failed
-- `pending` - Workflow runs are in progress or queued
-- `cancelled` - Latest workflow was cancelled
+- `passing` - Latest completed workflow run succeeded
+- `failing` - Latest completed workflow run failed (`failure` or `timed_out`)
+- `pending` - Workflow run is currently `in_progress` or `queued` (or completed with a neutral/other conclusion)
+- `cancelled` - Latest completed workflow run was cancelled
 - `unknown` - No recent workflow runs found
 
 ---

@@ -698,7 +698,7 @@ export class GitHubIntegration {
 
 ### 5. Git Integration
 
-Git context capture is handled within `GitHubIntegration.ts` via `simple-git`:
+Git context capture is handled within `src/github/github-integration/` (`GitHubIntegration` / `RepositoryManager`) via `simple-git`:
 
 ```typescript
 import { simpleGit, SimpleGit } from 'simple-git';

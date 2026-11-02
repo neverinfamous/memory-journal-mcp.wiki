@@ -155,7 +155,7 @@ Semantic search uses **cosine similarity**:
 
 ## Performance
 
-### First Use (One-Time)
+### Cold Start (If Queried Before Background Warm-Up Completes)
 
 ```
 semantic_search({ query: "..." })
@@ -163,15 +163,15 @@ semantic_search({ query: "..." })
 
 **Timeline:**
 
-- Load ML model: ~5 seconds
+- Load ML model: ~5 seconds (if background warm-up on server startup has not finished yet)
 - Generate query embedding: ~100ms
 - Search sqlite-vec index: ~50ms
 - Fetch results: ~50ms
-- **Total: ~5 seconds** (first time only)
+- **Total: ~5 seconds** (cold model load only)
 
 ---
 
-### Subsequent Uses
+### Warm Uses (After Background Warm-Up or First Search)
 
 ```
 semantic_search({ query: "..." })
@@ -187,15 +187,14 @@ semantic_search({ query: "..." })
 
 ---
 
-### Lazy Loading
+### Asynchronous Background Warm-Up
 
 **Optimization:**
 
-- ML model NOT loaded at startup
-- Loads only on first semantic search
-- Server startup: 2-3 seconds
-- First search: ~5 seconds (loads model)
-- Subsequent: <1 second
+- ML model warms asynchronously in the background on server startup without blocking MCP transport initialization
+- Server startup: 2-3 seconds (non-blocking)
+- Search before warm-up finishes: ~5 seconds (waits for model load)
+- Search after warm-up finishes: <1 second (~200ms)
 
 ---
 
@@ -296,7 +295,7 @@ const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
 | **Matches**  | Concepts         | Keywords         |
 | **Query**    | Natural language | Keywords         |
 | **Speed**    | Slower (~200ms)  | Faster (<50ms)   |
-| **Setup**    | Built-in (lazy-loaded ML) | Built-in |
+| **Setup**    | Built-in (background-warmed ML) | Built-in |
 | **Best for** | Discovery        | Specific terms   |
 
 ---
@@ -456,7 +455,7 @@ memory-journal-mcp --auto-rebuild-index
 
 Embeddings generated automatically when:
 
-1. First semantic search initializes the embedding model and vector table (use `rebuild_vector_index` or `--auto-rebuild-index` to backfill existing unindexed entries)
+1. Server startup warms the embedding model asynchronously in the background (use `rebuild_vector_index` or `--auto-rebuild-index` to backfill existing unindexed entries)
 2. Creating entries (if semantic search enabled)
 3. Updating entry content
 
@@ -476,12 +475,12 @@ Embeddings generated automatically when:
 
 ---
 
-### Slow First Search
+### Slow Cold Search
 
 **Expected behavior:**
 
-- First search: ~5 seconds (loads model)
-- Subsequent: <1 second
+- Immediate search before background warm-up completes: ~5 seconds (loads model)
+- Searches after warm-up completes: <1 second (~200ms)
 
 **If slower:**
 
@@ -619,13 +618,14 @@ public async search(
   query: string,
   limit = 10,
   threshold = 0.0,
+  workspaceId?: string,
 ): Promise<SemanticSearchResult[]> {
   // Generate normalized query embedding (Float32Array)
   const queryEmbedding = await this.generateEmbedding(query);
   // Query sqlite-vec k-NN (filter oversampling is performed by the calling tool handlers
   // semantic_search / search_entries before invoking vectorManager.search())
   const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
-  // Hydrate entries via getEntriesByIds() and filter by similarity >= threshold
+  // Filter by similarity >= threshold, hydrate entries via getEntriesByIds(), and enforce workspaceId isolation
 }
 
 // Cosine similarity for normalized vectors from sqlite-vec L2 distance:

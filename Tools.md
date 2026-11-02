@@ -103,8 +103,8 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | Tool                   | Description                                                                                                                                                            |
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `update_configuration` | Dynamically update the running server configuration (e.g., briefing depth, token limits) without restarting.                                                           |
-| `update_entry`         | Update an existing journal entry (content, type, tags, and project/GitHub/CI/quality metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Supports `workspace_id` for scoping. |
-| `delete_entry`         | Delete a journal entry (soft delete with timestamp). Supports `workspace_id` for scoping.                                                                                                                   |
+| `update_entry`         | Update an existing journal entry (content, type, tags, and project/GitHub/CI/quality metadata fields including trust, impact, significance, project, issue, PR, and workflow). Pass `expected_version` for optimistic locking. Pass `null` to clear a field. Supports `workspace_id` for scoping and `target_workspace_id` to migrate an entry to another workspace. |
+| `delete_entry`         | Delete a journal entry (soft delete by default, or hard delete via `permanent: true`). Supports `workspace_id` for scoping and `expected_version` for optimistic locking.                                                                                                                   |
 | `restore_entry`        | Restore a soft-deleted journal entry. Supports `workspace_id` for scoping.                                                                                                                                  |
 | `merge_tags`           | Merge one tag into another to consolidate similar tags (e.g., merge "phase-2" into "phase2"). The source tag is deleted after merge.                                   |
 | `rebuild_vector_index` | Rebuild the semantic search vector index from all existing entries. Accepts optional `workspace_id` and `project_number` for agent compatibility.                                                                                                    |
@@ -185,7 +185,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, and `validation_status`). |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `author`, `significance_type`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, `validation_status`, and GitHub/CI linkage fields). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |

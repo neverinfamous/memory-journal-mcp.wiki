@@ -199,7 +199,7 @@ await mj.team.addAlias({ alias: "alice.smith@example.com", canonical_author: "al
 await mj.team.removeAlias("alice.smith@example.com"); // mj.team.teamRemoveAuthorAlias()
 const aliases = await mj.team.listAliases(); // mj.team.teamListAuthorAliases()
 const resolved = await mj.team.resolveAuthor("alice.smith@example.com"); // mj.team.teamResolveAuthor()
-await mj.team.consolidateAuthors({ canonical_author: "alice", dry_run: false }); // mj.team.teamConsolidateAuthors()
+await mj.team.consolidateAuthors({ canonical_author: "alice" }); // mj.team.teamConsolidateAuthors()
 ```
 
 ### Bare Globals & Legacy Aliases
@@ -239,11 +239,11 @@ mj.relationships.linkEntries(1, 2, "implements");
 
 To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
 - `query` ← `search`, `q`
-- `output_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`, `importMarkdown`, `importExternal`)
-- `source_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`, `importMarkdown`, `importExternal`)
+- `output_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`)
+- `source_dir` ← `path`, `file`, `filepath`, `filename`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `importMarkdown`, `importExternal`)
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
-- `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team_id` (plus `repo` / `repository` on entry/search schemas; note `team` maps to `share_with_team` on entry-creation schemas, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)
+- `workspace_id` ← `workspace`, `workspaceId`, `repo_name`, `team`, `team_id` (plus `repo` / `repository` on entry/search schemas; note `shareWithTeam` / `share_team` map to `share_with_team` in Code Mode while `team` maps to `share_with_team` on direct MCP tool calls, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or `tags` when string)
 
 ### Discovery & Introspection
 
@@ -258,8 +258,10 @@ const coreApi = await mj.core.help(); // Returns: { group: string, methods: stri
 Tools expose their expected parameters as TypeScript string definitions at runtime. You can dynamically inspect what arguments a method expects without relying on static documentation:
 
 ```javascript
-const schema = await mj.core.createEntry.schema();
-// Returns something like: "{ content: string, tags?: string[] }"
+const schema = await mj.core.getRecentEntries.schema();
+// Returns something like: "{ limit?: number, project_number?: number, workspace_id?: string }"
+const entrySchema = await mj.schema.help();
+// Inspects CreateEntrySchemaMcp fields directly
 ```
 
 ### TypeScript Definition Injection

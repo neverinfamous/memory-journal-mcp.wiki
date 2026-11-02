@@ -460,7 +460,7 @@ This shouldn't happen by default! The embedding model warms asynchronously in th
 
 Semantic search is included by default using @huggingface/transformers. If issues occur:
 
-- Check server logs for "Vector search capabilities available"
+- Check server logs for "Vector search manager eager initialization started in background" and "Vector search initialized successfully"
 - Because the embedding model warms asynchronously in the background on startup, a search issued immediately before background warm-up completes may wait briefly for initialization
 
 ### Database Errors

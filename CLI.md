@@ -127,7 +127,7 @@ In addition to starting the server, the CLI provides several subcommands for loc
 
 ### Exec
 
-Execute a Code Mode JavaScript file locally without starting a server. This reads the JavaScript file at `<file>` and executes it in the isolated Code Mode VM sandbox via `mj_execute_code` against the local SQLite journal (automatically setting `LOG_LEVEL=error` when `LOG_LEVEL` is unset).
+Execute a Code Mode JavaScript file locally without starting a server. This reads the JavaScript file at `<file>` and executes it in the isolated Code Mode VM sandbox via `mj_execute_code` against the local SQLite journal (forcing `codemodeEnabled: true` and bypassing test database path overrides).
 
 ```bash
 memory-journal-mcp exec <file> [options]
@@ -150,10 +150,10 @@ memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 # Run autonomous database pruning
 memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--auto-prune-interval <minutes>] [--db <path>] [--config <path>] [--json]
 
-# Search operational telemetry audit logs (reads --audit-log <path> or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 50 and output is always JSON)
+# Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and output is always JSON)
 memory-journal-mcp admin audit [--audit-log <path>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
 
-# Rebuild FTS5 and vector search indexes (always outputs JSON)
+# Rebuild semantic search vector index (always outputs JSON)
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
 ```
 
