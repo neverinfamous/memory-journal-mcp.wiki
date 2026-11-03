@@ -9,10 +9,10 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **Expansive MCP Tool Suite** with intelligent configurable filtering
-- **Code Mode** — Execute multi-step workflows in a hardened `worker_threads` + `vm.createContext` sandbox via the `mj.*` API, featuring a pre-warmed worker pool, frozen prototypes, RPC allowlisting, and a 100KB egress boundary with auto-compaction to cut token consumption by up to 90%.
+- **Code Mode** — Execute multi-step workflows in a hardened `worker_threads` + `vm.createContext` sandbox via the `mj.*` API, featuring a pre-warmed worker pool, frozen prototypes, RPC allowlisting, and a 100KB egress boundary with auto-compaction.
 - **Dynamic Context Management** - AI agents automatically query history and create entries
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
-- **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance via the dynamic project registry (`memory-journal-mcp project create`, `mj.admin.registerProject`, or `PROJECT_REGISTRY`)
+- **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance. Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is primary, and `PROJECT_REGISTRY` is still accepted.
 - **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID` (workspace auto-resolution runs automatically when `workspace_id` is omitted or set to `'default'`)
 - **GitHub Commander** - Native MCP prompts for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
@@ -34,12 +34,12 @@ npm install -g memory-journal-mcp
 
 ### Getting Started
 
-- **[Quick Start](Quick-Start)** - Get up and running in 2 minutes
+- **[Quick Start](Quick-Start)** - Get up and running in about 5 minutes
 - **[Installation](Installation)** - npm, Docker, and source installation
 - **[Configuration](Configuration)** - Database paths, security, environment variables
 - **[CLI Reference](CLI)** - Command-line interface and subcommands
 - **[HTTP Transport](HTTP-Transport)** - Dual-transport SSE/HTTP compliance
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
+- **[Tool Filtering](Tool-Filtering)** - Expose only the tool groups you need
 - **[Code Mode](Code-Mode)** 🌟 - Sandboxed JavaScript execution with `mj.*` API
 - **[Tools Reference](Tools)** - Complete guide to the comprehensive MCP Tool Suite
 - **[Performance](Performance)** - Optimization and best practices
@@ -187,7 +187,7 @@ This wiki is organized into logical sections:
 4. **Technical Details** - Architecture, schema, performance
 5. **Examples** - Real-world usage patterns
 
-Each page includes code examples, screenshots, and best practices.
+Pages include code examples and operational notes.
 
 ---
 

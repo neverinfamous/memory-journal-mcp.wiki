@@ -1,7 +1,7 @@
 # Data Export
 
 > [!TIP]
-> **Value Proposition:** Memory Journal ensures complete data portability, perfect backup fidelity, and structured archival capabilities, preventing vendor lock-in and allowing you to retain full ownership of your project's memory.
+> **Value Proposition:** Memory Journal supports data portability and structured archival, so you can export a window of entries or take a database file snapshot without vendor lock-in.
 
 Export project context and development history in JSON or Markdown formats for archival, analysis, or team sharing.
 
@@ -26,7 +26,7 @@ The `export_entries` (and `team_export_entries`) tool lets you export project co
 
 ## Basic Usage
 
-### Export All Entries (JSON)
+### Export Recent Entries (JSON)
 
 ```javascript
 export_entries({
@@ -60,7 +60,7 @@ export_entries({
 
 ---
 
-### Export All Entries (Markdown)
+### Export Recent Entries (Markdown)
 
 ```javascript
 export_entries({
@@ -84,7 +84,7 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> `export_entries` and `team_export_entries` accept `limit` (default: `100`, max: `5000`), while `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB payload byte ceiling—estimated as UTF-8 content byte length + 500 bytes per entry—is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`), whereas `team_import_markdown` returns `{ success: errors.length === 0, ...result }` directly.
+> Unfiltered `export_entries` and `team_export_entries` return the newest `limit` entries (default `100`, max `5000`), not the whole database. `truncated: false` only means the 5MB ceiling was not hit. For a full file snapshot, use `backup_journal`. To export a window, pass `start_date` and `end_date`. Personal export fills a missing side with `1970-01-01` or `2999-12-31`. Team export applies the date filter only when both dates are set. `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB payload byte ceiling—estimated as UTF-8 content byte length + 500 bytes per entry—is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`), whereas `team_import_markdown` returns `{ success: errors.length === 0, ...result }` directly.
 >
 > **Supported Preprocessor & Interceptor Aliases:**
 > - `type` -> `format` on `export_entries` (and global `exportFormat` / `output_format` -> `format` on both `export_entries` and `team_export_entries`)
@@ -655,7 +655,7 @@ export_entries({
 **Solution:**
 
 ```javascript
-// Remove filters to see all
+// Newest `limit` entries (default 100), not the whole database
 export_entries({
   format: "json",
 });

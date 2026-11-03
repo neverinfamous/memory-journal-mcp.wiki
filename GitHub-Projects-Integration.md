@@ -123,11 +123,7 @@ gh auth status
 
 #### Option 3: No Authentication (Graceful Degradation)
 
-Memory Journal works perfectly without GitHub authentication:
-
-- Project detection features are disabled
-- All other functionality remains available
-- No errors or warnings
+Without `GITHUB_TOKEN`, journal tools still work. GitHub project, issue, and Kanban calls return errors, and `memory://github/status` reports `degraded` or `failed`.
 
 ## Usage
 
@@ -563,10 +559,7 @@ This ensures the tool finds your project regardless of how it's configured.
 
 ## Advanced Features
 
-All advanced GitHub Projects features are available. See:
-
-- **Advanced GitHub Projects** - Cross-project analytics, milestone tracking, status summaries
-- **Organization Support** - Full org-level project integration
+See [Git Integration](Git-Integration) for issue, pull request, and Actions workflows.
 
 ## Future Roadmap
 

@@ -29,7 +29,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--log-level <level>`        | `info`                | Log level: debug, info, notice, warning, error, critical (env: `LOG_LEVEL`) |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN` or `MCP_CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
-| `--default-workspace-id <id>`| `default`             | Default workspace ID for isolating memory journal data (multi-tenancy) (env: `DEFAULT_WORKSPACE_ID`) |
+| `--default-workspace-id <id>`| `(unset)`             | When unset, entry resolution uses workspace id `default` (env: `DEFAULT_WORKSPACE_ID`) |
 | `--codemode-max-result-size <bytes>` | `102400`      | Max Code Mode result payload in bytes (env: `CODE_MODE_MAX_RESULT_SIZE`) |
 | `--enable-hsts`              | `false`               | Send HSTS header on HTTP responses (env: `MCP_ENABLE_HSTS`)  |
 | `--team-db <path>`, `--team-database <path>` | (none) | Path to team database file (enables team tools) (env: `TEAM_DB_PATH`) |
@@ -88,7 +88,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--metrics-port <port>`      | `9465` (when `--metrics-export prometheus` is active; host via `MJ_METRICS_HOST`, default `127.0.0.1`) | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
-| `--json`                     | `false`               | Format output as JSON (for specific commands) |
+| `--json`                     | `false`               | With `--help`, print the command tree as JSON. Per-command `--json` is registered separately on the subcommands that support it. |
 
 ### Transport Examples
 
@@ -123,7 +123,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin`, `search`, `session`, `analytics`, `io`, `entry`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <paths>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec` also inherits the Workspace, Vector, Code Mode, and Audit option groups, while `visualize` inherits Core and Database options without `--json`). For `project`, `project create` inherits Core, Database, and `--json`, `project list` supports `--json`, and `project update` / `project delete` take only their subcommand-specific flags. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
+> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin`, `search`, `session`, `analytics`, `io`, `entry`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec` also inherits the Workspace, Vector, Code Mode, and Audit option groups, while `visualize` inherits Core and Database options without `--json`). For `project`, `project create` inherits Core, Database, and `--json`, `project list` supports `--json`, and `project update` / `project delete` take only their subcommand-specific flags. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -255,7 +255,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
-- `-p, --project, --project-number <number>`: Project number (`entry create`; on `entry update`, pass `"project_number"` via `--metadata` JSON or YAML frontmatter)
+- `-p, --project, --project-number <number>`: Project number (accepted on `entry create` and `entry update`). `--metadata` and YAML frontmatter still apply when the flag is omitted.
 - `-w, --workspace, --workspace-id, --workspace_id <id>`: Workspace ID (`entry create`)
 - `--session, --session-id <id>`: Session ID
 - `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)

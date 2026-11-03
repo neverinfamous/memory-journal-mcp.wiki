@@ -1,7 +1,7 @@
 # HTTP Transport
 
 > [!TIP]
-> **Value Proposition:** Memory Journal provides robust HTTP and SSE transport layers for secure interoperability and deployment flexibility, seamlessly scaling from local daemon processes to globally distributed serverless environments.
+> **Value Proposition:** Memory Journal provides robust HTTP and SSE transport layers for secure interoperability and deployment flexibility, from a local daemon to a long-running Node process with a local SQLite file.
 
 HTTP transport configuration and reference for Memory Journal MCP Server.
 
@@ -16,7 +16,7 @@ Memory Journal supports **both major MCP transport protocols** simultaneously wh
 | **Streamable HTTP** | 2025-03-26   | `POST/GET/DELETE /mcp`       | `mcp-session-id` header |
 | **Legacy SSE**      | 2024-11-05   | `GET /sse`, `POST /messages` | `sessionId` query param |
 
-**Why both?** By supporting dual protocols natively, Memory Journal seamlessly bridges modern stateless serverless environments with stateful, long-running deployments. Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions).
+**Why both?** By supporting dual protocols natively, Memory Journal bridges one-request-per-call stateless HTTP with stateful, long-running deployments. Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions). Stateless mode keeps no session map and rejects Legacy SSE. It still needs a Node process with a local SQLite file.
 
 > [!NOTE]
 > Legacy SSE is only available in **stateful mode**. Stateless mode only supports Streamable HTTP.
@@ -34,7 +34,7 @@ memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/repo
 # Bind to all interfaces (required for containers)
 memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 --allowed-io-roots /path/to/repo --auth-token "your-secret-token"
 
-# Stateless (serverless) — Streamable HTTP only
+# Stateless — one request per call; no session map; Legacy SSE rejected
 memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/repo
 ```
 
@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
-| `GET /metrics`                             | Prometheus metrics export (when enabled; public in Simple Bearer mode and on standalone `--metrics-port`, requires `read` scope when OAuth 2.1 is active on the main HTTP port) | Both     |
+| `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: skips the static token. OAuth: requires a valid access token and does not check a route scope. Standalone `--metrics-port` (default `127.0.0.1:9465`) has no auth. | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both     |
 
 ### Root Info (`GET /`)
@@ -105,7 +105,7 @@ Returns server metadata and available endpoints:
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication required). In simple Bearer token mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) `publicPaths` are `/health`, `/`, and `/.well-known/*`:
+Always public (no authentication required). In Bearer mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` skip the static token. In OAuth mode, `/metrics` requires a valid access token and does not check a route scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) has no auth. OAuth `publicPaths` are `/health`, `/`, and `/.well-known/*`:
 
 ```json
 {
@@ -137,9 +137,9 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per 60-second fixed window** per subject/IP (`checkRateLimit()` SHA-256 hashes the authenticated subject `sub` / `client_id` when present on the request or falls back to the client IP `req.ip` / `remoteAddress`; in `HttpTransport` middleware order it runs ahead of authentication middleware to block volumetric floods before JWT/token verification; configurable via `MCP_RATE_LIMIT_MAX`, default `100`, with a 10,000-entry LRU cap)
+- **100 requests per 60-second fixed window per client IP** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. The limiter runs before authentication, so it does not key on the JWT subject.
 - Returns `429 Too Many Requests` when exceeded
-- In Bearer token mode (`--auth-token`), `/health` and `/metrics` bypass token checks, whereas in OAuth 2.1 mode (`--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) `publicPaths` are `/health`, `/`, and `/.well-known/*` (all endpoints remain subject to rate limiting)
+- Bearer mode: `/health` and `/metrics` skip the static token. OAuth: `/metrics` requires a valid access token and does not check a route scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) has no auth. All endpoints remain subject to rate limiting.
 
 ### DNS Rebinding Protection (Host Header Validation)
 
@@ -241,7 +241,7 @@ curl -X POST "http://localhost:3000/messages?sessionId=YOUR_SSE_SESSION_ID" \
 
 ### Stateless Mode
 
-No session tracking. Each request is independent. Best for serverless deployments.
+No session map. Rejects Legacy SSE. One-request-per-call HTTP. It still needs a Node process with a local SQLite file.
 
 ```bash
 curl -X POST http://localhost:3000/mcp \
@@ -260,7 +260,7 @@ curl -X POST http://localhost:3000/mcp \
 | SSE Streaming          | ✅ Yes             | ❌ No                     |
 | Legacy SSE Protocol    | ✅ Yes             | ❌ No                     |
 | Session Management     | ✅ Yes             | ❌ No                     |
-| Serverless Compatible  | ⚠️ Complex         | ✅ Native                 |
+| Serverless runtimes    | Not supported      | Not supported (Node + local SQLite) |
 | Horizontal Scaling     | ⚠️ Sticky sessions | ✅ Any instance           |
 
 **Choose Stateful when:**
@@ -271,7 +271,7 @@ curl -X POST http://localhost:3000/mcp \
 
 **Choose Stateless when:**
 
-- Deploying to serverless (AWS Lambda, Cloudflare Workers, Vercel)
+- One-request-per-call HTTP. Stateless mode keeps no session map and rejects Legacy SSE. It still needs a Node process with a local SQLite file.
 - Horizontal scaling without sticky sessions
 - Simple request-response patterns
 
@@ -296,9 +296,9 @@ src/transports/http/
 
 **Key design decisions:**
 
-- **Extracted from mcp-server.ts** — HTTP logic lives in its own module, keeping `mcp-server.ts` focused on tool/resource/prompt registration
+- **HTTP home** — HTTP transport is `src/transports/http/`. Server setup is `src/server/mcp-server/`.
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — Zero-dependency per-subject/IP 60-second fixed-window rate limiter (`checkRateLimit()`, `MCP_RATE_LIMIT_MAX`, default `100` per 60s, 10,000-entry LRU cap; SHA-256 hashes the authenticated subject `sub` / `client_id` when present or falls back to `req.ip` / `remoteAddress`, and runs ahead of authentication middleware in `HttpTransport` to block volumetric floods before JWT/token verification)
+- **Built-in rate limiting** — 100 requests per 60-second fixed window per client IP (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. The limiter runs before authentication, so it does not key on the JWT subject.
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
@@ -380,7 +380,7 @@ src/transports/http/
 | `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
 | —                                    | `MJ_METRICS_HOST`                 | `127.0.0.1`           | Bind host for standalone Prometheus `/metrics` server      |
-| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window per subject/IP |
+| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window per client IP (limiter runs before authentication; does not key on the JWT subject; 10,000-key cap) |
 | —                                    | `ALLOW_INSECURE_WEBHOOK_HTTP`     | `false`               | Allow plaintext `http://` URLs for report webhooks (dev/testing only) |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |

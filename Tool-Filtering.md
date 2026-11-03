@@ -9,7 +9,7 @@ Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` envi
 
 ## Overview
 
-Memory Journal MCP organizes its comprehensive toolset into modular functional groups out of the box. To maximize performance and keep your context window lean, Tool Filtering empowers you to surgically expose only the capabilities your agent needs, ensuring lightning-fast, ultra-reliable execution.
+Memory Journal MCP organizes its comprehensive toolset into modular functional groups out of the box. Tool filtering enables only the groups and tools you list, so the client receives a smaller tool schema.
 
 Tool filtering solves this by letting you **selectively enable/disable tools** at the server level.
 
@@ -191,7 +191,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"
 # Starter minus a specific tool
 MEMORY_JOURNAL_MCP_TOOL_FILTER="starter,-get_vector_index_stats"
 
-# Read-only mode (no mutations)
+# readonly enables core, search, analytics, relationships, io, git, and codemode
 MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 
 # Full preset minus admin (same as -admin in blacklist mode)
@@ -222,10 +222,10 @@ Prevent modifications to existing entries (update, delete, merge tags, vector in
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-Users can still create new entries and link entries but cannot update or delete existing ones.
+Users can still create new entries and link entries. `-admin` does not remove team write tools.
 
 > [!TIP]
-> For true read-only access (no creates, no mutations), use the `readonly` preset: `MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"`.
+> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`. That includes `create_entry`, `link_entries`, and the import tools. It leaves out `admin`, `github`, `backup`, and `team`. `update_configuration` and `mj_execute_code` stay available under every filter. Direct MCP calls in those groups stay registered. Inside Code Mode, a filter containing `readonly` (and not `-readonly`) limits `mj.*` dispatch to tools with `readOnlyHint: true`.
 
 ### Core Only (Minimal Footprint)
 
@@ -253,7 +253,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin,+update_entry"
 
 ### Analytics Focus
 
-Keep analytics and relationships, disable admin and backup:
+`-admin,-backup` removes those two groups and leaves the rest (`core`, `search`, `analytics`, `relationships`, `io`, `github`, `git`, `team`, `codemode`):
 
 ```bash
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
@@ -265,7 +265,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all tools are enabled (backward compatible).
 
-2. **Unknown Names Ignored**: Invalid group or tool names are logged as warnings but don't cause errors.
+2. **Unknown Tokens**: Unknown tokens do not abort startup and are not logged. A bare name that is not a group or meta-group is stored as a tool name and only takes effect when a registered tool has that exact name.
 
 3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured error response (`"Tool '${name}' is disabled by the active --tool-filter configuration."`, `code: 'TOOL_DISABLED'`, `category: 'authorization'`, `recoverable: false`, `suggestion: 'Update the active tool filter or use an enabled tool.'`). Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
 
@@ -290,28 +290,25 @@ The filtering happens server-side, so no client-specific code is needed.
 
 ## Token Efficiency
 
-Tool filtering reduces context window consumption by removing tool schema definitions from each request. Each tool definition consumes tokens for its name, description, and parameter schema.
+Tool filtering reduces context window consumption by removing tool schema definitions from each request. Each tool definition consumes tokens for its name, description, and parameter schema. Savings grow as fewer groups are exposed. `core` and `essential` expose the same tools because Code Mode and `update_configuration` are always on. Code Mode compacts oversized results to a configurable limit (default 100KB).
 
-### Token Savings by Configuration
+### Configurations
 
-| Configuration | Filter | Token Savings |
+| Configuration | Filter | Exposed groups |
 | --- | --- | --- |
-| **Full** (default) | `full` _(or none)_ | Baseline (all tool groups enabled) |
-| **No Admin** | `-admin` | Moderate reduction (disables administrative mutations) |
-| **Read-Only** | `readonly` | Significant reduction (read-only groups + `codemode`) |
-| **Developer** | `core,search,git,github,codemode` | High reduction (`core`, `search`, `git`, `github`, `codemode`) |
-| **Starter** | `starter` | ~80% reduction (`core`, `search`, `codemode`) |
-| **Core** | `core` | ~88% reduction (`core` + always-enabled tools) |
-| **Essential** | `essential` | ~90% reduction (`core`, `codemode`) |
-| **Code Mode Only** | `codemode` | **~98% reduction** (`mj_execute_code` + `update_configuration`) |
+| **Full** (default) | `full` _(or none)_ | All tool groups |
+| **No Admin** | `-admin` | All groups except `admin` (team write tools remain) |
+| **Read-Only** | `readonly` | `core`, `search`, `analytics`, `relationships`, `io`, `git`, `codemode` |
+| **Developer** | `core,search,git,github,codemode` | `core`, `search`, `git`, `github`, `codemode` |
+| **Starter** | `starter` | `core`, `search`, `codemode` |
+| **Core** | `core` | Same tools as `essential` |
+| **Essential** | `essential` | Same tools as `core` |
+| **Code Mode Only** | `codemode` | `mj_execute_code` and `update_configuration` |
 
 ### Real-World Impact
 
-**Per-conversation savings** depend on how many tool calls are made:
-
 - Each AI request includes tool schemas in the context
-- Fewer tools = smaller context = more room for actual content
-- At typical API pricing (~$0.002/1K tokens), lightweight mode saves ~$0.003/request
+- Fewer tools means a smaller context and more room for content
 
 ### Why This Matters
 
@@ -339,23 +336,23 @@ Disable destructive admin tools (update, delete) in production environments.
 MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 ```
 
-Allow team members to create entries but not modify or delete others' work.
+`-admin` does not remove team write tools.
 
 ### 3. CI/CD Pipeline
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="core,search,analytics,codemode"
 ```
 
-Automated systems only need core operations, search, and analytics.
+When the goal is core operations, search, and analytics, use the whitelist `core,search,analytics,codemode`.
 
 ### 4. Lightweight Desktop Client
 
 ```bash
-MEMORY_JOURNAL_MCP_TOOL_FILTER="-search,-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
+MEMORY_JOURNAL_MCP_TOOL_FILTER="-analytics,-relationships,-io,-admin,-github,-git,-backup,-team"
 ```
 
-Minimal tool set for basic journaling without advanced features.
+Minimal tool set for basic journaling without advanced features. Same filter as Lightweight Mode.
 
 ### 5. Power User Workflow
 
@@ -370,7 +367,7 @@ No filtering - use all tools for maximum capability.
 1. **Check configuration**: Ensure `MEMORY_JOURNAL_MCP_TOOL_FILTER` (env var), `--tool-filter` (CLI flag), or `"toolFilter"` (in `memory-journal.config.{yaml,yml,json}`) is set accurately
 2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
 3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`), prefix pure exclusion rules with `-` (e.g., `-admin,-github`), or combine a base preset with `-` and `+` overrides (e.g., `full,-admin,+update_entry`)
-4. **Check logs**: Look for filter warnings in stderr
+4. **Check the filter string**: Unknown tokens do not abort startup and are not logged
 
 ### Tool Still Appears
 

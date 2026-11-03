@@ -15,7 +15,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Dedicated tools** — `team` (core, search, analytics, relationships, io, backup, admin, and vector tools) for team operations
 - **Team resources** — Read-only resources for browsing team data
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
-- **Cross-DB search** — `search_entries` and `search_by_date_range` automatically merge team results with a `source` marker
+- **Cross-DB search** — When `TEAM_DB_PATH` is set, `search_entries` in FTS mode (including short `auto` queries) and `search_by_date_range` merge team hits. `mode: "semantic"` and `mode: "hybrid"` stay on the personal index.
 
 ## 🔧 Configuration
 
@@ -298,13 +298,13 @@ Search team entries within a date range with optional filters.
 
 | Parameter    | Type     | Required | Description                    |
 | ------------ | -------- | -------- | ------------------------------ |
-| `start_date` | string   | ✅       | Start date (YYYY-MM-DD; defaults to sentinel `"1970-01-01"` if omitted) |
-| `end_date`   | string   | ✅       | End date (YYYY-MM-DD; defaults to sentinel `"2999-12-31"` if omitted)   |
+| `start_date` | string   | ✅       | Start date (YYYY-MM-DD). Both dates are required. There is no sentinel default. |
+| `end_date`   | string   | ✅       | End date (YYYY-MM-DD). Both dates are required. There is no sentinel default. |
 | `entry_type` | string   | ❌       | Filter by entry type           |
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
-| `project_number`| number| ✅       | Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`| number| ✅       | Required. Rejected when omitted. |
 | `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
 | `include_archived` | boolean | ❌  | Include archived entries (default: `false`) |
@@ -675,7 +675,7 @@ Search team entries using ML-powered semantic similarity.
 | `entry_id`             | integer | ❌       | Find entries related to this ID                   |
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
-| `project_number`       | integer | ✅       | REQUIRED. Filter by GitHub Project (Required for cross-tenant search) |
+| `project_number`       | integer | ❌       | Not rejected when omitted. Always pass it. Without it, results are not limited to one project. |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 | `tags`                 | string[]| ❌       | Filter results by tags                            |
 | `entry_type`           | string  | ❌       | Filter results by entry type                      |
@@ -789,7 +789,7 @@ Create a typed relationship between two team entries. Duplicate links are handle
 | `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
 | `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`) |
 | `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
-| `project_number`    | number | ✅       | REQUIRED. GitHub Project number                     |
+| `project_number`    | number | ❌       | Optional. Pass it so the tool rejects entries from another project. If it is omitted, the link is created whenever both entries exist. |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
 
 #### team_visualize_relationships
@@ -1059,7 +1059,7 @@ Provides team database statistics including author breakdown.
 
 ## 🔍 Cross-Database Search
 
-When `TEAM_DB_PATH` is configured, the standard search tools automatically merge results from both databases:
+When `TEAM_DB_PATH` is set, `search_entries` in FTS mode (including short `auto` queries) and `search_by_date_range` merge team hits. `mode: "semantic"` and `mode: "hybrid"` stay on the personal index.
 
 ### search_entries
 
@@ -1225,4 +1225,4 @@ export TEAM_AUTHOR="Your Name"
 
 ---
 
-**Questions?** See [Troubleshooting](#-troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+**Questions?** See [Troubleshooting](#troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).

@@ -315,10 +315,11 @@ search_by_date_range({
 // Use reasonable limits
 semantic_search({ query: "...", limit: 10 }); // Fast
 
-// Higher thresholds = faster
+// A higher threshold drops rows after k-NN (default 0.25). It does not shrink the SQLite k-NN.
+// limit default is 10, maximum 500.
 semantic_search({
   query: "...",
-  similarity_threshold: 0.5, // Fewer results
+  similarity_threshold: 0.5,
 });
 ```
 
@@ -413,7 +414,7 @@ visualize_relationships({ depth: 3, limit: 500 }); // Max allowed values; slow t
 
 - Archive old entries
 - Use specific search queries
-- Increase similarity_threshold
+- Raise `similarity_threshold` to drop rows after k-NN (default 0.25). It does not shrink the SQLite k-NN. `limit` default is 10, maximum 500.
 - Consider database partitioning
 
 ---
@@ -541,7 +542,7 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
-| `sqlite-adapter.bench.ts` | `calculateImportance` | **~51,665 Hz** | **0.03 ms** | 256-entry LRU prepared statement cache |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~51,665 Hz** | **0.03 ms** | 256-entry insertion-order prepared statement cache (a hit does not move the statement to the newest end) |
 | `sqlite-adapter.bench.ts` | `updateEntry` | **~2,384 Hz** | **0.79 ms** | Narrow pre-update existence & version check |
 | `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~1,868 Hz** | **0.63 ms** | Composite index + batch tag hydration |
 | `sqlite-adapter.bench.ts` | `createEntry` | **~1,063 Hz** | **1.69 ms** | Batched tag insert + incremental `usage_count` |
@@ -573,13 +574,13 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 - **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **55.5×** (from ~321ms to ~6.2ms).
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
 
-### LRU Prepared Statement Cache
+### Insertion-Order Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` that automatically invalidates on `CREATE`, `ALTER`, or `DROP` DDL statements. Hot-path queries such as `calculateImportance` (~4.9× faster, 51,665 ops/sec) and `updateEntry` (~1.7× faster, 2,384 ops/sec) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4.9× faster, 51,665 ops/sec) and `updateEntry` (~1.7× faster, 2,384 ops/sec) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 
-`VectorSearchManager.search()` and `searchByEntryId()` filter k-NN candidates by similarity threshold *before* hitting SQLite, then hydrate all qualifying entries and their tags in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), accelerating vector search **14.4×** (from ~14.8ms to ~1.8ms).
+`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), accelerating vector search **14.4×** (from ~14.8ms to ~1.8ms).
 
 ### Single-Pass Token Estimation & Interceptor Caching
 
@@ -693,7 +694,7 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ## Automated Maintenance (HTTP Only)
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` (`flushSave()`), `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close, and clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close; physically shrinking the database file after permanent deletions uses SQLite `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` only. `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database, which executes `PRAGMA wal_checkpoint(TRUNCATE)`. Clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
 
 ---
 

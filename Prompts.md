@@ -66,7 +66,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:** None
 
 ### `session-summary`
-**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and `TeamCreateEntrySchema`; in Code Mode (`mj_execute_code`), `healSessionSummaryContent` normalizes synonym headers such as `## Accomplishments` -> `## Accomplished`, `## Blockers` -> `## Unfinished / Blocked`, and `## Next Steps` -> `## Context for Next Session`, deduplicates repeated headers, and auto-appends `- None` placeholders for missing headers, whereas direct MCP calls to `create_entry` / `team_create_entry` auto-heal `entry_type: "session-summary"` -> `"retrospective"` + tag `"session-summary"` and strictly validate the 4 required headers). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
+**PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and `TeamCreateEntrySchema`; in Code Mode (`mj_execute_code`), `healSessionSummaryContent` normalizes synonym headers such as `## Accomplishments` -> `## Accomplished`, `## Blockers` -> `## Unfinished / Blocked`, and `## Next Steps` -> `## Context for Next Session`, deduplicates repeated headers, and fills missing headers with `## Accomplished` → `- `, `## Unfinished / Blocked` → `- None`, `## Context for Next Session` → `- `, and `## Commits` → `- None`, whereas direct MCP calls to `create_entry` / `team_create_entry` auto-heal `entry_type: "session-summary"` -> `"retrospective"` + tag `"session-summary"` and strictly validate the 4 required headers). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
 **Arguments:** None
 
 ### `create-team-entry`
@@ -87,10 +87,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `issue-commander`
 **PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
-**Arguments:**
-- `project_number` (optional): GitHub Project number (when omitted, renders `{project_number}` placeholders instructing the agent to infer from the user's request or ask)
-- `workflow_type` (optional): `triage | milestone | roadmap` (default: triage)
-*(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
+**Arguments:** None. If the client still supplies `project_number` and `workflow_type`, the handler reads them (`triage|milestone|roadmap`, default `triage`). Otherwise the prompt text tells the agent to infer the number or ask.
 
 ### `project-status-summary`
 **PRIMARY USE:** Quick overview of the current status of a GitHub project.
@@ -104,10 +101,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `pr-commander`
 **PRIMARY USE:** Comprehensive context for pull requests (summaries, review prep, retrospectives).
-**Arguments:**
-- `pr_number` (optional): Pull request number (when omitted, renders `{pr_number}` placeholders instructing the agent to infer from the user's request or ask)
-- `workflow_type` (optional): `summary | review | deps | changelog` (default: summary)
-*(Note: Optional parameters are accepted dynamically by the prompt handler while MCP registration omits required `argsSchema` for zero-config invocation.)*
+**Arguments:** None. If the client still supplies `pr_number` and `workflow_type`, the handler reads them (`summary|review|deps|changelog`, default `summary`). Otherwise the prompt text tells the agent to infer the number or ask.
 
 ### `pr-summary`
 **PRIMARY USE:** Generate a concise summary for a specific PR.
@@ -153,7 +147,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (AST/type-safety, OWASP/CWE taint analysis, and algorithmic/I/O profiling) before the HITL approval gate.
+> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate.
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).

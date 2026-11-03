@@ -3,9 +3,9 @@
 > [!TIP]
 > **Value Proposition:** Memory Journal MCP is your AI's persistent memory. It creates a highly structured, machine-actionable chain of context across every session and branch. Stop repeating yourself and give your AI the exact context it needs—automatically and seamlessly.
 
-Get up and running with Memory Journal in 2 minutes!
+Get up and running in about 5 minutes.
 
-**✨ Dynamic Context Management**: Once connected, AI agents automatically know when to query your project history and when to create entries - no manual prompting required.
+**✨ Dynamic Context Management**: Server instructions tell the agent when to search and when to write. If the client does not inject them, start with `/load-briefing`.
 
 ## 5-Minute Tutorial
 
@@ -154,7 +154,7 @@ search_entries({
       "significanceType": "milestone",
       "isPersonal": false,
       "projectNumber": 1,
-      "impactScore": 0.5,
+      "impactScore": 0.0,
       "tags": ["setup", "context-management", "ai-assistant"],
       "content": "Set up Memory Journal for project context management. Now AI can access complete project history across all threads."
     }
@@ -346,7 +346,7 @@ batch_update_entries({ workspace_id: "my-app", project_number: 1,
 // Soft delete (recoverable)
 delete_entry({
   entry_id: 1,
-  permanent: false, workspace_id: "my-app", project_number: 1, workspace_id: "my-app", project_number: 1,
+  permanent: false, workspace_id: "my-app", project_number: 1,
 });
 
 // Batch soft delete
@@ -365,7 +365,7 @@ get_entry_by_id({
 ### Code Mode
 
 > [!TIP]
-> **Value Proposition:** Code Mode acts as an intelligent API wrapper, giving your AI full programmatic access to your memory store. With built-in Autonomous Healing, it seamlessly intercepts and recovers from runtime errors, ensuring your AI workflows never break mid-execution.
+> **Value Proposition:** Code Mode runs JavaScript against the journal API in a sandbox. Aliases and structured errors give the agent a way to recover from a bad call.
 
 Code Mode executes arbitrary JavaScript across all tools. It can be secured and tuned using `--codemode-internal-full-access` and `--codemode-max-result-size`. 
 
@@ -501,7 +501,7 @@ Pass `auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] })` (o
 **Learn More:**
 
 - **[Tools Reference](Tools)** - Complete guide to all tools
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage
 - **[Prompts Guide](Prompts)** - All workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns

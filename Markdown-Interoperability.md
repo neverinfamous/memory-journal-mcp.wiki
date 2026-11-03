@@ -1,13 +1,13 @@
 # Markdown Interoperability
 
 > [!TIP]
-> **Value Proposition:** Memory Journal prevents data lock-in with bidirectional knowledge portability across Obsidian, Logseq, Notion, Hugo, and Jekyll—featuring deterministic JSON frontmatter round-tripping and one-way YAML frontmatter ingestion from external vaults with sandboxed filesystem safety.
+> **Value Proposition:** Bidirectional sync is JSON frontmatter via `export_markdown` / `import_markdown`. One-way YAML ingestion is `import_external` / `team_import_external` for Notion, Obsidian, and Logseq. Hugo and Jekyll are not supported formats.
 
-Memory Journal is built to be an open ecosystem, designed to permanently eliminate data lock-in. 
+Memory Journal is built to be an open ecosystem and to avoid data lock-in. 
 
-While legacy options let you export the entire database to a single monolithic JSON export, our **Markdown Interoperability** tools allow you to perfectly sync, route, and natively interoperate your memory database against **individual Markdown files**.
+While legacy options let you export the database to a single JSON export, the **Markdown Interoperability** tools exchange individual Markdown files.
 
-This means your journal entries can natively live inside your Obsidian Vault, Logseq folder, or Git-backed CMS—and be losslessly imported right back into the MCP server when you move between environments.
+This means your journal entries can natively live inside your Obsidian Vault, Logseq folder, or Git-backed CMS—and be imported back into the MCP server when you move between environments.
 
 ---
 
@@ -195,7 +195,7 @@ const integrationTest = await mj.io.importMarkdown({
 
 ## 👯 Team Collaboration Integration
 
-This exact workflow scales structurally into the *Team Collaborative* capabilities mapping, guaranteeing equivalent feature parity. 
+This workflow is also available through the team Markdown tools. 
 
 You can map an environment with `team_export_markdown` and `team_import_markdown`. The JSON frontmatter cleanly manages resolution parsing on the `author` attribution metric inherently across the multi-client network, while `import_external` and `team_import_external` parse external Obsidian, Notion, and Logseq YAML frontmatter.
 

@@ -1,7 +1,7 @@
 # Search Guide
 
 > [!IMPORTANT]
-> **Value Proposition:** Memory Journal's search system combines full-text search, temporal filtering, semantic matching, and hybrid ranking. This allows your AI to effectively retrieve past decisions and project context across different query types.
+> **Value Proposition:** Memory Journal ranks results with FTS5, date filters, vector similarity, and hybrid reciprocal rank fusion so agents can recover past decisions by keyword, time, or meaning.
 
 Complete guide to the search system for querying project context and providing AI with historical decisions.
 
@@ -9,14 +9,14 @@ Complete guide to the search system for querying project context and providing A
 
 ## Search System
 
-Memory Journal empowers your AI with four complementary search engines—fusing exact FTS5 keyword matching, temporal filtering, and ML-powered semantic retrieval to guarantee precise context discovery:
+Memory Journal provides four complementary search engines—FTS5 keyword matching, temporal filtering, semantic retrieval, and hybrid ranking:
 
 1. **Full-Text Search** - Find exact keywords (e.g., "Redis caching decision")
 2. **Date Range Search** - Find context from specific time periods (e.g., "what did we decide in Q3?")
 3. **Semantic Search** - Find conceptually similar work (e.g., find "authentication" when searching for "user login")
 4. **Hybrid Search (RRF)** - Combines Full-Text and Semantic using Reciprocal Rank Fusion for high-precision discovery.
 
-**Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal guarantees that your AI consistently surfaces accurate architectural context, regardless of how the query is phrased. The `search_entries` tool now uses a heuristic `auto` mode by default to pick the best strategy, or can be forced into `hybrid` mode.
+**Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal can surface architectural context across different query phrasings. The `search_entries` tool uses a heuristic `auto` mode by default to pick a strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
 > **Cross-Database Search:** When `TEAM_DB_PATH` is configured, FTS searches (`search_entries` with `mode: 'fts'` or 1–2 word `auto` queries) and `search_by_date_range` automatically merge team results with a `source` marker (`"personal"` or `"team"`), giving you results from both your personal journal and the team database in a single query. Note that `semantic` and `hybrid` modes in `search_entries` search the personal index (use `team_semantic_search` or `team_search` for team vector search, or `cross_team_search` to query across multiple configured team databases simultaneously).
@@ -41,11 +41,12 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
-- `include_team`, `include_archived` (optional): Boolean flags (honored by both FTS5 and vector legs, including in `hybrid` mode)
+- `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` only for `mode: "fts"` and for `auto` when it resolves to FTS. `semantic` and `hybrid` search the personal index only. `search_by_date_range` also merges team results when `include_team` is true.
+- `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results (also accepts legacy boolean alias `exact_match`, where `exact_match: false` — or `fuzzy_match: true` when `auto_correct` is omitted on single-DB search tools — enables both `fuzzy_match: true` and `auto_correct: true`)
+- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results. On the MCP tool, `exact_match: false` sets `fuzzy_match: true` and `auto_correct: true`. `fuzzy_match: true` does not imply `auto_correct`. In Code Mode, `fuzzy_match: true` with `auto_correct` omitted also sets `auto_correct: true`, except on `cross_team_search`.
 - `auto_correct` (optional, boolean): Automatically re-run search with the corrected query when Levenshtein fuzzy matching finds a high-confidence match (`distance <= 1`)
 
 **Basic Usage (Finding Past Decisions):**
@@ -173,14 +174,15 @@ Filter entries by date with additional criteria.
 
 **Parameters:**
 
-- `start_date` (required, `YYYY-MM-DD`; defaults to sentinel `"1970-01-01"` if omitted)
-- `end_date` (required, `YYYY-MM-DD`; defaults to sentinel `"2999-12-31"` if omitted, or today's UTC `YYYY-MM-DD` when `start_date` is provided without `end_date` in Code Mode)
+- `start_date` (required, `YYYY-MM-DD`)
+- `end_date` (required, `YYYY-MM-DD`). In Code Mode, a missing `end_date` is filled with today's UTC date only when `start_date` is already set.
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"`
 - `limit` (optional): Max results (default: 500, max: 500)
 - `cursor` (optional): Pagination cursor
-- `include_team`, `include_archived` (optional): Boolean flags
+- `include_team` (optional, default `true`): Merge `TEAM_DB_PATH` results
+- `include_archived` (optional): Include archived entries
 
 **Basic Usage:**
 
@@ -509,7 +511,7 @@ In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`
 | **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
 | **Highlighting** | Yes (`include_highlights: true`, when `mode: "fts"` or `"auto"` resolves to FTS5 -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
-| **Filters**      | All filters | All filters | All filters | All filters |
+| **Filters**      | All filters | All filters | `semantic_search` filters (no `pr_status`; use `search_entries` with `mode: "semantic"` to filter by `pr_status`) | All filters |
 | **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |
 
 ---

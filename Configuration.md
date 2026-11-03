@@ -109,8 +109,8 @@ Please refer to the [CLI Reference](CLI) for a complete list of command-line fla
 **Simple backup:**
 
 ```bash
-# npm installation
-cp ~/.memory-journal/memory_journal.db ~/backups/journal-$(date +%Y%m%d).db
+# npm installation (default path). If --db or DB_PATH is set, copy that file instead.
+cp ./memory_journal.db ~/backups/journal-$(date +%Y%m%d).db
 
 # Docker
 cp ./data/memory_journal.db ./backups/journal-$(date +%Y%m%d).db
@@ -408,7 +408,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 }
 ```
 
-**Tool filtering (reduce token usage by up to 90%):**
+**Tool filtering (smaller tool schema):**
 
 ```json
 {
@@ -425,7 +425,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 >
 > **`CLI Flag > Environment Variable > Config File > Default`**
 >
-> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads environment files in the following precedence order (first defined value wins, existing process environment variables take highest precedence):
+> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads environment files in the following order. A variable already in the process environment is kept. Otherwise these files apply in order and a later file overrides an earlier one:
 >   1. `./.env`
 >   2. `./secrets.env`
 >   3. `~/.gemini/config/secrets.env`
@@ -462,7 +462,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter` / config file: `"toolFilter"`) - Comma-separated tool filter rules or preset name (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
-- `PROJECT_REGISTRY` - *(Legacy)* JSON object mapping repository names to file paths and project numbers. Prefer registering projects dynamically via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method.
+- `PROJECT_REGISTRY` - Still accepted as an environment or config mapping (JSON object mapping repository names to file paths and project numbers). Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is the primary path.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
@@ -561,8 +561,8 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 **Local-first:**
 
 - All data stored locally in SQLite
-- No external API calls for core local operation (optional outbound connections only occur when explicitly configured for GitHub API integration, OAuth 2.1 JWKS discovery, scheduled report webhooks, or the initial HuggingFace embedding model download)
-- No telemetry or analytics
+- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is cached. GitHub, OAuth JWKS, and report webhooks connect only when those features are configured.
+- The server does not phone home. Local analytics stay in the database unless Prometheus export or a report webhook is configured.
 - You own your data
 
 **Docker security:**
@@ -772,10 +772,8 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 
 **Git operations hang or timeout:**
 
-- **Cause:** Git subprocess calls inherit stdin from MCP server's stdio channel
-- **Fixed in:** latest version (all subprocess calls use `stdin=DEVNULL`)
+- Git child processes set `windowsHide: true` and do not use `stdio: 'inherit'`. Only some call sites close stdin.
 - **Symptom:** Context gathering times out, Git commands never complete
-- **Solution:** Upgrade to latest version
 
 **GitHub Projects return empty arrays:**
 
@@ -827,7 +825,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 }
 ```
 
-### Lightweight (Code Mode Only - 90% Token Savings)
+### Lightweight (Code Mode Only)
 
 ```json
 {

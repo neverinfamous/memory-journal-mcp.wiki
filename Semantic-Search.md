@@ -290,7 +290,7 @@ const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
 ```
 
 > [!TIP]
-> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`), which requires `project_number` for tenant isolation. When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
+> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`). Always pass `project_number`. If it is omitted, the call is not rejected, and results are not limited to one project. When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
 
 ---
 
@@ -453,7 +453,6 @@ memory-journal-mcp --auto-rebuild-index
 - When `memory://health` shows `itemCount: 0` but `entryCount` has entries
 - After restoring from backup
 - When semantic search unexpectedly returns no results
-- For deployments where the in-memory index needs synchronization after restarts
 
 ---
 

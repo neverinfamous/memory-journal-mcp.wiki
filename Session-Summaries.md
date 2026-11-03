@@ -1,13 +1,13 @@
 # 📝 Session Lifecycle (Briefings & Summaries)
 
 > [!TIP]
-> **Value Proposition:** The Session Lifecycle guarantees cross-session continuity and zero-loss agent handoffs by creating a structured, machine-actionable chain of context for every session, branch, and thread.
+> **Value Proposition:** Session briefings and structured retrospectives give the next session a written handoff of what finished, what is blocked, and which commits were involved.
 
 ---
 
 ## ✨ Why The Session Lifecycle Matters
 
-Traditional AI interactions suffer from amnesia, forcing you to repeatedly re-establish context. The Session Lifecycle permanently solves this by weaving a continuous, machine-actionable chain of intelligence across every session and thread.
+Session briefings and structured retrospectives give the next session a written handoff of what finished, what is blocked, and which commits were involved.
 
 ---
 
@@ -88,7 +88,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
   Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
-- `auto_context`: A concise JSON payload providing machine-readable commit provenance. Must EXACTLY match: `{"type":"session-commits","commits":["<sha>"],"branch":"<branch_name>","pr":<number>}` (`auto_context.commits` also powers `memory://commits/{project_number}`, `memory://commits/{project_number}/by-issue`, and `memory://commits/{project_number}/by-pr`).
+- `auto_context`: When sent with `session-summary`, must contain a non-empty `commits` array. For `memory://commits/{project_number}`, `memory://commits/{project_number}/by-issue`, and `memory://commits/{project_number}/by-pr` to index them, each SHA must be 7–40 hex characters. `branch`, `pr`, and `repo` are optional. `type` is not required.
 - `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolved"}]`; note that `create_entry` also auto-heals `target_id`/`relation_type`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
@@ -123,7 +123,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Always write all 4 top-level Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) in `content` when creating an entry with the `"session-summary"` tag. `CreateEntrySchema` and `TeamCreateEntrySchema` enforce the 4-header structure on both MCP and Code Mode tool paths (in Code Mode `mj_execute_code`, `healSessionSummaryContent` also normalizes common header synonyms and appends `- None.` or `- None` placeholders if a section was omitted, whereas direct MCP `create_entry` / `team_create_entry` calls auto-heal `entry_type: "session-summary"` -> `"retrospective"` + tag `"session-summary"` and strictly validate all 4 headers), while the standalone CLI (`memory-journal-mcp entry create`) writes directly via `DatabaseAdapter.createEntry` so CLI callers must provide the 4 headers directly.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Keep the four headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`. Code Mode may insert missing sections before validation. Synonym rewriting happens on the search/create interceptor path. The create-entry key normalizer does not rewrite synonyms; it appends `- None.` for each missing header. Direct MCP calls validate the four headers and do not run that healer. The CLI writes through `DatabaseAdapter.createEntry` and does not check the headers.
 
 ---
 

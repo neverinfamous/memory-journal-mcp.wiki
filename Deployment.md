@@ -1,7 +1,7 @@
 # Deployment Instructions for memory-journal-mcp
 
 > [!TIP]
-> **Value Proposition:** Memory Journal's zero-trust CI/CD pipeline enforces five parallel quality and security gates, SHA-pinned GitHub Actions, Docker Scout CVE verification, and npm provenance attestation—ensuring every container and package release is deterministic, auditable, and supply-chain hardened.
+> **Value Proposition:** The release pipeline runs five parallel gates, SHA-pins GitHub Actions, blocks publish on fixed critical/high image CVEs, and publishes npm with provenance.
 
 ## How deployment works
 
@@ -55,7 +55,7 @@ Two protected environments must exist with appropriate approval rules:
 
 - **Docker Hub:** `writenotenow/memory-journal-mcp:latest`, `writenotenow/memory-journal-mcp:v<version>`, and `writenotenow/memory-journal-mcp:sha-<short>` (plus platform-specific `sha-<short>-amd64` and `sha-<short>-arm64`). Multi-arch: `linux/amd64` + `linux/arm64`.
 - **npm:** `memory-journal-mcp` (public, with provenance). Version is read from `package.json`. If the current version is already on npm, publish is skipped silently.
-- **Local Docker Compose (`docker-compose.yml`):** The repository includes a `docker-compose.yml` defining `memory-journal-mcp` (default `stdio` service) and `memory-journal-mcp-http` (HTTP/SSE service activated via `docker compose --profile http up -d`, exposing port `3000` and Prometheus metrics port `9465` with a built-in `/health` healthcheck).
+- **Local Docker Compose (`docker-compose.yml`):** The repository includes a `docker-compose.yml` defining `memory-journal-mcp` (default `stdio` service) and `memory-journal-mcp-http` (`docker compose --profile http up -d`). `memory-journal-mcp-http` publishes port 3000 and health-checks `/health`. The standalone Prometheus server listens on `9465` only when `METRICS_EXPORT=prometheus`. This compose file does not set that variable or publish `9465`.
 
 ## Version bump checklist (before deploying)
 

@@ -515,7 +515,7 @@ Detailed reference for a specific tool group or static help topic (such as `memo
 
 **Contains:**
 
-- **MIME Type:** `application/json` (returns a JSON object for tool groups, or a raw Markdown string payload for static guide topics). Static-only topics (`memory://help/gotchas` and `memory://help/templates`) return their Markdown documentation string directly (`text/plain`), whereas tool group URIs return `{ group, description, toolCount, tools, helpContent?, _meta: { tokenEstimate } }` (`application/json`).
+- **MIME Type:** `application/json`. Tool groups return `{ group, description, toolCount, tools, helpContent?, _meta }`. Static-only topics (`gotchas`, `templates`) return the Markdown string as the resource body under that same MIME type.
 - `description`, `toolCount`
 - `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
 

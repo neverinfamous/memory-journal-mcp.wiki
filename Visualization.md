@@ -112,7 +112,7 @@ visualize_relationships({
 - `depth: 3` - Extended network (3 hops out)
 
 > [!TIP]
-> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), `project_number`, and `workspace_id` (building its diagram from the target entry and its 1-hop neighbors when `entry_id` is set, up to 50 tagged entries when `tag` is set, or the 20 most recent team entries overall sorted by `timestamp DESC` when neither is set), returning a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`. For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`. With `entry_id`, it walks that many hops. It does not color nodes and does not take `project_number`. It returns a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`. For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
 
 ---
 
@@ -214,7 +214,7 @@ graph LR
 
 ## Node Styling
 
-Entries are color-coded in the visualization:
+Personal `visualize_relationships` color-codes entries. `team_visualize_relationships` does not color nodes.
 
 **Personal Entries (Blue):**
 
@@ -224,7 +224,7 @@ Entries are color-coded in the visualization:
 **Project Entries (Orange):**
 
 - Fill color: `#FFF3E0` (light orange)
-- Examples: technical work, milestones, development notes (in `team_visualize_relationships`, `#E3F2FD` highlights the focal `entry_id` `target` node while `#FFF3E0` styles all other team entries)
+- Examples: technical work, milestones, development notes
 
 **Node Content:**
 

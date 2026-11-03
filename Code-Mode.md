@@ -261,7 +261,8 @@ Tools expose their expected parameters as TypeScript string definitions at runti
 const schema = await mj.core.createEntry.schema();
 // Returns something like: "{ entry_type?: string, content?: string, tags?: string[], workspace_id: string, ... }"
 const entrySchema = await mj.schema.help();
-// Inspects CreateEntrySchemaMcp fields and descriptions directly
+// Static summary (`entrySchema`, `tables`, `methods`). Does not walk `CreateEntrySchemaMcp`.
+// Use `mj.core.createEntry.schema()` for that method's parameter string.
 ```
 
 ### TypeScript Definition Injection
@@ -286,7 +287,7 @@ Code Mode provides several built-in quality-of-life enhancements for agents:
 - **Auto-Serialization:** The `auto_context` parameter now accepts plain objects and automatically serializes them to JSON strings, preventing errors when agents pass objects directly to creation tools.
 - **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
 - **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
-- **URI-Aware Resource Guidance & MCP Tool Fallback:** Inside the Code Mode sandbox, calling top-level `mj.readResource('memory://...')` returns a recoverable `VALIDATION_ERROR` with a URI-specific suggestion pointing to the exact `mj.*` API method (e.g., `mj.core.getRecentEntries()` for `memory://recent` or `mj.analytics.getStatistics()` for `memory://statistics`), whereas calling `mj.core.readResource({ uri: 'memory://...' })` (or `mj.core.mjReadResource` / `mj.core.memoryReadResource`) routes to the `core` fallback tool handler and returns the resolved resource data along with a `_healing_note`. Outside the sandbox, the top-level MCP tool fallback `read_resource` (`mj_read_resource`, `memory_read_resource`) directly resolves `memory://` URIs when invoked as a tool.
+- **URI-Aware Resource Guidance:** Top-level `mj.readResource` returns live data for `memory://briefing`, `memory://agent-id`, `memory://config`, `memory://recent`, `memory://statistics`, `memory://tags`, `memory://flags`, and `memory://insights`. Any other URI rejects with an `Error` whose message names a suggested `mj.*` call. `mj.core.readResource` / `mj.core.mjReadResource` / `mj.core.memoryReadResource` go through the `read_resource` tool and return `{ success, data, _healing_note }`.
 - **Autonomous Healing:** The result proxy intercepts specific API errors and prefixes them with "AUTONOMOUS HEALING:" to actively trigger the agent's self-correction loops when missing context or encountering schema violations.
 
 ---
@@ -398,7 +399,7 @@ Code Mode (`codemode` group) is **automatically included in all tool filtering p
 
 ### Internal Full Access
 
-When running via CLI `serve`, the `--codemode-internal-full-access` flag defaults to `false` (meaning Code Mode respects your `--tool-filter` setting — e.g., with `--tool-filter starter`, only `core`, `search`, and `codemode` tools are callable unless internal full access is enabled). When `buildServerOptions` is invoked programmatically without CLI defaults, `codemodeInternalFullAccess` falls back to `true`.
+When running via CLI `serve`, the `--codemode-internal-full-access` flag defaults to `false` (meaning Code Mode respects your `--tool-filter` setting — e.g., with `--tool-filter starter`, only `core`, `search`, and `codemode` tools are callable unless internal full access is enabled). The resolved value is `false` unless `--codemode-internal-full-access`, `CODEMODE_INTERNAL_FULL_ACCESS`, or `codemodeInternalFullAccess` is true.
 
 Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`, or `"codemodeInternalFullAccess": true` in `memory-journal.config.json`) to allow the sandbox to call all tool groups via `mj.*` regardless of the active `--tool-filter` (`MEMORY_JOURNAL_MCP_TOOL_FILTER` / `"toolFilter"`). This is ideal when exposing only `mj_execute_code` (`--tool-filter codemode`) for maximum token savings while retaining full `mj.*` API access:
 

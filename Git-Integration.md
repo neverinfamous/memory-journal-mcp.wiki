@@ -224,7 +224,7 @@ The MCP server focuses on **value-added features** that integrate journal entrie
 4. **Context Linking** - Journal entries automatically linked to issues, PRs, workflow runs
 5. **Visualization** - Mermaid diagrams for Kanban and CI/CD workflows
 
-Standard GitHub mutations (create/close/merge) are handled by **gh CLI**, which agents can invoke directly via `run_command`. This avoids duplicating functionality and keeps the MCP server focused on its unique value proposition.
+Issue create and close are MCP tools (`create_github_issue_with_entry`, `close_github_issue_with_entry`) that also write journal entries. Pull request create, merge, and close, and issue reopen or comment, are `gh` CLI operations.
 
 #### Example: Full Issue Lifecycle with Journal Linking
 
@@ -486,7 +486,7 @@ create_entry({
 
 - `passing` - Latest completed workflow run succeeded (`conclusion === 'success'`)
 - `failing` - Latest completed workflow run failed (`conclusion === 'failure'`)
-- `pending` - Workflow run is currently `in_progress` or `queued` (`status !== 'completed'`)
+- `pending` - No completed run is available and at least one run is still queued or in progress. If any completed run exists, status follows that run's conclusion.
 - `cancelled` - Latest completed workflow run was cancelled (`conclusion === 'cancelled'`)
 - `unknown` - Unable to determine status (no runs, API unavailable, or another conclusion such as `neutral`, `skipped`, or `timed_out`)
 
@@ -500,7 +500,7 @@ MCP resources `memory://actions/recent` and `memory://actions/recent/{+repo}` ex
 
 ### `memory://actions/recent` & `memory://actions/recent/{+repo}`
 
-**Returns:** JSON with recent workflow runs and CI metadata. Queries live GitHub Actions workflow runs first (`source: "github_api"`, mapping runs to negative virtual IDs) and falls back to local database entries (`source: "database"`) when offline or when `GITHUB_TOKEN` is unconfigured.
+**Returns:** The latest workflow runs from the GitHub API when a token is available. It falls back to local workflow-linked journal entries only for the unscoped URI (`memory://actions/recent`). The `{repo}` form (`memory://actions/recent/{+repo}`) errors instead of falling back.
 
 **Example Request:**
 
@@ -664,7 +664,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 ### Git Inspection vs Entry Creation
 
-Live Git and GitHub inspection is performed by `get_github_context`, `memory://briefing/{+repo}`, and `memory://agent-context/{+repo}` (whereas `create_entry` does not spawn `git` subprocesses directly, instead accepting `auto_context` as a JSON string—or an object in Code Mode):
+Live Git and GitHub inspection is performed by `get_github_context`, `memory://briefing/{+repo}`, and `memory://agent-context/{+repo}`. `create_entry` does not snapshot the repo on its own. If `auto_context.commits` contains valid SHAs and no explicit `anchors` were passed, it runs `git show --name-only` (up to 10 commits, 25 files) to fill `entry_anchors` (`auto_context` may be a JSON string, or an object in Code Mode):
 
 ```typescript
 // Live inspection in GitHubIntegration (used by get_github_context & briefing resources)
@@ -675,7 +675,7 @@ async function getRepoContext(repoPath?: string): Promise<ProjectContext> {
 
 **Benefits:**
 
-- Entry creation remains sub-10ms without blocking on shell subprocesses
+- `create_entry` does not snapshot the repo on its own. `git show --name-only` runs only to fill `entry_anchors` from valid `auto_context.commits` when no explicit `anchors` were passed
 - Graceful fallback when not in a Git repo
 - Fast on-demand inspection via `get_github_context` and briefing resources
 
@@ -709,7 +709,7 @@ If GitHub authentication is unavailable, issue and PR lists degrade gracefully w
 
 **Impact on entry creation:**
 
-- `create_entry` does not spawn `git` subprocesses (~5-10ms execution)
+- `create_entry` does not snapshot the repo on its own. If `auto_context.commits` contains valid SHAs and no explicit `anchors` were passed, it runs `git show --name-only` (up to 10 commits, 25 files) to fill `entry_anchors`
 - `auto_context` is passed explicitly as a JSON string (or object in Code Mode)
 
 ---

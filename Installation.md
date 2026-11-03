@@ -121,7 +121,7 @@ Run without installing globally:
 
 ---
 
-## Option 2: Docker (Recommended for Full Features)
+## Option 2: Docker (pinned image and a volume-mounted database).
 
 Single optimized Node.js Alpine-based image with all features included.
 
@@ -494,7 +494,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 ## Next Steps
 
 - **[Quick Start Guide](Quick-Start)** - Learn basic usage
-- **[Tool Filtering](Tool-Filtering)** - Reduce token usage by up to 90%
+- **[Tool Filtering](Tool-Filtering)** - Reduce token usage
 - **[Configuration](Configuration)** - Customize your setup
 - **[Tools Reference](Tools)** - Explore all tools
 - **[Examples](Examples)** - See real-world usage patterns
@@ -525,7 +525,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - Installs to global npm directory
 - Database stored in `./memory_journal.db` (or custom path via `--db` / `DB_PATH`)
-- No network access required after installation
+- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is already cached. GitHub, OAuth JWKS, and report webhooks connect only when those features are configured.
 
 ### Docker Installation
 

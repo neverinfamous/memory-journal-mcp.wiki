@@ -70,12 +70,12 @@ CREATE TABLE memory_journal (
 | `id`                | INTEGER | No       | Primary key (auto-increment)                                     |
 | `entry_type`        | TEXT    | No       | Type of entry (personal_reflection, technical_achievement, etc.) |
 | `content`           | TEXT    | No       | Entry content (non-empty Markdown/text)                          |
-| `timestamp`         | TEXT    | No       | ISO 8601 timestamp (auto-set)                                    |
-| `is_personal`       | INTEGER | No       | 1 = personal, 0 = project (default: 1)                           |
+| `timestamp`         | TEXT    | Yes      | ISO 8601 timestamp (auto-set)                                    |
+| `is_personal`       | INTEGER | Yes      | 1 = personal, 0 = project (default: 1)                           |
 | `significance_type` | TEXT    | Yes      | Significance marker (milestone, breakthrough, architecture, etc.) |
 | `auto_context`      | TEXT    | Yes      | JSON string of Git/GitHub context                                |
 | `deleted_at`        | TEXT    | Yes      | Soft delete timestamp (NULL = not deleted)                       |
-| `is_archived`       | INTEGER | No       | 1 = archived, 0 = active (default: 0)                            |
+| `is_archived`       | INTEGER | Yes      | 1 = archived, 0 = active (default: 0)                            |
 | `version`           | INTEGER | No       | Concurrency version (default: 1)                                 |
 | `project_number`    | INTEGER | Yes      | GitHub Project number                                   |
 | `project_owner`     | TEXT    | Yes      | GitHub Project owner (user or org)                      |
@@ -88,12 +88,14 @@ CREATE TABLE memory_journal (
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
-| `workspace_id`      | TEXT    | No       | Workspace ID for data isolation. Bound to automated project registration via `memory-journal-mcp project create` or `registerProject` (default: 'default')             |
-| `trust_score`       | REAL    | No       | Content trust/veracity score (0.0 - 1.0)                         |
-| `validation_status` | TEXT    | No       | Code verification state (passed, none, failed)        |
-| `impact_score`      | REAL    | No       | Blast radius/significance multiplier (0.0+)                      |
+| `workspace_id`      | TEXT    | Yes      | Workspace ID for data isolation. Bound to automated project registration via `memory-journal-mcp project create` or `registerProject` (default: 'default')             |
+| `trust_score`       | REAL    | Yes      | Content trust/veracity score (0.0 - 1.0)                         |
+| `validation_status` | TEXT    | Yes      | Code verification state (passed, none, failed)        |
+| `impact_score`      | REAL    | Yes      | Blast radius/significance multiplier (0.0+)                      |
 | `session_id`        | TEXT    | Yes      | Session identifier (Conversation ID)                             |
 | `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
+
+Create and update still write the documented defaults for columns that are nullable in SQL (`timestamp`, `is_personal`, `is_archived`, `workspace_id`, `trust_score`, `validation_status`, `impact_score`, `tags.usage_count`, `relationships.created_at`, `entry_anchors.status`, `entry_revisions.changed_at`, `analytics_snapshots.created_at`, `schema_migrations.applied_at`).
 
 **Indexes:**
 
@@ -177,7 +179,7 @@ CREATE TABLE tags (
 | ------------- | ------- | -------- | -------------------------------- |
 | `id`          | INTEGER | No       | Primary key (auto-increment)     |
 | `name`        | TEXT    | No       | Tag name (unique, normalized to lowercase kebab-case on entry write) |
-| `usage_count` | INTEGER | No       | Number of entries using this tag |
+| `usage_count` | INTEGER | Yes      | Number of entries using this tag |
 
 **Indexes:**
 
@@ -256,7 +258,7 @@ CREATE TABLE relationships (
 | `to_entry_id`       | INTEGER | No       | Target entry ID               |
 | `relationship_type` | TEXT    | No       | Type of relationship          |
 | `description`       | TEXT    | Yes      | Optional description          |
-| `created_at`        | TEXT    | No       | ISO 8601 timestamp (auto-set) |
+| `created_at`        | TEXT    | Yes      | ISO 8601 timestamp (auto-set) |
 
 **Indexes:**
 
@@ -306,7 +308,7 @@ CREATE TABLE entry_anchors (
 | `entry_id`         | INTEGER | No       | Reference to memory_journal.id               |
 | `anchor_path`      | TEXT    | No       | Filesystem path                              |
 | `anchor_type`      | TEXT    | No       | Type of anchor (file, component, etc.)       |
-| `status`           | TEXT    | No       | Current validation state (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) |
+| `status`           | TEXT    | Yes      | Current validation state (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) |
 | `last_checked_at`  | TEXT    | Yes      | Timestamp of last existence check            |
 
 **Indexes:**
@@ -347,7 +349,7 @@ CREATE TABLE entry_revisions (
 | `entry_id`         | INTEGER | No       | Reference to memory_journal.id                      |
 | `revision_number`  | INTEGER | No       | Revision sequence number for the entry              |
 | `content_snapshot` | TEXT    | No       | Content of the entry at this revision               |
-| `changed_at`       | TEXT    | No       | ISO 8601 timestamp of change                        |
+| `changed_at`       | TEXT    | Yes      | ISO 8601 timestamp of change                        |
 | `changed_by`       | TEXT    | Yes      | User/author who made the change                     |
 
 **Indexes:**
@@ -370,20 +372,22 @@ Active vector embeddings for semantic search using the sqlite-vec `vec0` virtual
 CREATE VIRTUAL TABLE vec_embeddings USING vec0(
     chunk_size=256,
     entry_id INTEGER PRIMARY KEY,
-    embedding FLOAT[384]
+    embedding float[<dimensions>]
 );
 ```
 
+Default MiniLM model width is 384.
+
 **Columns:**
 
-| Column      | Type       | Description                                 |
-| ----------- | ---------- | ------------------------------------------- |
-| `entry_id`  | INTEGER    | Primary key, reference to memory_journal.id |
-| `embedding` | FLOAT[384] | Binary vector data (384 dimensions)         |
+| Column      | Type                    | Description                                 |
+| ----------- | ----------------------- | ------------------------------------------- |
+| `entry_id`  | INTEGER                 | Primary key, reference to memory_journal.id |
+| `embedding` | float[<dimensions>]     | Binary vector data (detected model width; 384 for the default MiniLM model) |
 
 **Storage:**
 
-- Each embedding: ~1.5KB (384 floats × 4 bytes)
+- Each embedding: ~1.5KB for the 384-float default (384 floats × 4 bytes)
 - 1000 entries: ~1.5MB
 - 10000 entries: ~15MB
 
@@ -412,7 +416,7 @@ CREATE TABLE analytics_snapshots (
 | --------------- | ------- | -------- | ------------------------------------------------ |
 | `id`            | INTEGER | No       | Primary key (auto-increment)                     |
 | `snapshot_type` | TEXT    | No       | Type of snapshot (e.g., 'digest')                |
-| `created_at`    | TEXT    | No       | ISO 8601 timestamp (auto-set)                    |
+| `created_at`    | TEXT    | Yes      | ISO 8601 timestamp (auto-set)                    |
 | `data`          | TEXT    | No       | JSON string containing the analytics payload     |
 
 **Indexes:**
@@ -425,7 +429,7 @@ CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapsho
 
 ### `team_members`
 
-Team members and their roles for Team databases.
+Team members and their roles. Created on every database, not team-only schema.
 
 ```sql
 CREATE TABLE team_members (
@@ -462,7 +466,7 @@ CREATE INDEX idx_team_members_role ON team_members(role);
 
 ### `author_aliases`
 
-Author alias mappings for consolidating multiple author identities.
+Author alias mappings for consolidating multiple author identities. Created on every database, not team-only schema. Only migration 007 (`memory_journal.author`) is team-conditional.
 
 ```sql
 CREATE TABLE author_aliases (
@@ -513,7 +517,7 @@ CREATE TABLE schema_migrations (
 | `id`         | INTEGER | No       | Primary key (auto-increment)                 |
 | `version`    | INTEGER | No       | Unique migration version number              |
 | `name`       | TEXT    | No       | Name of the migration script                 |
-| `applied_at` | TEXT    | No       | Timestamp when the migration was applied     |
+| `applied_at` | TEXT    | Yes      | Timestamp when the migration was applied     |
 
 ---
 
@@ -544,7 +548,7 @@ CREATE TABLE vector_metadata (
 The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching.
 
 > [!NOTE]
-> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching.
+> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. `sanitizeFtsQuery` strips FTS control syntax and still runs `MATCH`. `LIKE` is the fallback when that `MATCH` throws a syntax error.
 
 **Current implementation:**
 
@@ -572,7 +576,7 @@ LIMIT ?;
 - BM25 relevance ranking
 - Phrase search and prefix matching
 - Porter stemming via unicode61 tokenizer
-- Automatic fallback to LIKE for unsafe queries
+- `sanitizeFtsQuery` strips FTS control syntax and still runs `MATCH`. `LIKE` is the fallback when that `MATCH` throws a syntax error.
 
 ---
 
@@ -585,7 +589,7 @@ Memory Journal implements a robust, version-controlled schema migrations framewo
 1. **Transactional Safety**: Migrations run sequentially in a strict database transaction (`db.transaction()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
 2. **Self-Healing Legacy Retrofitting**: When connecting to a pre-existing legacy database created before the migration framework was introduced, `MigrationManager` dynamically inspects the database's schema elements (e.g., columns on `memory_journal`, presence of `entry_revisions` table). It automatically backfills the `schema_migrations` tracking table with the corresponding applied version records to ensure seamless backward compatibility.
 3. **Idempotency**: All migrations check against `schema_migrations` and only execute pending steps. Running migrations multiple times is a safe, fast no-op.
-4. **Conditional Team Schema**: Team-only database migration `007-add-team-author` (adding the `author` column) is applied conditionally when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked.
+4. **Conditional Team Schema**: Only migration `007-add-team-author` (the `memory_journal.author` column) is team-conditional, applied when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked. `team_members` and `author_aliases` are created on every database.
 
 ### Versioned Migration Stages
 
@@ -600,9 +604,9 @@ The database schema is updated incrementally across sequential stages:
 | **5** | `005-add-entry-revisions` | Creates `entry_revisions` table for entry change tracking and covering performance indexes. |
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
-| **8** | `008-add-team-members` | Creates `team_members` table for Team RBAC rules. |
+| **8** | `008-add-team-members` | Creates `team_members` on every database for RBAC roles. |
 | **9** | `add-entry-version` (`009-add-entry-version.ts`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
-| **10** | `010-add-author-aliases` | Creates `author_aliases` table for author identity consolidation. |
+| **10** | `010-add-author-aliases` | Creates `author_aliases` on every database for author identity consolidation. |
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
 | **13** | `013-add-session-id` | Adds `session_id` column to `memory_journal`. |
@@ -724,7 +728,7 @@ ANALYZE;
 - After schema changes
 - Typically monthly
 
-**Note:** automatic ANALYZE from startup was removed (too expensive). Startup pragmas (`journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `temp_store = MEMORY`, `busy_timeout = 5000`, `cache_size = -64000`) run in `NativeConnectionManager.initialize()`, whereas `PRAGMA optimize` runs during `admin vacuum` and scheduled vacuum maintenance.
+**Note:** automatic ANALYZE from startup was removed (too expensive). Startup pragmas (`journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `temp_store = MEMORY`, `busy_timeout = 5000`, `cache_size = -64000`) run in `NativeConnectionManager.initialize()`. `--vacuum-interval` runs `PRAGMA optimize` only. `admin vacuum` runs `PRAGMA optimize` and then closes the database, which executes `PRAGMA wal_checkpoint(TRUNCATE)`. Shrinking the file after permanent deletes is SQL `VACUUM`.
 
 ### Integrity Check
 

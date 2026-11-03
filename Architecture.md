@@ -46,7 +46,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 │  │  • HTTP: NodeStreamableHTTPServerTransport / Handler │     │
 │  │  • Legacy SSE: LegacySSEServerTransport            │     │
 │  │    - Stateful (default): session management        │     │
-│  │    - Stateless (--stateless): serverless-ready     │     │
+│  │    - Stateless (--stateless): no session map       │     │
 │  └──────────┬─────────────────────────────────────────┘     │
 │             │                                                 │
 │  ┌──────────▼──────────────────────────────────────────┐    │
@@ -69,13 +69,15 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
              │                      │                │
              │                      │                │
              ▼                      ▼                ▼
-    ┌─────────────────┐   ┌──────────────┐  ┌──────────────┐
-    │SQLite Database  │   │ GitHub API   │  │  ML Models   │
-    │ • Native file DB │   │ • GraphQL v2 │  │• Transformers│
-    │ • FTS5 search    │   │ • REST+Octokit │  │• sqlite-vec  │
-    │ • Relationships │   │ • Kanban     │  │(lazy loaded) │
-    └─────────────────┘   └──────────────┘  └──────────────┘
+    ┌─────────────────┐   ┌────────────────────────┐  ┌──────────────┐
+    │SQLite Database  │   │ GitHub API             │  │  ML Models   │
+    │ • Native file DB │   │ • Projects v2 (GraphQL)│  │• Transformers│
+    │ • FTS5 search    │   │ • REST+Octokit         │  │• sqlite-vec  │
+    │ • Relationships │   │ • Kanban               │  │(lazy loaded) │
+    └─────────────────┘   └────────────────────────┘  └──────────────┘
 ```
+
+Stateless mode keeps no session map and rejects Legacy SSE. It still needs a Node process with a local SQLite file.
 
 ---
 
@@ -522,7 +524,7 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
     // Delegates to NativeConnectionManager.initialize():
     // - Opens better-sqlite3 file directly (native, not WASM)
     // - Configures PRAGMAs (WAL, synchronous = NORMAL, foreign_keys = ON, temp_store = MEMORY, busy_timeout = 5000, cache_size = -64000)
-    // - Installs 256-entry LRU prepared statement cache
+    // - Installs a 256-entry insertion-order prepared statement cache (a hit does not move the statement to the newest end; DDL CREATE, ALTER, DROP clears it)
     // - Runs versioned schema migrations via MigrationManager
     return this.connection.initialize();
   }
@@ -567,7 +569,7 @@ return {
 
 - Context manager for transactions
 - better-sqlite3 native file-based database with WAL mode
-- Single connection per operation
+- One long-lived better-sqlite3 connection per database. Transactions use that connection.
 - Automatic rollback on error
 
 ---
@@ -587,80 +589,17 @@ return {
 
 **Lazy Loading Pattern:**
 
+`initialize()` loads `@huggingface/transformers` `pipeline` (`feature-extraction`) and keeps `initializationPromise` after success (it is cleared only if initialization fails). Embeddings use the detected model width (384 for the default MiniLM model). `searchVectors` oversamples with `k = limit * 4` and drops rows where `deleted_at IS NOT NULL` before `LIMIT`. Cosine similarity is `1 - (distance² / 2)`, then entries are hydrated with `getEntriesByIds`.
+
 ```typescript
-import type { FeatureExtractionPipeline } from "@huggingface/transformers";
+const { pipeline } = await import("@huggingface/transformers");
+this.pipeline = await pipeline("feature-extraction", this.modelName, { dtype: "fp32" });
+// initializationPromise is retained after success
 
-export class VectorSearchManager {
-  private extractor: FeatureExtractionPipeline | null = null;
-  private initialized = false;
-  private initializationPromise: Promise<void> | null = null;
-
-  async initialize(): Promise<void> {
-    if (this.initialized) return;
-    if (this.initializationPromise) return this.initializationPromise;
-
-    this.initializationPromise = this._initialize();
-    try {
-      await this.initializationPromise;
-    } finally {
-      this.initializationPromise = null;
-    }
-  }
-
-  private async _initialize(): Promise<void> {
-    const { pipeline } = await import("@huggingface/transformers");
-    this.extractor = await pipeline("feature-extraction", this.modelName, {
-      dtype: "fp32",
-    });
-    this.initialized = true;
-  }
-
-  async generateEmbedding(text: string): Promise<Float32Array> {
-    if (!this.initialized) {
-      await this.initialize();
-    }
-    const output = await this.extractor!(text, {
-      pooling: "mean",
-      normalize: true,
-    });
-    return new Float32Array(output.data);
-  }
-
-  async search(
-    query: string,
-    limit = 10,
-    similarityThreshold = 0.0,
-    workspaceId?: string
-  ): Promise<SemanticSearchResult[]> {
-    if (!this.initialized) {
-      await this.initialize();
-    }
-    const queryEmbedding = await this.generateEmbedding(query);
-    // sqlite-vec KNN query (calling tool handlers apply filter oversampling before invoking search())
-    const rawResults = this.db.searchVectors(queryEmbedding, limit);
-    const candidates = rawResults
-      .map((r) => ({
-        entryId: r.entry_id,
-        similarity: Math.max(-1, 1 - (r.distance * r.distance) / 2),
-      }))
-      .filter((r) => r.similarity >= similarityThreshold);
-    // Batch hydrate entries via getEntriesByIds, then enforce workspaceId in memory
-    const entryIds = candidates.map((c) => c.entryId);
-    const entriesMap = this.db.getEntriesByIds(entryIds);
-    return candidates
-      .filter((c) => {
-        const entry = entriesMap.get(c.entryId);
-        return entry !== undefined && (!workspaceId || workspaceId === "*" || entry.workspaceId === workspaceId);
-      })
-      .map((c) => ({
-        entryId: c.entryId,
-        entry: entriesMap.get(c.entryId)!,
-        distance: c.distance,
-        score: c.similarity,
-        similarityScore: c.similarity,
-      }));
-  }
-}
+// searchVectors: WHERE embedding MATCH ? AND k = ? AND deleted_at IS NULL LIMIT ?
+// k is bound to limit * 4; LIMIT is the caller's limit
+const similarity = 1 - (distance * distance) / 2;
+const entriesMap = this.db.getEntriesByIds(entryIds);
 ```
 
 **Performance:**
@@ -797,7 +736,7 @@ Link Relationships (if provided)
     │
     │
     ▼
-Async Vector Indexing (Generate 384-dim embedding -> Store in vec_embeddings)
+Async Vector Indexing (Generate embedding at detected width, 384 for default MiniLM -> Store in vec_embeddings)
     │
     │
     ▼
@@ -960,8 +899,9 @@ CREATE TABLE relationships (
 CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
     chunk_size=256,
     entry_id INTEGER PRIMARY KEY,
-    embedding float[384]
+    embedding float[<dimensions>]
 );
+-- detected model width; 384 for the default MiniLM model
 -- Note: The `embeddings` table in `001-init.ts` is retained only for legacy schema compatibility.
 ```
 
@@ -972,8 +912,8 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 - **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`) extracted from entries to detect stale code references.
 - **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
 - **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
-- **`team_members`** *(Team DB)*: Stores Team RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
-- **`author_aliases`** *(Team DB)*: Maps alternate author identities (`alias COLLATE NOCASE`) to a `canonical_author` for team attribution consolidation.
+- **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
+- **`author_aliases`**: Created on every database. Maps alternate author identities (`alias COLLATE NOCASE`) to a `canonical_author`. Only `memory_journal.author` (migration 007) is team-conditional.
 - **`schema_migrations`**: Tracks applied migration versions (`version`, `name`, `applied_at`) managed by `MigrationManager`.
 - **`vector_metadata`**: Key-value store (`key`, `value`) tracking vector index metadata and incremental rebuild state.
 
@@ -989,9 +929,8 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 );
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
 --
--- Search uses FTS5 MATCH with BM25 ranking:
--- SELECT ... FROM fts_content WHERE fts_content MATCH ?
--- With fallback to LIKE for queries containing unsafe FTS5 characters
+-- sanitizeFtsQuery strips FTS control syntax and still runs MATCH.
+-- LIKE is the fallback when that MATCH throws a syntax error.
 ```
 
 ---
@@ -1013,7 +952,7 @@ PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 5000;          -- 5s wait for locks
 PRAGMA temp_store = MEMORY;          -- In-memory temporary tables
-PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache)
+PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry insertion-order prepared statement cache; a hit does not move the statement to the newest end; DDL CREATE, ALTER, DROP clears it)
 ```
 
 ### Indexes
@@ -1050,7 +989,7 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
--- Team RBAC & author alias lookups (Team databases only)
+-- Team RBAC & author alias lookups (team_members and author_aliases exist on every database)
 CREATE INDEX idx_team_members_author ON team_members(author COLLATE NOCASE);
 CREATE INDEX idx_team_members_role ON team_members(role);
 CREATE INDEX idx_author_aliases_alias ON author_aliases(alias COLLATE NOCASE);
@@ -1240,7 +1179,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Database schema unchanged
+- Existing database files are migrated in place on startup (migrations 001–013; migration 007 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!
@@ -1336,30 +1275,23 @@ export function createServerDatabase(primaryDb: IDatabaseAdapter, testDb: IDatab
 **API Modernization:**
 
 - **Old**: REST API endpoints (`/users/{owner}/projects`)
-- **New**: GraphQL API (`projectsV2` query)
+- **New**: Projects v2 (GraphQL). The server loads one project with `projectV2(number:)` on user, repository, or organization. It does not run `projectsV2(first:)`.
 - **Reason**: REST API deprecated (returns HTTP 410 Gone)
 - **Token Requirement**: `read:project` or `project` scope
 
 **Query Example:**
 
 ```graphql
-query ($login: String!, $first: Int!) {
-  user(login: $login) {
-    projectsV2(first: $first) {
-      nodes {
-        id
-        number
-        title
-        shortDescription
-        url
-        public
-        closed
-        createdAt
-        updatedAt
-      }
+query ($owner: String!, $number: Int!) {
+  user(login: $owner) {
+    projectV2(number: $number) {
+      id
+      number
+      title
     }
   }
 }
+# The same projectV2(number:) selection is used on repository and organization.
 ```
 
 ---
