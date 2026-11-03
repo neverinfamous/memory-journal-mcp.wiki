@@ -281,7 +281,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--to
 | `full`               | All tools (default)      |
 | `starter`            | Core + search + codemode |
 | `essential`          | Minimal footprint        |
-| `readonly`           | Expose `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`. Direct MCP calls in those groups stay registered, including mutations. Inside Code Mode, a filter containing `readonly` (and not `-readonly`) limits `mj.*` dispatch to tools with `readOnlyHint: true`. |
+| `readonly`           | Expose `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`, then drop tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. `update_configuration` and `mj_execute_code` stay registered. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`. |
 | `-github`            | Exclude a group          |
 | `-github,-analytics` | Exclude multiple groups  |
 

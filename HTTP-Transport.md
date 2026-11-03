@@ -137,7 +137,7 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per 60-second fixed window per client IP** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. The limiter runs before authentication, so it does not key on the JWT subject.
+- **100 requests per 60-second fixed window** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
 - Returns `429 Too Many Requests` when exceeded
 - Bearer mode: `/health` and `/metrics` skip the static token. OAuth: `/metrics` requires a valid access token and does not check a route scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) has no auth. All endpoints remain subject to rate limiting.
 
@@ -298,7 +298,7 @@ src/transports/http/
 
 - **HTTP home** — HTTP transport is `src/transports/http/`. Server setup is `src/server/mcp-server/`.
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — 100 requests per 60-second fixed window per client IP (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. The limiter runs before authentication, so it does not key on the JWT subject.
+- **Built-in rate limiting** — 100 requests per 60-second fixed window (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
@@ -380,7 +380,7 @@ src/transports/http/
 | `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
 | —                                    | `MJ_METRICS_HOST`                 | `127.0.0.1`           | Bind host for standalone Prometheus `/metrics` server      |
-| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window per client IP (limiter runs before authentication; does not key on the JWT subject; 10,000-key cap) |
+| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window. Key is the SHA-256 of the Bearer token when present, otherwise the SHA-256 of the client IP. Runs before authentication and does not read JWT claims. 10,000-key cap. |
 | —                                    | `ALLOW_INSECURE_WEBHOOK_HTTP`     | `false`               | Allow plaintext `http://` URLs for report webhooks (dev/testing only) |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |

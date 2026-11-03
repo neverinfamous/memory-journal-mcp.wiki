@@ -225,7 +225,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries. `-admin` does not remove team write tools.
 
 > [!TIP]
-> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`. That includes `create_entry`, `link_entries`, and the import tools. It leaves out `admin`, `github`, `backup`, and `team`. `update_configuration` and `mj_execute_code` stay available under every filter. Direct MCP calls in those groups stay registered. Inside Code Mode, a filter containing `readonly` (and not `-readonly`) limits `mj.*` dispatch to tools with `readOnlyHint: true`.
+> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`, then drops tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. It leaves out `admin`, `github`, `backup`, and `team`. `update_configuration` and `mj_execute_code` stay available under every filter. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`.
 
 ### Core Only (Minimal Footprint)
 
