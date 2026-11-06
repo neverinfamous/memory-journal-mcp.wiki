@@ -1,0 +1,242 @@
+# Automations & Nightly Cognitive Maintenance
+
+> [!TIP]
+> **Value Proposition:** Keep your project memory self-cleaning, self-healing, and drift-free without lifting a finger. Memory Journal pairs in-process server schedulers with autonomous **Cognitive Management System (CMS)** nightly agent automations—consolidating episodic notes into semantic knowledge (`CMS-02`) and auditing/healing server schemas and prompts (`CMS-04`) while you sleep.
+
+Memory Journal supports two complementary layers of automation:
+
+1. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled background AI sessions that use **Code Mode** (`mj_execute_code`) to consolidate fragmented notes, verify claims against Git/GitHub ground truth, repair knowledge graph topology, audit soft-deletions, and self-heal recurring agent friction.
+2. **In-Process Server Schedulers (HTTP Transport)** — Zero-token, deterministic timers built directly into the `memory-journal-mcp` server for automated SQLite backups, `PRAGMA optimize`, vector index rebuilds, age/importance auto-pruning, and webhook digests.
+
+---
+
+## 1. Architecture: The Nightly CMS Sleep Cycle
+
+Inspired by human memory consolidation, the **Cognitive Management System (CMS)** separates high-volume **Data-Plane** database curation from **Control-Plane** supervision and code adaptation across a staggered nightly schedule:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Day as ☀️ Daytime Agent Sessions
+    participant DB as 🗄️ SQLite + Vector Index
+    participant Logs as 📋 logs/agent-issues.jsonl
+    participant NREM as 🌙 CMS-02: NREM Consolidation (02:30 AM)
+    participant REM as 🧠 CMS-04: REM Supervisor (04:30 AM)
+
+    Day->>DB: Create entries, commits, & session summaries
+    Day->>Logs: Record tool friction or validation edge cases
+    Note over NREM,DB: 02:30 AM — Data-Plane / Zero-Build (Fast Model)
+    NREM->>DB: 1. Pre-flight backup & keep 15 newest
+    NREM->>DB: 2. Migrate unassigned / default workspace entries
+    NREM->>DB: 3. Verify Git/GitHub ground truth & mark stale code anchors
+    NREM->>DB: 4. Episodic-to-semantic compaction (>10 fragments >14d old)
+    NREM->>DB: 5. Link orphans, merge synonym tags, & prune transient noise
+    NREM->>DB: 6. Sync vector index & log CMS-02 maintenance entry
+    NREM->>Logs: Log any discovered server bugs (never builds or edits code)
+    Note over REM,Logs: 04:30 AM — Control-Plane / Conditional Validation Gate
+    REM->>DB: 1. Audit CMS-02 soft-deletions & auto-restore high-value entries
+    REM->>DB: 2. Verify 0 unassigned entries & vector index parity
+    REM->>Logs: 3. Mine agent-issues.jsonl, audit logs, & session blockers
+    REM->>REM: 4. Apply batched schema/healer/prompt adaptations
+    REM->>REM: 5. Dirty-Tree Conditional Gate (run tests ONLY if files changed)
+    REM->>DB: 6. Commit fixes, clear resolved logs, & log CMS-04 milestone
+```
+
+### Why Separate `CMS-02` and `CMS-04`?
+
+| Dimension | `CMS-02`: NREM Memory Consolidation | `CMS-04`: REM Meta-Cognitive Supervisor |
+| :--- | :--- | :--- |
+| **Schedule** | Nightly at `02:30 AM` local time | Nightly at `04:30 AM` local time |
+| **Plane** | **Data-Plane Only** (SQLite + `sqlite-vec` mutations via MCP) | **Control-Plane + Safety Audit** (Database rollback + source/prompt adaptation) |
+| **Build / Test Policy** | **Zero-Build** — Never runs `lint`, `typecheck`, `vitest`, or `playwright` | **Dirty-Tree Conditional Single-Pass Gate** — Runs validation suite strictly once *only* if repository files were modified |
+| **Recommended Model** | Fast / cost-efficient tier (e.g., `flash`, `haiku`, `gpt-4o-mini`) | Reasoning / coding tier (e.g., `pro`, `sonnet`, `o3` / `gpt-5`) |
+| **Native MCP Prompt** | `/mcp:memory-journal-mcp:optimize-journal` | `/mcp:memory-journal-mcp:cms-rem-supervisor` + `/mcp:memory-journal-mcp:mcp-heal` |
+| **Audit Trail Tag** | `cms-02-nrem-consolidation`, `database-optimizer` | `cms-04-rem-supervisor`, `meta-learning` |
+
+---
+
+## 2. `CMS-02`: NREM Memory Consolidation & Graph Defrag
+
+**Sidecar ID:** `optimize-journal-database`  
+**Display Name:** `CMS-02: NREM Memory Consolidation & Graph Defrag`  
+**Default Schedule:** `CRON_TZ=America/New_York 30 2 * * *` (Daily at 02:30 AM ET)
+
+### Execution Phases
+
+1. **Phase 1 — Safety Backup, Retention & Full-History Unassigned Scan (Option A)**:
+   - Creates a timestamped backup via `mj.backup.backupJournal({})` (aborts immediately if the backup fails) and retains the 15 most recent backups via `mj.backup.cleanupBackups({ keep_count: 15 })`.
+   - Scans the entire database across all workspaces (`workspace_id: '*'`, paginating with `cursor` until `hasMore === false`) to detect entries with `workspaceId === 'default'`, missing/zero/negative `projectNumber`, or unregistered projects, migrating them via `mj.admin.updateEntry`.
+2. **Phase 2 — Ground-Truth Verification, Staleness Sweep & 7-Dimension Audit (Option B)**:
+   - Cross-checks recent `session-summary`, `bug`, `decision`, and `plan` entries against Git commit history (`mj.git.getGitContext`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`).
+   - Runs `mj.git.checkEntryStaleness({})` across anchored entries and marks deleted/refactored file references via `mj.core.markAnchorsStale`.
+   - Calibrates missing `significance_type`, `trust_score`, `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` lineage, and knowledge graph `relationships` in batches of up to 50 entries (`mj.admin.batchUpdateEntries`).
+3. **Phase 3 — Multi-Agent Domain Audit, Episodic-to-Semantic Compaction & Graph Defrag (Option C)**:
+   - **Episodic-to-Semantic Compaction**: Identifies dense clusters (`>10` granular `test_entry`, `debug`, or incremental `code_change` entries older than `14 days` on the same feature/session), synthesizes a single `retrospective` or `decision` entry (`significance_type: 'decision'` or `'milestone'`, `trust_score: 0.95`), links it via `evolves_from`, and archives the raw fragments (`is_archived: true`).
+   - **Orphan & Taxonomy Defrag**: Links orphan entries (`mj.relationships.linkEntries`), merges duplicate/synonymous tags (`mj.admin.mergeTags`), soft-deletes zero-value transient noise (`mj.admin.deleteEntry`), runs `mj.admin.runAutoPrune({})`, and rebuilds the vector index (`mj.admin.rebuildVectorIndex({})`) if vector count drifts from active entry count.
+4. **Phase 4 — Maintenance Entry & 5-Part Report**:
+   - Records a `maintenance` milestone entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']` linked via `evolves_from` to the prior `CMS-02` run.
+
+---
+
+## 3. `CMS-04`: REM Meta-Cognitive Supervisor & Self-Healing
+
+**Sidecar ID:** `heal-memory-journal-mcp`  
+**Display Name:** `CMS-04: REM Meta-Cognitive Supervisor & Self-Healing`  
+**Default Schedule:** `CRON_TZ=America/New_York 30 4 * * *` (Daily at 04:30 AM ET)
+
+### Execution Phases
+
+1. **Phase A — Post-NREM Supervisor Audit & Safety Rollback**:
+   - Inspects the latest `CMS-02` maintenance report, recent soft-deletions (`mj.admin.listDeletedEntries({ limit: 50 })`), and audit log mutations (`mj.analytics.searchAuditLog({ limit: 100 })`).
+   - **Automatic Safety Rollback**: Immediately restores (`mj.admin.restoreEntry`) any soft-deleted entry from the last 24 hours that has `significanceType !== null`, `impactScore >= 0.5`, or active relationships.
+   - Confirms `0` unassigned entries remain across `workspace_id: '*'` and verifies `mj.search.getVectorIndexStats({})` parity.
+2. **Phase B — Cross-Run Experience & Telemetry Mining**:
+   - Inspects `logs/agent-issues.jsonl` and `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured) alongside the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` `## Unfinished / Blocked` sections.
+   - Formulates adaptations across the **6 Architectural Healing Layers**:
+     1. *Schema & Instruction Hardening* (`.describe()` hints, instruction markdown)
+     2. *Dispatcher Healing* (`param-normalizer.ts`, `hallucination-healer.ts`)
+     3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`)
+     4. *Alias Management* (`METHOD_ALIASES` in `src/codemode/api-constants.ts`)
+     5. *CLI Guardrails & Help Injection*
+     6. *Environment & Workflow Guardrails*
+3. **Phase C — Batched Self-Adaptation & Dirty-Tree Conditional Single-Pass Validation Gate**:
+   - Applies all adaptations in a single batch and inspects working tree status.
+   - **Case 1 — Clean Working Tree (`0` modified/untracked files)**: Skips `lint`, `typecheck`, `build`, `vitest`, and `playwright` completely to save CPU and memory when no source or documentation files changed.
+   - **Case 2 — Dirty Working Tree (`>= 1` modified files)**: Runs the 5-stage validation gate strictly sequentially once (`pnpm run lint` → `pnpm run typecheck` → `pnpm run build` → `npx vitest run` → `npx playwright test`) and commits the verified changes.
+4. **Phase D — Clear Issue Logs & Log REM Supervisor Entry**:
+   - Purges resolved entries from `logs/agent-issues.jsonl` and creates a `maintenance` milestone entry tagged `['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, linked via `evolves_from` to the prior `CMS-04` entry and `references` to today's `CMS-02` entry.
+
+---
+
+## 4. Cross-Client Setup & Portability Guide
+
+Because both automations are backed by **first-class MCP prompts** built directly into `memory-journal-mcp` ([`optimize-journal`](Prompts#optimize-journal) and [`cms-rem-supervisor`](Prompts#cms-rem-supervisor)), they require **little to no adjustment** to run in **Cursor**, **Claude Code**, **Windsurf**, **Cline**, or **Google Antigravity**.
+
+### Option A: One-Command Native MCP Prompt Invocation (Cursor, Claude Desktop, Windsurf, Antigravity)
+
+In any MCP client that supports slash prompts, you can trigger the exact same autonomous workflows on demand or from a lightweight scheduled wrapper without copying long prompt strings:
+
+- **Run `CMS-02` (Full Unattended NREM Consolidation):**
+  ```text
+  /mcp:memory-journal-mcp:optimize-journal mode="full" autoRun="true" limit="0"
+  ```
+- **Run `CMS-04` (REM Supervisor & Safety Audit):**
+  ```text
+  /mcp:memory-journal-mcp:cms-rem-supervisor lookbackHours="24" autoRestore="true"
+  ```
+
+> [!NOTE]
+> In **Cursor**, type `/optimize-journal` or `/cms-rem-supervisor` directly in the chat input box. Cursor will prompt you for the optional arguments or use the defaults.
+
+---
+
+### Option B: Google Antigravity (`sidecar.json`)
+
+In Google Antigravity, scheduled automations live in `~/.gemini/config/sidecars/<sidecar-id>/sidecar.json` and spawn a fresh background conversation (`agentapi new-conversation`) on each cron trigger.
+
+<details>
+<summary><strong>1. <code>~/.gemini/config/sidecars/optimize-journal-database/sidecar.json</code> (CMS-02)</strong></summary>
+
+> Replace `<YOUR_TIMEZONE>` (e.g., `America/New_York`) and `<PATH_TO_MEMORY_JOURNAL_MCP>` with your environment values.
+
+```json
+{
+  "builtin": "schedule",
+  "restart_policy": "always",
+  "display_name": "CMS-02: NREM Memory Consolidation & Graph Defrag",
+  "description": "Nightly 02:30 AM unattended maximum-depth NREM consolidation across all projects and all time: safety backup, unassigned migration, ground-truth & staleness verification, episodic-to-semantic compaction, tag/graph defrag, noise pruning, and vector index parity (Data-Plane / Zero-Build).",
+  "args": [
+    "CRON_TZ=America/New_York 30 2 * * *",
+    "agentapi",
+    "new-conversation",
+    "--model=flash",
+    "--",
+    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-02] NREM Memory Consolidation and Graph Defrag\". CRITICAL AUTONOMOUS EXECUTION OVERRIDE (NON-INTERACTIVE MAX-DEPTH MODE): (1) NEVER STOP FOR CONFIRMATION OR APPROVAL: You are running unattended at 02:30 AM. Ignore any interactive handover prompts. Do NOT ask the user if they want further optimization, which option to run, or how thorough it should be. (2) MAXIMUM DEPTH ACROSS ALL PROJECTS AND ALL TIME: Automatically execute ALL optimization tiers sequentially in a single continuous run (`mode: 'full'`, `autoRun: true`, `limit: 0`, `workspace_id: '*'`) across ALL registered projects and ALL historical entries (paginate with `cursor` until `hasMore === false`). (3) RESOURCE AND VALIDATION POLICY (Data-Plane / Zero-Build): This automation mutates SQLite and Vector Index data via MCP tools only. NEVER run `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `npx vitest`, or `npx playwright` during `CMS-02`. If you discover a source code bug in `memory-journal-mcp`, log it to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` for `CMS-04` to fix and validate at 04:30 AM. Execution Protocol (Execute All Phases Without Stopping): Phase 1 (Safety Backup, Retention and Full-History Unassigned Scan - Option A): Call `mj_execute_code` to create a timestamped backup via `await mj.backup.backupJournal({})` (abort if backup fails) and prune old backups keeping the 15 most recent via `await mj.backup.cleanupBackups({ keep_count: 15 })`. Run a full-database cursor scan across all entries and all time (`workspace_id: '*'`, paginating with `limit: 100, cursor` until `!res.hasMore`—do NOT stop at 500 entries) to detect any entries with `workspaceId === 'default'`, missing/zero/negative `projectNumber`, or unregistered projects. Auto-migrate misallocated entries immediately via `mj.admin.updateEntry` and document root causes. Phase 2 (Ground-Truth Verification, Staleness Sweep and 7-Dimension Audit - Option B): Cross-check recent `session-summary`, `bug`, `decision`, and `plan` entries against Git commit history (`mj.git.getGitContext`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`). If an entry claims an open blocker or status that was subsequently resolved in Git/GitHub, link the resolving entry via `mj.relationships.linkEntries({ relationship_type: 'resolved', ... })` or update `validation_status`. Check anchored entries via `mj.git.checkEntryStaleness({})` and mark stale anchors via `mj.core.markAnchorsStale` where files were deleted or heavily refactored. Across all projects and all historical entries, identify entries lacking `significance_type`, calibrated `trust_score` / `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` git lineage, or knowledge graph `relationships`. Calibrate metadata in safe batches (max 50 per mutation batch via `mj.admin.batchUpdateEntries` or `mj.admin.updateEntry`). Phase 3 (Multi-Agent Domain Audit, Episodic-to-Semantic Compaction and Graph Defrag - Option C Mandatory): Partition projects with audit backlogs or unlinked/uncalibrated cohorts by Project Workspace Domain. Spawn parallel `self` subagents (`invoke_subagent` with `Model: 'inherit'`) when multi-project backlogs exist, or process directly via `mj_execute_code` batches when cohort size is compact. Identify dense clusters (more than 10 granular `test_entry`, `debug`, or incremental `code_change` entries older than 14 days on the same feature/session). Synthesize a single high-signal `retrospective` or `decision` semantic summary entry (`significance_type: 'decision'` or `'milestone'`, `trust_score: 0.95`), link it via `evolves_from` to the raw fragments, and archive the raw fragments (`mj.admin.batchUpdateEntries` with `is_archived: true`) so active context stays crisp while preserving full history. Link all orphan entries (`mj.relationships.linkEntries`) using canonical relationship types (`evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused`). Consolidate duplicate/synonymous tags across the global tag taxonomy via `mj.admin.mergeTags`. Soft-delete zero-value transient debug/test noise (`significanceType === null`, low importance) via `mj.admin.deleteEntry` and run `mj.admin.runAutoPrune({})` to enforce data lifecycle hygiene. Check `mj.search.getVectorIndexStats({})`; if vector index count drifts from active entry count, run `mj.admin.rebuildVectorIndex({})`. Phase 4 (Log Maintenance Entry and Output 5-Part Report): Log the completed run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it (`evolves_from`) to the previous `database-optimizer` / `cms-02-nrem-consolidation` entry. Output the mandatory 5-Part Markdown Report plus the Reference Parameters Addendum and finish the turn cleanly without asking any follow-up questions."
+  ]
+}
+```
+</details>
+
+<details>
+<summary><strong>2. <code>~/.gemini/config/sidecars/heal-memory-journal-mcp/sidecar.json</code> (CMS-04)</strong></summary>
+
+```json
+{
+  "builtin": "schedule",
+  "restart_policy": "always",
+  "display_name": "CMS-04: REM Meta-Cognitive Supervisor & Self-Healing",
+  "description": "Nightly 04:30 AM REM supervisor audit of CMS-01..03, cross-run telemetry & experience mining, self-healing code/prompt adaptation, and Dirty-Tree Conditional Single-Pass Validation Gate.",
+  "args": [
+    "CRON_TZ=America/New_York 30 4 * * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-04] REM Meta-Cognitive Supervisor and Self-Healing\". Execution Protocol (Execute All Phases Without Stopping): Phase A (Post-NREM Supervisor Audit - cms-rem-supervisor): Audit the execution and mutations of `CMS-02` (NREM Consolidation) from the last 24 hours. Call `mj_execute_code` to inspect: (1) The latest `CMS-02` maintenance entry (`tags: ['cms-02-nrem-consolidation']` or `['database-optimizer']`). (2) All entries soft-deleted in the last 24 hours via `await mj.admin.listDeletedEntries({ limit: 50 })` and recent mutations via `await mj.analytics.searchAuditLog({ limit: 100 })`. (3) Safety Rollback Check: Verify that `CMS-02` did NOT soft-delete any entry with `significanceType !== null`, `impactScore` of 0.5 or higher, or active relationships. If any high-value entry was erroneously soft-deleted, immediately restore it via `await mj.admin.restoreEntry({ entry_id })` and record the false-positive pattern. (4) Parity Check: Confirm 0 unassigned entries remain across `workspace_id: '*'` and check `await mj.search.getVectorIndexStats({})`. Phase B (Cross-Run Experience and Telemetry Mining): Examine `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` and `logs/mcp-audit.jsonl` for tool failures, Zod validation errors, or parameter hallucinations. Review the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` Unfinished / Blocked sections across projects. Identify recurring friction patterns that should be permanently healed in `src/handlers/tools/schemas/hallucination-healer.ts` or tool input schemas, `src/handlers/prompts/optimizer.ts` / `cms-supervisor.ts`, or `AGENT_README.md`. Phase C (Batched Self-Adaptation and Dirty-Tree Conditional Single-Pass Validation Gate): Apply all code, schema, prompt, or workflow improvements in a single cohesive batch. Check working tree state via `git status --porcelain`. Case 1 — Clean Working Tree (0 modified/untracked files in `memory-journal-mcp`): SKIP `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `npx vitest run`, and `npx playwright test` completely! Do NOT waste CPU/memory running heavy test suites when no code or docs changed. Case 2 — Dirty Working Tree (1 or more modified files in `memory-journal-mcp`): Execute the mandatory 5-stage validation gate strictly sequentially once: (1) `pnpm run lint`, (2) `pnpm run typecheck`, (3) `pnpm run build`, (4) `npx vitest run`, (5) `npx playwright test`. Once all 5 stages pass, commit the changes and log a commit-narrative entry. Phase D (Clear Issue Logs and Log REM Supervisor Entry): If `logs/agent-issues.jsonl` had entries and all were resolved/validated, clear `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`. Log the completed supervisor run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it via `evolves_from` to the prior `cms-04-rem-supervisor` entry and via `references` to today's `cms-02-nrem-consolidation` entry."
+  ]
+}
+```
+</details>
+
+---
+
+### Option C: Cursor Custom Commands (`.cursor/commands/`)
+
+Cursor supports reusable markdown slash commands in `.cursor/commands/`. Creating these two files in your repository or `~/.cursor/commands/` makes both automations runnable in Cursor via `/cms-02-nrem` and `/cms-04-rem` (including in Cursor Background Agents):
+
+1. **`.cursor/commands/cms-02-nrem.md`**:
+   ```markdown
+   Execute the `memory-journal-mcp` `optimize-journal` workflow in full unattended mode (`mode: "full"`, `autoRun: "true"`, `limit: 0`, `workspace_id: "*"`).
+   
+   1. Read `memory://briefing/memory-journal-mcp`.
+   2. Use `mj_execute_code` to create a backup (`mj.backup.backupJournal({})`), retain 15 backups (`mj.backup.cleanupBackups({ keep_count: 15 })`), and migrate any unassigned/`default` workspace entries across `workspace_id: '*'`.
+   3. Verify recent entries against Git/GitHub ground truth, run `mj.git.checkEntryStaleness({})`, calibrate missing heuristic scores/tags, compact dense episodic clusters (>10 fragments older than 14 days) into semantic entries (`evolves_from` + `is_archived: true`), link orphans, merge duplicate tags, run `mj.admin.runAutoPrune({})`, and verify vector index parity (`mj.search.getVectorIndexStats({})`).
+   4. Do NOT run build or test suites during `CMS-02`. Log the final 5-Part Markdown Report as a `maintenance` entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`.
+   ```
+
+2. **`.cursor/commands/cms-04-rem.md`**:
+   ```markdown
+   Execute the `memory-journal-mcp` `cms-rem-supervisor` workflow (`lookbackHours: 24`, `autoRestore: true`).
+   
+   1. Read `memory://briefing/memory-journal-mcp`.
+   2. Use `mj_execute_code` to audit the latest `CMS-02` report and recent soft-deleted entries (`mj.admin.listDeletedEntries({ limit: 50 })`), restoring any entry with `significanceType !== null`, `impactScore >= 0.5`, or active relationships.
+   3. Inspect `logs/agent-issues.jsonl` and `logs/mcp-audit.jsonl` for recurring parameter hallucinations or validation errors and apply batched fixes.
+   4. Check `git status --porcelain`. If `0` files were modified, skip all lint/test suites. If `>= 1` files were modified, sequentially run `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `npx vitest run`, and `npx playwright test`, commit fixes, clear `logs/agent-issues.jsonl`, and log a `maintenance` entry tagged `['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`.
+   ```
+
+---
+
+### Option D: Headless CLI Scheduling (`cron` / Task Scheduler + Claude Code / Codex CLI)
+
+If you use a CLI-based MCP client such as **Claude Code** (`claude`), you can schedule unattended nightly runs on macOS, Linux, or Windows WSL using standard `crontab`:
+
+```cron
+# CMS-02: Nightly 02:30 AM NREM Consolidation (Data-Plane / Fast Model)
+30 2 * * * cd /path/to/memory-journal-mcp && claude --model claude-haiku-4-5 -p "Execute the memory-journal-mcp optimize-journal prompt with mode=full, autoRun=true, limit=0 across workspace_id='*' without stopping for confirmation." --allowedTools "mcp__memory-journal-mcp__*"
+
+# CMS-04: Nightly 04:30 AM REM Supervisor (Control-Plane)
+30 4 * * * cd /path/to/memory-journal-mcp && claude -p "Execute the memory-journal-mcp cms-rem-supervisor prompt with lookbackHours=24, autoRestore=true. Skip lint/build/test gates if git status --porcelain is clean." --allowedTools "mcp__memory-journal-mcp__*,Bash,Read,Edit"
+```
+
+---
+
+## 5. Portability Best Practices for Custom Automations
+
+When adapting these automations for other machines, teams, or MCP clients, follow these four rules to avoid environment lock-in:
+
+1. **Prefer MCP Tools & Code Mode Over Host Shell Scripts**:
+   - Use `mj.git.getGitContext({})`, `mj.git.getCommitHistory({})`, and `mj.git.checkEntryStaleness({})` inside `mj_execute_code` rather than workspace-specific wrapper scripts whenever inspecting repository state.
+2. **Use Portable Working-Tree Checks for the Conditional Gate**:
+   - If your environment does not include custom `.agents/scripts/` wrappers, replace `bun .\.agents\scripts\get-git-history-json.ts --uncommitted --stats` with standard `git status --porcelain` to trigger the **Dirty-Tree Conditional Single-Pass Validation Gate**.
+3. **Disable Interactive Handovers Explicitly in Scheduled Prompts**:
+   - Interactive MCP prompts (`optimize-journal`) normally pause after Option A/B to ask the human whether to proceed. Always pass `mode: "full"` and `autoRun: "true"` (or include the `NEVER STOP FOR CONFIRMATION` directive) in unattended cron jobs.
+4. **Enforce Subagent & Process Hygiene**:
+   - In clients that support subagents, always instruct `CMS-02` to terminate subagents upon completion and instruct `CMS-04` to verify no competing `vitest`, `playwright`, or `tsc` process is active before running the sequential 5-stage validation gate.
+
+---
+
+## 6. Related Documentation
+
+- **[Maintenance & Optimization](Maintenance-and-Optimization)** — Heuristic scoring formulas, importance decay math, and in-process auto-pruning flags
+- **[Prompts Guide](Prompts)** — Full argument reference for `optimize-journal`, `cms-rem-supervisor`, and `mcp-heal`
+- **[Code Mode](Code-Mode)** — How `mj_execute_code` executes multi-step maintenance batches inside a hardened V8 worker sandbox
+- **[CLI Reference](CLI)** — Running `memory-journal-mcp admin prune` and `memory-journal-mcp backup` from OS schedulers

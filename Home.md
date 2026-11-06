@@ -70,6 +70,7 @@ npm install -g memory-journal-mcp
 - **[Resources Guide](Resources)** - Multiple MCP resources
 - **[Prompts Guide](Prompts)** - Multiple interactive MCP prompts
 - **[Agent Skills](Skills)** - Bundled SEP-2640 skill and custom user skills
+- **[Automations](Automations)** - Nightly CMS consolidation (`CMS-02`), REM self-healing supervisor (`CMS-04`), and cross-client scheduling
 - **[Session Summaries](Session-Summaries)** - The flagship feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 

@@ -189,6 +189,9 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ## Autonomous Healing & Supervision
 
+> [!TIP]
+> See the **[Automations Guide](Automations)** to configure `optimize-journal` (`CMS-02`) and `cms-rem-supervisor` (`CMS-04`) as unattended nightly background tasks in Antigravity, Cursor, or CLI cron jobs.
+
 ### `mcp-heal`
 **PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.
 **Arguments:** None

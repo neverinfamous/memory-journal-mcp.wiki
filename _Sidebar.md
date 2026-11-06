@@ -52,6 +52,7 @@
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
 - [Agent Skills](Skills)
+- [Automations](Automations)
 - [Session Summaries](Session-Summaries)
 - [Examples & Tutorials](Examples)
 

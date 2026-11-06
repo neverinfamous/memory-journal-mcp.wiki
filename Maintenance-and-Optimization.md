@@ -56,6 +56,9 @@ When retrieving historical context to construct these retrospectives, agents exe
 
 ## 4. The Optimize Journal & CMS Workflows
 
+> [!NOTE]
+> For full configuration templates (`sidecar.json`), portable prompts, and cross-client scheduling instructions (Antigravity, Cursor, Claude Code, and cron), see the **[Automations Guide](Automations)**.
+
 ### `optimize-journal` (`CMS-02` NREM Consolidation)
 For exhaustive database maintenance, the server provides the `/mcp:memory-journal-mcp:optimize-journal` workflow prompt (`src/handlers/prompts/optimizer.ts`). It accepts six optional arguments:
 - `mode`: `'quick' | 'targeted' | 'full'` (default: `'quick'`)
