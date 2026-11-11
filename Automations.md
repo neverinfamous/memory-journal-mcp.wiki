@@ -1,43 +1,46 @@
 # Automations & Nightly Cognitive Maintenance
 
 > [!TIP]
-> **Value Proposition:** Keep your project memory self-cleaning, self-healing, and drift-free without lifting a finger. Memory Journal pairs in-process server schedulers with autonomous **Cognitive Management System (CMS)** nightly agent automations—consolidating episodic notes into semantic knowledge (`CMS-02`) and auditing/healing server schemas and prompts (`CMS-04`) while you sleep.
+> **Value Proposition:** Keep your project memory self-cleaning, self-healing, and drift-free without lifting a finger. Memory Journal pairs real-time session lifecycle hooks and in-process server schedulers with autonomous **Cognitive Management System (CMS)** nightly agent automations—consolidating episodic notes into semantic knowledge (`CMS-02`) and auditing/healing server schemas and prompts (`CMS-04`) while you sleep.
 
-Memory Journal supports two complementary layers of automation:
+Memory Journal supports three complementary layers of automation:
 
-1. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled background AI sessions that use **Code Mode** (`mj_execute_code`) to consolidate fragmented notes, verify claims against Git/GitHub ground truth, repair knowledge graph topology, audit soft-deletions, and self-heal recurring agent friction.
-2. **In-Process Server Schedulers (HTTP Transport)** — Zero-token, deterministic timers built directly into the `memory-journal-mcp` server for automated SQLite backups, `PRAGMA optimize`, vector index rebuilds, age/importance auto-pruning, and webhook digests.
+1. **Awake-Phase Session Lifecycle Hooks (`SessionStart` & `PostToolUse`)** — Lightweight client hooks that inject deterministic `workspace_id` + `project_number` orientation at thread startup and automatically record redacted MCP tool/schema friction to `logs/agent-issues.jsonl` for nightly healing.
+2. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled background AI sessions backed by first-class MCP prompts (`optimize-journal` and `cms-rem-supervisor`) that use **Code Mode** (`mj_execute_code`) to consolidate fragmented notes, verify claims against Git/GitHub ground truth, repair knowledge graph topology, audit soft-deletions, and self-heal recurring agent friction.
+3. **In-Process Server Schedulers (HTTP Transport)** — Zero-token, deterministic timers built directly into the `memory-journal-mcp` server for automated SQLite backups, `PRAGMA optimize`, vector index rebuilds, age/importance auto-pruning, and webhook digests.
 
 ---
 
-## 1. Architecture: The Nightly CMS Sleep Cycle
+## 1. Architecture: Awake Hooks & The Nightly CMS Sleep Cycle
 
-Inspired by human memory consolidation, the **Cognitive Management System (CMS)** separates high-volume **Data-Plane** database curation from **Control-Plane** supervision and code adaptation across a staggered nightly schedule:
+Inspired by human memory consolidation, the **Cognitive Management System (CMS)** connects daytime coding telemetry to a staggered nightly sleep cycle that separates high-volume **Data-Plane** database curation (`CMS-02`) from **Control-Plane** supervision and code adaptation (`CMS-04`)—and optionally composes with host-level transcript backups (`CMS-01`) and CLI wrapper healing (`CMS-03`):
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Day as ☀️ Daytime Agent Sessions
+    participant Hook as 🪝 SessionStart / PostToolUse Hooks
     participant DB as 🗄️ SQLite + Vector Index
     participant Logs as 📋 logs/agent-issues.jsonl
     participant NREM as 🌙 CMS-02: NREM Consolidation (02:30 AM)
     participant REM as 🧠 CMS-04: REM Supervisor (04:30 AM)
 
-    Day->>DB: Create entries, commits, & session summaries
-    Day->>Logs: Record tool friction or validation edge cases
+    Hook->>Day: Inject workspace_id + project_number at startup
+    Day->>DB: Create entries, commits, anchors, & session summaries
+    Hook->>Logs: Capture redacted MCP validation / tool friction
     Note over NREM,DB: 02:30 AM — Data-Plane / Zero-Build (Fast Model)
-    NREM->>DB: 1. Pre-flight backup & keep 15 newest
+    NREM->>DB: 1. Pre-flight backup & retain 15 newest snapshots
     NREM->>DB: 2. Migrate unassigned / default workspace entries
     NREM->>DB: 3. Verify Git/GitHub ground truth & mark stale code anchors
     NREM->>DB: 4. Episodic-to-semantic compaction (>10 fragments >14d old)
-    NREM->>DB: 5. Link orphans, merge synonym tags, & prune transient noise
+    NREM->>DB: 5. Link orphans, merge synonym tags, & auto-prune noise
     NREM->>DB: 6. Sync vector index & log CMS-02 maintenance entry
     NREM->>Logs: Log any discovered server bugs (never builds or edits code)
     Note over REM,Logs: 04:30 AM — Control-Plane / Conditional Validation Gate
     REM->>DB: 1. Audit CMS-02 soft-deletions & auto-restore high-value entries
     REM->>DB: 2. Verify 0 unassigned entries & vector index parity
     REM->>Logs: 3. Mine agent-issues.jsonl, audit logs, & session blockers
-    REM->>REM: 4. Apply batched schema/healer/prompt adaptations
+    REM->>REM: 4. Apply batched schema / healer / prompt adaptations
     REM->>REM: 5. Dirty-Tree Conditional Gate (run tests ONLY if files changed)
     REM->>DB: 6. Commit fixes, clear resolved logs, & log CMS-04 milestone
 ```
@@ -50,8 +53,11 @@ sequenceDiagram
 | **Plane** | **Data-Plane Only** (SQLite + `sqlite-vec` mutations via MCP) | **Control-Plane + Safety Audit** (Database rollback + source/prompt adaptation) |
 | **Build / Test Policy** | **Zero-Build** — Never runs `lint`, `typecheck`, `vitest`, or `playwright` | **Dirty-Tree Conditional Single-Pass Gate** — Runs validation suite strictly once *only* if repository files were modified |
 | **Recommended Model** | Fast / cost-efficient tier (e.g., `flash`, `haiku`, `gpt-4o-mini`) | Reasoning / coding tier (e.g., `pro`, `sonnet`, `o3` / `gpt-5`) |
-| **Native MCP Prompt** | `/mcp:memory-journal-mcp:optimize-journal` | `/mcp:memory-journal-mcp:cms-rem-supervisor` + `/mcp:memory-journal-mcp:mcp-heal` |
+| **Native MCP Prompt** | [`/mcp:memory-journal-mcp:optimize-journal`](Prompts#optimize-journal) | [`/mcp:memory-journal-mcp:cms-rem-supervisor`](Prompts#cms-rem-supervisor) + [`/mcp:memory-journal-mcp:mcp-heal`](Prompts#mcp-heal) |
 | **Audit Trail Tag** | `cms-02-nrem-consolidation`, `database-optimizer` | `cms-04-rem-supervisor`, `meta-learning` |
+
+> [!NOTE]
+> **Optional Host Extensions (`CMS-01` & `CMS-03`):** Multi-repository agent workspaces can bracket the core MCP automations with two optional host stages—**`CMS-01` (`02:00 AM`, IO-Plane)** for backing up IDE conversation transcripts/indexes prior to database consolidation, and **`CMS-03` (`03:30 AM`, Code-Plane)** for healing local CLI execution wrappers prior to the `04:30 AM` `CMS-04` supervisor audit.
 
 ---
 
@@ -67,12 +73,12 @@ sequenceDiagram
    - Creates a timestamped backup via `mj.backup.backupJournal({})` (aborts immediately if the backup fails) and retains the 15 most recent backups via `mj.backup.cleanupBackups({ keep_count: 15 })`.
    - Scans the entire database across all workspaces (`workspace_id: '*'`, paginating with `cursor` until `hasMore === false`) to detect entries with `workspaceId === 'default'`, missing/zero/negative `projectNumber`, or unregistered projects, migrating them via `mj.admin.updateEntry`.
 2. **Phase 2 — Ground-Truth Verification, Staleness Sweep & 7-Dimension Audit (Option B)**:
-   - Cross-checks recent `session-summary`, `bug`, `decision`, and `plan` entries against Git commit history (`mj.git.getCommitHistory`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`).
+   - Cross-checks recent `session-summary`, `bug_fix`, `project_decision`, and `planning` entries against Git commit history (`mj.git.getCommitHistory`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`).
    - Runs `mj.git.checkEntryStaleness({})` across anchored entries and marks deleted/refactored file references via `mj.core.markAnchorsStale`.
    - Calibrates missing `significance_type`, `trust_score`, `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` lineage, and knowledge graph `relationships` in batches of up to 50 entries (`mj.admin.batchUpdateEntries`).
 3. **Phase 3 — Multi-Agent Domain Audit, Episodic-to-Semantic Compaction & Graph Defrag (Option C)**:
-   - **Episodic-to-Semantic Compaction**: Identifies dense clusters (`>10` granular `test_entry`, `debug`, or incremental `code_change` entries older than `14 days` on the same feature/session), synthesizes a single `retrospective` or `decision` entry (`significance_type: 'decision'` or `'milestone'`, `trust_score: 0.95`), links it via `evolves_from`, and archives the raw fragments (`is_archived: true`).
-   - **Orphan & Taxonomy Defrag**: Links orphan entries (`mj.relationships.linkEntries`), merges duplicate/synonymous tags (`mj.admin.mergeTags`), soft-deletes zero-value transient noise (`mj.admin.deleteEntry`), runs `mj.admin.runAutoPrune({})`, and rebuilds the vector index (`mj.admin.rebuildVectorIndex({})`) if vector count drifts from active entry count.
+   - **Episodic-to-Semantic Compaction**: Identifies dense clusters (`>10` granular `test_entry`, `debug`, or incremental `code_change` entries older than `14 days` on the same feature/session), synthesizes a single `retrospective` or `project_decision` entry (`significance_type: 'architecture'` or `'milestone'`, `trust_score: 0.95`), links it via `evolves_from`, and archives the raw fragments (`is_archived: true`).
+   - **Orphan & Taxonomy Defrag**: Links orphan entries (`mj.relationships.linkEntries`), merges duplicate/synonymous tags (`mj.admin.mergeTags`), soft-deletes zero-value transient noise (`mj.admin.deleteEntry`), runs `mj.admin.runAutoPrune({})` (`< 0.6` unlinked entries older than 5 days without protected tags), and rebuilds the vector index (`mj.admin.rebuildVectorIndex({})`) if vector count drifts from active entry count.
 4. **Phase 4 — Maintenance Entry & 5-Part Report**:
    - Records a `maintenance` milestone entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']` linked via `evolves_from` to the prior `CMS-02` run.
 
@@ -91,14 +97,14 @@ sequenceDiagram
    - **Automatic Safety Rollback**: Immediately restores (`mj.admin.restoreEntry`) any soft-deleted entry from the last 24 hours that has `significanceType !== null`, `impactScore >= 0.5`, or active relationships.
    - Confirms `0` unassigned entries remain across `workspace_id: '*'` and verifies `mj.search.getVectorIndexStats({})` parity.
 2. **Phase B — Cross-Run Experience & Telemetry Mining**:
-   - Inspects `logs/agent-issues.jsonl` (populated automatically by the `~/.gemini/config/hooks.json` `PostToolUse` hook on MCP validation/tool friction as well as manual agent telemetry) and `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured) alongside the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` `## Unfinished / Blocked` sections.
+   - Inspects `logs/agent-issues.jsonl` (populated automatically by client `PostToolUse` hooks on MCP validation/tool friction as well as manual agent telemetry) and `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured) alongside the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` `## Unfinished / Blocked` sections.
    - Formulates adaptations across the **6 Architectural Healing Layers**:
-     1. *Schema & Instruction Hardening* (`.describe()` hints, instruction markdown)
+     1. *Schema & Instruction Hardening* (`.describe()` hints, `src/constants/instructions/*.md`)
      2. *Dispatcher Healing* (`param-normalizer.ts`, `hallucination-healer.ts`)
-     3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`)
+     3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`, `namespace-shims.ts`)
      4. *Alias Management* (`METHOD_ALIASES` in `src/codemode/api-constants.ts`)
      5. *CLI Guardrails & Help Injection*
-     6. *Environment & Workflow Guardrails* (`~/.gemini/config/AGENTS.md`, `~/.gemini/config/hooks.json`, shipped skills)
+     6. *Environment & Workflow Guardrails* (client `AGENTS.md`, `hooks.json`, shipped skills)
 3. **Phase C — Batched Self-Adaptation & Dirty-Tree Conditional Single-Pass Validation Gate**:
    - Applies all adaptations in a single batch and inspects working tree status.
    - **Case 1 — Clean Working Tree (`0` modified/untracked files)**: Skips `lint`, `typecheck`, `build`, `vitest`, and `playwright` completely to save CPU and memory when no source or documentation files changed.
@@ -130,14 +136,163 @@ In any MCP client that supports slash prompts, you can trigger the exact same au
 
 ---
 
-### Option B: Google Antigravity (`sidecar.json`)
+### Option B: Google Antigravity (`hooks.json` & `sidecar.json`)
 
-In Google Antigravity, scheduled automations live in `~/.gemini/config/sidecars/<sidecar-id>/sidecar.json` and spawn a fresh background conversation (`agentapi new-conversation`) on each cron trigger.
+In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.json` and scheduled automations live in `~/.gemini/config/sidecars/<sidecar-id>/sidecar.json` (spawning a fresh background conversation via `agentapi new-conversation` on each cron trigger).
 
 <details>
-<summary><strong>1. <code>~/.gemini/config/sidecars/optimize-journal-database/sidecar.json</code> (CMS-02)</strong></summary>
+<summary><strong>1. <code>~/.gemini/config/hooks.json</code> &amp; <code>hooks/agy-lifecycle-hook.mjs</code> (Session Orientation &amp; Issue Logger)</strong></summary>
 
-> Replace `<YOUR_TIMEZONE>` (e.g., `America/New_York`) and `<PATH_TO_MEMORY_JOURNAL_MCP>` with your environment values.
+> Replace `<PATH_TO_LIFECYCLE_HOOK>` with `~/.gemini/config/hooks/agy-lifecycle-hook.mjs` and `<PATH_TO_MEMORY_JOURNAL_MCP>` with your local checkout path.
+
+**`~/.gemini/config/hooks.json`**:
+```json
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" session-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "call_mcp_tool|mcp_memory-journal-mcp_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" post-tool-use",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+**`~/.gemini/config/hooks/agy-lifecycle-hook.mjs`** (portable cross-platform reference):
+```javascript
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const MJ_CONFIG_PATH = path.resolve(__dirname, '..', 'memory-journal.config.json');
+const MJ_ISSUES_LOG_PATH =
+  process.env.MJ_ISSUES_LOG_PATH ?? '<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl';
+
+function normalizePath(p) {
+  return String(p || '')
+    .replace(/^file:\/\/\/?/i, '')
+    .replace(/%3a/gi, ':')
+    .replace(/\\/g, '/')
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
+function matchProjects(payload) {
+  if (!fs.existsSync(MJ_CONFIG_PATH)) return [];
+  const registry = JSON.parse(fs.readFileSync(MJ_CONFIG_PATH, 'utf8'))?.projectRegistry;
+  if (!registry || typeof registry !== 'object') return [];
+
+  const searchPaths = [
+    ...(payload.cwd ? [payload.cwd] : []),
+    ...(Array.isArray(payload.workspacePaths) ? payload.workspacePaths : []),
+  ]
+    .map(normalizePath)
+    .filter(Boolean);
+
+  const matched = [];
+  const seen = new Set();
+  for (const sp of searchPaths) {
+    for (const [name, info] of Object.entries(registry)) {
+      if (seen.has(name) || !info?.path) continue;
+      const regPath = normalizePath(info.path);
+      if (regPath && (sp === regPath || sp.startsWith(`${regPath}/`))) {
+        seen.add(name);
+        matched.push({ name, projectNumber: info.project_number });
+      }
+    }
+  }
+  return matched;
+}
+
+function redactArgs(args) {
+  if (!args || typeof args !== 'object') return undefined;
+  const out = {};
+  for (const [k, v] of Object.entries(args)) {
+    if (/token|secret|password|key|auth/i.test(k)) out[k] = '[REDACTED]';
+    else if (typeof v === 'string' && v.length > 240) out[k] = `${v.slice(0, 240)}...(truncated)`;
+    else out[k] = v;
+  }
+  const str = JSON.stringify(out);
+  return str.length > 600 ? `${str.slice(0, 600)}...(truncated)` : str;
+}
+
+function handleSessionStart(payload) {
+  const convId = payload.conversationId || '';
+  if (!convId) return {};
+  const matched = matchProjects(payload);
+  const parts = [`[Session Context Anchor] session_id: "${convId}"`];
+  if (matched.length > 0) {
+    parts.push(
+      `primary_project: { workspace_id: "${matched[0].name}", project_number: ${matched[0].projectNumber} }`
+    );
+  }
+  return { injectSteps: [{ systemMessage: { systemMessage: parts.join(' | ') } }] };
+}
+
+function handlePostToolUse(payload) {
+  const errorText = typeof payload.error === 'string' ? payload.error.trim() : '';
+  if (!errorText) return {};
+  const toolName = String(payload.toolCall?.name || '');
+  const toolArgs = payload.toolCall?.args || {};
+  const isMjDirect = toolName.startsWith('mcp_memory-journal-mcp_');
+  const isMjLazy = toolName === 'call_mcp_tool' && toolArgs?.ServerName === 'memory-journal-mcp';
+  if (!isMjDirect && !isMjLazy) return {};
+
+  const logDir = path.dirname(MJ_ISSUES_LOG_PATH);
+  if (fs.existsSync(logDir)) {
+    fs.appendFileSync(
+      MJ_ISSUES_LOG_PATH,
+      `${JSON.stringify({
+        timestamp: new Date().toISOString(),
+        source: 'agy-post-tool-hook',
+        sessionId: payload.conversationId ?? null,
+        cwd: payload.cwd ?? null,
+        tool: isMjLazy ? String(toolArgs?.ToolName || toolName) : toolName,
+        error: errorText.slice(0, 1000),
+        argsPreview: redactArgs(isMjLazy ? toolArgs?.Arguments : toolArgs),
+      })}\n`,
+      'utf8'
+    );
+  }
+  return {};
+}
+
+let rawInput = '';
+for await (const chunk of process.stdin) rawInput += chunk;
+const payload = rawInput.trim() ? JSON.parse(rawInput) : {};
+const out =
+  payload?.hookEventName === 'SessionStart'
+    ? handleSessionStart(payload)
+    : payload?.hookEventName === 'PostToolUse'
+      ? handlePostToolUse(payload)
+      : {};
+process.stdout.write(`${JSON.stringify(out)}\n`);
+```
+</details>
+
+<details>
+<summary><strong>2. <code>~/.gemini/config/sidecars/optimize-journal-database/sidecar.json</code> (CMS-02)</strong></summary>
+
+> Replace `America/New_York` and `<PATH_TO_MEMORY_JOURNAL_MCP>` with your environment values.
 
 ```json
 {
@@ -151,14 +306,14 @@ In Google Antigravity, scheduled automations live in `~/.gemini/config/sidecars/
     "new-conversation",
     "--model=flash",
     "--",
-    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-02] NREM Memory Consolidation and Graph Defrag\". CRITICAL AUTONOMOUS EXECUTION OVERRIDE (NON-INTERACTIVE MAX-DEPTH MODE): (1) NEVER STOP FOR CONFIRMATION OR APPROVAL: You are running unattended at 02:30 AM. Ignore any interactive handover prompts. Do NOT ask the user if they want further optimization, which option to run, or how thorough it should be. (2) MAXIMUM DEPTH ACROSS ALL PROJECTS AND ALL TIME: Automatically execute ALL optimization tiers sequentially in a single continuous run (`mode: 'full'`, `autoRun: true`, `limit: 0`, `workspace_id: '*'`) across ALL registered projects and ALL historical entries (paginate with `cursor` until `hasMore === false`). (3) RESOURCE AND VALIDATION POLICY (Data-Plane / Zero-Build): This automation mutates SQLite and Vector Index data via MCP tools only. NEVER run `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `npx vitest`, or `npx playwright` during `CMS-02`. If you discover a source code bug in `memory-journal-mcp`, log it to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` for `CMS-04` to fix and validate at 04:30 AM. Execution Protocol (Execute All Phases Without Stopping): Phase 1 (Safety Backup, Retention and Full-History Unassigned Scan - Option A): Call `mj_execute_code` to create a timestamped backup via `await mj.backup.backupJournal({})` (abort if backup fails) and prune old backups keeping the 15 most recent via `await mj.backup.cleanupBackups({ keep_count: 15 })`. Run a full-database cursor scan across all entries and all time (`workspace_id: '*'`, paginating with `limit: 100, cursor` until `!res.hasMore`—do NOT stop at 500 entries) to detect any entries with `workspaceId === 'default'`, missing/zero/negative `projectNumber`, or unregistered projects. Auto-migrate misallocated entries immediately via `mj.admin.updateEntry` and document root causes. Phase 2 (Ground-Truth Verification, Staleness Sweep and 7-Dimension Audit - Option B): Cross-check recent `session-summary`, `bug`, `decision`, and `plan` entries against Git commit history (`mj.git.getCommitHistory`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`). If an entry claims an open blocker or status that was subsequently resolved in Git/GitHub, link the resolving entry via `mj.relationships.linkEntries({ relationship_type: 'resolved', ... })` or update `validation_status`. Check anchored entries via `mj.git.checkEntryStaleness({})` and mark stale anchors via `mj.core.markAnchorsStale` where files were deleted or heavily refactored. Across all projects and all historical entries, identify entries lacking `significance_type`, calibrated `trust_score` / `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` git lineage, or knowledge graph `relationships`. Calibrate metadata in safe batches (max 50 per mutation batch via `mj.admin.batchUpdateEntries` or `mj.admin.updateEntry`). Phase 3 (Multi-Agent Domain Audit, Episodic-to-Semantic Compaction and Graph Defrag - Option C Mandatory): Partition projects with audit backlogs or unlinked/uncalibrated cohorts by Project Workspace Domain. Spawn parallel `self` subagents (`invoke_subagent` with `Model: 'inherit'`) when multi-project backlogs exist, or process directly via `mj_execute_code` batches when cohort size is compact. Identify dense clusters (more than 10 granular `test_entry`, `debug`, or incremental `code_change` entries older than 14 days on the same feature/session). Synthesize a single high-signal `retrospective` or `decision` semantic summary entry (`significance_type: 'decision'` or `'milestone'`, `trust_score: 0.95`), link it via `evolves_from` to the raw fragments, and archive the raw fragments (`mj.admin.batchUpdateEntries` with `is_archived: true`) so active context stays crisp while preserving full history. Link all orphan entries (`mj.relationships.linkEntries`) using canonical relationship types (`evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused`). Consolidate duplicate/synonymous tags across the global tag taxonomy via `mj.admin.mergeTags`. Soft-delete zero-value transient debug/test noise (`significanceType === null`, low importance) via `mj.admin.deleteEntry` and run `mj.admin.runAutoPrune({})` to enforce data lifecycle hygiene. Check `mj.search.getVectorIndexStats({})`; if vector index count drifts from active entry count, run `mj.admin.rebuildVectorIndex({})`. Phase 4 (Log Maintenance Entry and Output 5-Part Report): Log the completed run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it (`evolves_from`) to the previous `database-optimizer` / `cms-02-nrem-consolidation` entry. Output the mandatory 5-Part Markdown Report plus the Reference Parameters Addendum and finish the turn cleanly without asking any follow-up questions."
+    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-02] NREM Memory Consolidation and Graph Defrag\". CRITICAL AUTONOMOUS EXECUTION OVERRIDE (NON-INTERACTIVE MAX-DEPTH MODE): (1) NEVER STOP FOR CONFIRMATION OR APPROVAL: You are running unattended at 02:30 AM. Ignore any interactive handover prompts. Do NOT ask the user if they want further optimization, which option to run, or how thorough it should be. (2) MAXIMUM DEPTH ACROSS ALL PROJECTS AND ALL TIME: Automatically execute ALL optimization tiers sequentially in a single continuous run (`mode: 'full'`, `autoRun: true`, `limit: 0`, `workspace_id: '*'`) across ALL registered projects and ALL historical entries (paginate with `cursor` until `hasMore === false`). (3) RESOURCE AND VALIDATION POLICY (Data-Plane / Zero-Build): This automation mutates SQLite and Vector Index data via MCP tools only. NEVER run `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `npx vitest`, or `npx playwright` during `CMS-02`. If you discover a source code bug in `memory-journal-mcp`, log it to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` for `CMS-04` to fix and validate at 04:30 AM. Execution Protocol (Execute All Phases Without Stopping): Phase 1 (Safety Backup, Retention and Full-History Unassigned Scan - Option A): Call `mj_execute_code` to create a timestamped backup via `await mj.backup.backupJournal({})` (abort if backup fails) and prune old backups keeping the 15 most recent via `await mj.backup.cleanupBackups({ keep_count: 15 })`. Run a full-database cursor scan across all entries and all time (`workspace_id: '*'`, paginating with `limit: 100, cursor` until `!res.hasMore`—do NOT stop at 500 entries) to detect any entries with `workspaceId === 'default'`, missing/zero/negative `projectNumber`, or unregistered projects. Auto-migrate misallocated entries immediately via `mj.admin.updateEntry` and document root causes. Phase 2 (Ground-Truth Verification, Staleness Sweep and 7-Dimension Audit - Option B): Cross-check recent `session-summary`, `bug_fix`, `project_decision`, and `planning` entries against Git commit history (`mj.git.getCommitHistory`) and GitHub issues/PRs (`mj.github.getGithubIssues`, `mj.github.getGithubPrs`). If an entry claims an open blocker or status that was subsequently resolved in Git/GitHub, link the resolving entry via `mj.relationships.linkEntries({ relationship_type: 'resolved', ... })` or update `validation_status`. Check anchored entries via `mj.git.checkEntryStaleness({})` and mark stale anchors via `mj.core.markAnchorsStale` where files were deleted or heavily refactored. Across all projects and all historical entries, identify entries lacking `significance_type`, calibrated `trust_score` / `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` git lineage, or knowledge graph `relationships`. Calibrate metadata in safe batches (max 50 per mutation batch via `mj.admin.batchUpdateEntries` or `mj.admin.updateEntry`). Phase 3 (Multi-Agent Domain Audit, Episodic-to-Semantic Compaction and Graph Defrag - Option C Mandatory): Partition projects with audit backlogs or unlinked/uncalibrated cohorts by Project Workspace Domain. Spawn parallel `self` subagents (`invoke_subagent` with `Model: 'inherit'`) when multi-project backlogs exist, or process directly via `mj_execute_code` batches when cohort size is compact. Identify dense clusters (more than 10 granular `test_entry`, `debug`, or incremental `code_change` entries older than 14 days on the same feature/session). Synthesize a single high-signal `retrospective` or `project_decision` semantic summary entry (`significance_type: 'architecture'` or `'milestone'`, `trust_score: 0.95`), link it via `evolves_from` to the raw fragments, and archive the raw fragments (`mj.admin.batchUpdateEntries` with `is_archived: true`) so active context stays crisp while preserving full history. Link all orphan entries (`mj.relationships.linkEntries`) using canonical relationship types (`evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused`). Consolidate duplicate/synonymous tags across the global tag taxonomy via `mj.admin.mergeTags`. Soft-delete zero-value transient debug/test noise (`significanceType === null`, low importance) via `mj.admin.deleteEntry` and run `mj.admin.runAutoPrune({})` to enforce data lifecycle hygiene. Check `mj.search.getVectorIndexStats({})`; if vector index count drifts from active entry count, run `mj.admin.rebuildVectorIndex({})`. Phase 4 (Log Maintenance Entry and Output 5-Part Report): Log the completed run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it (`evolves_from`) to the previous `database-optimizer` / `cms-02-nrem-consolidation` entry. Output the mandatory 5-Part Markdown Report plus the Reference Parameters Addendum and finish the turn cleanly without asking any follow-up questions."
   ]
 }
 ```
 </details>
 
 <details>
-<summary><strong>2. <code>~/.gemini/config/sidecars/heal-memory-journal-mcp/sidecar.json</code> (CMS-04)</strong></summary>
+<summary><strong>3. <code>~/.gemini/config/sidecars/heal-memory-journal-mcp/sidecar.json</code> (CMS-04)</strong></summary>
 
 ```json
 {
@@ -179,11 +334,26 @@ In Google Antigravity, scheduled automations live in `~/.gemini/config/sidecars/
 
 ---
 
-### Option C: Cursor Custom Commands (`.cursor/commands/`)
+### Option C: Cursor Hooks & Custom Commands (`.cursor/hooks.json` & `.cursor/commands/`)
 
-Cursor supports reusable markdown slash commands in `.cursor/commands/`. Creating these two files in your repository or `~/.cursor/commands/` makes both automations runnable in Cursor via `/cms-02-nrem` and `/cms-04-rem` (including in Cursor Background Agents):
+Cursor supports both **MCP execution hooks** (`.cursor/hooks.json`) and **reusable markdown slash commands** (`.cursor/commands/`):
 
-1. **`.cursor/commands/cms-02-nrem.md`**:
+1. **`.cursor/hooks.json`** (automatically capture MCP validation errors to `logs/agent-issues.jsonl` via Cursor's `afterMCPExecution` hook):
+   ```json
+   {
+     "version": 1,
+     "hooks": {
+       "afterMCPExecution": [
+         {
+           "command": "node .cursor/hooks/mj-issue-logger.mjs"
+         }
+       ]
+     }
+   }
+   ```
+   *(Your `mj-issue-logger.mjs` reads Cursor's JSON stdin `{ tool_name, tool_input, result_json }`, checks if `result_json` contains `"isError":true` or `"success":false` for `memory-journal-mcp` tools, redacts sensitive keys, and appends a JSONL line to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`.)*
+
+2. **`.cursor/commands/cms-02-nrem.md`** (runnable in Cursor chat or Background Agents via `/cms-02-nrem`):
    ```markdown
    Execute the `memory-journal-mcp` `optimize-journal` workflow in full unattended mode (`mode: "full"`, `autoRun: "true"`, `limit: 0`, `workspace_id: "*"`).
    
@@ -193,7 +363,7 @@ Cursor supports reusable markdown slash commands in `.cursor/commands/`. Creatin
    4. Do NOT run build or test suites during `CMS-02`. Log the final 5-Part Markdown Report as a `maintenance` entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`.
    ```
 
-2. **`.cursor/commands/cms-04-rem.md`**:
+3. **`.cursor/commands/cms-04-rem.md`** (runnable via `/cms-04-rem`):
    ```markdown
    Execute the `memory-journal-mcp` `cms-rem-supervisor` workflow (`lookbackHours: 24`, `autoRestore: true`).
    
@@ -226,7 +396,7 @@ When adapting these automations for other machines, teams, or MCP clients, follo
 1. **Prefer MCP Tools & Code Mode Over Host Shell Scripts**:
    - Use `mj.git.getCommitHistory({})`, `mj.git.searchCommits({})`, and `mj.git.checkEntryStaleness({})` inside `mj_execute_code` rather than workspace-specific wrapper scripts whenever inspecting repository state.
 2. **Use Portable Working-Tree Checks for the Conditional Gate**:
-   - If your environment does not include custom `.agents/scripts/` wrappers, replace `bun .\.agents\scripts\get-git-history-json.ts --uncommitted --stats` with standard `git status --porcelain` to trigger the **Dirty-Tree Conditional Single-Pass Validation Gate**.
+   - If your environment does not include custom `.agents/scripts/` wrappers, replace host git-history scripts with standard `git status --porcelain` to trigger the **Dirty-Tree Conditional Single-Pass Validation Gate**.
 3. **Disable Interactive Handovers Explicitly in Scheduled Prompts**:
    - Interactive MCP prompts (`optimize-journal`) normally pause after Option A/B to ask the human whether to proceed. Always pass `mode: "full"` and `autoRun: "true"` (or include the `NEVER STOP FOR CONFIRMATION` directive) in unattended cron jobs.
 4. **Enforce Subagent & Process Hygiene**:
