@@ -1,13 +1,13 @@
 # Automations & Nightly Cognitive Maintenance
 
 > [!TIP]
-> **Value Proposition:** Keep your project memory self-cleaning, self-healing, and drift-free without lifting a finger. Memory Journal pairs real-time session lifecycle hooks and in-process server schedulers with autonomous **Cognitive Management System (CMS)** nightly agent automations—consolidating episodic notes into semantic knowledge (`CMS-02`) and auditing/healing server schemas and prompts (`CMS-04`) while you sleep.
+> **Value Proposition:** Keep project memory self-cleaning, self-healing, and drift-free automatically. Memory Journal pairs session lifecycle hooks and built-in server schedulers with **Cognitive Management System (CMS)** nightly automations—consolidating episodic notes into semantic knowledge (`CMS-02`) and healing recurring tool friction (`CMS-04`) while you sleep.
 
-Memory Journal supports three complementary layers of automation:
+Memory Journal provides three complementary layers of automation:
 
-1. **Awake-Phase Session Lifecycle Hooks (`SessionStart` & `PostToolUse`)** — Lightweight client hooks that inject deterministic `workspace_id` + `project_number` orientation at thread startup and automatically record redacted MCP tool/schema friction to `logs/agent-issues.jsonl` for nightly healing.
-2. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled background AI sessions backed by first-class MCP prompts (`optimize-journal` and `cms-rem-supervisor`) that use **Code Mode** (`mj_execute_code`) to consolidate fragmented notes, verify claims against Git/GitHub ground truth, repair knowledge graph topology, audit soft-deletions, and self-heal recurring agent friction.
-3. **In-Process Server Schedulers (HTTP Transport)** — Zero-token, deterministic timers built directly into the `memory-journal-mcp` server for automated SQLite backups, `PRAGMA optimize`, vector index rebuilds, age/importance auto-pruning, and webhook digests.
+1. **Session Hooks & Issue Telemetry (`SessionStart`, `PostToolUse`, & Built-In Logger)** — Client hooks inject deterministic `workspace_id` and `project_number` context at startup, while the server's built-in issue logger (`logs/agent-issues.jsonl`, configurable via `DISABLE_ISSUE_LOGGING`) and client post-tool hooks capture redacted validation friction for nightly healing.
+2. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled AI sessions powered by native MCP prompts ([`optimize-journal`](Prompts#optimize-journal) and [`cms-rem-supervisor`](Prompts#cms-rem-supervisor)) and **Code Mode** (`mj_execute_code`) to compact fragmented notes, verify Git/GitHub ground truth, repair graph links, audit soft-deletions, and self-heal agent friction.
+3. **In-Process Server Schedulers (HTTP Transport)** — Zero-token timers built into `--transport http` for automated SQLite backups, `PRAGMA optimize`, vector index rebuilds, lifecycle auto-pruning, and webhook digests.
 
 ---
 
@@ -78,7 +78,7 @@ sequenceDiagram
    - Calibrates missing `significance_type`, `trust_score`, `impact_score`, `validation_status`, technical subsystem `tags`, `autoContext` lineage, and knowledge graph `relationships` in batches of up to 50 entries (`mj.admin.batchUpdateEntries`).
 3. **Phase 3 — Multi-Agent Domain Audit, Episodic-to-Semantic Compaction & Graph Defrag (Option C)**:
    - **Episodic-to-Semantic Compaction**: Identifies dense clusters (`>10` granular `test_entry`, `debug`, or incremental `code_change` entries older than `14 days` on the same feature/session), synthesizes a single `retrospective` or `project_decision` entry (`significance_type: 'architecture'` or `'milestone'`, `trust_score: 0.95`), links it via `evolves_from`, and archives the raw fragments (`is_archived: true`).
-   - **Orphan & Taxonomy Defrag**: Links orphan entries (`mj.relationships.linkEntries`), merges duplicate/synonymous tags (`mj.admin.mergeTags`), soft-deletes zero-value transient noise (`mj.admin.deleteEntry`), runs `mj.admin.runAutoPrune({})` (`< 0.6` unlinked entries older than 5 days without protected tags), and rebuilds the vector index (`mj.admin.rebuildVectorIndex({})`) if vector count drifts from active entry count.
+   - **Orphan & Taxonomy Defrag**: Links orphan entries (`mj.relationships.linkEntries`), merges duplicate/synonymous tags (`mj.admin.mergeTags`), soft-deletes zero-value transient noise (`mj.admin.deleteEntry`), runs `mj.admin.runAutoPrune({})` (enforcing configured `--prune-older-than-days`, `--prune-importance-threshold`, and `--prune-exclude-tags` rules), and rebuilds the vector index (`mj.admin.rebuildVectorIndex({})`) if vector count drifts from active entry count.
 4. **Phase 4 — Maintenance Entry & 5-Part Report**:
    - Records a `maintenance` milestone entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']` linked via `evolves_from` to the prior `CMS-02` run.
 
@@ -97,7 +97,7 @@ sequenceDiagram
    - **Automatic Safety Rollback**: Immediately restores (`mj.admin.restoreEntry`) any soft-deleted entry from the last 24 hours that has `significanceType !== null`, `impactScore >= 0.5`, or active relationships.
    - Confirms `0` unassigned entries remain across `workspace_id: '*'` and verifies `mj.search.getVectorIndexStats({})` parity.
 2. **Phase B — Cross-Run Experience & Telemetry Mining**:
-   - Inspects `logs/agent-issues.jsonl` (populated automatically by client `PostToolUse` hooks on MCP validation/tool friction as well as manual agent telemetry) and `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured) alongside the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` `## Unfinished / Blocked` sections.
+   - Inspects `logs/agent-issues.jsonl`—populated automatically by the server's built-in issue logger (disable via `DISABLE_ISSUE_LOGGING=true`), client `PostToolUse` / `afterMCPExecution` hooks, and manual agent telemetry—plus `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured), the Root-Cause Investigation section of the latest `CMS-02` entry, and recent `session-summary` `## Unfinished / Blocked` sections.
    - Formulates adaptations across the **6 Architectural Healing Layers**:
      1. *Schema & Instruction Hardening* (`.describe()` hints, `src/constants/instructions/*.md`)
      2. *Dispatcher Healing* (`param-normalizer.ts`, `hallucination-healer.ts`)
@@ -338,20 +338,25 @@ process.stdout.write(`${JSON.stringify(out)}\n`);
 
 Cursor supports both **MCP execution hooks** (`.cursor/hooks.json`) and **reusable markdown slash commands** (`.cursor/commands/`):
 
-1. **`.cursor/hooks.json`** (automatically capture MCP validation errors to `logs/agent-issues.jsonl` via Cursor's `afterMCPExecution` hook):
+1. **`.cursor/hooks.json`** (inject `workspace_id` + `project_number` context at startup via `sessionStart` and capture client-side MCP errors via `afterMCPExecution`):
    ```json
    {
      "version": 1,
      "hooks": {
+       "sessionStart": [
+         {
+           "command": "node .cursor/hooks/mj-lifecycle.mjs session-start"
+         }
+       ],
        "afterMCPExecution": [
          {
-           "command": "node .cursor/hooks/mj-issue-logger.mjs"
+           "command": "node .cursor/hooks/mj-lifecycle.mjs after-mcp"
          }
        ]
      }
    }
    ```
-   *(Your `mj-issue-logger.mjs` reads Cursor's JSON stdin `{ tool_name, tool_input, result_json }`, checks if `result_json` contains `"isError":true` or `"success":false` for `memory-journal-mcp` tools, redacts sensitive keys, and appends a JSONL line to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`.)*
+   *(On `session-start`, return `{ "additional_context": "workspace_id: \"<repo>\", project_number: <n>" }` matched from `memory-journal.config.json`; on `after-mcp`, inspect `{ tool_name, tool_input, result_json }`, redact sensitive keys, and append MCP failures to `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`.)*
 
 2. **`.cursor/commands/cms-02-nrem.md`** (runnable in Cursor chat or Background Agents via `/cms-02-nrem`):
    ```markdown
