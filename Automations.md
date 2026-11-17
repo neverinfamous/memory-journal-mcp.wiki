@@ -57,7 +57,7 @@ sequenceDiagram
 | **Audit Trail Tag** | `cms-02-nrem-consolidation`, `database-optimizer` | `cms-04-rem-supervisor`, `meta-learning` |
 
 > [!NOTE]
-> **Optional Host Extensions (`CMS-01` & `CMS-03`):** Multi-repository agent workspaces can bracket the core MCP automations with two optional host stages—**`CMS-01` (`02:00 AM`, IO-Plane)** for backing up IDE conversation transcripts/indexes prior to database consolidation, and **`CMS-03` (`03:30 AM`, Code-Plane)** for healing local CLI execution wrappers prior to the `04:30 AM` `CMS-04` supervisor audit.
+> **Optional Host Extensions (`CMS-01` & `CMS-03`) & Self-Improving Loop:** Multi-repository agent workspaces can bracket the core MCP automations with two optional host stages—**`CMS-01` (`02:00 AM`, IO-Plane)** for backing up IDE conversation transcripts/indexes prior to database consolidation, and **`CMS-03` (`03:30 AM`, Code-Plane)** for healing local CLI execution wrappers prior to the `04:30 AM` `CMS-04` supervisor audit. All four automations (`CMS-01`..`CMS-04`) are **self-improving** and **documentation-maintaining**: when an agent running any stage notices an improvement opportunity in the scripts, prompts, its `sidecar.json` definition, or the CMS documentation (`Automations.md` and `docs/cognitive-management-system.md`), it applies the improvement and commits it automatically.
 
 ---
 
