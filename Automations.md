@@ -151,22 +151,16 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "id": "mj-session-start",
-            "type": "command",
-            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" session-start",
-            "timeout": 5
-          }
-        ]
+        "type": "command",
+        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" session-start",
+        "timeout": 5
       }
     ],
     "PreToolUse": [
       {
-        "matcher": "run_command",
+        "matcher": "run_command|read_resource",
         "hooks": [
           {
-            "id": "pre-tool-guard",
             "type": "command",
             "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" pre-tool-use",
             "timeout": 5
@@ -179,7 +173,6 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
         "matcher": "call_mcp_tool|mcp_memory-journal-mcp_.*",
         "hooks": [
           {
-            "id": "mj-post-tool-log",
             "type": "command",
             "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" post-tool-use",
             "timeout": 5
@@ -272,15 +265,15 @@ function handleSessionStart(payload) {
 function handlePreToolUse(payload) {
   const args = payload.toolCall?.args || {};
   const cmd = String(args.CommandLine || '');
-  if (!cmd) return {};
+  if (!cmd) return { decision: 'allow' };
   // Example deterministic policy: rewrite top-level `&&` to `;` on Windows PowerShell 5.1
   if (/\s&&\s/.test(cmd) && !/\bpowershell\b|\bpwsh\b/i.test(cmd)) {
     return {
       decision: 'allow',
-      overwrite: { args: { ...args, CommandLine: cmd.replace(/\s+&&\s+/g, '; ') } },
+      overwrite: { CommandLine: cmd.replace(/\s+&&\s+/g, '; ') },
     };
   }
-  return {};
+  return { decision: 'allow' };
 }
 
 function handlePostToolUse(payload) {
@@ -357,13 +350,13 @@ process.stdout.write(`${JSON.stringify(out)}\n`);
   "builtin": "schedule",
   "restart_policy": "always",
   "display_name": "CMS-04: REM Meta-Cognitive Supervisor & Self-Healing",
-  "description": "Nightly 04:30 AM REM supervisor audit of CMS-01..03, cross-run telemetry & experience mining, self-healing code/prompt adaptation, and Dirty-Tree Conditional Single-Pass Validation Gate.",
+  "description": "Nightly 04:30 AM REM supervisor audit of nightly consolidation, cross-run telemetry & experience mining, self-healing code/prompt adaptation, and Dirty-Tree Conditional Single-Pass Validation Gate.",
   "args": [
     "CRON_TZ=America/New_York 30 4 * * *",
     "agentapi",
     "new-conversation",
     "--",
-    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-04] REM Meta-Cognitive Supervisor and Self-Healing\". Execution Protocol (Execute All Phases Without Stopping): Phase A (Post-NREM Supervisor Audit - cms-rem-supervisor): Audit the execution and mutations of `CMS-02` (NREM Consolidation) from the last 24 hours. Call `mj_execute_code` to inspect: (1) The latest `CMS-02` maintenance entry (`tags: ['cms-02-nrem-consolidation']` or `['database-optimizer']`). (2) All entries soft-deleted in the last 24 hours via `await mj.search.listDeletedEntries({ limit: 50 })` and recent mutations via `await mj.admin.searchAuditLog({ limit: 100 })`. (3) Safety Rollback Check: Verify that `CMS-02` did NOT soft-delete any entry with `significanceType !== null`, `impactScore` of 0.5 or higher, or active relationships. If any high-value entry was erroneously soft-deleted, immediately restore it via `await mj.admin.restoreEntry({ entry_id })` and record the false-positive pattern. (4) Parity Check: Confirm 0 unassigned entries remain across `workspace_id: '*'` and check `await mj.search.getVectorIndexStats({})`. Phase B (Cross-Run Experience and Telemetry Mining): Examine `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` and `logs/mcp-audit.jsonl` for tool failures, Zod validation errors, or parameter hallucinations. Review the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` Unfinished / Blocked sections across projects. Identify recurring friction patterns that should be permanently healed in `src/handlers/tools/schemas/hallucination-healer.ts` or tool input schemas, `src/handlers/prompts/optimizer.ts` / `cms-supervisor.ts`, or `AGENT_README.md`. Phase C (Batched Self-Adaptation and Dirty-Tree Conditional Single-Pass Validation Gate): Apply all code, schema, prompt, or workflow improvements in a single cohesive batch. Check working tree state via `git status --porcelain`. Case 1 — Clean Working Tree (0 modified/untracked files in `memory-journal-mcp`): SKIP `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `pnpm exec vitest run`, and `pnpm exec playwright test` completely! Do NOT waste CPU/memory running heavy test suites when no code or docs changed. Case 2 — Dirty Working Tree (1 or more modified files in `memory-journal-mcp`): Execute the mandatory 5-stage validation gate strictly sequentially once: (1) `pnpm run lint`, (2) `pnpm run typecheck`, (3) `pnpm run build`, (4) `pnpm exec vitest run`, (5) `pnpm exec playwright test`. Once all 5 stages pass, commit the changes and log a commit-narrative entry. Phase D (Clear Issue Logs and Log REM Supervisor Entry): If `logs/agent-issues.jsonl` had entries and all were resolved/validated, clear `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`. Log the completed supervisor run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it via `evolves_from` to the prior `cms-04-rem-supervisor` entry and via `references` to today's `cms-02-nrem-consolidation` entry."
+    "You are an autonomous agent executing a scheduled background task in the **Cognitive Management System (CMS)**. Before starting this task, use the `read_resource` tool from the `memory-journal-mcp` server to read the URI `memory://briefing/memory-journal-mcp` to load the project briefing. Set working directory to `<PATH_TO_MEMORY_JOURNAL_MCP>`. Make the title of this thread \"[CMS-04] REM Meta-Cognitive Supervisor and Self-Healing\". Execution Protocol (Execute All Phases Without Stopping): Phase A (Post-NREM Supervisor Audit - cms-rem-supervisor): Audit the execution and mutations of `CMS-02` (NREM Consolidation) from the last 24 hours. Call `mj_execute_code` to inspect: (1) The latest `CMS-02` maintenance entry (`tags: ['cms-02-nrem-consolidation']` or `['database-optimizer']`). (2) All entries soft-deleted in the last 24 hours via `await mj.search.listDeletedEntries({ limit: 50, workspace_id: '*' })` and recent mutations via `await mj.admin.searchAuditLog({ limit: 100 })`. (3) Safety Rollback Check: Verify that `CMS-02` did NOT soft-delete any entry with `significanceType !== null`, `impactScore` of 0.5 or higher, or active relationships. If any high-value entry was erroneously soft-deleted, immediately restore it via `await mj.admin.restoreEntry({ entry_id, workspace_id: '*' })` and record the false-positive pattern. (4) Parity Check: Confirm 0 unassigned entries remain across `workspace_id: '*'` and check `await mj.search.getVectorIndexStats({})`. Phase B (Cross-Run Experience and Telemetry Mining): Examine `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl` and `logs/mcp-audit.jsonl` for tool failures, Zod validation errors, or parameter hallucinations. Review the Root-Cause Investigation section of the latest `CMS-02` entry and recent `session-summary` Unfinished / Blocked sections across projects. Identify recurring friction patterns that should be permanently healed in `src/handlers/tools/schemas/hallucination-healer.ts` or tool input schemas, `src/handlers/prompts/optimizer.ts` / `cms-supervisor.ts`, or `AGENT_README.md`. Phase C (Batched Self-Adaptation and Dirty-Tree Conditional Single-Pass Validation Gate): Apply all code, schema, prompt, or workflow improvements in a single cohesive batch. Check working tree state via `git status --porcelain`. Case 1 — Clean Working Tree (0 modified/untracked files in `memory-journal-mcp`): SKIP `pnpm run lint`, `pnpm run typecheck`, `pnpm run build`, `pnpm exec vitest run`, and `pnpm exec playwright test` completely! Do NOT waste CPU/memory running heavy test suites when no code or docs changed. Case 2 — Dirty Working Tree (1 or more modified files in `memory-journal-mcp`): Execute the mandatory 5-stage validation gate strictly sequentially once: (1) `pnpm run lint`, (2) `pnpm run typecheck`, (3) `pnpm run build`, (4) `pnpm exec vitest run`, (5) `pnpm exec playwright test`. Once all 5 stages pass, commit the changes and log a commit-narrative entry. Phase D (Clear Issue Logs and Log REM Supervisor Entry): If `logs/agent-issues.jsonl` had entries and all were resolved/validated, clear `<PATH_TO_MEMORY_JOURNAL_MCP>/logs/agent-issues.jsonl`. Log the completed supervisor run in `memory-journal-mcp` using `mj.core.createEntry` with `entry_type: 'maintenance'`, `significance_type: 'milestone'`, `tags: ['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, `trust_score: 1.0`, `impact_score: 0.6`, `validation_status: 'passed'`, and link it via `evolves_from` to the prior `cms-04-rem-supervisor` entry and via `references` to today's `cms-02-nrem-consolidation` entry."
   ]
 }
 ```
