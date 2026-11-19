@@ -212,11 +212,11 @@ Control how much GitHub state is surfaced in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
-| `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = count only) |
-| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = count only) |
+| `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = hide) |
+| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = hide) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
-| `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = status only) |
+| `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = hide) |
 | `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` | `false` | Show workflow status breakdown |
 | `BRIEFING_COPILOT_REVIEWS` | `--briefing-copilot` | `false` | Aggregate Copilot review state |
 
@@ -457,13 +457,13 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
 - `BRIEFING_MILESTONE_COUNT` - Number of milestones to list in briefing; `0` = hide (default: `3`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing
-- `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = count only (default: `0`)
-- `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = count only (default: `0`)
+- `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = hide (default: `0`)
+- `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = hide (default: `0`)
 - `BRIEFING_PR_STATUS` - Set to `true` to show PR status breakdown (open/merged/closed) in briefing
 - `RULES_FILE_PATH` - Path to user rules file for agent awareness in briefing (CLI: `--rules-file`)
 - `SKILLS_DIR_PATH` - Path to skills directory for agent awareness in briefing (CLI: `--skills-dir`)
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
-- `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = status only (default: `0`)
+- `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = hide (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
 - `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot`)
 

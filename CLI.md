@@ -52,13 +52,13 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing (env: `BRIEFING_SUMMARY_COUNT`) |
 | `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
-| `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = count only) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = count only; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = hide) (env: `BRIEFING_ISSUE_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource (env: `MEMORY_JOURNAL_WORKFLOW_SUMMARY`) |
-| `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = status only) (env: `BRIEFING_WORKFLOW_COUNT`) |
+| `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = hide) (env: `BRIEFING_WORKFLOW_COUNT`) |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`) |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
