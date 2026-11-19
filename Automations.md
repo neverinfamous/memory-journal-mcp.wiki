@@ -12,7 +12,7 @@ Memory Journal provides two complementary layers of automation (plus optional st
 
 ## 1. Architecture: Awake Hooks & The Nightly CMS Sleep Cycle
 
-Inspired by human memory consolidation, the **Cognitive Management System (CMS)** connects daytime coding telemetry to a staggered nightly sleep cycle that separates high-volume **Data-Plane** database curation (`CMS-02`) from **Control-Plane** supervision and code adaptation (`CMS-04`)—and optionally composes with host-level transcript backups (`CMS-01`) and CLI wrapper healing (`CMS-03`):
+Inspired by human memory consolidation, the **Cognitive Management System (CMS)** connects daytime coding telemetry to a staggered nightly sleep cycle that separates high-volume **Data-Plane** database curation (`CMS-02`) from **Control-Plane** supervision and code adaptation (`CMS-04`)—and optionally composes with host-level transcript backups (`CMS-01`), CLI wrapper healing (`CMS-03`), and periodic container/observability stack maintenance (`CMS-05`):
 
 ```mermaid
 sequenceDiagram
@@ -56,7 +56,7 @@ sequenceDiagram
 | **Audit Trail Tag** | `cms-02-nrem-consolidation`, `database-optimizer` | `cms-04-rem-supervisor`, `meta-learning` |
 
 > [!NOTE]
-> **Optional Host Extensions (`CMS-01` & `CMS-03`) & Repo-Scoped Documentation Maintenance:** Multi-repository agent workspaces can bracket the core MCP automations with two optional host stages—**`CMS-01` (`02:00 AM`, IO-Plane)** for backing up IDE conversation transcripts/indexes prior to database consolidation, and **`CMS-03` (`03:30 AM`, Code-Plane)** for healing local CLI execution wrappers prior to the `04:30 AM` `CMS-04` supervisor audit. All automations are **self-improving** and maintain documentation strictly within the repositories they touch: `CMS-02` and `CMS-04` check/update Memory Journal docs (`AGENT_README.md`, `README.md`, `DOCKER_README.md`, `SECURITY.md`, bundled `skills/`, `src/constants/instructions/markdown/`, `test-server/*.md`, and affected wiki pages including `Automations.md`), while host stages check/update host repo docs (plus `AGENTS.md` / `sidecar.json` when host rules change).
+> **Optional Host Extensions (`CMS-01`, `CMS-03` & `CMS-05`) & Closed-Loop Self-Improvement:** Multi-repository agent workspaces can bracket the core MCP automations with three optional host stages—**`CMS-01` (`02:00 AM`, IO-Plane)** for backing up IDE conversation transcripts/indexes prior to database consolidation, **`CMS-03` (`03:30 AM`, Code-Plane)** for healing local CLI execution wrappers, and **`CMS-05` (biweekly `05:00 AM`, Infra-Plane)** for pruning container engine build/image/volume bloat, aligning safe patch/minor observability image tags, verifying multi-stack health (`check-status.mjs` across `test-server/infrastructure/` and sibling Compose stacks), and logging a `cms-05-wsl-maintenance` milestone ahead of the `CMS-04` supervisor audit. All automations operate as **closed-loop, self-improving agents** that refine their own prompts, scripts, skills, and repo-scoped documentation whenever operational friction or drift is observed: `CMS-02` and `CMS-04` maintain Memory Journal docs (`AGENT_README.md`, `README.md`, `DOCKER_README.md`, `SECURITY.md`, bundled `skills/`, `src/constants/instructions/markdown/`, `test-server/*.md`, and affected wiki pages including `Automations.md`), while host stages maintain host repo and container infrastructure docs (plus `AGENTS.md` / `sidecar.json` when host rules or automation schedules change).
 
 ---
 
