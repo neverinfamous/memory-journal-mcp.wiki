@@ -127,7 +127,7 @@ Memory Journal actively parses commit messages to automatically extract and reso
 - `#N` (e.g., `#42`)
 - `fixes #N`, `closes #N`, `resolves #N`
 - `GH-N` (e.g., `GH-42`)
-- `owner/repo#N` (e.g., `neverinfamous/adamic#42`)
+- `owner/repo#N` (e.g., `neverinfamous/memory-journal-mcp#42`)
 
 When a commit contains these references, the `memory://commits/{project_number}/by-issue` resource aggregates them, allowing AI agents to instantly see which commits resolved which issues, along with any associated milestones.
 

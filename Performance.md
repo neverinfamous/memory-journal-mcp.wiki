@@ -640,7 +640,7 @@ PRAGMA integrity_check;
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
 - **Metrics Tracked**: Tool execution counts, latencies (p50/p95/p99), and token estimates.
-- **Export**: Metrics can be exported in Prometheus format via the `--metrics-export` flag — exposed at `/metrics` on the HTTP transport or on a standalone HTTP port via `--metrics-port` (`MJ_METRICS_PORT`, bound to `MJ_METRICS_HOST`, default `127.0.0.1`).
+- **Export**: Passing `--metrics-export prometheus` (`METRICS_EXPORT=prometheus`) automatically starts a standalone Prometheus `/metrics` server bound to loopback (`127.0.0.1:9465` by default; customizable via `--metrics-port` / `MJ_METRICS_PORT` and `MJ_METRICS_HOST`) in both `stdio` and `http` modes, in addition to mounting `GET /metrics` on the HTTP transport (with `test-server/infrastructure/scripts/wsl-metrics-relay.mjs` bridging WSL2 Docker scrapes via `host.docker.internal:host-gateway` without opening host firewall ports).
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
 ---
