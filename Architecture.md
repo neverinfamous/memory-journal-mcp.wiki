@@ -414,7 +414,7 @@ The system employs advanced preprocessing to construct the `memory://briefing` r
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
 - **Health Metrics**: Automatically calculates the `orphanRatio` (low-importance entries with `importanceScore < 0.2` and 0 relationships) per active `workspaceId` and emits a warning when `orphanRatio > 0.2` recommending `mj-mcp-optimize` (or the `optimize-journal` prompt).
-- **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`) and appends the `Context ingested. Await explicit user instruction before execution.` directive (while `mcp-heal` is enforced via `memory://instructions`).
+- **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`) and appends the `Context ingested. Await explicit user instruction before execution.` directive.
 
 ## Core Components
 

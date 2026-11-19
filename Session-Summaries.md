@@ -19,7 +19,7 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 > **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` / `memory://agent-id/{+repo}` (or `memory://agent-context` / `memory://agent-context/{+repo}`) resource rather than reloading the full `memory://briefing`.
 
 The briefing assembles a live contextual snapshot, including:
-- **Journal Health & Guardrails**: `memory://briefing` surfaces the Journal Health orphan alert (recommending `mj-mcp-optimize` / `optimize-journal` when orphan ratio exceeds 20%) and deprecation warnings, while `memory://instructions` enforces the Server Bug Protocol (`mcp-heal`).
+- **Journal Health & Guardrails**: `memory://briefing` surfaces the Journal Health orphan alert (recommending `mj-mcp-optimize` / `optimize-journal` when orphan ratio exceeds 20%) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, timestamp, and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
 - **Git History & Velocity**: Recent Git commits are displayed with their impact/confidence scores, while `briefingImportanceThreshold` filters low-importance personal journal entries in the briefing (`session-summary`-tagged entries automatically bypass `briefingImportanceThreshold`).

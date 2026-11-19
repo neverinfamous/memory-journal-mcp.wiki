@@ -192,10 +192,6 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 > [!TIP]
 > See the **[Automations Guide](Automations)** to configure `optimize-journal` (`CMS-02`) and `cms-rem-supervisor` (`CMS-04`) as unattended nightly background tasks in Antigravity, Cursor, or CLI cron jobs.
 
-### `mcp-heal`
-**PRIMARY USE:** Guide for modifying MCP codebase to proactively prevent, mitigate, and heal LLM hallucinations.
-**Arguments:** None
-
 ### `cms-rem-supervisor`
 **PRIMARY USE:** REM Meta-Cognitive Supervisor & Self-Adaptation workflow (`CMS-04`). Audits recent NREM consolidation (`CMS-02`) mutations and soft-deletions, mines cross-run telemetry and unresolved blockers, and enforces the Dirty-Tree Conditional Single-Pass Validation Gate.
 **Arguments:**
