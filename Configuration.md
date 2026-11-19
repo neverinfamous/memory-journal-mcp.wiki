@@ -163,44 +163,13 @@ These settings provide:
 
 ---
 
-## Automated Scheduler (HTTP Only)
+## Scheduled Maintenance & Automations
 
-Long-running HTTP/SSE server processes can run periodic maintenance jobs automatically. All intervals default to `0` (disabled). Stdio transport ignores these options.
+Background maintenance runs outside the server process:
 
-| CLI Flag                             | Default | Description                         |
-| ------------------------------------ | ------- | ----------------------------------- |
-| `--backup-interval <minutes>`        | `0`     | Automated backup interval (0=off) (env: `BACKUP_INTERVAL`) |
-| `--keep-backups <count>`             | `5`     | Max backups retained during cleanup (env: `KEEP_BACKUPS`) |
-| `--vacuum-interval <minutes>`        | `0`     | `PRAGMA optimize` + flush to disk (env: `VACUUM_INTERVAL`) |
-| `--rebuild-index-interval <minutes>` | `0`     | Full vector index rebuild (env: `REBUILD_INDEX_INTERVAL`) |
-| `--digest-interval <minutes>`        | `0`     | Proactive analytics computation (env: `DIGEST_INTERVAL`) |
-| `--report-interval <minutes>`        | `0`     | Scheduled report generation (env: `REPORT_INTERVAL`)        |
-| `--report-webhook-url <url>`         | (none)  | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`) |
-| `--report-webhook-auth <token>`      | (none)  | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
-| `--report-content-type <type>`       | `slack` | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
-| `--auto-prune-interval <minutes>`    | `0`     | Scheduled garbage collection (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
-
-**Example:**
-
-```bash
-memory-journal-mcp --transport http --port 3000 \
-  --allowed-io-roots /path/to/allowed/dir \
-  --backup-interval 60 --keep-backups 10 \
-  --vacuum-interval 360 \
-  --rebuild-index-interval 720 \
-  --digest-interval 60
-```
-
-**Jobs:**
-
-- **Backup** — Exports database to a timestamped file, then prunes old backups (keeping `--keep-backups` most recent)
-- **Vacuum** — Runs `PRAGMA optimize` and flushes WAL to disk
-- **Rebuild Index** — Full vector search index rebuild from all entries (requires semantic search)
-- **Digest Compute** — Triggers proactive computation of the `memory://insights/digest` resource, ensuring fast retrieval without delaying client connections.
-- **Report Generation** — Periodically generates a formatted session-style report, persists a `'report'` analytics snapshot to the database, and optionally POSTs it to the configured `REPORT_WEBHOOK_URL` using `REPORT_CONTENT_TYPE` (slack/discord/json).
-- **Auto-Prune** — Soft-deletes entries older than threshold that fall below importance threshold.
-
-Scheduler status is reported in the `memory://health` resource under the `scheduler` field. Each job is error-isolated: failures are logged but don't affect other scheduled jobs.
+- **Agentic CMS Automations (`CMS-02` / `CMS-04`):** Schedule unattended nightly NREM database consolidation and REM self-healing via your MCP client (Antigravity sidecars, Cursor commands, Claude Code `cron`). See **[Automations](Automations)**.
+- **Zero-Token OS / Container Cron:** Run one-shot administrative subcommands (`memory-journal-mcp admin backup`, `admin vacuum`, `admin prune`, `admin rebuild-index`) from `cron`, `systemd`, Kubernetes `CronJob`, or Windows Task Scheduler. See **[CLI Reference](CLI)**.
+- **Startup Auto-Prune:** Optionally enforce age/importance pruning on server startup with `--archive-older-than-days`, `--prune-older-than-days`, and `--hard-delete-older-than-days` (see Auto-Prune below).
 
 ---
 
@@ -481,17 +450,6 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
-- `BACKUP_INTERVAL` - Automated backup interval in minutes, HTTP only (CLI: `--backup-interval`; default: `0`)
-- `KEEP_BACKUPS` - Max backups to retain during automated cleanup (CLI: `--keep-backups`; default: `5`)
-- `VACUUM_INTERVAL` - Database optimize interval in minutes, HTTP only (CLI: `--vacuum-interval`; default: `0`)
-- `REBUILD_INDEX_INTERVAL` - Vector index rebuild interval in minutes, HTTP only (CLI: `--rebuild-index-interval`; default: `0`)
-- `DIGEST_INTERVAL` - Analytics digest interval in minutes, HTTP only (CLI: `--digest-interval`; default: `0`)
-- `REPORT_INTERVAL` - Scheduled report generation interval in minutes, HTTP only (CLI: `--report-interval`; default: `0`)
-- `AUTO_PRUNE_INTERVAL_MINUTES` - Scheduled auto-prune interval in minutes, HTTP only (CLI: `--auto-prune-interval`; default: `0`)
-- `REPORT_WEBHOOK_URL` - Webhook URL for report delivery (POST) (CLI: `--report-webhook-url`)
-- `REPORT_WEBHOOK_AUTH` - Optional Authorization header value for the report webhook (CLI: `--report-webhook-auth`)
-- `REPORT_CONTENT_TYPE` - Webhook payload format: `slack`, `discord`, or `json` (CLI: `--report-content-type`; default: `slack`)
-- `ALLOW_INSECURE_WEBHOOK_HTTP` - Set to `true` to allow plaintext `http:` URLs for `REPORT_WEBHOOK_URL` in local testing (default: `false`, strictly requires `https:`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum serialized JSON result payload size in bytes for `mj_execute_code` (CLI: `--codemode-max-result-size`; default: `102400` / 100KB)
 - `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for an entry to be included in the briefing graph context (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
@@ -533,7 +491,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
-- `PUBLIC_ORIGIN` - Public origin URL for webhook verification and OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
+- `PUBLIC_ORIGIN` - Public origin URL for OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per authenticated subject or fallback client IP for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
@@ -561,8 +519,8 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 **Local-first:**
 
 - All data stored locally in SQLite
-- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is cached. GitHub, OAuth JWKS, and report webhooks connect only when those features are configured.
-- The server does not phone home. Local analytics stay in the database unless Prometheus export or a report webhook is configured.
+- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is cached. GitHub and OAuth JWKS connect only when those features are configured.
+- The server does not phone home. Local analytics stay in the database unless Prometheus export is configured.
 - You own your data
 
 **Docker security:**
@@ -693,7 +651,6 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |
 | `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning |
-| `AUTO_PRUNE_INTERVAL_MINUTES` | `--auto-prune-interval` | `0` (disabled) | Scheduled interval in minutes for running auto-prune (HTTP only) |
 
 **Tuning presets:**
 

@@ -692,9 +692,9 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 
 ---
 
-## Automated Maintenance (HTTP Only)
+## Automated Maintenance
 
-For long-running HTTP/SSE deployments, the server includes a built-in scheduler that can automate database optimization, index rebuilds, backups, and garbage collection (via `--auto-prune-interval`, `--backup-interval`, `--vacuum-interval`, `--rebuild-index-interval`, `--digest-interval`, and `--report-interval`) on configurable intervals. Note that the periodic `--vacuum-interval` job runs `PRAGMA optimize` only. `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database, which executes `PRAGMA wal_checkpoint(TRUNCATE)`. Clean server shutdown runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Configuration → Automated Scheduler](Configuration#automated-scheduler-http-only) for CLI flags and setup.
+Routine optimization, index parity checks, backups, and lifecycle pruning run via **[Nightly CMS Automations](Automations)** (`CMS-02` / `CMS-04`) or OS-level schedulers (`cron`, `systemd`, Kubernetes `CronJob`, Task Scheduler) invoking the one-shot `memory-journal-mcp admin` CLI commands (`backup`, `vacuum`, `prune`, `rebuild-index`). Note that `run_auto_prune` executes `PRAGMA optimize` automatically after live prune runs, `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database (which executes `PRAGMA wal_checkpoint(TRUNCATE)`), and clean server shutdown also runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Automations](Automations) and [CLI Reference](CLI#admin-commands) for setup.
 
 ---
 

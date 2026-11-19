@@ -326,16 +326,6 @@ src/transports/http/
 | `--oauth-allow-plaintext-loopback`   | `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`  | `false`               | Allow plain HTTP for loopback interfaces                   |
 | `--trust-proxy`                      | `TRUST_PROXY`                     | `false`               | Trust X-Forwarded-* headers                                |
 | `--public-origin <url>`              | `PUBLIC_ORIGIN`                   | —                     | Public server origin for OAuth redirect URIs               |
-| `--backup-interval <minutes>`        | `BACKUP_INTERVAL`                 | `0`                   | Automated backup interval (0 = off)                        |
-| `--keep-backups <count>`             | `KEEP_BACKUPS`                    | `5`                   | Max backups retained during cleanup                        |
-| `--vacuum-interval <minutes>`        | `VACUUM_INTERVAL`                 | `0`                   | Database optimize interval (0 = off)                       |
-| `--rebuild-index-interval <minutes>` | `REBUILD_INDEX_INTERVAL`          | `0`                   | Vector index rebuild interval (0 = off)                    |
-| `--digest-interval <minutes>`        | `DIGEST_INTERVAL`                 | `0`                   | Proactive analytics computation interval (0 = off)         |
-| `--report-interval <minutes>`        | `REPORT_INTERVAL`                 | `0`                   | Report webhook interval (0 = off)                          |
-| `--report-webhook-url <url>`         | `REPORT_WEBHOOK_URL`              | —                     | Webhook URL for periodic reports                           |
-| `--report-webhook-auth <token>`      | `REPORT_WEBHOOK_AUTH`             | —                     | Auth token for webhook                                     |
-| `--report-content-type <type>`       | `REPORT_CONTENT_TYPE`             | `slack`               | Content-Type for webhook                                   |
-| `--auto-prune-interval <minutes>`    | `AUTO_PRUNE_INTERVAL_MINUTES`     | `0`                   | Scheduled garbage collection interval (0 = off)            |
 | `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS`         | `0`                   | Archive entries older than days (0 = disabled)             |
 | `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS`           | `0`                   | Soft-delete entries older than days (0 = disabled)         |
 | `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS`     | `0`                   | Hard-delete entries older than days                        |
@@ -381,7 +371,6 @@ src/transports/http/
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
 | —                                    | `MJ_METRICS_HOST`                 | `127.0.0.1`           | Bind host for standalone Prometheus `/metrics` server      |
 | —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window. Key is the SHA-256 of the Bearer token when present, otherwise the SHA-256 of the client IP. Runs before authentication and does not read JWT claims. 10,000-key cap. |
-| —                                    | `ALLOW_INSECURE_WEBHOOK_HTTP`     | `false`               | Allow plaintext `http://` URLs for report webhooks (dev/testing only) |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
 | `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `notice`, `warning`, `error`, `critical`) |

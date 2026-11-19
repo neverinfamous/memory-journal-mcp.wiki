@@ -46,16 +46,6 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification (env: `OAUTH_JWKS_URI`) |
 | `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds) (env: `OAUTH_CLOCK_TOLERANCE`) |
 | `--oauth-allow-plaintext-loopback` | `false`         | Allow plaintext loopback OAuth issuer (dev only) (env: `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`) |
-| `--backup-interval <minutes>` | `0`                  | Automated backup interval, HTTP only (0 = disabled) (env: `BACKUP_INTERVAL`) |
-| `--keep-backups <count>`     | `5`                   | Max backups to retain during automated cleanup (env: `KEEP_BACKUPS`) |
-| `--vacuum-interval <minutes>` | `0`                  | Database optimize interval, HTTP only (0 = disabled) (env: `VACUUM_INTERVAL`) |
-| `--rebuild-index-interval <minutes>` | `0`           | Vector index rebuild interval, HTTP only (0 = disabled) (env: `REBUILD_INDEX_INTERVAL`) |
-| `--digest-interval <minutes>` | `0`                  | Analytics digest interval, HTTP only (0 = disabled; recommended: 1440) (env: `DIGEST_INTERVAL`) |
-| `--report-interval <minutes>` | `0`                  | Scheduled report generation interval, HTTP only (0 = disabled) (env: `REPORT_INTERVAL`) |
-| `--auto-prune-interval <minutes>` | `0`                  | Automated garbage collection interval, HTTP only (0 = disabled) (env: `AUTO_PRUNE_INTERVAL_MINUTES`) |
-| `--report-webhook-url <url>` | (none)                | Webhook URL for report delivery (POST) (env: `REPORT_WEBHOOK_URL`) |
-| `--report-webhook-auth <token>` | (none)             | Optional Authorization header for the report webhook (env: `REPORT_WEBHOOK_AUTH`) |
-| `--report-content-type <type>` | `slack`             | Webhook payload format: `slack`, `discord`, or `json` (env: `REPORT_CONTENT_TYPE`) |
 | `--briefing-importance-threshold <threshold>` | `0.3` | Min importance score (0.0 to 1.0) for an entry to be included in briefing (env: `BRIEFING_IMPORTANCE_THRESHOLD`) |
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing (env: `BRIEFING_ENTRY_COUNT`) |
 | `--briefing-commits <n>`     | `3`                   | Number of commits to include in the briefing context (env: `BRIEFING_COMMIT_COUNT`) |
@@ -151,7 +141,7 @@ memory-journal-mcp admin restore <file> [--db <path>] [--config <path>] [--json]
 memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--auto-prune-interval <minutes>] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--db <path>] [--config <path>] [--json]
 
 # Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and output is always JSON)
 memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]

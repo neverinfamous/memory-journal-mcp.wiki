@@ -728,7 +728,7 @@ ANALYZE;
 - After schema changes
 - Typically monthly
 
-**Note:** automatic ANALYZE from startup was removed (too expensive). Startup pragmas (`journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `temp_store = MEMORY`, `busy_timeout = 5000`, `cache_size = -64000`) run in `NativeConnectionManager.initialize()`. `--vacuum-interval` runs `PRAGMA optimize` only. `admin vacuum` runs `PRAGMA optimize` and then closes the database, which executes `PRAGMA wal_checkpoint(TRUNCATE)`. Shrinking the file after permanent deletes is SQL `VACUUM`.
+**Note:** automatic ANALYZE from startup was removed (too expensive). Startup pragmas (`journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `temp_store = MEMORY`, `busy_timeout = 5000`, `cache_size = -64000`) run in `NativeConnectionManager.initialize()`. `run_auto_prune` runs `PRAGMA optimize` on live prunes, and `admin vacuum` runs `PRAGMA optimize` and then closes the database, which executes `PRAGMA wal_checkpoint(TRUNCATE)`. Shrinking the file after permanent deletes is SQL `VACUUM`.
 
 ### Integrity Check
 

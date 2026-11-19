@@ -325,9 +325,7 @@ src/ (TypeScript modules)
 │   │       └── call-interceptor.ts # Tool execution interceptor & healing
 │   ├── subscription-manager.ts    # Real-time resource subscriptions
 │   ├── auto-prune.ts              # Importance-based garbage collection on startup
-│   ├── registration.ts            # Tool/resource/prompt registration
-│   ├── scheduler.ts               # Auto-backup/maintenance (HTTP only)
-│   └── digest-reporter.ts         # Scheduled report formatting and delivery
+│   └── registration.ts            # Tool/resource/prompt registration
 ├── transports/                     # HTTP transport layer
 │   └── http/                      # Modularized HTTP transport
 │       ├── index.ts               # Barrel re-export
@@ -488,7 +486,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
   // GitHub integration
   const github = getGitHubIntegration(githubPath, runtime);
   await github.getRepoInfo(); // Pre-populates repository cache
-  return { db, vectorManager, github, runtime, configManager, scheduler, allowedIoRoots };
+  return { db, vectorManager, github, runtime, configManager, allowedIoRoots };
 }
 ```
 

@@ -20,7 +20,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Auto-Prune Lifecycle Management** - Automated archiving and soft-deletion based on age and importance score
 - **Database Encryption** - At-rest encryption via SQLCipher (`MJ_DB_ENCRYPTION_KEY` / `DB_ENCRYPTION_KEY`)
 - **OAuth 2.1 Support** - Built-in secure authentication for HTTP transport deployments
-- **Scheduled Digests & Reports** - Automated webhook delivery of metrics and summaries
+- **Cognitive Automations (CMS)** - Client-driven digests, pruning, and CLI maintenance (`admin`)
 - **Structured Error Handling** — Every tool handler returns deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP exceptions—empowering AI agents with actionable self-healing suggestions.
 - **[Full Changelog →](https://github.com/neverinfamous/memory-journal-mcp/blob/main/CHANGELOG.md)**
 
