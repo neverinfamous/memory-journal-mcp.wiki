@@ -45,12 +45,12 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), optional Journal Health (`mj-mcp-optimize`) and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, top hubs, active threads, commit→entry links, and 14d linkage rate), optional Journal Health (`mj-mcp-optimize`) and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
 
-`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
+`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-graph` / `--no-briefing-graph` (`BRIEFING_GRAPH=false` disables graph pivots, enabled by default), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
 
 ---
 
@@ -542,12 +542,23 @@ These resources require parameters in the URI.
 
 **Agent Context**
 
-- Lightweight context (`text/yaml` MIME type) for mid-thread agent reorientation. Returns 4 YAML fields: `Project`, `Project Number` (`-1` if unresolvable), `Workspace ID`, and `Instructions`.
-- Example: `memory://agent-context/my-repo` or `memory://agent-id/my-repo`
+- Lightweight context (`text/yaml` MIME type) for mid-thread agent reorientation. Returns YAML fields (`Project`, `Project Number`, `Workspace ID`, `Instructions`, plus `Session Entries` link targets when `?session_id=<conversation-id>` is passed).
+- Example: `memory://agent-context/my-repo` or `memory://agent-context/my-repo?session_id=<conversation-id>`
 
 **Usage:**
 
-- Use to reorient yourself on project identifiers without pulling the full `memory://briefing` payload to save tokens.
+- Use to reorient yourself on project identifiers and recent session entry IDs without pulling the full `memory://briefing` payload to save tokens.
+
+### `memory://graph` / `memory://graph/{+repo}`
+
+**14-Day Graph Neighborhood**
+
+- Compact `text/markdown` snapshot of the repository's recent knowledge graph (`?days=14&limit=40`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label), `## Edges` (`#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
+- Example: `memory://graph/my-repo?days=14&limit=40`
+
+**Usage:**
+
+- Read when jumping between git/journal/graph context or identifying recent orphan entries to link without pulling full entry bodies.
 
 ### `memory://projects/{number}/timeline`
 
