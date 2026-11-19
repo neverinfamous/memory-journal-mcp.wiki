@@ -147,14 +147,14 @@ These resources surface configuration-provided context for AI agents. Note that 
 
 **User Rules File**
 
-Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rules-file`) as `text/markdown`.
+Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rules-file`, config key: `"rulesFile"`) as `text/markdown`.
 
 **Use for:**
 
 - AI agents checking active coding standards and project rules.
 - Verifying which rules file is in effect for the current session.
 
-**When not configured:** Throws a `ProtocolError` when `RULES_FILE_PATH` is not configured or the file cannot be read.
+**When not configured:** Throws a `ProtocolError` when neither `RULES_FILE_PATH`, `--rules-file`, nor `"rulesFile"` is configured, or when the file cannot be read.
 
 ---
 
@@ -162,21 +162,21 @@ Returns the full content of the file specified by `RULES_FILE_PATH` (CLI: `--rul
 
 **Agent Workflows Summary**
 
-Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (CLI: `--workflow-summary`). Designed to surface available slash-command workflows (e.g., `/bump-deploy`, `/security-audit`) to AI agents as a quick reference.
+Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMMARY` (CLI: `--workflow-summary`, config key: `"workflowSummary"`). Designed to surface available slash commands, operational skills, or MCP prompts (e.g., `/bump-deploy`, `/update-deps`, `adversarial-audit-security`) to AI agents as a quick reference.
 
 **Contains:**
 
-- `configured`: `true` when the env var is set
-- `summary`: Free-text workflow summary string
+- `configured`: `true` when configured via CLI, env var, or config file
+- `summary`: Free-text workflow/skill summary string
 - `_meta`: `{ tokenEstimate: number }`
 
 **Example config:**
 
 ```
-MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /security-audit: security scan
+MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /update-deps: dependency + CVE updates
 ```
 
-**When not configured:** Throws a `ProtocolError` when `MEMORY_JOURNAL_WORKFLOW_SUMMARY` is not configured.
+**When not configured:** Throws a `ProtocolError` when neither `MEMORY_JOURNAL_WORKFLOW_SUMMARY`, `--workflow-summary`, nor `"workflowSummary"` is configured.
 
 ---
 
@@ -184,7 +184,7 @@ MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /securi
 
 **Agent Skills Index**
 
-Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH`) override shipped skills with the same name.
+Scans the package's shipped skills/ directory and the directory specified by `SKILLS_DIR_PATH` (CLI: `--skills-dir`, config key: `"skillsDir"`) for `SKILL.md` files. User skills (via `SKILLS_DIR_PATH` / `"skillsDir"`) override shipped skills with the same name.
 
 **Contains:**
 

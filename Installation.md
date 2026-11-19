@@ -482,11 +482,11 @@ Semantic search is included by default using @huggingface/transformers. If issue
 **MCP Clients:**
 - **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with the client-specific server name prefix.
 
-**Google AntiGravity IDE:**
+**Google Antigravity IDE:**
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Use the `/load-briefing` prompt. When called without arguments (and a project registry is configured), it displays an interactive `Available Projects` table and asks which project(s) to load (where the user can append `--show` to their reply to print the loaded briefing table in chat instead of silent ingestion), or accepts an optional `projects` argument (`"my-app,1"`) to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.
-- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` (or `memory://agent-id`) to efficiently reorient yourself.
+- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` (alias: `memory://agent-id/{repo}`; use bare `memory://agent-context` / `memory://agent-id` only in single-repo setups) to efficiently reorient yourself.
 - **Prompts**: All workflow prompts are accessible via MCP prompts support.
 
 ---

@@ -11,7 +11,7 @@ Configure Memory Journal MCP Server to precisely align with your enterprise secu
 
 ### Antigravity IDE
 
-Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini/mcp.json`):
+Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini/config/mcp_config.json`):
 
 **npm Installation:**
 
@@ -225,11 +225,11 @@ Control how much GitHub state is surfaced in the briefing.
 
 Surface additional agent context as companion resources alongside the briefing:
 
-| Variable | CLI Flag | Resource | Description |
-|----------|----------|----------|-------------|
-| `RULES_FILE_PATH` | `--rules-file` | `memory://rules` | User rules file for agent behavioral awareness |
-| `SKILLS_DIR_PATH` | `--skills-dir` | `memory://skills` | Skills directory index with names and excerpts |
-| `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | `--workflow-summary` | `memory://workflows` | Free-text workflow summary |
+| Variable | CLI Flag | Config Key | Resource | Description |
+|----------|----------|------------|----------|-------------|
+| `RULES_FILE_PATH` | `--rules-file` | `"rulesFile"` | `memory://rules` | User rules file for agent behavioral awareness |
+| `SKILLS_DIR_PATH` | `--skills-dir` | `"skillsDir"` | `memory://skills` | Skills directory index with names and excerpts |
+| `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | `--workflow-summary` | `"workflowSummary"` | `memory://workflows` | Free-text workflow/skill summary |
 
 ### Repo-Scoped Briefings
 
@@ -241,7 +241,7 @@ memory://briefing/{repo}
 
 This resolves the repository dynamically (registered via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method), runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
-> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` (or `memory://agent-id` / `memory://agent-id/{repo}`) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
+> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` (alias: `memory://agent-id/{repo}`; avoid bare `memory://agent-id` in multi-repo workspaces so repository resolution stays unambiguous) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
 
 ### Preset Recipes
 
