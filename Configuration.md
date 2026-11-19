@@ -66,6 +66,84 @@ Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini
 
 ---
 
+## Server Configuration File (`memory-journal.config.json` / `.yaml`)
+
+Instead of passing long `env` blocks or escaped JSON strings in your MCP client config, you can store server, briefing, project registry, Code Mode, audit, and auto-prune settings in a structured JSON or YAML file (see [`memory-journal-config-example.json`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/memory-journal-config-example.json) in the repository root).
+
+### Precedence & Auto-Discovery Order
+
+Settings resolve in strict priority order: **`CLI flags > Environment Variables > Config File > Defaults`** (inspect the active merged result at any time with `memory-journal-mcp --dump-config`, which automatically redacts secrets).
+
+When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver` searches the following paths in order and loads the first match:
+
+1. `./memory-journal.config.yaml` → `./memory-journal.config.yml` → `./memory-journal.config.json` (current working directory)
+2. `~/.gemini/config/memory-journal.config.json` → `~/.gemini/config/memory-journal.config.yaml`
+3. `~/.memory-journal/config.json`
+
+> **Secrets & Runtime Persistence:** Keep credentials (`MJ_DB_ENCRYPTION_KEY` / `DB_ENCRYPTION_KEY`, `GITHUB_TOKEN`, `MCP_AUTH_TOKEN`, and `TEAM_AUTHOR`) in environment variables or `secrets.env` rather than committing them to config files. CLI `memory-journal-mcp project create` writes `projectRegistry` to `memory-journal.config.json`, and the `update_configuration` MCP tool persists runtime changes (`toolFilter`, `codemodeInternalFullAccess`, `defaultWorkspaceId`, `defaultProjectNumber`, and `briefing*` keys) atomically without writing CLI/env secrets back to disk.
+
+### Example `memory-journal.config.json`
+
+```json
+{
+  "dbPath": "/path/to/data/memory_journal.db",
+  "teamDbPath": "/path/to/data/memory_journal_team.db",
+  "teamDefaultRole": "viewer",
+  "teamAdmin": "your_username",
+  "projectRegistry": {
+    "my-repo": {
+      "path": "/path/to/projects/my-repo",
+      "project_number": 1
+    },
+    "other-repo": {
+      "path": "/path/to/projects/other-repo",
+      "project_number": 2
+    }
+  },
+  "toolFilter": "codemode",
+  "codemodeInternalFullAccess": true,
+  "allowedIoRoots": [
+    "/path/to/projects",
+    "/path/to/data",
+    "/path/to/skills"
+  ],
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+  "autoRebuildIndex": false,
+  "briefingEntries": 3,
+  "briefingCommits": 5,
+  "briefingSummaries": 1,
+  "briefingImportanceThreshold": 0.3,
+  "briefingIncludeTeam": true,
+  "briefingMilestones": 1,
+  "briefingGraph": true,
+  "rulesFile": "/path/to/AGENTS.md",
+  "skillsDir": "/path/to/skills",
+  "workflowSummary": "/bump-deploy: version bump + PR deploy | /update-deps: dependency + CVE updates",
+  "auditLog": "/path/to/logs/mcp-audit.jsonl",
+  "auditRedact": true,
+  "auditReads": false,
+  "auditLogMaxSize": 10485760,
+  "metricsExport": "prometheus",
+  "metricsPort": 9465,
+  "persistMetrics": false,
+  "archiveOlderThanDays": 0,
+  "pruneOlderThanDays": 30,
+  "hardDeleteOlderThanDays": 5,
+  "pruneImportanceThreshold": 0.15,
+  "pruneExcludeTags": [
+    "architecture",
+    "important",
+    "keep",
+    "never-prune",
+    "reference"
+  ]
+}
+```
+
+> **Important:** Audit settings in `memory-journal.config.{json,yaml}` use flat camelCase keys (`"auditLog"`, `"auditRedact"`, `"auditReads"`, `"auditLogMaxSize"`), matching the CLI flags (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`).
+
+---
+
 ## CLI Options
 
 Please refer to the [CLI Reference](CLI) for a complete list of command-line flags and transport examples.
