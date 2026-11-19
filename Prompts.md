@@ -47,7 +47,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `project` (optional): Target project name or number (omit to optimize all projects globally)
 - `autoRun` (optional): `"true"` | `"false"` (default: `"false"`) — execute all phases including Multi-Agent Domain Audit without interactive stopping
 - `mode` (optional): `"quick"` | `"targeted"` | `"full"` (default: `"quick"`)
-- `targetDimension` (optional): `"unassigned"` | `"relationships"` | `"scores"` | `"tags"` | `"all"` (default: `"all"`)
+- `targetDimension` (optional): `"unassigned"` | `"relationships"` | `"scores"` | `"tags"` | `"legacy-commits"` | `"all"` (default: `"all"`)
 
 ### `project-setup`
 **PRIMARY USE:** Guide for initializing and registering a new project in the memory-journal-mcp global registry.
