@@ -280,7 +280,7 @@ Control how many journal entries appear in the briefing.
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
 | `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
-| `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` | `false` | Include entries from the team database |
+| `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` / `--no-briefing-include-team` | `false` | Include entries from the team database |
 | `BRIEFING_GRAPH` | `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
 | `BRIEFING_INSIGHTS` | `--no-briefing-insights` | `true` | Insights row; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
 
@@ -294,11 +294,11 @@ Control how much GitHub state is surfaced in the briefing.
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = hide) |
 | `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = hide) |
-| `BRIEFING_PR_STATUS` | `--briefing-pr-status` | `false` | Show open/merged/closed breakdown |
+| `BRIEFING_PR_STATUS` | `--briefing-pr-status` / `--no-briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = hide) |
-| `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` | `false` | Show workflow status breakdown |
-| `BRIEFING_COPILOT_REVIEWS` | `--briefing-copilot` | `false` | Aggregate Copilot review state |
+| `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` / `--no-briefing-workflow-status` | `false` | Show workflow status breakdown |
+| `BRIEFING_COPILOT_REVIEWS` (alias `BRIEFING_COPILOT`) | `--briefing-copilot` / `--no-briefing-copilot` | `false` | Aggregate Copilot review state |
 
 #### Config-File Keys
 

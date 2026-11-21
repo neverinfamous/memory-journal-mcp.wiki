@@ -335,17 +335,17 @@ src/transports/http/
 | `--briefing-entries <n>`             | `BRIEFING_ENTRY_COUNT`            | `3`                   | Journal entries in briefing                                |
 | `--briefing-commits <n>`             | `BRIEFING_COMMIT_COUNT`           | `3`                   | Number of commits to include in briefing                   |
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
-| `--briefing-include-team`            | `BRIEFING_INCLUDE_TEAM`           | `false`               | Include team DB entries in briefing                        |
+| `--briefing-include-team` / `--no-briefing-include-team` | `BRIEFING_INCLUDE_TEAM` | `false` | Include team DB entries in briefing |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = hide)                      |
 | `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = hide)                         |
-| `--briefing-pr-status`               | `BRIEFING_PR_STATUS`              | `false`               | Show PR status breakdown (open/merged/closed)              |
+| `--briefing-pr-status` / `--no-briefing-pr-status` | `BRIEFING_PR_STATUS` | `false` | Show PR status breakdown (open/merged/closed) |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |
 | `--rules-file <path>`                | `RULES_FILE_PATH`                 | —                     | Path to user rules file for agent awareness                |
 | `--skills-dir <path>`                | `SKILLS_DIR_PATH`                 | —                     | Path to skills directory for agent awareness               |
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`         | `0`                   | Workflow runs to list in briefing (0 = hide)               |
-| `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`        | `false`               | Show workflow status breakdown in briefing                 |
-| `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`        | `false`               | Aggregate Copilot review state in briefing                 |
+| `--briefing-workflow-status` / `--no-briefing-workflow-status` | `BRIEFING_WORKFLOW_STATUS` | `false` | Show workflow status breakdown in briefing |
+| `--briefing-copilot` / `--no-briefing-copilot` | `BRIEFING_COPILOT_REVIEWS` (alias `BRIEFING_COPILOT`) | `false` | Aggregate Copilot review state in briefing |
 | `--no-briefing-graph`                | `BRIEFING_GRAPH`                  | `true`                | Relationship graph pivots & linkage hints in briefing      |
 | `--no-briefing-insights`             | `BRIEFING_INSIGHTS`               | `true`                | Insights row (GitHub repo stats/traffic + analytics digest) in briefing |
 | `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Free-text workflow summary served by `memory://workflows` resource |

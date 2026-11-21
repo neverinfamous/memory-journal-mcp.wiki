@@ -50,17 +50,17 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-entries <n>`     | `3`                   | Journal entries in briefing (env: `BRIEFING_ENTRY_COUNT`) |
 | `--briefing-commits <n>`     | `3`                   | Number of commits to include in the briefing context (env: `BRIEFING_COMMIT_COUNT`) |
 | `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing (env: `BRIEFING_SUMMARY_COUNT`) |
-| `--briefing-include-team`    | `false`               | Include team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
+| `--briefing-include-team` / `--no-briefing-include-team`    | `false`               | Include (or force-exclude, overriding env/config) team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = hide) (env: `BRIEFING_ISSUE_COUNT`) |
 | `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
-| `--briefing-pr-status`       | `false`               | Show PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
+| `--briefing-pr-status` / `--no-briefing-pr-status`       | `false`               | Show (or force-hide) PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource (env: `MEMORY_JOURNAL_WORKFLOW_SUMMARY`) |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = hide) (env: `BRIEFING_WORKFLOW_COUNT`) |
-| `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
-| `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`) |
+| `--briefing-workflow-status` / `--no-briefing-workflow-status` | `false`               | Show (or force-hide) workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
+| `--briefing-copilot` / `--no-briefing-copilot`         | `false`               | Aggregate (or force-hide) Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`, alias `BRIEFING_COPILOT`) |
 | `--no-briefing-graph`        | (graph on)            | Disable relationship graph pivots & 14-day linkage hints in briefing (env: `BRIEFING_GRAPH=false`) |
 | `--no-briefing-insights`     | (insights on)         | Hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS=false`) |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
