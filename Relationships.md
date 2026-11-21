@@ -336,8 +336,10 @@ Generate Mermaid diagrams showing relationships:
 - `entry_id` (optional): Center entry ID for subgraph traversal
 - `tag` (optional, singular `string`): Filter entries by a single tag
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)
+- `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: unbounded for `entry_id`, `50` for `tag`, `20` for recent entries)
+- `project_number` (optional): Numeric project ID to scope the query to
 - `workspace_id` (optional): Optional workspace isolation identifier
-*(Note: `team_visualize_relationships` does not accept `relationship_type` or `limit`. `entry_id` traverses up to `depth` hops with no separate node cap (`depth` default `2`, max `5`). `tag` loads up to 50 matches. With neither, the diagram uses the 20 most recent team entries. `team_link_entries` uses the MCP and Code Mode parameter aliases described above.)*
+*(Note: `team_visualize_relationships` does not accept `relationship_type`. When `limit` is omitted, `entry_id` traverses up to `depth` hops with no node cap, `tag` loads up to 50 matches, and default recent mode loads 20 team entries; passing `limit` caps all three modes up to 500. `team_link_entries` uses the MCP and Code Mode parameter aliases described above.)*
 
 ```javascript
 visualize_relationships({

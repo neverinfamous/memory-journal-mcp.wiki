@@ -803,7 +803,9 @@ Generate a Mermaid diagram of team entry relationships.
 | `entry_id`     | number | ❌       | Root entry for visualization     |
 | `tag`          | string | ❌       | Filter entries by a single tag   |
 | `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
-| `workspace_id` | string | ❌       | Filter by workspace ID           |
+| `limit`          | number | ❌       | Max entries to include (1–500; values `> 500` clamp to 500; omitted defaults: unbounded for `entry_id`, 50 for `tag`, 20 recent) |
+| `project_number` | number | ❌       | Project number to scope the query to                                                                                          |
+| `workspace_id`   | string | ❌       | Filter by workspace ID                                                                                                        |
 
 **Response:**
 
