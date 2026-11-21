@@ -14,9 +14,10 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 Memory Journal achieves:
 
 - **`<1s` server startup readiness** (non-blocking background embedding model warmup)
-- **~1.7ms entry creation** (~1,060 ops/sec native, ~800 ops/sec through full MCP tool pipeline)
-- **~5-6ms full-text search** (for 1,000 entries with FTS5 BM25 ranking + batch importance hydration)
-- **~1.8ms vector k-NN search** (~1,050 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
+- **~1.2ms entry creation** (~1,795 ops/sec native, ~960 ops/sec through full MCP tool pipeline)
+- **~4.9ms full-text search** (~220 ops/sec native FTS5 BM25 + batch importance hydration; ~2.2ms / ~543 ops/sec via MCP rotating-term dispatch)
+- **~1.8ms vector k-NN search** across 1,000 indexed entries (~587 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
+- **~0.05ms warm Code Mode worker dispatch** (~33,300 ops/sec scalar execution; ~3.99M ops/sec warm bundle cache)
 - **Engineered for consistent asynchronous performance and stable execution latency.**
 
 ---
@@ -129,10 +130,25 @@ CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 
--- Composite & partial indexes for active workspace queries, revisions, and code anchors (migrations 005–012)
+-- Composite & partial indexes for active workspace, project, entity, revision, and code anchor queries (migrations 005–021)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
+CREATE INDEX idx_memory_journal_ws_recent
+  ON memory_journal(workspace_id, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_proj_recent
+  ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_issue_ws_recent
+  ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_pr_ws_recent
+  ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_workflow
+  ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
 CREATE INDEX idx_memory_journal_recent
   ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_active_timestamp
@@ -538,21 +554,31 @@ visualize_relationships({
 
 ## Benchmarks
 
-Memory Journal is designed for extremely low overhead during AI task execution. We include a `vitest bench` suite (across core SQLite, MCP server dispatch, and vector search suites) to maintain these baseline guarantees:
+Memory Journal is designed for extremely low overhead during AI task execution. We include a sequential `vitest bench --run --no-file-parallelism` suite (21 benchmarks across core SQLite, MCP server dispatch, Code Mode sandbox, and 1,000-entry vector search suites, running with zero Vitest module export-getter warnings) to maintain these baseline guarantees:
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
-| `sqlite-adapter.bench.ts` | `calculateImportance` | **~51,665 Hz** | **0.03 ms** | 256-entry insertion-order prepared statement cache (a hit does not move the statement to the newest end) |
-| `sqlite-adapter.bench.ts` | `updateEntry` | **~2,384 Hz** | **0.79 ms** | Narrow pre-update existence & version check |
-| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~1,868 Hz** | **0.63 ms** | Composite index + batch tag hydration |
-| `sqlite-adapter.bench.ts` | `createEntry` | **~1,063 Hz** | **1.69 ms** | Batched tag insert + incremental `usage_count` |
-| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~177 Hz** | **6.21 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
-| `mcp-server.bench.ts` | `getTools` | **~7.2M–9.4M Hz** | **0.0001 ms** | Cached O(1) tool definition map |
-| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,776 Hz** | **0.65 ms** | Full MCP dispatch + `WeakMap` token estimate cache |
-| `mcp-server.bench.ts` | `callTool create_entry` | **~801 Hz** | **2.42 ms** | Full MCP dispatch + validation + SQLite transaction |
-| `mcp-server.bench.ts` | `callTool search_entries` | **~206 Hz** | **5.39 ms** | Full MCP dispatch + FTS5 BM25 + project registry lookup |
-| `vector-search.bench.ts` | `addEntry` | **~4,222 Hz** | **0.41 ms** | Transactional `vec0` upsert (`chunk_size=256`) |
-| `vector-search.bench.ts` | `search` | **~1,054 Hz** | **1.80 ms** | `sqlite-vec` k-NN + single-batch `getEntriesByIds` hydration |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~4,251 Hz** | **0.28 ms** | 256-entry insertion-order prepared statement cache + scoped stats hydration |
+| `sqlite-adapter.bench.ts` | `updateEntry` | **~3,509 Hz** | **0.57 ms** | Narrow pre-update existence & version check |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~2,514 Hz** | **0.45 ms** | Composite index + batch tag hydration (post-seed `ANALYZE`) |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~1,875 Hz** | **0.65 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
+| `sqlite-adapter.bench.ts` | `getEntriesByIds (batch 50)` | **~2,448 Hz** | **0.46 ms** | Chunked `IN (...)` batch hydration |
+| `sqlite-adapter.bench.ts` | `createEntry` | **~1,795 Hz** | **1.20 ms** | Batched tag insert + incremental `usage_count` |
+| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~221 Hz** | **4.86 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
+| `mcp-server.bench.ts` | `getTools` | **~7.51M Hz** | **0.0002 ms** | Cached O(1) tool definition list |
+| `mcp-server.bench.ts` | `getTools (filtered -team,-github)` | **~5.81M Hz** | **0.0002 ms** | `WeakMap`-cached filtered tool view |
+| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,482 Hz** | **0.74 ms** | Full MCP dispatch + `WeakMap` token estimate cache |
+| `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,461 Hz** | **0.80 ms** | Full MCP dispatch with progress notification metadata |
+| `mcp-server.bench.ts` | `callTool create_entry` | **~961 Hz** | **1.60 ms** | Full MCP dispatch + validation + SQLite transaction |
+| `mcp-server.bench.ts` | `callTool search_entries` | **~543 Hz** | **2.21 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload |
+| `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~3.99M Hz** | **0.0003 ms** | `WeakMap`-cached Code Mode API bundle |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~113,746 Hz** | **0.012 ms** | Fast-path syntax check for clean scripts |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~51,594 Hz** | **0.023 ms** | Guarded lexical comment/string scan + import rewrite |
+| `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~51,796 Hz** | **0.036 ms** | Single-pass comment/string stripper + security checks |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~33,300 Hz** | **0.049 ms** | End-to-end warm `worker_threads` scalar dispatch |
+| `vector-search.bench.ts` | `addEntry` | **~5,894 Hz** | **0.36 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table) |
+| `vector-search.bench.ts` | `search` | **~587 Hz** | **1.82 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
+| `vector-search.bench.ts` | `search (scoped workspace + project)` | **~266 Hz** | **4.01 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
 
 To run the benchmarking suite locally:
 
@@ -571,16 +597,16 @@ Performance improvements implemented in the server internals. These are transpar
 In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.id` when filtering by `workspace_id` can cause the query planner to scan `idx_memory_journal_workspace` as the outer loop and probe the FTS5 virtual table (`0:=M1`) per row. Furthermore, materializing full-database `rel_stats` and `anchor_stats` CTEs on every search query adds tens of milliseconds of overhead even when sorting by timestamp or BM25 rank.
 
 - **FTS5 Outer-Loop Driving**: `searchEntries` and `getSearchFacets` use `FROM fts_content fts CROSS JOIN memory_journal e ON e.id = fts.rowid`, forcing SQLite to drive from the FTS5 inverted index (`0:M1`) and perform O(1) `INTEGER PRIMARY KEY` lookups on `memory_journal`.
-- **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **55.5×** (from ~321ms to ~6.2ms).
+- **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **~66×** (from ~321ms to ~4.9ms).
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
 
 ### Insertion-Order Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4.9× faster, 51,665 ops/sec) and `updateEntry` (~1.7× faster, 2,384 ops/sec) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,251 ops/sec, ~0.28ms mean) and `updateEntry` (~3,509 ops/sec, ~0.57ms mean) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 
-`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), accelerating vector search **14.4×** (from ~14.8ms to ~1.8ms).
+`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.8ms across 1,000 indexed entries.
 
 ### Single-Pass Token Estimation & Interceptor Caching
 
@@ -599,9 +625,9 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 `linkTagsToEntry()` batches tag inserts and lookups and increments `usage_count = COALESCE(usage_count, 0) + 1` only when `INSERT OR IGNORE INTO entry_tags` inserts a new link (`changes > 0`), eliminating correlated `SELECT COUNT(*) FROM entry_tags` subqueries per tag.
 
-### Tool Dispatch & Schema Registration Cache
+### Tool Dispatch, Code Mode & Schema Registration Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, and `createSandboxSchemas()` caches Code Mode TypeScript schema declarations per tool definition.
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~5.8M ops/sec), `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.99M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 
