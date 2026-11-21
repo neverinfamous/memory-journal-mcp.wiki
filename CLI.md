@@ -61,6 +61,8 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = hide) (env: `BRIEFING_WORKFLOW_COUNT`) |
 | `--briefing-workflow-status` | `false`               | Show workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
 | `--briefing-copilot`         | `false`               | Aggregate Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`) |
+| `--no-briefing-graph`        | (graph on)            | Disable relationship graph pivots & 14-day linkage hints in briefing (env: `BRIEFING_GRAPH=false`) |
+| `--no-briefing-insights`     | (insights on)         | Hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS=false`) |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |

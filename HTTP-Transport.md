@@ -346,6 +346,8 @@ src/transports/http/
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`         | `0`                   | Workflow runs to list in briefing (0 = hide)               |
 | `--briefing-workflow-status`         | `BRIEFING_WORKFLOW_STATUS`        | `false`               | Show workflow status breakdown in briefing                 |
 | `--briefing-copilot`                 | `BRIEFING_COPILOT_REVIEWS`        | `false`               | Aggregate Copilot review state in briefing                 |
+| `--no-briefing-graph`                | `BRIEFING_GRAPH`                  | `true`                | Relationship graph pivots & linkage hints in briefing      |
+| `--no-briefing-insights`             | `BRIEFING_INSIGHTS`               | `true`                | Insights row (GitHub repo stats/traffic + analytics digest) in briefing |
 | `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Free-text workflow summary served by `memory://workflows` resource |
 | `--db <path>`                        | `DB_PATH`                         | `./memory_journal.db` | Custom SQLite database file path                           |
 | `--database <path>`                  | `DB_PATH`                         | `./memory_journal.db` | Alias for `--db <path>`                                    |

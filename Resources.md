@@ -42,6 +42,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 - Includes `autoRead: true` and `sessionInit: true` annotations for supported clients.
 - Supports dynamic `{+repo}` routing (`memory://briefing/{+repo}`) for multi-project setups.
+- A repo-scoped read pins the session's active workspace/project scope by default; append `?pin_session=false` (e.g. `memory://briefing/my-repo?pin_session=false`) to preview a secondary repo without pinning.
 
 **Usage:**
 
@@ -50,7 +51,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Configurable via env vars / CLI flags:**
 
-`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--briefing-graph` / `--no-briefing-graph` (`BRIEFING_GRAPH=false` disables graph pivots, enabled by default), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
+`--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--no-briefing-graph` (`BRIEFING_GRAPH=false` disables graph pivots, enabled by default), `--no-briefing-insights` (`BRIEFING_INSIGHTS=false` hides the Insights row and skips its GitHub repo stats/traffic calls and analytics digest, enabled by default), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
 
 ---
 
@@ -553,7 +554,7 @@ These resources require parameters in the URI.
 
 **14-Day Graph Neighborhood**
 
-- Compact `text/markdown` snapshot of the repository's recent knowledge graph (`?days=14&limit=40`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label), `## Edges` (`#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
+- Compact `text/markdown` snapshot of the repository's recent knowledge graph (defaults `?days=14&limit=15`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label; previews fenced once as a block), `## Edges` (`#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
 - Example: `memory://graph/my-repo?days=14&limit=40`
 
 **Usage:**
