@@ -149,17 +149,21 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
 **`~/.gemini/config/hooks.json`**:
 ```json
 {
-  "hooks": {
+  "session-context-anchor": {
+    "enabled": true,
     "SessionStart": [
       {
         "type": "command",
         "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" session-start",
         "timeout": 5
       }
-    ],
+    ]
+  },
+  "pre-tool-guard": {
+    "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "run_command|read_resource",
+        "matcher": "run_command|read_resource|write_file|edit_file",
         "hooks": [
           {
             "type": "command",
@@ -168,7 +172,10 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
           }
         ]
       }
-    ],
+    ]
+  },
+  "mj-mcp-issue-logger": {
+    "enabled": true,
     "PostToolUse": [
       {
         "matcher": "call_mcp_tool|mcp_memory-journal-mcp_.*",
@@ -179,6 +186,16 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
             "timeout": 5
           }
         ]
+      }
+    ]
+  },
+  "scratch-hygiene-stop": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" stop",
+        "timeout": 5
       }
     ]
   }
