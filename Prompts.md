@@ -59,27 +59,41 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `create-entry`
 **PRIMARY USE:** Create a structured mid-thread journal entry without interrupting context flow.
-**Arguments:** None
+**Arguments:**
+- `workspace_id` (optional): Target workspace ID (rejects `*`)
+- `project_number` (optional): Target GitHub project number
 
 ### `update-entry`
 **PRIMARY USE:** Safely update an existing mid-thread entry or session summary. The server pre-fetches the latest entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
-**Arguments:** None
+**Arguments:**
+- `entry_id` (optional): Entry ID to inspect and update
+- `workspace_id` (optional): Target workspace ID
+- `project_number` (optional): Target GitHub project number
 
 ### `session-summary`
 **PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and `TeamCreateEntrySchema`; in Code Mode (`mj_execute_code`), `healSessionSummaryContent` normalizes synonym headers such as `## Accomplishments` -> `## Accomplished`, `## Blockers` -> `## Unfinished / Blocked`, and `## Next Steps` -> `## Context for Next Session`, deduplicates repeated headers, and fills missing headers with `## Accomplished` → `- `, `## Unfinished / Blocked` → `- None`, `## Context for Next Session` → `- `, and `## Commits` → `- None`, whereas direct MCP calls to `create_entry` / `team_create_entry` auto-heal `entry_type: "session-summary"` -> `"retrospective"` + tag `"session-summary"` and strictly validate the 4 required headers). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
-**Arguments:** None
+**Arguments:**
+- `workspace_id` (optional): Target workspace ID (rejects `*`)
+- `project_number` (optional): Target GitHub project number
 
 ### `create-team-entry`
 **PRIMARY USE:** Create a structured mid-thread team journal entry.
-**Arguments:** None
+**Arguments:**
+- `workspace_id` (optional): Target workspace ID (rejects `*`)
+- `project_number` (optional): Target GitHub project number
 
 ### `update-team-entry`
 **PRIMARY USE:** Safely update an existing team entry or team session summary. The server pre-fetches the latest team entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
-**Arguments:** None
+**Arguments:**
+- `entry_id` (optional): Team entry ID to inspect and update
+- `workspace_id` (optional): Target workspace ID
+- `project_number` (optional): Target GitHub project number
 
 ### `team-session-summary`
 **PRIMARY USE:** Create a formatted team session summary entry.
-**Arguments:** None
+**Arguments:**
+- `workspace_id` (optional): Target workspace ID (rejects `*`)
+- `project_number` (optional): Target GitHub project number
 
 ---
 
@@ -178,6 +192,14 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `target` (optional): Skill name or path
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+
+### `adversarial-build-skill`
+**PRIMARY USE:** Author, refine, and trigger-tune an agent skill (2026 `agentskills.io` frontmatter, progressive disclosure, negative triggers, trigger evals, and validation). Companion to `adversarial-audit-skill`.
+**Arguments:**
+- `target` (optional): Existing skill path to refine, or the name and purpose of a new skill
+- `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior skill-build context
+- `project_number` (optional): Target GitHub project number for prior skill-build context
 
 ### `adversarial-audit-workflow`
 **PRIMARY USE:** Multi-pass adversarial workflow audit (clarity, safety gates, loop prevention).
