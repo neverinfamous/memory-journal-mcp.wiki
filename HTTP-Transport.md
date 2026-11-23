@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
-| `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: requires the static Bearer token (`Authorization: Bearer <token>`), including per-user breakdown only when `audit` scope is granted. OAuth: requires a valid access token with `audit` scope (`requireScope('audit')`). Standalone `--metrics-port` (default `127.0.0.1:9465`) requires the Bearer token whenever `--auth-token` / `MCP_AUTH_TOKEN` is set, and refuses to bind to non-loopback hosts without an auth token (fail-closed). | Both     |
+| `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: requires the static Bearer token (`Authorization: Bearer <token>`), including per-user breakdown only when `audit` scope is granted. OAuth: requires a valid access token with `audit` scope (`requireScope('audit')`). Standalone `--metrics-port` (default `127.0.0.1:9465`) requires the Bearer token whenever `--auth-token` / `MCP_AUTH_TOKEN` is set, refuses to bind to non-loopback hosts without an auth token (fail-closed), and is skipped fail-closed when OAuth 2.1 is enabled without a static token (scrape OAuth-protected `GET /metrics` on the HTTP transport instead). | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both     |
 
 ### Root Info (`GET /`)
@@ -105,7 +105,7 @@ Returns server metadata and available endpoints:
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication required). In Bearer mode (`--auth-token` / `MCP_AUTH_TOKEN`), only `GET`/`HEAD /health` skips authentication; `GET /metrics` requires the static Bearer token (and includes per-user breakdown only when `audit` scope is granted via `MCP_AUTH_SCOPES` / `--auth-scopes`). In OAuth mode, `/metrics` requires a valid access token with `audit` scope (`requireScope('audit')`). The standalone `--metrics-port` server (default `127.0.0.1:9465`) requires Bearer auth whenever `--auth-token` / `MCP_AUTH_TOKEN` is configured, and fails closed if bound to a non-loopback `MJ_METRICS_HOST` without an auth token. OAuth `publicPaths` are `/health`, `/`, and `/.well-known/*`:
+Always public (no authentication required). In Bearer mode (`--auth-token` / `MCP_AUTH_TOKEN`), only `GET`/`HEAD /health` skips authentication; `GET /metrics` requires the static Bearer token (and includes per-user breakdown only when `audit` scope is granted via `MCP_AUTH_SCOPES` / `--auth-scopes`). In OAuth mode, `/metrics` requires a valid access token with `audit` scope (`requireScope('audit')`). The standalone `--metrics-port` server (default `127.0.0.1:9465`) requires Bearer auth whenever `--auth-token` / `MCP_AUTH_TOKEN` is configured, fails closed if bound to a non-loopback `MJ_METRICS_HOST` without an auth token, and is skipped fail-closed when OAuth 2.1 is enabled without a static `--auth-token` / `MCP_AUTH_TOKEN` (scrape `/metrics` on the main HTTP server instead). OAuth `publicPaths` are `/health`, `/`, and `/.well-known/*`:
 
 ```json
 {
@@ -139,7 +139,7 @@ Optionally, when `--enable-hsts` is set:
 
 - **100 requests per 60-second fixed window** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
 - Returns `429 Too Many Requests` when exceeded
-- Bearer mode: only `GET`/`HEAD /health` skips the static token; `/metrics` requires the Bearer token (and `audit` scope for per-user metrics). OAuth: `/metrics` requires a valid access token with `audit` scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) enforces Bearer auth when configured and refuses non-loopback binds without auth. All main HTTP endpoints remain subject to rate limiting.
+- Bearer mode: only `GET`/`HEAD /health` skips the static token; `/metrics` requires the Bearer token (and `audit` scope for per-user metrics). OAuth: `/metrics` requires a valid access token with `audit` scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) enforces Bearer auth when configured, refuses non-loopback binds without auth, and is skipped fail-closed when OAuth 2.1 is active without a static token. All main HTTP endpoints remain subject to rate limiting.
 
 ### DNS Rebinding Protection (Host Header Validation)
 

@@ -78,7 +78,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--agent-healing` / `--no-agent-healing` | `healing=true` | Enable or disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING`) |
 | `--max-tool-input-elements <count>` | `25000`        | Maximum number of array/object elements allowed in tool input arguments (`0` = disabled, env: `MAX_TOOL_INPUT_ELEMENTS`) |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
-| `--metrics-port <port>`      | `9465` (when `--metrics-export prometheus` is active; host via `MJ_METRICS_HOST`, default `127.0.0.1`) | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |
+| `--metrics-port <port>`      | `9465` (when `--metrics-export prometheus` is active; host via `MJ_METRICS_HOST`, default `127.0.0.1`) | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`). Skipped fail-closed when OAuth 2.1 is enabled without a static `--auth-token` / `MCP_AUTH_TOKEN`, or when bound to a non-loopback host without auth. |
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
 | `--json`                     | `false`               | With `--help`, print the command tree as JSON. Per-command `--json` is registered separately on the subcommands that support it. |
