@@ -82,7 +82,7 @@ Returns a detailed breakdown of entry staleness across all projects, or for a sp
 **Contains (`memory://staleness`):**
 
 - `thresholds`: Active (`<=24h`, configured via `STALENESS_ACTIVE_HOURS`), Recent (`<=7d`, configured via `STALENESS_RECENT_DAYS`), Stale (`<=30d`, configured via `STALENESS_STALE_DAYS`), and Inactive (`>30d`) thresholds
-- `projects`: Grouped project arrays (`{ active, recent, stale, inactive }`), where each project entry includes `name`, `project_number`, `path`, `last_entry_date`, `last_entry_id`, and `last_entry_type`
+- `projects`: Grouped project arrays (`{ active, recent, stale, inactive }`), where each project entry includes `name`, `project_number`, `last_entry_date`, `last_entry_id`, and `last_entry_type` (raw host filesystem `path` is omitted for security)
 
 **Contains (`memory://staleness/{project_number}`):**
 
