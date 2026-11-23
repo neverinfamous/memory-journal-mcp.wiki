@@ -24,19 +24,14 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Contains:**
 
-- Server version and surface area (available capabilities)
-- Project name and recent activity summary
-- Latest journal entry snapshots (rendered in the `userMessage` Markdown table; count controlled by `BRIEFING_ENTRY_COUNT`)
-- Latest session summary snapshots (rendered in the `userMessage` Markdown table; count controlled by `BRIEFING_SUMMARY_COUNT`)
-- Active issues and PRs summary
-- Local Git tree status (clean, modified, untracked)
-- Explicit CI workflow outcomes
-- Test health indicators (unit, E2E, coverage from README badges)
-- Active issues, PRs, and milestones summary (`GitHub` section)
-- Analytics metrics (repo health, relationship density, and team context)
-- **Journal Health (`mj-mcp-optimize`), Deprecation Alerts, & Closing Directive Footer**
-- Local time (timestamp for chronological grounding)
-- Links to other key resources
+- Repository name, active branch, CI workflow status, and local Git dirty indicator (`GitHub` row)
+- Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row)
+- Recent personal and optional team journal entry previews and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
+- Active tool filter, access mode (`RO`/`RW`), I/O root count, and workspace scope (`Config` row)
+- Repository insights (stars/forks/traffic), analytics digest, and relationship density (`Insights` row; controlled by `BRIEFING_INSIGHTS`)
+- Knowledge graph summary and 14-day pivots: node degrees, top hubs, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row; controlled by `BRIEFING_GRAPH`)
+- Recent git commits, unreleased count, and commit velocity (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
+- Optional Journal Health (`mj-mcp-optimize`), Deprecation Alerts, and Closing Directive Footer
 
 **Advanced Capabilities:**
 
@@ -487,7 +482,7 @@ Lists all registered tool groups with descriptions and tool counts.
 **Usage:**
 
 - Discover server capabilities without reading `tools/list`.
-- Filtered by `--tool-filter` — when Code Mode (`mj_execute_code`) is active, `memory://help` exposes all tool groups so agents can discover the full `mj.*` sandbox API.
+- Filtered by `--tool-filter` — when `codemodeInternalFullAccess` is `true` (via `--codemode-internal-full-access` / `CODEMODE_INTERNAL_FULL_ACCESS=true`), `memory://help` exposes all tool groups so agents can discover the full `mj.*` sandbox API.
 
 ---
 
@@ -532,7 +527,7 @@ These resources require parameters in the URI.
 
 - A targeted version of the session briefing for a specific registered repository (or `owner/repo`).
 - Example: `memory://briefing/my-repo`
-- **Fallback**: If the provided `{+repo}` string does not match any entry in the `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the requested repository name and uses `DEFAULT_PROJECT_NUMBER` / CWD rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **Fallback & Validation**: Wildcard `{+repo}` (`*`) is rejected with `InvalidParams`. When `PROJECT_REGISTRY` is configured and `{+repo}` does not match any registered project key, numeric project ID, or `defaultWorkspaceId`, the briefing fails closed with an unresolved-repository prompt guiding `register_project` / `list_projects` rather than falling back to another project. When no registry is configured, `{+repo}` scopes `workspaceId` directly. Append `?pin_session=false` to preview a secondary repo without changing sticky session state.
 
 **Usage:**
 
@@ -543,8 +538,8 @@ These resources require parameters in the URI.
 
 **Agent Context**
 
-- Lightweight context (`text/yaml` MIME type) for mid-thread agent reorientation. Returns YAML fields (`Project`, `Project Number`, `Workspace ID`, `Instructions`, plus `Session Entries` link targets when `?session_id=<conversation-id>` is passed).
-- Example: `memory://agent-context/my-repo` or `memory://agent-context/my-repo?session_id=<conversation-id>`
+- Lightweight context (`text/yaml` MIME type) for mid-thread agent reorientation. Returns YAML fields (`Project`, `Project Number`, `Workspace ID`, `Instructions`, plus `Session Entries` link targets with graph degrees when `?session_id=<conversation-id>` is passed). Append `?pin_session=false` to inspect a secondary repo without changing sticky session state; wildcard `*` is rejected with `InvalidParams`.
+- Example: `memory://agent-context/my-repo` or `memory://agent-context/my-repo?session_id=<conversation-id>&pin_session=false`
 
 **Usage:**
 
@@ -668,6 +663,6 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | `memory://status` | `memory://health` | Safe fallback for server health checks |
 | `memory://server` | `memory://health` | Safe fallback for server health checks |
 | `memory://tools` | `memory://help` | Safe fallback for tool group indexes |
-| `memory://agent-id` | `memory://agent-context/default` | Safe fallback for lightweight agent context |
-| `memory://agent-context` | `memory://agent-context/default` | Safe fallback for lightweight agent context |
+| `memory://agent-id` | `memory://agent-context` | Safe fallback for active-scope agent context (resolves via active session/server workspace without pinning `'default'`; avoid bare URI in multi-repo setups and prefer `memory://agent-context/{+repo}`) |
+| `memory://agent-context` | `memory://agent-context` | Lightweight active-scope agent context (use `memory://agent-context/default` only to explicitly pin `'default'` scope) |
 

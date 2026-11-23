@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
-| `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: skips the static token. OAuth: requires a valid access token and does not check a route scope. Standalone `--metrics-port` (default `127.0.0.1:9465`) has no auth. | Both     |
+| `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: requires the static Bearer token (`Authorization: Bearer <token>`), including per-user breakdown only when `audit` scope is granted. OAuth: requires a valid access token with `audit` scope (`requireScope('audit')`). Standalone `--metrics-port` (default `127.0.0.1:9465`) requires the Bearer token whenever `--auth-token` / `MCP_AUTH_TOKEN` is set, and refuses to bind to non-loopback hosts without an auth token (fail-closed). | Both     |
 | `GET /.well-known/oauth-protected-resource`| RFC 9728 Protected Resource Metadata (mounted when OAuth 2.1 is enabled via `--oauth-enabled` with `--oauth-issuer` and `--oauth-audience`) | Both     |
 
 ### Root Info (`GET /`)
@@ -105,7 +105,7 @@ Returns server metadata and available endpoints:
 
 ### Health Check (`GET /health`)
 
-Always public (no authentication required). In Bearer mode (`--auth-token` / `MCP_AUTH_TOKEN`), `/health` and `/metrics` skip the static token. In OAuth mode, `/metrics` requires a valid access token and does not check a route scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) has no auth. OAuth `publicPaths` are `/health`, `/`, and `/.well-known/*`:
+Always public (no authentication required). In Bearer mode (`--auth-token` / `MCP_AUTH_TOKEN`), only `GET`/`HEAD /health` skips authentication; `GET /metrics` requires the static Bearer token (and includes per-user breakdown only when `audit` scope is granted via `MCP_AUTH_SCOPES` / `--auth-scopes`). In OAuth mode, `/metrics` requires a valid access token with `audit` scope (`requireScope('audit')`). The standalone `--metrics-port` server (default `127.0.0.1:9465`) requires Bearer auth whenever `--auth-token` / `MCP_AUTH_TOKEN` is configured, and fails closed if bound to a non-loopback `MJ_METRICS_HOST` without an auth token. OAuth `publicPaths` are `/health`, `/`, and `/.well-known/*`:
 
 ```json
 {
@@ -139,7 +139,7 @@ Optionally, when `--enable-hsts` is set:
 
 - **100 requests per 60-second fixed window** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
 - Returns `429 Too Many Requests` when exceeded
-- Bearer mode: `/health` and `/metrics` skip the static token. OAuth: `/metrics` requires a valid access token and does not check a route scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) has no auth. All endpoints remain subject to rate limiting.
+- Bearer mode: only `GET`/`HEAD /health` skips the static token; `/metrics` requires the Bearer token (and `audit` scope for per-user metrics). OAuth: `/metrics` requires a valid access token with `audit` scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) enforces Bearer auth when configured and refuses non-loopback binds without auth. All main HTTP endpoints remain subject to rate limiting.
 
 ### DNS Rebinding Protection (Host Header Validation)
 
@@ -341,13 +341,13 @@ src/transports/http/
 | `--briefing-pr-status` / `--no-briefing-pr-status` | `BRIEFING_PR_STATUS` | `false` | Show PR status breakdown (open/merged/closed) |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |
-| `--rules-file <path>`                | `RULES_FILE_PATH`                 | —                     | Path to user rules file for agent awareness                |
-| `--skills-dir <path>`                | `SKILLS_DIR_PATH`                 | —                     | Path to skills directory for agent awareness               |
+| `--rules-file <path>`                | `RULES_FILE_PATH`                 | —                     | Path to user rules file served by `memory://rules`         |
+| `--skills-dir <path>`                | `SKILLS_DIR_PATH`                 | —                     | Path to user skills directory served by `memory://skills`  |
 | `--briefing-workflows <n>`           | `BRIEFING_WORKFLOW_COUNT`         | `0`                   | Workflow runs to list in briefing (0 = hide)               |
 | `--briefing-workflow-status` / `--no-briefing-workflow-status` | `BRIEFING_WORKFLOW_STATUS` | `false` | Show workflow status breakdown in briefing |
 | `--briefing-copilot` / `--no-briefing-copilot` | `BRIEFING_COPILOT_REVIEWS` (alias `BRIEFING_COPILOT`) | `false` | Aggregate Copilot review state in briefing |
-| `--no-briefing-graph`                | `BRIEFING_GRAPH`                  | `true`                | Relationship graph pivots & linkage hints in briefing      |
-| `--no-briefing-insights`             | `BRIEFING_INSIGHTS`               | `true`                | Insights row (GitHub repo stats/traffic + analytics digest) in briefing |
+| `--briefing-graph` / `--no-briefing-graph` | `BRIEFING_GRAPH`            | `true`                | Relationship graph pivots & linkage hints in briefing      |
+| `--briefing-insights` / `--no-briefing-insights` | `BRIEFING_INSIGHTS`   | `true`                | Insights row (GitHub repo stats/traffic + analytics digest) in briefing |
 | `--workflow-summary <text>`          | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | —                     | Free-text workflow summary served by `memory://workflows` resource |
 | `--db <path>`                        | `DB_PATH`                         | `./memory_journal.db` | Custom SQLite database file path                           |
 | `--database <path>`                  | `DB_PATH`                         | `./memory_journal.db` | Alias for `--db <path>`                                    |
@@ -357,12 +357,13 @@ src/transports/http/
 | `--team-default-role <role>`         | `TEAM_DEFAULT_ROLE`               | `denied`              | Default role for new team members                          |
 | `--team-admin <id>`                  | `TEAM_ADMIN`                      | —                     | Bootstrap admin ID for team database                       |
 | `--audit-log <path>`                 | `AUDIT_LOG_PATH`                  | —                     | Enable audit logging to file                               |
-| `--no-audit-redact`                  | `AUDIT_REDACT`                    | `redact=true`         | Disable secret redaction in audit log (`redact=true` by default) |
+| `--audit-redact` / `--no-audit-redact` | `AUDIT_REDACT`                  | `redact=true`         | Enable or disable secret redaction in audit log (`redact=true` by default) |
 | `--audit-reads`                      | `AUDIT_READS`                     | `false`               | Log read operations                                        |
 | `--audit-log-max-size <bytes>`       | `AUDIT_LOG_MAX_SIZE`              | `10485760 (10MB)`     | Max audit log file size before rotation                    |
 | `--tool-filter <preset>`             | `MEMORY_JOURNAL_MCP_TOOL_FILTER` (config: `toolFilter`) | `(none — all tools enabled)` | Filter tools (`full`, `codemode`, `starter`, `essential`, `readonly`) |
+| `--instruction-level <level>`        | `INSTRUCTION_LEVEL`               | `detailed`            | Server instruction verbosity (`essential`, `detailed`, `full`) |
 | `--max-tool-input-elements <count>`  | `MAX_TOOL_INPUT_ELEMENTS`         | `25000`               | Max elements allowed in tool input arrays/objects          |
-| `--no-agent-healing`                 | `MCP_AGENT_HEALING`               | `healing=true`        | Disable autonomous agent self-healing error guidance (`healing=true` by default) |
+| `--agent-healing` / `--no-agent-healing` | `MCP_AGENT_HEALING`           | `healing=true`        | Enable or disable autonomous agent self-healing error guidance (`healing=true` by default) |
 | `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
 | `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | `default`             | Default workspace ID for isolating journal entries         |
 | `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`              | `false`               | Auto-rebuild vector index on startup                       |
@@ -375,7 +376,7 @@ src/transports/http/
 | —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window. Key is the SHA-256 of the Bearer token when present, otherwise the SHA-256 of the client IP. Runs before authentication and does not read JWT claims. 10,000-key cap. |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
-| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `notice`, `warning`, `error`, `critical`) |
+| `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |
 | `--json`                             | —                                 | `false`               | Output structured JSON                                     |
 | `--codemode-max-result-size <bytes>` | `CODE_MODE_MAX_RESULT_SIZE`       | `102400`              | Max bytes returned by code execution                       |
 | `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Bypass tool filter constraints within the Code Mode sandbox (all groups accessible via mj.*) |

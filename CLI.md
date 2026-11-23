@@ -26,7 +26,8 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM-L6-v2` | HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
 | `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup (env: `AUTO_REBUILD_INDEX`) |
-| `--log-level <level>`        | `info`                | Log level: debug, info, notice, warning, error, critical (env: `LOG_LEVEL`) |
+| `--log-level <level>`        | `info`                | Log level: `debug`, `info`, `warning`, `error` (env: `LOG_LEVEL`) |
+| `--instruction-level <level>` | `detailed`           | Server instruction verbosity: `essential`, `detailed`, or `full` (env: `INSTRUCTION_LEVEL`) |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN` or `MCP_CORS_ORIGIN`) |
 | `--auth-token <token>`       | (none)                | Bearer token for HTTP authentication (env: `MCP_AUTH_TOKEN`) |
 | `--default-workspace-id <id>`| `(unset)`             | When unset, entry resolution uses workspace id `default` (env: `DEFAULT_WORKSPACE_ID`) |
@@ -55,14 +56,14 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = hide) (env: `BRIEFING_ISSUE_COUNT`) |
 | `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status` / `--no-briefing-pr-status`       | `false`               | Show (or force-hide) PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
-| `--rules-file <path>`        | (none)                | Path to user rules file for agent awareness (env: `RULES_FILE_PATH`) |
-| `--skills-dir <path>`        | (none)                | Path to skills directory for agent awareness (env: `SKILLS_DIR_PATH`) |
+| `--rules-file <path>`        | (none)                | Path to user rules file served by `memory://rules` (env: `RULES_FILE_PATH`) |
+| `--skills-dir <path>`        | (none)                | Path to user skills directory served by `memory://skills` (env: `SKILLS_DIR_PATH`) |
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource (env: `MEMORY_JOURNAL_WORKFLOW_SUMMARY`) |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = hide) (env: `BRIEFING_WORKFLOW_COUNT`) |
 | `--briefing-workflow-status` / `--no-briefing-workflow-status` | `false`               | Show (or force-hide) workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
 | `--briefing-copilot` / `--no-briefing-copilot`         | `false`               | Aggregate (or force-hide) Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`, alias `BRIEFING_COPILOT`) |
-| `--no-briefing-graph`        | (graph on)            | Disable relationship graph pivots & 14-day linkage hints in briefing (env: `BRIEFING_GRAPH=false`) |
-| `--no-briefing-insights`     | (insights on)         | Hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS=false`) |
+| `--briefing-graph` / `--no-briefing-graph` | `true`   | Enable or disable relationship graph pivots & 14-day linkage hints in briefing (env: `BRIEFING_GRAPH`) |
+| `--briefing-insights` / `--no-briefing-insights` | `true` | Enable or hide the briefing Insights row and its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS`) |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
@@ -71,10 +72,10 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
 | `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`) (env: `CODEMODE_INTERNAL_FULL_ACCESS`) |
 | `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
-| `--no-audit-redact`          | redact=true           | Disable redaction of tool arguments in audit entries (env: `AUDIT_REDACT=false`) |
+| `--audit-redact` / `--no-audit-redact` | `redact=true` | Enable or disable redaction of tool arguments in audit entries (env: `AUDIT_REDACT`) |
 | `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin (env: `AUDIT_READS`) |
 | `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation (env: `AUDIT_LOG_MAX_SIZE`) |
-| `--no-agent-healing`         | healing=true          | Disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING=false`) |
+| `--agent-healing` / `--no-agent-healing` | `healing=true` | Enable or disable autonomous MCP tool and parameter healing/interception (env: `MCP_AGENT_HEALING`) |
 | `--max-tool-input-elements <count>` | `25000`        | Maximum number of array/object elements allowed in tool input arguments (`0` = disabled, env: `MAX_TOOL_INPUT_ELEMENTS`) |
 | `--metrics-export <format>`  | (none)                | Metrics export format (e.g. prometheus) (env: `METRICS_EXPORT`) |
 | `--metrics-port <port>`      | `9465` (when `--metrics-export prometheus` is active; host via `MJ_METRICS_HOST`, default `127.0.0.1`) | Dedicated port for exposing Prometheus `/metrics` endpoint (env: `MJ_METRICS_PORT`) |

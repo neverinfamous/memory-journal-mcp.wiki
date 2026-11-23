@@ -12,14 +12,14 @@ Empower AI agents with deterministic operating procedures, anti-hallucination gu
 
 ## 2. Bundled `memory-journal-mcp` Agent Skill & `memory://skills`
 
-In addition to workflow prompts, the server natively bundles the `memory-journal-mcp` agent skill in `skills/memory-journal-mcp` (`SKILL.md` and `references/`).
+In addition to workflow prompts, the server natively bundles the `memory-journal-mcp` agent skill in `skills/memory-journal-mcp/SKILL.md`.
 
 ### Core Capability Areas (`SKILL.md`)
 
 The bundled `memory-journal-mcp` skill reinforces the following core capability areas for AI agents:
 
 1. **Accessing Detailed Server Instructions** — Dynamic capability discovery via `memory://help` (tool group index), `memory://help/gotchas` (critical field notes and usage patterns), `memory://help/templates` (workflow and session summary templates), and `memory://help/{group}` (per-group parameter references).
-2. **Core Agent Directives** — Session initialization rules (`memory://briefing/{repo_name}` without unsolicited task execution), mandatory context integrity fields (`workspace_id`, `session_id`, `project_number`, `impact_score`, `trust_score`, `validation_status`, and canonical `relationships`), and lightweight mid-task context recovery via `memory://agent-context/{+repo}` or `memory://agent-id/{+repo}` / `memory://agent-context` / `memory://agent-id`.
+2. **Core Agent Directives** — Session initialization rules (`memory://briefing/{+repo}` without unsolicited task execution; `?pin_session=false` for secondary previews), mandatory context integrity fields (`workspace_id`, `session_id`, `project_number`, `impact_score`, `trust_score`, `validation_status`, and canonical `relationships`), lightweight mid-task context recovery via `memory://agent-context/{+repo}` (append `?session_id=<conversation-id>` after context compaction; avoid bare `memory://agent-id` in multi-repo workspaces), and 14-day neighborhood scanning via `memory://graph/{+repo}`.
 3. **Commit Integration & Entry Creation** — Standardized commit journaling (`commit-narrative` tag, `auto_context` with non-empty `commits` array, and heuristic scoring).
 4. **Session Summary Guardrails** — Strict structural enforcement for `"session-summary"` (`entry_type: "retrospective"`) entries requiring the exact 4 top-level sections (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`), and requiring a non-empty `commits` array whenever `auto_context` is provided.
 5. **Tool Execution & Lifecycle Rules** — Prioritizing MCP Code Mode (`mj_execute_code`) for token efficiency and using `update_configuration` for zero-restart runtime hot-reloading of tool filters (`tool_filter`) and briefing settings.

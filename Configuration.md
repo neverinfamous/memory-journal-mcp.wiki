@@ -116,6 +116,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "briefingIncludeTeam": true,
   "briefingMilestones": 1,
   "briefingGraph": true,
+  "briefingInsights": true,
   "rulesFile": "/path/to/AGENTS.md",
   "skillsDir": "/path/to/skills",
   "workflowSummary": "/bump-deploy: version bump + PR deploy | /update-deps: dependency + CVE updates",
@@ -259,12 +260,13 @@ The `memory://briefing` resource is the primary entry point for AI agents at ses
 
 When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
 
-- Server version, capability statuses, surface area (tools/resources/prompts), and test health
-- Recent journal entries and session summaries
-- Git status (branch, clean/dirty), exact code-map paths, and unreleased changes
-- GitHub state (issues, PRs, active milestones, prioritized gatekeeper CI runs)
-- Active workspace paths, local time, and configuration mode
-- Analytics, relationship density metrics, and `memory://metrics/summary` breadcrumbs
+- GitHub repository, active branch, CI workflow status, and local Git dirty summary (`GitHub` row)
+- Tracking summary for open issues, pull requests, active branch PR, Copilot reviews, and milestones (`Tracking` row)
+- Recent personal/team journal entry previews and session summaries (`Journal` row)
+- Active tool filter, access mode (`RO`/`RW`), I/O root count, and workspace scope (`Config` row)
+- Repository insights (stars/forks/traffic), analytics digest, and relationship density (`Insights` row, suppressed when `briefingInsights: false`)
+- Knowledge graph summary and 14-day pivots: node degrees, top hubs, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row, suppressed when `briefingGraph: false`)
+- Recent git commits, unreleased commit count, and velocity summary (`Git History` row), plus optional health/deprecation alerts and closing Directive footer
 
 ### Customization Dimensions
 
@@ -276,13 +278,13 @@ Control how many journal entries appear in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
-| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score for graph context |
+| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score (`0.0`–`1.0`) for recent entries and summaries included in the briefing |
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
 | `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
 | `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` / `--no-briefing-include-team` | `false` | Include entries from the team database |
-| `BRIEFING_GRAPH` | `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
-| `BRIEFING_INSIGHTS` | `--no-briefing-insights` | `true` | Insights row; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
+| `BRIEFING_GRAPH` | `--briefing-graph` / `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
+| `BRIEFING_INSIGHTS` | `--briefing-insights` / `--no-briefing-insights` | `true` | Insights row; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
 
 > 💡 **Tip:** Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
 
@@ -508,14 +510,15 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 >
 > | Surface | Identifier | Description |
 > | --- | --- | --- |
-> | **Environment Variable** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | Canonical environment variable read by the CLI and server (`TOOL_FILTER` is only a `ConfigManager.rawToolFilter` display fallback in `initialization.ts` and does not activate startup filtering on its own) |
+> | **Environment Variable** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | Canonical environment variable read by the CLI and server (`TOOL_FILTER` is not read by the filter parser) |
 > | **CLI Flag** | `--tool-filter <filter>` | Command-line flag on `memory-journal-mcp serve` |
 > | **Config File** (`memory-journal.config.json` / `.yaml`) | `"toolFilter"` | camelCase property in the configuration file |
 > | **Runtime MCP Tool** (`update_configuration`) | `tool_filter` | snake_case parameter on the `update_configuration` admin tool |
 
 **All environment variables:**
 
-- `LOG_LEVEL` - Log level: `debug`, `info`, `notice`, `warning`, `error`, `critical` (default: `info`). Also set via `--log-level` CLI flag (which accepts `debug`, `info`, `warning`, `error`).
+- `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`; CLI: `--log-level`)
+- `INSTRUCTION_LEVEL` - Server instruction verbosity: `essential`, `detailed`, or `full` (default: `detailed`; CLI: `--instruction-level`)
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
@@ -547,7 +550,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum serialized JSON result payload size in bytes for `mj_execute_code` (CLI: `--codemode-max-result-size`; default: `102400` / 100KB)
-- `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for an entry to be included in the briefing graph context (default: `0.3`)
+- `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for recent entries and summaries included in the briefing (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_COMMIT_COUNT` - Number of commits to include in the briefing context (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
@@ -556,14 +559,14 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = hide (default: `0`)
 - `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = hide (default: `0`)
 - `BRIEFING_PR_STATUS` - Set to `true` to show PR status breakdown (open/merged/closed) in briefing
-- `RULES_FILE_PATH` - Path to user rules file for agent awareness in briefing (CLI: `--rules-file`)
-- `SKILLS_DIR_PATH` - Path to skills directory for agent awareness in briefing (CLI: `--skills-dir`)
+- `RULES_FILE_PATH` - Path to user rules file served by `memory://rules` (CLI: `--rules-file`)
+- `SKILLS_DIR_PATH` - Path to user skills directory served by `memory://skills` (CLI: `--skills-dir`)
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = hide (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
-- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot`)
-- `BRIEFING_GRAPH` - Set to `false` to hide relationship graph pivots & 14-day linkage hints in briefing (default: `true`; CLI: `--no-briefing-graph`)
-- `BRIEFING_INSIGHTS` - Set to `false` to hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (default: `true`; CLI: `--no-briefing-insights`)
+- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot` / `--no-briefing-copilot`, alias: `BRIEFING_COPILOT`)
+- `BRIEFING_GRAPH` - Set to `false` to hide relationship graph pivots & 14-day linkage hints in briefing (default: `true`; CLI: `--briefing-graph` / `--no-briefing-graph`)
+- `BRIEFING_INSIGHTS` - Set to `false` to hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (default: `true`; CLI: `--briefing-insights` / `--no-briefing-insights`)
 
 - `AUDIT_LOG_PATH` (or `MEMORY_JOURNAL_AUDIT_LOG` for CLI `admin audit`) - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
@@ -648,12 +651,12 @@ Built-in security:
 
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
-- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`, noting that `MCP_WORKSPACE_ID` is also applied as a schema-preprocessor fallback before `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order:
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`, noting that `MCP_WORKSPACE_ID` is also applied as a schema-preprocessor fallback before `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order (never scanning prose content or tags to infer write scope):
   1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and mapped to its registered `project_number`, or falling back to CWD path matching and `DEFAULT_PROJECT_NUMBER` if no `project_number` is registered for that workspace).
   2. Explicit `project_number` lookup against `PROJECT_REGISTRY` and the config file's `projectRegistry` (maps the project number to its registered workspace key before `process.cwd()` path matching).
-  3. Content and tag keyword matching against registered projects in `PROJECT_REGISTRY` / config file `projectRegistry` and known project aliases.
-  4. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY` or `projectRegistry`).
-  5. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` if the matched registry entry has no `project_number`).
+  3. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY` or `projectRegistry`).
+  4. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` if the matched registry entry has no `project_number`).
+  5. Sticky session workspace/project (set by a repo-scoped `memory://briefing/{+repo}` or `memory://agent-context/{+repo}` read unless `?pin_session=false` was passed).
   6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` if configured).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
