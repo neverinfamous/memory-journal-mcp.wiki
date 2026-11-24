@@ -77,6 +77,8 @@ npm install -g memory-journal-mcp
 ### Enterprise & Architecture
 
 - **[Architecture](Architecture)** - System design and implementation
+- **[Observability](Observability)** - Prometheus `/metrics`, Grafana, Loki, Datadog, and MCP metric resources
+- **[Audit Trail](Audit-Trail)** - JSONL audit logging, `memory://audit`, `search_audit_log`, and log shipping
 - **[Maintenance & Optimization](Maintenance-and-Optimization)** - Database tuning, pruning, and lifecycle management
 - **[Deployment](Deployment)** - CI/CD pipeline and release architecture
 - **[Database Schema](Schema)** - Tables, relationships, and indexes

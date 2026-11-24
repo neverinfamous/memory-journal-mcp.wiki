@@ -577,6 +577,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (unless skipped fail-closed by OAuth without a static token or non-loopback bind without auth) and also mounts `GET /metrics` on the main HTTP server in `http` mode. See [`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability) for a turnkey Prometheus/Grafana/Loki/Datadog setup.
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
+
+> [!TIP]
+> **Full Guides:** See [Observability](Observability) for the 17-metric Prometheus reference, Grafana/Loki/Datadog integration templates, and security rules, and [Audit Trail](Audit-Trail) for JSONL schema, log rotation, and `search_audit_log`.
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled and `14` is the recommended retention window when enabled)
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`, where `0` = disabled and `30` is the recommended retention window when enabled)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)

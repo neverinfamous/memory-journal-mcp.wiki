@@ -304,6 +304,8 @@ Provides a streaming read of the most recent tool invocations from the JSONL aud
   - `session_summary`: `{ total_tokens, total_duration_ms, error_count, dropped_count, redact_mode }`
   - A YAML sequence of the last 50 entries: `{ timestamp, tool, scope, category, duration_ms, success, error, token_estimate, args }` (with `args` omitted when `AUDIT_REDACT` is enabled)
 
+See [Audit Trail](Audit-Trail) for schema details, `?workspace_id=`/`?project_number=` filtering, and `search_audit_log`.
+
 ---
 
 ### `memory://metrics/summary`
@@ -317,6 +319,8 @@ Aggregate tool call metrics since server start.
 - Total calls and error rates
 - Running duration averages
 - Total estimated input/output tokens
+
+See [Observability](Observability) for the full Prometheus `/metrics` reference and integration guides.
 
 ---
 

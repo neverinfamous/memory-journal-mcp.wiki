@@ -670,6 +670,8 @@ Memory Journal features advanced in-memory observability (`src/observability/`) 
 - **Self-Hosted Monitoring & Dashboards**: See [`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability) for a portable Prometheus, Grafana, Loki, Grafana Alloy, and Datadog OpenMetrics Autodiscovery v2 template stack with pre-built overview, AI efficiency, and audit-log dashboards.
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
+For the full 17-metric Prometheus reference, MCP metric resources, and Prometheus/Grafana/Loki/Datadog integration guides, see [Observability](Observability) and [Audit Trail](Audit-Trail).
+
 ---
 
 ## Troubleshooting Performance Issues

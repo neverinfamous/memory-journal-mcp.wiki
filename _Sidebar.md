@@ -61,6 +61,8 @@
 ### 🔐 Enterprise & Architecture
 
 - [Architecture](Architecture)
+- [Observability](Observability)
+- [Audit Trail](Audit-Trail)
 - [Maintenance & Optimization](Maintenance-and-Optimization)
 - [Deployment](Deployment)
 - [Schema](Schema)

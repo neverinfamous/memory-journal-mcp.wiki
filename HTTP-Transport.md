@@ -384,6 +384,9 @@ src/transports/http/
 | `--codemode-internal-full-access`    | `CODEMODE_INTERNAL_FULL_ACCESS`   | `false`               | Bypass tool filter constraints within the Code Mode sandbox (all groups accessible via mj.*) |
 | `--allowed-io-roots <paths>`         | `ALLOWED_IO_ROOTS`                | —                     | Comma-separated paths allowed for I/O operations           |
 
+> [!TIP]
+> For full `/metrics` endpoint authentication, standalone port `9465` fail-closed rules, Prometheus/Grafana/Loki/Datadog setup, and JSONL forensic auditing, see [Observability](Observability) and [Audit Trail](Audit-Trail).
+
 ---
 
 **Next:** Learn about [Configuration](Configuration) or check [Security](https://github.com/neverinfamous/memory-journal-mcp/blob/main/SECURITY.md).
