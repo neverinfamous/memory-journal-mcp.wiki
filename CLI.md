@@ -103,7 +103,7 @@ memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/allo
 memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 --allowed-io-roots /path/to/allowed/dir --auth-token <token>
 ```
 
-**HTTP stateless (for serverless):**
+**HTTP stateless (no-session HTTP):**
 
 ```bash
 memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/allowed/dir
