@@ -665,8 +665,9 @@ PRAGMA integrity_check;
 
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
-- **Metrics Tracked**: Tool execution counts, latencies (p50/p95/p99), and token estimates.
+- **Metrics Tracked**: Tool execution counts (`mcp_tool_calls_total`, `mcp_tool_calls_by_name_total`), errors (`mcp_tool_errors_total`, `mcp_tool_errors_by_name_total`), latencies (p50/p95/p99), token estimates, and per-URI resource reads (`mcp_resource_reads_total{resource}`).
 - **Export**: Passing `--metrics-export prometheus` (`METRICS_EXPORT=prometheus`) automatically starts a standalone Prometheus `/metrics` server bound to loopback (`127.0.0.1:9465` by default; customizable via `--metrics-port` / `MJ_METRICS_PORT` and `MJ_METRICS_HOST`) in both `stdio` and `http` modes, in addition to mounting `GET /metrics` on the HTTP transport (with `test-server/infrastructure/scripts/wsl-metrics-relay.mjs` bridging WSL2 Docker scrapes via `host.docker.internal:host-gateway` without opening host firewall ports).
+- **Satellite Stack & Isolation**: `test-server/infrastructure/` isolates `mj-*` monitoring containers (`DD_HOSTNAME=adamic-wsl2`, `DD_CONTAINER_INCLUDE=name:^mj-.*`, `DD_CONTAINER_EXCLUDE=name:.*`), uses `pnpm infra:reset` (`scripts/recreate-ecosystem.mjs`) to preserve volumes and refresh `mj-metrics-relay.service`, `pnpm infra:status` (`scripts/check-status.mjs` with `docker exec` fallback + Loki `/ready` check), and `scripts/backup-dashboards.mjs` / `scripts/upload-dashboards.mjs` (`pup` CLI) for Datadog dashboards `my6-q9k-682` & `79q-b3r-jhu`.
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
 ---
