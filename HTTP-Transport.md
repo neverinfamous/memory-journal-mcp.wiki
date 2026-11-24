@@ -64,6 +64,8 @@ docker run --rm -p 3000:3000 \
 > 2. **Authentication is mandatory on `0.0.0.0` (or any non-loopback address)**: The default bind address is `localhost`. To accept connections from outside the container, pass `--server-host 0.0.0.0` (or `-e MCP_HOST=0.0.0.0`). Binding to `0.0.0.0` (or any address other than `localhost`, `127.0.0.1`, or `::1`) enforces a fail-closed security check and requires either `--auth-token` (`MCP_AUTH_TOKEN`) or `--oauth-enabled` (`OAUTH_ENABLED=true`).
 > 3. **Wildcard CORS (`*`) requires authentication**: Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`).
 > 4. **Non-loopback OAuth requires `PUBLIC_ORIGIN`**: Enabling `--oauth-enabled` (`OAUTH_ENABLED=true`) when bound to a non-loopback interface (e.g., `0.0.0.0`) requires `--public-origin` (`PUBLIC_ORIGIN`) to be explicitly configured.
+>
+> **Runnable Templates:** See [`examples/oauth-keycloak/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/oauth-keycloak) for a turnkey Keycloak 26.4.7 OAuth 2.1 development stack and [`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability) for Prometheus, Grafana, Loki, and Datadog monitoring.
 
 ---
 

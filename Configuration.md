@@ -68,7 +68,7 @@ Edit your MCP client's configuration file (e.g. `~/.cursor/mcp.json`, `~/.gemini
 
 ## Server Configuration File (`memory-journal.config.json` / `.yaml`)
 
-Instead of passing long `env` blocks or escaped JSON strings in your MCP client config, you can store server, briefing, project registry, Code Mode, audit, and auto-prune settings in a structured JSON or YAML file (see [`memory-journal-config-example.json`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/memory-journal-config-example.json) in the repository root).
+Instead of passing long `env` blocks or escaped JSON strings in your MCP client config, you can store server, briefing, project registry, Code Mode, audit, and auto-prune settings in a structured JSON or YAML file (see [`memory-journal-config-example.json`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/memory-journal-config-example.json) in the repository root and [`examples/configs/memory-journal.config.yaml`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/examples/configs/memory-journal.config.yaml)).
 
 ### Precedence & Auto-Discovery Order
 
@@ -574,7 +574,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
 - `MJ_METRICS_PORT` - Dedicated port for exposing the standalone Prometheus `/metrics` HTTP server (CLI: `--metrics-port`; default: `9465`). Starts automatically whenever `METRICS_EXPORT=prometheus` (`--metrics-export prometheus`) is set in both `stdio` and `http` transport modes, except when OAuth 2.1 is enabled without a static `--auth-token` / `MCP_AUTH_TOKEN` (skipped fail-closed; scrape OAuth-protected `GET /metrics` on the HTTP transport) or when bound to a non-loopback `MJ_METRICS_HOST` without an auth token.
 - `MJ_METRICS_HOST` - Bind address for the standalone Prometheus metrics server (default: `127.0.0.1`)
-- `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (unless skipped fail-closed by OAuth without a static token or non-loopback bind without auth) and also mounts `GET /metrics` on the main HTTP server in `http` mode.
+- `METRICS_EXPORT` - Metrics export format (`prometheus`) (CLI: `--metrics-export`). When set to `prometheus`, starts the standalone Prometheus metrics server on `MJ_METRICS_PORT` in both `stdio` and `http` modes (unless skipped fail-closed by OAuth without a static token or non-loopback bind without auth) and also mounts `GET /metrics` on the main HTTP server in `http` mode. See [`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability) for a turnkey Prometheus/Grafana/Loki/Datadog setup.
 - `PERSIST_METRICS` - Set to `true` to persist metrics to disk across server restarts (CLI: `--persist-metrics`; default: `false`)
 - `METRICS_PATH` - Custom path to the metrics JSON file (CLI: `--metrics-path`)
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled and `14` is the recommended retention window when enabled)
