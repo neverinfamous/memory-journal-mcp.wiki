@@ -155,8 +155,8 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
     "SessionStart": [
       {
         "type": "command",
-        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" session-start",
-        "timeout": 5
+        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\"",
+        "timeout": 15
       }
     ]
   },
@@ -168,8 +168,8 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
         "hooks": [
           {
             "type": "command",
-            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" pre-tool-use",
-            "timeout": 5
+            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\"",
+            "timeout": 15
           }
         ]
       }
@@ -183,8 +183,8 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
         "hooks": [
           {
             "type": "command",
-            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" post-tool-use",
-            "timeout": 5
+            "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\"",
+            "timeout": 15
           }
         ]
       }
@@ -195,8 +195,8 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
     "Stop": [
       {
         "type": "command",
-        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\" stop",
-        "timeout": 5
+        "command": "node \"<PATH_TO_LIFECYCLE_HOOK>\"",
+        "timeout": 15
       }
     ]
   }
@@ -333,6 +333,13 @@ function handlePostToolUse(payload) {
   return {};
 }
 
+function handleStop(payload) {
+  if (payload?.continuationActive === true || (payload?.terminationReason && payload.terminationReason !== 'NO_TOOL_CALL')) {
+    return {};
+  }
+  return {};
+}
+
 let rawInput = '';
 for await (const chunk of process.stdin) rawInput += chunk;
 const cleaned = rawInput.replace(/^\uFEFF/, '').trim();
@@ -344,7 +351,9 @@ const out =
       ? handlePreToolUse(payload)
       : payload?.hookEventName === 'PostToolUse'
         ? handlePostToolUse(payload)
-        : {};
+        : payload?.hookEventName === 'Stop'
+          ? handleStop(payload)
+          : {};
 process.stdout.write(`${JSON.stringify(out)}\n`);
 ```
 </details>
