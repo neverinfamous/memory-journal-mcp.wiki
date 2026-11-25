@@ -14,10 +14,10 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 Memory Journal achieves:
 
 - **`<1s` server startup readiness** (non-blocking background embedding model warmup)
-- **~1.2ms entry creation** (~1,795 ops/sec native, ~960 ops/sec through full MCP tool pipeline)
-- **~4.9ms full-text search** (~220 ops/sec native FTS5 BM25 + batch importance hydration; ~2.2ms / ~543 ops/sec via MCP rotating-term dispatch)
-- **~1.8ms vector k-NN search** across 1,000 indexed entries (~587 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
-- **~0.05ms warm Code Mode worker dispatch** (~33,300 ops/sec scalar execution; ~3.99M ops/sec warm bundle cache)
+- **~0.6–3.9ms entry creation** (~2,105 ops/sec native [`0.62ms` p75, `3.89ms` mean], ~981 ops/sec [`1.64ms` mean] through full MCP tool pipeline)
+- **~3.4ms full-text search** (~312 ops/sec native FTS5 BM25 + batch importance hydration; ~1.5ms / ~757 ops/sec via MCP rotating-term dispatch)
+- **~1.3ms vector k-NN search** across 1,000 indexed entries (~792 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
+- **~4.6ms warm Code Mode worker dispatch** (~240 ops/sec end-to-end scalar execution, ~184 ops/sec / ~5.9ms RPC dispatch; ~4.67M ops/sec warm bundle cache)
 - **Engineered for consistent asynchronous performance and stable execution latency.**
 
 ---
@@ -79,7 +79,7 @@ public async initialize(): Promise<void> {
 
 - Server startup: `<1s` (non-blocking; `VectorSearchManager.initialize()` runs in background)
 - Background ONNX model warmup (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`): ~2–5s asynchronously
-- Semantic searches after warmup: <100ms end-to-end (~1.8ms `sqlite-vec` k-NN lookup)
+- Semantic searches after warmup: <100ms end-to-end (~1.3ms `sqlite-vec` k-NN lookup)
 
 ---
 
@@ -315,9 +315,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec k-NN search    | ~1.8ms       |
+| sqlite-vec k-NN search    | ~1.3ms       |
 | Fetch entries & hydrate   | ~2-5ms       |
-| **Total (subsequent)**    | **~55-110ms** (or **~1.8ms** for pre-computed/entry-ID vector lookup) |
+| **Total (subsequent)**    | **~55-110ms** (or **~1.3ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 
@@ -558,28 +558,28 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
-| `sqlite-adapter.bench.ts` | `calculateImportance` | **~4,251 Hz** | **0.28 ms** | 256-entry insertion-order prepared statement cache + scoped stats hydration |
-| `sqlite-adapter.bench.ts` | `updateEntry` | **~3,509 Hz** | **0.57 ms** | Narrow pre-update existence & version check |
-| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~2,514 Hz** | **0.45 ms** | Composite index + batch tag hydration (post-seed `ANALYZE`) |
-| `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~1,875 Hz** | **0.65 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
-| `sqlite-adapter.bench.ts` | `getEntriesByIds (batch 50)` | **~2,448 Hz** | **0.46 ms** | Chunked `IN (...)` batch hydration |
-| `sqlite-adapter.bench.ts` | `createEntry` | **~1,795 Hz** | **1.20 ms** | Batched tag insert + incremental `usage_count` |
-| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~221 Hz** | **4.86 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
-| `mcp-server.bench.ts` | `getTools` | **~7.51M Hz** | **0.0002 ms** | Cached O(1) tool definition list |
-| `mcp-server.bench.ts` | `getTools (filtered -team,-github)` | **~5.81M Hz** | **0.0002 ms** | `WeakMap`-cached filtered tool view |
-| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,482 Hz** | **0.74 ms** | Full MCP dispatch + `WeakMap` token estimate cache |
-| `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,461 Hz** | **0.80 ms** | Full MCP dispatch with progress notification metadata |
-| `mcp-server.bench.ts` | `callTool create_entry` | **~961 Hz** | **1.60 ms** | Full MCP dispatch + validation + SQLite transaction |
-| `mcp-server.bench.ts` | `callTool search_entries` | **~543 Hz** | **2.21 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload |
-| `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~3.99M Hz** | **0.0003 ms** | `WeakMap`-cached Code Mode API bundle |
-| `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~113,746 Hz** | **0.012 ms** | Fast-path syntax check for clean scripts |
-| `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~51,594 Hz** | **0.023 ms** | Guarded lexical comment/string scan + import rewrite |
-| `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~51,796 Hz** | **0.036 ms** | Single-pass comment/string stripper + security checks |
-| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~33,300 Hz** | **0.049 ms** | End-to-end warm `worker_threads` scalar dispatch |
-| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker RPC)` | **~12,958 Hz** | **0.13 ms** | End-to-end warm `worker_threads` RPC dispatch (`mj.core.*`) |
-| `vector-search.bench.ts` | `addEntry` | **~5,894 Hz** | **0.36 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table) |
-| `vector-search.bench.ts` | `search` | **~587 Hz** | **1.82 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
-| `vector-search.bench.ts` | `search (scoped workspace + project)` | **~266 Hz** | **4.01 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~4,552 Hz** | **0.26 ms** | 256-entry insertion-order prepared statement cache + scoped stats hydration |
+| `sqlite-adapter.bench.ts` | `updateEntry` | **~4,121 Hz** | **0.56 ms** | Narrow pre-update existence & version check + `inTransaction` guard |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~2,555 Hz** | **0.41 ms** | Composite index + batch tag hydration (post-seed `ANALYZE`) |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~2,053 Hz** | **0.56 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
+| `sqlite-adapter.bench.ts` | `getEntriesByIds (batch 50)` | **~1,603 Hz** | **0.76 ms** | Chunked `IN (...)` batch hydration |
+| `sqlite-adapter.bench.ts` | `createEntry` | **~2,105 Hz** | **3.89 ms** | `inTransaction` guard + static `INSERT` SQL + batched tag insert (`0.62 ms` p75) |
+| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~312 Hz** | **3.40 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
+| `mcp-server.bench.ts` | `getTools` | **~8.12M Hz** | **0.0001 ms** | Cached O(1) tool definition list |
+| `mcp-server.bench.ts` | `getTools (filtered -team,-github)` | **~8.01M Hz** | **0.0002 ms** | `WeakMap`-cached filtered tool view |
+| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,945 Hz** | **0.58 ms** | Full MCP dispatch + `WeakMap` token estimate cache |
+| `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,884 Hz** | **0.62 ms** | Full MCP dispatch with coalesced progress + registry ALS context |
+| `mcp-server.bench.ts` | `callTool create_entry` | **~981 Hz** | **1.64 ms** | Full MCP dispatch + validation + SQLite transaction |
+| `mcp-server.bench.ts` | `callTool search_entries` | **~757 Hz** | **1.52 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload |
+| `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~4.67M Hz** | **0.0003 ms** | `WeakMap`-cached Code Mode API bundle |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~419,723 Hz** | **0.003 ms** | Fast-path syntax check for clean scripts |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~66,020 Hz** | **0.017 ms** | Guarded lexical comment/string scan + import rewrite |
+| `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~123,608 Hz** | **0.009 ms** | Single-pass comment/string stripper + security checks |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~240 Hz** | **4.55 ms** | End-to-end warm `worker_threads` scalar dispatch (per-iter auth `sub`) |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker RPC)` | **~184 Hz** | **5.89 ms** | End-to-end warm `worker_threads` RPC dispatch (`mj.core.*`, per-iter auth `sub`) |
+| `vector-search.bench.ts` | `addEntry` | **~6,368 Hz** | **0.39 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table) |
+| `vector-search.bench.ts` | `search` | **~792 Hz** | **1.34 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
+| `vector-search.bench.ts` | `search (scoped workspace + project)` | **~354 Hz** | **3.03 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
 
 To run the benchmarking suite locally:
 
@@ -598,16 +598,16 @@ Performance improvements implemented in the server internals. These are transpar
 In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.id` when filtering by `workspace_id` can cause the query planner to scan `idx_memory_journal_workspace` as the outer loop and probe the FTS5 virtual table (`0:=M1`) per row. Furthermore, materializing full-database `rel_stats` and `anchor_stats` CTEs on every search query adds tens of milliseconds of overhead even when sorting by timestamp or BM25 rank.
 
 - **FTS5 Outer-Loop Driving**: `searchEntries` and `getSearchFacets` use `FROM fts_content fts CROSS JOIN memory_journal e ON e.id = fts.rowid`, forcing SQLite to drive from the FTS5 inverted index (`0:M1`) and perform O(1) `INTEGER PRIMARY KEY` lookups on `memory_journal`.
-- **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **~66×** (from ~321ms to ~4.9ms).
+- **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **~94×** (from ~321ms to ~3.4ms).
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
 
 ### Insertion-Order Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,251 ops/sec, ~0.28ms mean) and `updateEntry` (~3,509 ops/sec, ~0.57ms mean) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,552 ops/sec, ~0.26ms mean) and `updateEntry` (~4,121 ops/sec, ~0.56ms mean) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 
-`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.8ms across 1,000 indexed entries.
+`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.3ms across 1,000 indexed entries.
 
 ### Single-Pass Token Estimation & Interceptor Caching
 
@@ -628,7 +628,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch, Code Mode & Schema Registration Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~5.8M ops/sec), `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.99M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~8.0M ops/sec), `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~4.67M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 
