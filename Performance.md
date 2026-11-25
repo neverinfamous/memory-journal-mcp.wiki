@@ -554,7 +554,7 @@ visualize_relationships({
 
 ## Benchmarks
 
-Memory Journal is designed for extremely low overhead during AI task execution. We include a sequential `vitest bench --run --no-file-parallelism` suite (21 benchmarks across core SQLite, MCP server dispatch, Code Mode sandbox, and 1,000-entry vector search suites, running with zero Vitest module export-getter warnings) to maintain these baseline guarantees:
+Memory Journal is designed for extremely low overhead during AI task execution. We include a sequential `vitest bench --run --no-file-parallelism` suite (22 benchmarks across core SQLite, MCP server dispatch, Code Mode sandbox, and 1,000-entry vector search suites, running with zero Vitest module export-getter warnings) to maintain these baseline guarantees:
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
@@ -576,6 +576,7 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 | `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~51,594 Hz** | **0.023 ms** | Guarded lexical comment/string scan + import rewrite |
 | `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~51,796 Hz** | **0.036 ms** | Single-pass comment/string stripper + security checks |
 | `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~33,300 Hz** | **0.049 ms** | End-to-end warm `worker_threads` scalar dispatch |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker RPC)` | **~12,958 Hz** | **0.13 ms** | End-to-end warm `worker_threads` RPC dispatch (`mj.core.*`) |
 | `vector-search.bench.ts` | `addEntry` | **~5,894 Hz** | **0.36 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table) |
 | `vector-search.bench.ts` | `search` | **~587 Hz** | **1.82 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
 | `vector-search.bench.ts` | `search (scoped workspace + project)` | **~266 Hz** | **4.01 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
