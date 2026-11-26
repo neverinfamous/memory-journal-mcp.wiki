@@ -159,7 +159,7 @@ memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] 
 Search journal entries, returning results in JSON format optimized for agents. Pass the search query positionally (`<query>`) or via `-q` / `--query <string>` (aliases: `--term <string>`, `--keyword <string>`), and `--limit` defaults to `50`. In the CLI, `--mode auto` (default) runs FTS5 search with fuzzy matching and typo auto-correction enabled, `--mode fts` (and `--mode hybrid`) runs exact FTS5 search, and `--mode semantic` runs vector similarity search.
 
 ```bash
-memory-journal-mcp search [query] [-q|--query|--term|--keyword <string>] [--mode <auto|fts|semantic|hybrid>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp search [query] [-q|--query|--term|--keyword <string>] [--mode <auto|fts|semantic|hybrid>] [--importance-threshold <n>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Session
@@ -186,6 +186,7 @@ memory-journal-mcp io import-markdown --dir <path> [--db <path>] [--config <path
 
 # Import entries from external knowledge bases (Notion/Obsidian/Logseq)
 memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|logseq> [-l, --limit <number>] [--workspace <id>] [--db <path>] [--config <path>] [--json]
+```
 
 ### Commit
 
@@ -255,6 +256,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
+- `--significance, --significance-type <type>`: Significance type (e.g. `decision`, `milestone`, `architecture`)
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
 - `-p, --project, --project-number <number>`: Project number (accepted on `entry create` and `entry update`). `--metadata` and YAML frontmatter still apply when the flag is omitted.
 - `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create` and `entry update`)
