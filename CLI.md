@@ -117,7 +117,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin`, `search`, `session`, `analytics`, `io`, `entry`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec` also inherits the Workspace, Vector, Code Mode, and Audit option groups, while `visualize` inherits Core and Database options without `--json`). For `project`, `project create` inherits Core, Database, and `--json`, `project list` supports `--json`, and `project update` / `project delete` take only their subcommand-specific flags. In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
+> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin`, `search`, `session`, `analytics`, `io`, `entry`, `visualize`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec`, `admin prune`, `search`, `session`, `analytics`, `io`, and `visualize` also inherit `--workspace <id>` / `--project-number <number>` scoping, and `exec` additionally inherits Vector, Code Mode, and Audit options). All `project` subcommands (`list`, `create`, `update`, `delete`) inherit Core (`--config`, `--log-level`, `--dump-config`) and `--json` (with `project create` also inheriting Database options). In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -145,10 +145,10 @@ memory-journal-mcp admin restore <file> [--db <path>] [--config <path>] [--json]
 memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--workspace <id>] [--all-workspaces] [--db <path>] [--config <path>] [--json]
 
-# Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and output is always JSON)
-memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json]
+# Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and emits JSON by default unless --no-json is passed)
+memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--db <path>] [--config <path>] [--json] [--no-json]
 
 # Rebuild semantic search vector index (always outputs JSON)
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
@@ -185,7 +185,14 @@ memory-journal-mcp io export-markdown --dir <path> [--db <path>] [--config <path
 memory-journal-mcp io import-markdown --dir <path> [--db <path>] [--config <path>] [--json]
 
 # Import entries from external knowledge bases (Notion/Obsidian/Logseq)
-memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|logseq> [--db <path>] [--config <path>] [--json]
+memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|logseq> [-l, --limit <number>] [--workspace <id>] [--db <path>] [--config <path>] [--json]
+
+### Commit
+
+Stage explicit paths, enforce commit safety/trailers, and optionally record a Memory Journal entry via the bundled commit wrapper.
+
+```bash
+memory-journal-mcp commit --msg "type(scope): summary" --add <path> [--journal] [--journal-project <number>] [--session-id <id>]
 ```
 
 ### Visualize
@@ -193,7 +200,7 @@ memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|log
 Generate a Mermaid relationship graph from journal entries.
 
 ```bash
-memory-journal-mcp visualize [--out <path>] [--team] [--db <path>] [--config <path>]
+memory-journal-mcp visualize [--out <path>] [--team] [--workspace <id>] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Analytics
@@ -210,21 +217,21 @@ memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [
 
 ### Project
 
-Manage projects in the memory-journal-mcp global registry. Note that `project create` registers `--config <path>` directly and defaults `--number` to `0` for the initialization entry when omitted, whereas `project list`, `project update`, and `project delete` resolve custom config paths via the `MEMORY_JOURNAL_CONFIG` environment variable. Among the `project` subcommands, `--json` formats `project list` as JSON while `project create`, `project update`, and `project delete` always emit human-readable status messages.
+Manage projects in the memory-journal-mcp global registry. All `project` subcommands (`list`, `create`, `update`, `delete`) support `--config <path>` (or `MEMORY_JOURNAL_CONFIG`) and `--json`, with `project create` defaulting `--number` to `0` for the initialization entry when omitted.
 
 ```bash
 # Register a new project in the global registry (defaults --number to 0 for the init entry when omitted)
 memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--team-db <path>] [--config <path>] [--log-level <level>] [--dump-config] [--skip-init] [--json]
 
-# Update an existing project in the registry (custom config path via MEMORY_JOURNAL_CONFIG)
-memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>]
+# Update an existing project in the registry
+memory-journal-mcp project update <name> [--path <absolute_path>] [--number <github_project_number>] [--rename <new_name>] [--config <path>] [--json]
 
-# Remove a project from the registry (`delete` or `remove`; custom config path via MEMORY_JOURNAL_CONFIG)
-memory-journal-mcp project delete <name>
-memory-journal-mcp project remove <name>
+# Remove a project from the registry (`delete` or `remove`)
+memory-journal-mcp project delete <name> [--config <path>] [--json]
+memory-journal-mcp project remove <name> [--config <path>] [--json]
 
-# List all registered projects (supports [--json]; custom config path via MEMORY_JOURNAL_CONFIG)
-memory-journal-mcp project list [--json]
+# List all registered projects
+memory-journal-mcp project list [--config <path>] [--json]
 ```
 
 ### Entry
@@ -233,10 +240,10 @@ Manage journal entries directly from the command line without needing an MCP cli
 
 ```bash
 # Create a new journal entry (positional [args...] are joined as inline content)
-memory-journal-mcp entry create [args...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
+memory-journal-mcp entry create [args...] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--auto-link|--no-auto-link] [--dry-run-links] [--json]
 
 # Update an existing journal entry (--expected-version is required for optimistic concurrency control)
-memory-journal-mcp entry update --id <number> --expected-version <number> [content] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--json]
+memory-journal-mcp entry update --id <number> --expected-version <number> [content] [-f|--file|--content-file <markdown_file>] [--metadata <json_file>] [--target-workspace <id>] [--json]
 ```
 
 > [!NOTE]
@@ -250,9 +257,11 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--tags <tags>` (alias: `--tag`): Comma-separated tags
 - `-p, --project, --project-number <number>`: Project number (accepted on `entry create` and `entry update`). `--metadata` and YAML frontmatter still apply when the flag is omitted.
-- `-w, --workspace, --workspace-id, --workspace_id <id>`: Workspace ID (`entry create`)
+- `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create` and `entry update`)
+- `--target-workspace <id>`: Explicit destination workspace ID when reassigning an existing entry (`entry update`)
+- `--auto-link` / `--no-auto-link` / `--dry-run-links`: Enable/disable heuristic linking or preview candidates (`entry create`)
 - `--session, --session-id <id>`: Session ID
-- `--trust, --trust-score <number>` (alias: `--confidence` on `entry create` only): Trust score (0.0 to 1.0)
+- `--trust, --trust-score <number>` (alias: `--confidence`): Trust score (0.0 to 1.0)
 - `--impact, --impact-score <number>`: Impact score (0.0 to 1.0)
 - `--validation-status <status>` (alias: `--validation`): Validation status (`passed|none|failed`)
 - `--related-to <ids>`: Comma-separated entry IDs to relate to

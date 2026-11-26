@@ -101,21 +101,25 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 ### `issue-commander`
 **PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
-**Arguments:** None. If the client still supplies `project_number` and `workflow_type`, the handler reads them (`triage|milestone|roadmap`, default `triage`). Otherwise the prompt text tells the agent to infer the number or ask.
+**Arguments:**
+- `project_number` (optional): GitHub Project number
+- `workflow_type` (optional): Workflow mode (`triage | milestone`, default: `triage`)
 
 ### `project-status-summary`
 **PRIMARY USE:** Quick overview of the current status of a GitHub project.
 **Arguments:**
-- `project_number` (required): GitHub Project number
+- `project_number` (optional): GitHub Project number
 
 ### `project-milestone-tracker`
 **PRIMARY USE:** Detailed tracking of milestones for a GitHub project.
 **Arguments:**
-- `project_number` (required): GitHub Project number
+- `project_number` (optional): GitHub Project number
 
 ### `pr-commander`
 **PRIMARY USE:** Comprehensive context for pull requests (summaries, review prep, retrospectives).
-**Arguments:** None. If the client still supplies `pr_number` and `workflow_type`, the handler reads them (`summary|review|deps|changelog`, default `summary`). Otherwise the prompt text tells the agent to infer the number or ask.
+**Arguments:**
+- `pr_number` (optional): Pull request number
+- `workflow_type` (optional): Workflow mode (`summary | review | dependencies`, default: `summary`)
 
 ### `pr-summary`
 **PRIMARY USE:** Generate a concise summary for a specific PR.
@@ -159,6 +163,8 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
+- `workspace_id` (optional): Target workspace ID for prior review context
+- `project_number` (optional): Target GitHub project number for prior review context
 
 > [!NOTE]
 > All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate.
@@ -168,30 +174,40 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ### `adversarial-audit-security`
 **PRIMARY USE:** Multi-pass adversarial security audit (threat modeling, attack surfaces).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ### `adversarial-audit-performance`
 **PRIMARY USE:** Multi-pass adversarial performance audit (profiling, stress-testing).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ### `adversarial-audit-seo`
 **PRIMARY USE:** Adversarial SEO audit (technical, semantic HTML, ARIA, structured data, Core Web Vitals).
 **Arguments:**
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ### `adversarial-audit-skill`
 **PRIMARY USE:** Multi-pass adversarial skill audit (research, evaluate triggers, stress-test).
 **Arguments:**
 - `target` (optional): Skill name or path
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ### `adversarial-build-skill`
 **PRIMARY USE:** Author, refine, and trigger-tune an agent skill (2026 `agentskills.io` frontmatter, progressive disclosure, negative triggers, trigger evals, and validation). Companion to `adversarial-audit-skill`.
@@ -206,6 +222,8 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 - `target` (optional): Workflow name or path
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
+- `workspace_id` (optional): Target workspace ID for prior audit context
+- `project_number` (optional): Target GitHub project number for prior audit context
 
 ---
 

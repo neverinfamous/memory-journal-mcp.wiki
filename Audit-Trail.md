@@ -67,8 +67,8 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
   "durationMs": 4,
   "success": true,
   "tokenEstimate": 185,
-  "workspaceId": "adamic",
-  "projectNumber": 16
+  "workspaceId": "my-repo",
+  "projectNumber": 1
 }
 ```
 
@@ -140,9 +140,9 @@ entries:
 ```
 
 You can also scope the resource query with URI parameters:
-- `memory://audit?workspace_id=adamic`
-- `memory://audit?project_number=16`
-- `memory://audit?workspace_id=adamic&project_number=16`
+- `memory://audit?workspace_id=my-repo`
+- `memory://audit?project_number=1`
+- `memory://audit?workspace_id=my-repo&project_number=1`
 
 ### 2. `search_audit_log` Tool & CLI `admin audit`
 
