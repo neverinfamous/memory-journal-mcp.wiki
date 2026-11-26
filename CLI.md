@@ -82,6 +82,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--persist-metrics`          | `false`               | Persist metrics to disk across server restarts (env: `PERSIST_METRICS`) |
 | `--metrics-path <path>`      | (none)                | Custom path to the metrics JSON file (env: `METRICS_PATH`) |
 | `--json`                     | `false`               | With `--help`, print the command tree as JSON. Per-command `--json` is registered separately on the subcommands that support it. |
+| `--no-json`                  | `false`               | Suppress JSON output formatting and force standard human-readable output on subcommands supporting `--json`. |
 
 ### Transport Examples
 
