@@ -179,8 +179,8 @@ Filter entries by date with additional criteria.
 - `end_date` (required, `YYYY-MM-DD`). In Code Mode, a missing `end_date` is filled with today's UTC date only when `start_date` is already set.
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
-- `sort_by` (optional): `"timestamp"` (default), `"importance"`, or `"blended"`
-- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, and `cross_team_search`)
+- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags
 - `limit` (optional): Max results (default: 500, max: 500)
 - `cursor` (optional): Pagination cursor
 - `include_team` (optional, default `true`): Merge `TEAM_DB_PATH` results

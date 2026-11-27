@@ -94,7 +94,7 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 > **Note:** Equip your AI workforce with a comprehensive suite of `team_*` tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. All `team_*` tools support workspace isolation, structured error reporting, and role checks. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` responses via `formatHandlerError()`.
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema input pattern separating relaxed SDK-facing `*SchemaMcp` input schemas (accepting stringified/aliased values from LLMs) and strict handler-internal `*Schema` input schemas, alongside separate `*OutputSchema` definitions. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` responses via `formatHandlerError()`.
 
 ### Core
 
@@ -1122,7 +1122,7 @@ Team data is surfaced in several existing resources:
 
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
-| `memory://briefing` | Includes "Team DB" row with team entry count |
+| `memory://briefing` | Includes `Team: N` count and previews inside the `Journal` row (and `team: no (TEAM_DB_PATH unset)` inside `Config` when team briefing is enabled without `TEAM_DB_PATH`) |
 | `memory://health`   | Includes `teamDatabase` block with `{ database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup } }` |
 
 ## 🎨 Use Cases

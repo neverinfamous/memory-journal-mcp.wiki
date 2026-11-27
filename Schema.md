@@ -117,6 +117,8 @@ CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, t
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
+-- Team databases only (migration 020)
+CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_personal_id) WHERE origin_personal_id IS NOT NULL;
 ```
 
 **Entry Types:**
@@ -183,7 +185,7 @@ CREATE TABLE tags (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_tags_name ON tags(name);
+CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
 ```
 
 **Tag Management:**
@@ -263,6 +265,8 @@ CREATE TABLE relationships (
 ```sql
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 ```
 
 **Relationship Types:**
@@ -314,6 +318,7 @@ CREATE TABLE entry_anchors (
 ```sql
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
+CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 ```
 
 **Cascading Deletes:**
@@ -420,7 +425,7 @@ CREATE TABLE analytics_snapshots (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC);
+CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC, id DESC);
 ```
 
 ---
@@ -620,7 +625,7 @@ The database schema is updated incrementally across sequential stages:
 | **21** | `021-add-entity-lookup-and-prune-alias-index` | Adds partial covering indexes for workspace workflow/issue/PR lookups and drops redundant `idx_author_aliases_alias`. |
 | **22** | `022-add-autocontext-index` | Adds partial index on `auto_context IS NOT NULL` for fast briefing commit→entry cross-link resolution. |
 | **23** | `023-add-project-recent-index` | Replaces single-column `idx_memory_journal_project` with partial covering `(project_number, timestamp DESC, id DESC)`. |
-| **24** | `024-prune-legacy-journal-indexes` | Prunes three redundant legacy `001-init` indexes (`personal`, `timestamp`, `type`) shadowed by partial covering indexes. |
+| **24** | `024-prune-legacy-journal-indexes` | Prunes three redundant legacy `001-init` indexes (`personal`, `timestamp`, `type`) shadowed by partial covering indexes and adds `id DESC` tie-breaker to `idx_analytics_snapshots_type_created`. |
 | **25** | `025-prune-workspace-single-index` | Drops legacy non-partial `idx_memory_journal_workspace` in favor of partial workspace covering indexes. |
 | **26** | `026-optimize-relationships-created-at-index` | Rebuilds `idx_relationships_created_at` with explicit `id DESC` tie-breaker for `ORDER BY created_at DESC, id DESC`. |
 | **27** | `027-optimize-timestamp-indexes` | Drops shadowed `idx_memory_journal_active_timestamp` and aligns timestamp indexes with `deleted_at IS NULL` covering plans. |
@@ -778,7 +783,7 @@ backup_journal({ name: "pre-migration" });
 list_backups();
 
 // Restore from backup (validates integrity and maintains an automatic rollback copy during swap)
-restore_backup({ filename: "backup_pre-migration.db", confirm: true });
+restore_backup({ filename: "pre-migration.db", confirm: true });
 
 // Clean up old backups
 cleanup_backups({ keep_count: 5 });

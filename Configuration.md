@@ -749,7 +749,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 4. Soft-deletes matching entries (recoverable individually via `restore_entry` or via full database rollback with `restore_backup`)
 5. Cleans up associated vector index data
 
-**Importance scores** (0.0–1.0) are computed by the analytics engine based on relationship density, tag richness, significance markers, and recency. Higher scores indicate structurally important entries.
+**Importance scores** (0.0–2.0) are computed from weighted components—`significance` (`0.30`), `relationships` (`0.35`), `causal` (`0.20`), and `recency` (`0.15`) (tags are not a factor)—multiplied by `anchorMultiplier * trustMultiplier` up to `2.0`. Higher scores indicate structurally important entries.
 
 **Configuration:**
 

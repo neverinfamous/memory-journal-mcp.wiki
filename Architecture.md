@@ -292,7 +292,7 @@ src/ (TypeScript modules)
 │   │   │       ├── github-section.ts    # GitHub section
 │   │   │       ├── insights-section.ts  # Insights section
 │   │   │       ├── system-section.ts    # System section
-│   │   │       └── user-message.ts      # User rules/skills section
+│   │   │       └── user-message.ts      # Briefing Markdown table formatter
 │   │   ├── graph.ts              # graph resources
 │   │   ├── github.ts             # GitHub resources
 │   │   ├── insights.ts           # insights resources
@@ -339,8 +339,8 @@ src/ (TypeScript modules)
 ├── types/                          # TypeScript definitions (modularized)
 │   ├── index.ts                   # Barrel re-exports
 │   ├── entities.ts                # Core entity types
-│   ├── error-types.ts             # Typed error classes
-│   ├── errors.ts                  # Error utilities
+│   ├── error-types.ts             # Error type interfaces & categories
+│   ├── errors.ts                  # Typed error classes
 │   ├── filtering.ts               # Tool filtering types
 │   └── github.ts                  # GitHub integration types
 ├── utils/                          # Shared utilities
@@ -1044,7 +1044,7 @@ Every tool handler validates its inputs and wraps execution in `try/catch`, conv
 Agents never see raw JavaScript exceptions, unhandled protocol crashes, or silent failures — every error is returned as a structured payload with actionable recovery guidance:
 
 ```typescript
-import { ValidationError } from "../types/error-types.js";
+import { ValidationError } from "../types/errors.js";
 import { formatHandlerError } from "../utils/error-helpers.js";
 
 export async function handleCreateEntry(args: Record<string, unknown>) {
@@ -1298,7 +1298,7 @@ query ($owner: String!, $number: Int!) {
 ## Architectural Rules (MCP Builder Standards)
 
 **Dual-Schema Pattern:**
-All schemas strictly separate input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. No `argsSchema` for empty or zero-argument prompts.
+Every tool defines two input schemas—a relaxed SDK-facing `*SchemaMcp` input schema (accepting stringified/aliased LLM payloads) and a strict handler-internal `*Schema` input schema—alongside a separate `*OutputSchema` (mixing in `ErrorFieldsMixin`). No `argsSchema` for empty or zero-argument prompts.
 
 **Error Handling:**
 All tool handlers catch domain and validation errors (`MemoryJournalMcpError` subclasses) and return deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError(err)`—never throwing raw MCP protocol exceptions. Every tool output schema mixes in `ErrorFieldsMixin` so error payloads pass strict output validation.
