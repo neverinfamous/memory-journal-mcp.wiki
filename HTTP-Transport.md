@@ -184,7 +184,7 @@ Unknown paths return a structured JSON response:
 
 ### Cross-Protocol Guard
 
-In `src/transports/http/server/protocol-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and route requests across `/mcp`, `/sse`, and `/messages` while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
+In `src/transports/http/server/protocol-handlers.ts` and `protocol-route-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and route requests across `/mcp`, `/sse`, and `/messages` while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
 
 - **Stateful session initialization (`POST /mcp`)**: Initializing a new stateful session on `POST /mcp` requires the `Accept` header to include `text/event-stream` (e.g., `Accept: application/json, text/event-stream`). Otherwise, un-sessioned `POST /mcp` requests route to `statelessMcpHandler`.
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
@@ -290,8 +290,12 @@ src/transports/http/
   handlers.ts       — Health check, root info, Prometheus metrics, auth middleware
   server/           — HTTP server implementations
     index.ts        — Barrel re-exports
+    context-middleware.ts — Request-context & principal AsyncLocalStorage middleware
+    http-oauth-setup.ts — OAuth 2.1 metadata & middleware bootstrap
     http-transport.ts — HttpTransport class (Express app, DNS rebinding protection, CORS, security headers, rate limiting, auth)
-    protocol-handlers.ts — Streamable HTTP stateful/stateless + Legacy SSE routing, session ownership & capacity guards, sweep timer
+    protocol-handlers.ts — Streamable HTTP stateful/stateless + Legacy SSE transport dispatch and sweep timer
+    protocol-route-handlers.ts — Express route registration, session ownership (`verifySessionOwner`), and capacity guards
+    session-creator.ts — Stateful Streamable HTTP & Legacy SSE session factory
     legacy-sse.ts   — LegacySSEServerTransport (MCP 2024-11-05)
   index.ts          — Barrel re-export
 ```
