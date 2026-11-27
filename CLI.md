@@ -145,7 +145,7 @@ memory-journal-mcp admin restore <file> [--db <path>] [--config <path>] [--json]
 memory-journal-mcp admin vacuum [--db <path>] [--config <path>] [--json]
 
 # Run autonomous database pruning
-memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--prune-importance-threshold <n>] [--workspace <id>] [--all-workspaces] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <tags>] [--prune-exclude-tags <tags>] [--archive-older-than-days <days>] [--prune-older-than-days <days>] [--hard-delete-older-than-days <days>] [--importance-threshold <n>] [--prune-importance-threshold <n>] [--workspace <id>] [--all-workspaces] [--db <path>] [--config <path>] [--json]
 
 # Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and emits JSON by default unless --no-json is passed)
 memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--config <path>] [--json] [--no-json]
