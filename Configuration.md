@@ -278,7 +278,7 @@ Control how many journal entries appear in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
-| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score (`0.0`–`1.0`) for recent entries and summaries included in the briefing |
+| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score (`0.0`–`1.0`) for recent entries included in the briefing (`session-summary`-tagged entries bypass this threshold) |
 | `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
 | `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
@@ -550,7 +550,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
 - `OAUTH_CLOCK_TOLERANCE` - Clock skew tolerance for JWT validation in seconds (default: `60`)
 - `CODE_MODE_MAX_RESULT_SIZE` - Maximum serialized JSON result payload size in bytes for `mj_execute_code` (CLI: `--codemode-max-result-size`; default: `102400` / 100KB)
-- `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for recent entries and summaries included in the briefing (default: `0.3`)
+- `BRIEFING_IMPORTANCE_THRESHOLD` - Minimum importance score (0.0-1.0) required for recent entries included in the briefing; `session-summary`-tagged entries bypass this threshold (default: `0.3`)
 - `BRIEFING_ENTRY_COUNT` - Number of journal entries in briefing (default: `3`)
 - `BRIEFING_COMMIT_COUNT` - Number of commits to include in the briefing context (default: `3`)
 - `BRIEFING_SUMMARY_COUNT` - Number of session summaries in briefing (default: `1`)
