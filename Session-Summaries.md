@@ -98,7 +98,13 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`; `share_with_team: true` mirrors `auto_context`, `session_id`, and `anchors`, while `mj.team.teamCreateEntry` (`team_create_entry`) is needed to persist team-DB `relationships` or `auto_link` edges directly.
 
 ### 📏 Size Limits
-See [Schema](Schema) for all size and length constraints.
+- `content`: `1`–`50,000` characters (`MAX_CONTENT_LENGTH`).
+- `tags`: up to `100` tags, each `<= 100` characters.
+- `auto_context`: up to `100,000` characters.
+- `anchors`: up to `100` anchors (`anchor_path <= 500` chars, `anchor_type <= 64` chars).
+- `workspace_id` / `session_id`: up to `255` characters.
+
+See [Schema](Schema) for database tables, indexes, and on-disk storage estimates.
 
 ---
 
