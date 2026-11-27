@@ -112,25 +112,26 @@ PRAGMA temp_store = MEMORY;          -- Keep temporary B-trees in RAM
 **Indexes created:**
 
 ```sql
--- Entry lookups
-CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
-CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
-CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
-CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
+-- Entry lookups (core + active-partition partial covering indexes, migrations 001–028)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
-CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
-CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
+CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
+CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 
 -- Tag lookups
-CREATE INDEX idx_tags_name ON tags(name);
-CREATE INDEX idx_entry_tags_entry ON entry_tags(entry_id);
-CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
+CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
+CREATE INDEX idx_entry_tags_tag_entry ON entry_tags(tag_id, entry_id);
 
--- Relationship lookups
+-- Relationship & anchor signal lookups (including Migration 028 partial covering indexes)
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
+CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, entity, revision, and code anchor queries (migrations 005–027)
+-- Composite & partial indexes for active workspace, project, entity, revision, and code anchor queries (migrations 005–028)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
@@ -597,7 +598,7 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 
 - **FTS5 Outer-Loop Driving**: `searchEntries` and `getSearchFacets` use `FROM fts_content fts CROSS JOIN memory_journal e ON e.id = fts.rowid`, forcing SQLite to drive from the FTS5 inverted index (`0:M1`) and perform O(1) `INTEGER PRIMARY KEY` lookups on `memory_journal`.
 - **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **~94×** (from ~321ms to ~3.4ms).
-- **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
+- **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against the active composite timestamp indexes (`idx_memory_journal_recent` / `idx_memory_journal_ws_recent`).
 
 ### LRU Prepared Statement Cache
 
@@ -626,7 +627,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch, Code Mode & Schema Registration Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~8.0M ops/sec), `register-tools.ts` caches `.partial().passthrough()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~4.67M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~8.0M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~4.67M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 
@@ -722,7 +723,7 @@ For the full 17-metric Prometheus reference, MCP metric resources, and Prometheu
 
 ## Automated Maintenance
 
-Routine optimization, index parity checks, backups, and lifecycle pruning run via **[Nightly CMS Automations](Automations)** (`CMS-02` / `CMS-04`) or OS-level schedulers (`cron`, `systemd`, Kubernetes `CronJob`, Task Scheduler) invoking the one-shot `memory-journal-mcp admin` CLI commands (`backup`, `vacuum`, `prune`, `rebuild-index`). Note that `run_auto_prune` executes `PRAGMA optimize` automatically after live prune runs, `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database (which executes `PRAGMA wal_checkpoint(TRUNCATE)`), and clean server shutdown also runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Automations](Automations) and [CLI Reference](CLI#admin-commands) for setup.
+Routine optimization, index parity checks, backups, and lifecycle pruning run via **[Nightly CMS Automations](Automations)** (`CMS-02` / `CMS-04`) or OS-level schedulers (`cron`, `systemd`, Kubernetes `CronJob`, Task Scheduler) invoking the one-shot `memory-journal-mcp admin` CLI commands (`backup`, `vacuum`, `prune`, `rebuild-index`). Note that `run_auto_prune` executes `PRAGMA optimize` automatically after live prune runs, `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database (which executes `PRAGMA wal_checkpoint(TRUNCATE)`), and clean server shutdown also runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Automations](Automations) and [CLI Reference](CLI#admin) for setup.
 
 ---
 

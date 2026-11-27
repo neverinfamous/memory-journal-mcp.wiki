@@ -85,7 +85,6 @@ CREATE TABLE memory_journal (
 | `pr_number`         | INTEGER | Yes      | Pull Request number                                     |
 | `pr_url`            | TEXT    | Yes      | Full URL to Pull Request                                |
 | `pr_status`         | TEXT    | Yes      | PR status: draft/open/merged/closed                     |
-
 | `workflow_run_id` | INTEGER | Yes | GitHub Actions workflow run ID |
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |

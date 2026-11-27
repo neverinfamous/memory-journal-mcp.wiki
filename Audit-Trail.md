@@ -100,9 +100,9 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 
 | Operation / Scope | Examples | Logged? | Notes |
 |---|---|---|---|
-| **`write`** | `create_entry`, `update_entry`, `link_entries`, `create_entry_minimal` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope |
-| **`admin`** | `run_auto_prune`, `merge_tags`, `backup_journal`, `restore_backup`, `update_configuration`, admin prompts | ✅ Always | Always captured including failures |
-| **`team`** | `team_create_entry`, `team_merge_tags`, `memory://team/*`, team prompts | ✅ Always | Both team mutations and sensitive `memory://team/*` / `memory://insights/team-collaboration` reads |
+| **`write`** | `create_entry`, `link_entries`, `create_entry_minimal` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope |
+| **`admin`** | `update_entry`, `run_auto_prune`, `merge_tags`, `team_merge_tags`, `backup_journal`, `restore_backup`, `update_configuration`, admin prompts | ✅ Always | Always captured including failures |
+| **`team`** | `team_create_entry`, `team_link_entries`, `memory://team/*`, team prompts | ✅ Always | Both team mutations and sensitive `memory://team/*` / `memory://insights/team-collaboration` reads |
 | **`audit`** | `search_audit_log`, `memory://audit`, `memory://metrics/users` | ✅ Always | Auditing and sensitive user/log reads are always recorded |
 | **`read`** (standard) | `search_entries`, `get_recent_entries`, `get_entry_by_id`, standard resources | ⚡ Opt-in (`--audit-reads`) | Disabled by default to keep audit logs compact and low-noise |
 

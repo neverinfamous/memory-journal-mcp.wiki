@@ -9,7 +9,7 @@ Export project context and development history in JSON or Markdown formats for a
 
 ## Overview
 
-The `export_entries` (and `team_export_entries`) tool lets you export project context (`export_entries` accepts `format`, `start_date`, `end_date`, `entry_types` array, `tags`, `limit`, `workspace_id`, and `project_number`, while `team_export_entries` accepts `format`, `start_date`, `end_date`, singular `entry_type`, `tags`, and `limit`) for:
+The `export_entries` (and `team_export_entries`) tool lets you export project context (`export_entries` accepts `format`, `start_date`, `end_date`, `entry_types` array, `tags`, `limit`, `workspace_id`, and `project_number`, while `team_export_entries` accepts `format`, `start_date`, `end_date`, singular `entry_type`, `tags`, `limit`, `workspace_id`, and required `project_number`) for:
 
 - Backups
 - Reports
@@ -291,7 +291,7 @@ export_entries({
 });
 ```
 
-**Save as `journal-backup-2025-10-04.json`** *(Note: For SQLite database file snapshots in `backups/`, use `backup_journal` / `restore_backup`. Because `restore_backup` uses a temporary `.old_tmp_<uuid>` atomic rollback copy that is unlinked once database re-initialization succeeds, run `backup_journal` beforehand if you want a persistent pre-restore snapshot in `backups/`.)*
+**Save as `journal-backup-2025-10-04.json`** *(Note: For SQLite database file snapshots in `backups/`, use `backup_journal` / `restore_backup`. The MCP `restore_backup` tool automatically creates a persistent `pre_restore_<timestamp>.db` snapshot in `backups/` inside the maintenance lock before restoring—aborting if that backup fails—whereas CLI `admin restore` restores directly without creating a `pre_restore_*` snapshot.)*
 
 ---
 
@@ -328,7 +328,7 @@ export_entries({
 **Direct file output (using `export_markdown`):**
 
 ```javascript
-// Write entries directly to disk as .md files with JSON frontmatter
+// Write entries directly to disk as .md files with YAML frontmatter
 export_markdown({
   output_dir: "/path/to/vault/journal-2025-10",
   start_date: "2025-10-01",
@@ -345,7 +345,7 @@ export_entries({
 > [!TIP]
 > `export_entries` (and `team_export_entries`) returns an in-memory JSON or Markdown payload; use `export_markdown` (or `team_export_markdown`) to write `.md` files directly to disk.
 >
-> **Team In-Memory Export (`team_export_entries`):** Accepts `format` (`'json' | 'markdown'`, default `'json'`), `start_date` and `end_date` (both must be supplied together to activate date range filtering), singular `entry_type`, `tags`, and `limit` (default: `100`, schema max: `5000`; capped at `500` internally when filtering by `entry_type` or `tags`), returning `{ success, format, data, count, truncated }`. (Does not accept `workspace_id` or `project_number`.)
+> **Team In-Memory Export (`team_export_entries`):** Accepts `format` (`'json' | 'markdown'`, default `'json'`), `start_date` and/or `end_date` (either bound activates date range filtering, filling any omitted bound with `1970-01-01` or `2999-12-31`), singular `entry_type`, `tags`, `limit` (default: `100`, schema max: `5000`; over-fetches `Math.min(Math.max(limit * 5, 500), 5000)` rows internally when filtering by `entry_type` or `tags`), `workspace_id`, and `project_number` (required for cross-tenant isolation; fails closed with `VALIDATION_ERROR` if unresolved), returning `{ success, format, data, count, truncated }`.
 
 ---
 

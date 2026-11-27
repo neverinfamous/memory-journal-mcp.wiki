@@ -149,6 +149,9 @@ Retrieve structured commit history with Conventional Commit parsing and trailer 
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort chronologically or by parsed `Impact` trailer score
   - `scope` (`string`, optional): Filter by Conventional Commit scope (e.g., `"auth"`, `"db"`)
   - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
+  - `summary` (`boolean`, optional): Return compact summaries without commit bodies
+  - `uncommitted` (`boolean`, optional): Inspect working-tree status/diffstats instead of committed history
+  - `repo` / `repo_name` / `workspace_id` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 2. `search_commits`
 
@@ -160,6 +163,8 @@ Search commit messages and metadata across repository history.
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort order
   - `scope` (`string`, optional): Filter by Conventional Commit scope
   - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
+  - `summary` (`boolean`, optional): Skip per-file diffstat computation for fast commit search queries
+  - `repo` / `repo_name` / `workspace_id` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 3. `get_release_info`
 
@@ -170,9 +175,9 @@ Inspect tag and release boundaries in the repository, returning `{ success: true
 
 ### 4. `get_unreleased_commits`
 
-Return up to 50 commits since the latest reachable Git tag (`git describe --tags --abbrev=0`) for changelog and release preparation (`{ success: true, changelog: { latestTag, commits } }`). When no Git tags exist in the repository, falls back to returning `latestTag: null` and up to 100 recent commits.
+Return up to `maxCount` commits (default: `100`, max: `5000`) since the latest reachable Git tag (`git describe --tags --abbrev=0`) for changelog and release preparation (`{ success: true, changelog: { latestTag, commits, truncated } }`). When no Git tags exist in the repository, falls back to returning `latestTag: null` and up to `maxCount` recent commits.
 
-- **Parameters:** `{}` (accepts empty object)
+- **Parameters:** Optional `{ maxCount, summary, repo, repo_name, workspace_id, workspaceId, project_number, cwd }` (all optional; `{}` uses defaults)
 
 ### 5. `analyze_commit_patterns`
 
@@ -189,6 +194,7 @@ Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, p
   - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, evaluates the 20 most recent active entries in the workspace)
   - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation
   - `project_number` / `projectNumber` (`number`, optional): Project number for workspace ID resolution when querying entries
+  - `session_id` / `sessionId` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID
 
 ---
 

@@ -328,7 +328,10 @@ Generate Mermaid diagrams showing relationships:
 - `tags` (optional): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
 - `depth` (optional): Traversal depth (`1`–`3`, default: `2`; alias: `path`)
 - `limit` (optional): Maximum nodes in graph (default: `20`, max: `500`; alias: `keep`)
-- `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type`, `rel`, `mode`)
+- `relationship_type` (optional): Filter edges to a specific relationship type (aliases: `type`, `rel`)
+- `include_content` (optional): Include short content previews in node labels (default: `true`)
+- `format` (optional): Output format (`'mermaid'`, default: `'mermaid'`)
+- `source` (optional): `'personal'` (default) or `'team'`
 - `project_number` (optional): Passed to `resolveWorkspaceId()` alongside `workspace_id` to validate workspace ownership of the root `entry_id`
 - `workspace_id` (optional): Validates workspace ownership of the root `entry_id` when specified
 
@@ -337,7 +340,7 @@ Generate Mermaid diagrams showing relationships:
 - `tag` (optional, singular `string`): Filter entries by a single tag
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)
 - `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: unbounded for `entry_id`, `50` for `tag`, `20` for recent entries)
-- `project_number` (optional): Numeric project ID to scope the query to
+- `project_number` (required*): Numeric GitHub Project ID for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved)
 - `workspace_id` (optional): Optional workspace isolation identifier
 *(Note: `team_visualize_relationships` does not accept `relationship_type`. When `limit` is omitted, `entry_id` traverses up to `depth` hops with no node cap, `tag` loads up to 50 matches, and default recent mode loads 20 team entries; passing `limit` caps all three modes up to 500. `team_link_entries` uses the MCP and Code Mode parameter aliases described above.)*
 

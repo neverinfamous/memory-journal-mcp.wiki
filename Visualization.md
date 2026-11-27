@@ -70,9 +70,12 @@ visualize_relationships({
 
 - `entry_id` (optional, integer): Root entry for visualization (alias: `id`)
 - `tags` (optional, array): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
-- `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel`, `mode` → `relationship_type`)
+- `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel` → `relationship_type`)
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2; alias: `path`)
 - `limit` (optional, integer): Max entries to include (default: 20, max: 500; alias: `keep`)
+- `include_content` (optional, boolean): Include short content previews in node labels (default: `true`)
+- `format` (optional, string): Output format (`'mermaid'`, default: `'mermaid'`)
+- `source` (optional, string): `'personal'` (default) or `'team'`
 - `project_number` (optional, integer): Validate workspace ownership of the root `entry_id` in Mode 1 by GitHub Project number
 - `workspace_id` (optional, string): Validates workspace ownership of the root `entry_id` in Mode 1
 
@@ -112,7 +115,7 @@ visualize_relationships({
 - `depth: 3` - Extended network (3 hops out)
 
 > [!TIP]
-> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), and `workspace_id`. With `entry_id`, it walks that many hops. It does not color nodes and does not take `project_number`. It returns a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount }`. For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), `limit` (`1`–`500`, values `> 500` clamp to `500`), `workspace_id`, and `project_number` (required for cross-tenant isolation—pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved). With `entry_id`, it walks that many hops. It does not color nodes, and returns a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount, nodes, edges }` (where each node is `{ id, label }`). For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
 
 ---
 

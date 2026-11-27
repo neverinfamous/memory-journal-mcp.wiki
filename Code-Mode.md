@@ -40,7 +40,7 @@ const recent = await mj.core.getRecentEntries({ limit: 10 });
 
 const summary = recent.entries.map((e) => ({
   id: e.id,
-  type: e.entry_type,
+  type: e.entryType,
   tags: e.tags,
   snippet: e.content.substring(0, 100),
 }));
@@ -441,13 +441,13 @@ This exposes just `mj_execute_code` (alongside `update_configuration` for runtim
 
 ---
 
-## Disabling Code Mode
+## Using Individual Tool Calls Alongside Code Mode
 
-If you prefer individual tool calls, exclude codemode:
+`mj_execute_code` (alongside `update_configuration`) is in `ALWAYS_ENABLED_TOOLS` and cannot be removed via `--tool-filter` (even with `-codemode`). To expose individual tool groups alongside Code Mode, choose a preset such as `starter`, `essential`, or `full`:
 
 ```json
 {
-  "args": ["--tool-filter", "starter,-codemode"]
+  "args": ["--tool-filter", "starter"]
 }
 ```
 
@@ -462,7 +462,7 @@ const recent = await mj.core.getRecentEntries({ limit: 20 });
 
 const typeBreakdown = {};
 for (const entry of recent.entries) {
-  typeBreakdown[entry.entry_type] = (typeBreakdown[entry.entry_type] || 0) + 1;
+  typeBreakdown[entry.entryType] = (typeBreakdown[entry.entryType] || 0) + 1;
 }
 
 const topTags = recent.entries

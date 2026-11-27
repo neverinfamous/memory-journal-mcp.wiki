@@ -131,7 +131,7 @@ Without `GITHUB_TOKEN`, journal tools still work. GitHub project, issue, and Kan
 
 #### Automatic Project Detection
 
-When `project_number` is omitted on `create_entry`, the server automatically resolves `project_number` from `workspace_id` / `projectRegistry`, content and tag heuristics against registered project names, or CWD matching in `projectRegistry` (whereas `auto_context.commits` auto-populates `entry_anchors` with up to 25 modified file paths across up to 10 commit SHAs via `git show --name-only`):
+When `project_number` is omitted on `create_entry`, the server automatically resolves `project_number` from `workspace_id` / `projectRegistry`, CWD matching in `projectRegistry`, sticky session context, or an owned `DEFAULT_PROJECT_NUMBER` — write paths never infer scope from prose content or tags (whereas `auto_context.commits` auto-populates `entry_anchors` with up to 25 modified file paths across up to 10 commit SHAs via `git show --name-only`):
  
  ```javascript
  create_entry({
@@ -262,7 +262,8 @@ project_owner TEXT,            -- GitHub Project owner (user or org)
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
+CREATE INDEX idx_memory_journal_ws_proj_recent ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
 ```
 
 **Migration:**
@@ -393,7 +394,7 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 
 ### 1. Use Auto-Context for Development Work
 
-Pass `workspace_id` (or rely on `projectRegistry`, content/tag heuristics, or `DEFAULT_PROJECT_NUMBER`) for automatic `project_number` detection, and supply `auto_context.commits` to auto-populate `entry_anchors` (up to 25 modified file paths via `git show --name-only`):
+Pass explicit `workspace_id` and `project_number` (or rely on `projectRegistry`, CWD matching, sticky session context, or an owned `DEFAULT_PROJECT_NUMBER`—write paths never infer scope from prose or tags), and supply `auto_context.commits` to auto-populate `entry_anchors` (up to 25 modified file paths via `git show --name-only`):
 
 ```javascript
 create_entry({

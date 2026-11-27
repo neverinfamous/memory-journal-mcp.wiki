@@ -828,8 +828,8 @@ Generate a Mermaid diagram of team entry relationships.
   "nodeCount": 2,
   "edgeCount": 1,
   "nodes": [
-    { "id": 15, "entryType": "project_decision", "preview": "Decision: Switched to event-driven...", "author": "Alice" },
-    { "id": 12, "entryType": "technical_note", "preview": "Spec: Order processing...", "author": "Bob" }
+    { "id": 15, "label": "#15: Decision: Switched to event-driven..." },
+    { "id": 12, "label": "#12: Spec: Order processing..." }
   ],
   "edges": [
     { "from": 15, "to": 12, "type": "implements" }
@@ -1246,4 +1246,4 @@ export TEAM_AUTHOR="Your Name"
 
 ---
 
-**Questions?** See [Troubleshooting](#troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
+**Questions?** See [Troubleshooting](#-troubleshooting) or open an issue on [GitHub](https://github.com/neverinfamous/memory-journal-mcp/issues).
