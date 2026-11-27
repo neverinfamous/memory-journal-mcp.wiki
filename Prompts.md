@@ -66,7 +66,6 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `update-entry`
 **PRIMARY USE:** Safely update an existing mid-thread entry or session summary. The server pre-fetches the latest entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
 **Arguments:**
-- `entry_id` (optional): Entry ID to inspect and update
 - `workspace_id` (optional): Target workspace ID
 - `project_number` (optional): Target GitHub project number
 
@@ -85,7 +84,6 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `update-team-entry`
 **PRIMARY USE:** Safely update an existing team entry or team session summary. The server pre-fetches the latest team entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
 **Arguments:**
-- `entry_id` (optional): Team entry ID to inspect and update
 - `workspace_id` (optional): Target workspace ID
 - `project_number` (optional): Target GitHub project number
 

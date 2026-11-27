@@ -218,10 +218,10 @@ memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [
 
 ### Project
 
-Manage projects in the memory-journal-mcp global registry. All `project` subcommands (`list`, `create`, `update`, `delete`) support `--config <path>` (or `MEMORY_JOURNAL_CONFIG`) and `--json`, with `project create` defaulting `--number` to `0` for the initialization entry when omitted.
+Manage projects in the memory-journal-mcp global registry. All `project` subcommands (`list`, `create`, `update`, `delete`) support `--config <path>` (or `MEMORY_JOURNAL_CONFIG`) and `--json`; omitting `--number` on `project create` skips automated database initialization (`initialized: false`; pass `--number <n>` to create an initialization entry).
 
 ```bash
-# Register a new project in the global registry (defaults --number to 0 for the init entry when omitted)
+# Register a new project in the global registry (pass --number <n> to create an initialization entry; omitting it skips DB init)
 memory-journal-mcp project create <name> --path <absolute_path> [--number <github_project_number>] [--db <path>] [--team-db <path>] [--config <path>] [--log-level <level>] [--dump-config] [--skip-init] [--json]
 
 # Update an existing project in the registry
