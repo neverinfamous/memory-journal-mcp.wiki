@@ -879,7 +879,7 @@ Reading `memory://briefing` (or running the `load-briefing` prompt) returns a co
 | **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
 | **Journal** | 50 entries · Team: 12<br>Latest: #50 (bug_fix): Fixed flaky test - was timing-dependent... |
 | **Graph** | 64 relationships<br>Causal: implements: 24, resolved: 12 (use `visualize_relationships`)<br>Context Hubs: #140 Architecture Decision |
-| **Git History** | **Velocity (Last 10):** 2 High Impact \| 8 Low Impact \| Avg Conf: 0.95<br>**Recent Changes:**<br>`abc1234` [fix] fix: resolve timing-dependent test |
+| **Git History** | Velocity (10): 2 high · 8 low<br>Recent: abc12345 fix: resolve timing-dependent test →#50 |
 
 > **Directive:** Context ingested. Await explicit user instruction before execution.
 ```
