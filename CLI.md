@@ -39,7 +39,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--team-admin <name>`        | (none)                | Bootstrap this author as admin (headless mode) (env: `TEAM_ADMIN`) |
 | `--allowed-io-roots <paths>` | (none)                | Comma-separated absolute paths for filesystem jailing (env: `ALLOWED_IO_ROOTS`) |
 | `--trust-proxy`              | `false`               | Trust reverse proxy headers e.g. X-Forwarded-For (env: `TRUST_PROXY`) |
-| `--public-origin <url>`      | (none)                | Public origin URL for webhooks and OAuth redirects (env: `PUBLIC_ORIGIN`) |
+| `--public-origin <url>`      | (none)                | Public HTTP server origin for RFC 9728 OAuth Protected Resource Metadata and Host allowlisting (env: `PUBLIC_ORIGIN`) |
 | `--oauth-enabled`            | `false`               | Enable OAuth 2.1 authentication (env: `OAUTH_ENABLED`) |
 | `--auth-scopes <scopes>`     | `read`                | Valid scopes for static Bearer token authentication (env: `MCP_AUTH_SCOPES`, defaults to `read`) |
 | `--oauth-issuer <url>`       | (none)                | OAuth issuer URL (env: `OAUTH_ISSUER`) |

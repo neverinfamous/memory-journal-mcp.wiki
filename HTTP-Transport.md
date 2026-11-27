@@ -327,7 +327,7 @@ src/transports/http/
 | `--oauth-clock-tolerance <seconds>`  | `OAUTH_CLOCK_TOLERANCE`           | `60`                  | Clock skew tolerance for JWT validation                    |
 | `--oauth-allow-plaintext-loopback`   | `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`  | `false`               | Allow plain HTTP for loopback interfaces                   |
 | `--trust-proxy`                      | `TRUST_PROXY`                     | `false`               | Trust X-Forwarded-* headers                                |
-| `--public-origin <url>`              | `PUBLIC_ORIGIN`                   | —                     | Public server origin for OAuth redirect URIs               |
+| `--public-origin <url>`              | `PUBLIC_ORIGIN`                   | —                     | Public HTTP origin for RFC 9728 OAuth metadata & Host allowlisting |
 | `--archive-older-than-days <n>`      | `ARCHIVE_OLDER_THAN_DAYS`         | `0`                   | Archive entries older than days (0 = disabled)             |
 | `--prune-older-than-days <n>`        | `PRUNE_OLDER_THAN_DAYS`           | `0`                   | Soft-delete entries older than days (0 = disabled)         |
 | `--hard-delete-older-than-days <n>`  | `HARD_DELETE_OLDER_THAN_DAYS`     | `0`                   | Hard-delete entries older than days                        |

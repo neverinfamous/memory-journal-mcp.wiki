@@ -549,7 +549,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings (CLI: `--embedding-model`; default: `Xenova/all-MiniLM-L6-v2`)
 - `EMBEDDING_CACHE_DIR` - Custom directory for caching downloaded local embedding model weights
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
-- `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `read`)
+- `MCP_AUTH_SCOPES` - Comma-separated scopes granted to static Bearer token requests (CLI: `--auth-scopes`; default: `read`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
 - `OAUTH_AUDIENCE` - Expected JWT audience claim
 - `OAUTH_JWKS_URI` - JWKS endpoint for token verification
@@ -600,7 +600,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
-- `PUBLIC_ORIGIN` - Public origin URL for OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
+- `PUBLIC_ORIGIN` - Public HTTP server origin for RFC 9728 OAuth Protected Resource Metadata (`resource` identifier) and `Host` header allowlisting (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP (SHA-256 of client IP) for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
