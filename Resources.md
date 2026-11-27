@@ -20,18 +20,18 @@ Resources act as the read-only eyes of your AI. They provide instant, token-effi
 
 **Session Initialization Context**
 
-A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health `mj-mcp-optimize` and Deprecation alerts, and the closing Directive footer.)
+A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health and Deprecation alerts, and the closing Directive footer.)
 
 **Contains:**
 
-- Repository name, active branch, CI workflow status, and local Git dirty indicator (`GitHub` row)
+- Repository name, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty indicator (`GitHub` row)
 - Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row)
-- Recent personal and optional team journal entry previews and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
-- Active tool filter, access mode (`RO`/`RW`), I/O root count, and workspace scope (`Config` row)
+- Recent personal and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
+- Read-only mode indicator (when active), team/GitHub integration availability, and I/O root count (`Config` row)
 - Repository insights (stars/forks/traffic), analytics digest, and relationship density (`Insights` row; controlled by `BRIEFING_INSIGHTS`)
 - Knowledge graph summary and 14-day pivots: node degrees, top hubs, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row; controlled by `BRIEFING_GRAPH`)
-- Recent git commits, unreleased count, and commit velocity (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
-- Optional Journal Health (`mj-mcp-optimize`), Deprecation Alerts, and Closing Directive Footer
+- Recent git commits (with commit→entry links) and commit velocity (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
+- Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, and Closing Directive Footer
 
 **Advanced Capabilities:**
 
@@ -41,7 +41,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, top hubs, active threads, commit→entry links, and 14d linkage rate), optional Journal Health (`mj-mcp-optimize`) and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, active threads, commit→entry links, and 14d linkage rate), optional Journal Health and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
