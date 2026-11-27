@@ -125,7 +125,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="full,+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
 
-> **Important:** When combining group exclusions (`-group`) with specific tool re-inclusions (`+tool`), always start the filter with an explicit base such as `full` or a meta-group (e.g., `full,-admin,+update_entry`). Pure exclusion strings starting with `-` only evaluate exclusion rules.
+> **Important:** Filter rules are evaluated left-to-right. Starting with a leading `-` begins from all tools and also supports subsequent `+tool` re-inclusions (e.g., `-admin,+update_entry` enables `update_entry` while excluding the rest of `admin`); prefixing `full,` (e.g., `full,-admin,+update_entry`) is equivalent and optional for clarity.
 
 ### Custom Tool Selection
 
