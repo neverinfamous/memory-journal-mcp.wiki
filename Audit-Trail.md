@@ -28,7 +28,7 @@ memory-journal-mcp --audit-log ./logs/mcp-audit.jsonl --no-audit-redact
 | `--audit-log <path>` | `AUDIT_LOG_PATH` | `auditLog` | _disabled_ | Absolute/relative JSONL file path, or `stderr` for container streaming |
 | `--audit-redact` / `--no-audit-redact` | `AUDIT_REDACT` | `auditRedact` | `true` (redacted) | Omit tool input `args` from written entries by default |
 | `--audit-reads` | `AUDIT_READS` | `auditReads` | `false` | Also log `read`-scoped tool invocations |
-| `--audit-log-max-size <bytes>` | `AUDIT_LOG_MAX_SIZE` | `auditLogMaxSize` | `10485760` (10 MB) | Max file size before rotation (`0` disables rotation) |
+| `--audit-log-max-size <bytes>` | `AUDIT_LOG_MAX_SIZE` | `auditLogMaxSize` | `10485760` (10 MB) | Max file size before rotation (min: `1024` bytes via CLI/env; `0` disables rotation programmatically only) |
 
 > [!NOTE]
 > `auditLog`, `auditRedact`, `auditReads`, and `auditLogMaxSize` in `memory-journal.config.{json,yaml}` are **startup-only** settings (not hot-reloaded on file change). The offline CLI subcommand `memory-journal-mcp admin audit` reads `MEMORY_JOURNAL_AUDIT_LOG` (or `AUDIT_LOG_PATH`).
@@ -40,6 +40,8 @@ For Docker, Kubernetes, and container orchestrators where platform drivers captu
 ```bash
 docker run --rm -p 3000:3000 \
   -e AUDIT_LOG_PATH=stderr \
+  -e ALLOWED_IO_ROOTS=/app/data \
+  -e MCP_AUTH_TOKEN="<strong-random-secret>" \
   -v ./data:/app/data \
   writenotenow/memory-journal-mcp:latest \
   --transport http --port 3000 --server-host 0.0.0.0 \
@@ -172,10 +174,10 @@ MEMORY_JOURNAL_AUDIT_LOG=./logs/mcp-audit.jsonl memory-journal-mcp admin audit -
 `AuditLogger` (`src/audit/audit-logger.ts`, `src/audit/audit-file-helpers.ts`) is non-blocking and non-throwing so log I/O never stalls MCP tool responses:
 
 - **Async Ring Buffering**: Buffers up to **`50`** entries (`BUFFER_HIGH_WATER`) or **`100ms`** (`FLUSH_INTERVAL_MS`), then flushes sequentially and drains cleanly on shutdown.
-- **Size-Based Rotation**: Automatically rotates when the active log exceeds **`10 MB`** (`DEFAULT_AUDIT_LOG_MAX_SIZE_BYTES`, configurable via `--audit-log-max-size` / `AUDIT_LOG_MAX_SIZE`; `0` disables rotation), retaining **`5`** archive generations (`.1` through `.5`).
+- **Size-Based Rotation**: Automatically rotates when the active log exceeds **`10 MB`** (`DEFAULT_AUDIT_LOG_MAX_SIZE_BYTES`, configurable via `--audit-log-max-size` / `AUDIT_LOG_MAX_SIZE`; CLI/env enforces a minimum of `1024` bytes, while `0` disables rotation programmatically only), retaining **`5`** archive generations (`.1` through `.5`).
 - **Bounded Line Size (`256 KB`)**: Serialized entries are hard-capped at `262,144` bytes (`MAX_AUDIT_LINE_BYTES`)—truncating oversized errors/args safely so backward search (`1 MB` chunk skip ceiling) never skips malformed lines.
 - **Symlink & Special-File Protection**: Validates paths with `lstat()` and opens files using `O_NOFOLLOW` to prevent symlink-following attacks against log paths.
-- **Health Visibility**: `memory://health` reports live `auditLogger` status (`ok`, `degraded`, `unknown`) and `droppedCount` if disk flushes ever fail.
+- **Health Visibility**: `memory://health` reports live `audit` status (`ok`, `degraded`, `unknown`) and `droppedCount` if disk flushes ever fail.
 
 ---
 

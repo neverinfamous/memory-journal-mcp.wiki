@@ -67,6 +67,7 @@ When `--transport http` is paired with `--metrics-export prometheus`, `GET /metr
 
 ```bash
 memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 \
+  --allowed-io-roots /path/to/allowed/dir \
   --metrics-export prometheus --persist-metrics --metrics-path /data/metrics.json \
   --auth-token "$(openssl rand -hex 32)" \
   --audit-log /var/log/memory-journal/mcp-audit.jsonl

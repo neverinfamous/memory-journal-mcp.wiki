@@ -70,7 +70,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | Top-level method alias in the Worker Sandbox for `mj.io.exportEntries` (`mj.export({ format: "json" })` or `mj.export("json")`; host-side `JournalApi` also exposes `mj.export.*` as a legacy group alias for `mj.io.*`) | `mj.export({ format: "json" })`               |
-| `mj.admin`         | `updateConfiguration`, `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateConfiguration`† (*requires `--codemode-internal-full-access`*), `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
@@ -126,7 +126,7 @@ mj.admin.mergeTags("old", "new"); // mj.admin.mergeTags()
 mj.admin.batchCreate([{ content: "A" }]); // mj.admin.batchCreateEntries() (Also: bulkCreate, createEntries)
 mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEntries() (Also: bulkUpdate, updateEntries)
 mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete, deleteEntries)
-mj.admin.config({ tool_filter: "full" }); // mj.admin.updateConfiguration()
+mj.admin.config({ tool_filter: "full" }); // mj.admin.updateConfiguration() (requires --codemode-internal-full-access)
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
 mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo" }); // mj.admin.registerProject()
@@ -190,7 +190,7 @@ mj.team.rebuildIndex();       // mj.team.teamRebuildVectorIndex()
 mj.team.addToIndex(1);        // mj.team.teamAddToVectorIndex()
 mj.team.insights();           // mj.team.teamGetCrossProjectInsights()
 mj.team.collaborationMatrix(); // mj.team.teamGetCollaborationMatrix()
-mj.team.addMember("alice");     // mj.team.teamAddMember()
+mj.team.addMember("alice", "member"); // mj.team.teamAddMember()
 mj.team.removeMember("alice");  // mj.team.teamRemoveMember()
 mj.team.updateMemberRole("alice", "admin"); // mj.team.teamUpdateMemberRole()
 mj.team.listMembers();          // mj.team.teamListMembers()
@@ -399,7 +399,7 @@ Code Mode (`codemode` group) is **automatically included in all tool filtering p
 
 ### Internal Full Access
 
-When running via CLI `serve`, the `--codemode-internal-full-access` flag defaults to `false` (meaning Code Mode respects your `--tool-filter` setting — e.g., with `--tool-filter starter`, only `core`, `search`, and `codemode` tools are callable unless internal full access is enabled). The resolved value is `false` unless `--codemode-internal-full-access`, `CODEMODE_INTERNAL_FULL_ACCESS`, or `codemodeInternalFullAccess` is true.
+When running via CLI `serve`, the `--codemode-internal-full-access` flag defaults to `false` (meaning Code Mode respects your `--tool-filter` setting — e.g., with `--tool-filter starter`, only `core`, `search`, and `codemode` tools are callable unless internal full access is enabled; `update_configuration` / `mj.admin.config` is also blocked inside Code Mode unless `--codemode-internal-full-access` is enabled — otherwise invoke the top-level `update_configuration` MCP tool directly). The resolved value is `false` unless `--codemode-internal-full-access`, `CODEMODE_INTERNAL_FULL_ACCESS`, or `codemodeInternalFullAccess` is true.
 
 Set `CODEMODE_INTERNAL_FULL_ACCESS=true` (CLI: `--codemode-internal-full-access`, or `"codemodeInternalFullAccess": true` in `memory-journal.config.json`) to allow the sandbox to call all tool groups via `mj.*` regardless of the active `--tool-filter` (`MEMORY_JOURNAL_MCP_TOOL_FILTER` / `"toolFilter"`). This is ideal when exposing only `mj_execute_code` (`--tool-filter codemode`) for maximum token savings while retaining full `mj.*` API access:
 

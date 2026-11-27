@@ -128,8 +128,8 @@ Create an entry in the team database with author attribution and automatic vecto
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
 | `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, and `depends_on` -> `blocked_by`; do not manually call `team_link_entries`) |
-| `anchors`           | object[] | ❌       | Optional array of file/symbol anchors (`{ anchor_path, anchor_type? }`) attached to the created entry |
-| `auto_link`         | boolean  | ❌       | Automatically create suggested semantic/graph links when `true` (default: `false`) |
+| `anchors`           | object[] | ❌       | Optional array of file/symbol anchors (`{ anchor_path, anchor_type, status? }`) attached to the created entry |
+| `auto_link`         | boolean  | ❌       | Automatically create up to 2 deterministic same-session/shared-anchor links when `true` (default: `false`) |
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 

@@ -644,7 +644,7 @@ When executing GitHub tools (issues, PRs, context, etc.), the server resolves re
 
 Built-in security:
 
-- Max entry size: 50KB (`MAX_CONTENT_LENGTH`)
+- Max entry size: 50,000 characters (`MAX_CONTENT_LENGTH`)
 - Tag normalization: lowercased and sanitized via slug regex (`[^a-z0-9:@]+` -> `-`), with leading and trailing hyphens stripped via `.replace(/^-+|-+$/g, '')`
 - Max query limit: `500` (`MAX_QUERY_LIMIT`)
 - Max batch size: `50` (`MAX_BATCH_SIZE`)

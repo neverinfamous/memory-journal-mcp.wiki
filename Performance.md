@@ -79,7 +79,7 @@ public async initialize(): Promise<void> {
 
 - Server startup: `<1s` (non-blocking; `VectorSearchManager.initialize()` runs in background)
 - Background ONNX model warmup (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`): ~2–5s asynchronously
-- Semantic searches after warmup: <100ms end-to-end (~1.3ms `sqlite-vec` k-NN lookup)
+- Semantic searches after warmup: <100ms end-to-end (~1.87ms `sqlite-vec` k-NN lookup + batch hydration across 1,000 entries)
 
 ---
 
@@ -301,9 +301,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec k-NN search    | ~1.3ms       |
+| sqlite-vec k-NN search    | ~1.87ms (1,000 rows + hydration) |
 | Fetch entries & hydrate   | ~2-5ms       |
-| **Total (subsequent)**    | **~55-110ms** (or **~1.3ms** for pre-computed/entry-ID vector lookup) |
+| **Total (subsequent)**    | **~55-110ms** (or **~1.87ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 
@@ -591,11 +591,11 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 
 ### LRU Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` (`installStatementCache`). Cache hits refresh recency (`delete` + `set`), the least-recently-used statement is evicted at capacity, and DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,552 ops/sec, ~0.26ms mean) and `updateEntry` (~4,121 ops/sec, ~0.56ms mean) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` (`installStatementCache`). Cache hits refresh recency (`delete` + `set`), the least-recently-used statement is evicted at capacity, and DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,194 ops/sec, ~0.27ms mean) and `updateEntry` (~4,404 ops/sec, ~0.55ms mean) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 
-`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.3ms across 1,000 indexed entries.
+`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.87ms across 1,000 indexed entries.
 
 ### Single-Pass Token Estimation & Interceptor Caching
 
@@ -616,7 +616,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch, Code Mode & Schema Registration Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~8.0M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~4.67M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~7.55M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap`, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~4.59M ops/sec), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 
@@ -655,7 +655,7 @@ PRAGMA integrity_check;
 Memory Journal features advanced in-memory observability (`src/observability/`) to track server performance:
 
 - **Metrics Tracked**: Tool execution counts (`mcp_tool_calls_total`, `mcp_tool_calls_by_name_total`), errors (`mcp_tool_errors_total`, `mcp_tool_errors_by_name_total`), latencies (p50/p95/p99), token estimates, and per-URI resource reads (`mcp_resource_reads_total{resource}`).
-- **Export**: Passing `--metrics-export prometheus` (`METRICS_EXPORT=prometheus`) automatically starts a standalone Prometheus `/metrics` server bound to loopback (`127.0.0.1:9465` by default; customizable via `--metrics-port` / `MJ_METRICS_PORT` and `MJ_METRICS_HOST`) in both `stdio` and `http` modes, in addition to mounting `GET /metrics` on the HTTP transport. Non-loopback bindings require Bearer authentication (`--auth-token` / `MCP_AUTH_TOKEN`).
+- **Export**: Passing `--metrics-export prometheus` (`METRICS_EXPORT=prometheus`) automatically starts a standalone Prometheus `/metrics` server bound to loopback (`127.0.0.1:9465` by default; customizable via `--metrics-port` / `MJ_METRICS_PORT` and `MJ_METRICS_HOST`) in both `stdio` and `http` modes, in addition to mounting `GET /metrics` on the HTTP transport. Non-loopback bindings require Bearer authentication (`--auth-token` / `MCP_AUTH_TOKEN`), and when OAuth 2.1 (`--oauth-enabled`) is active without a static `--auth-token` / `MCP_AUTH_TOKEN`, the standalone `:9465` listener is skipped fail-closed.
 - **Self-Hosted Monitoring & Dashboards**: See [`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability) for a portable Prometheus, Grafana, Loki, Grafana Alloy, and Datadog OpenMetrics Autodiscovery v2 template stack with pre-built overview, AI efficiency, and audit-log dashboards.
 - **Persistence**: Metrics can survive server restarts when `--persist-metrics` is enabled, using `--metrics-path` (`METRICS_PATH`) to configure the file path for disk-persisted metrics JSON state.
 
