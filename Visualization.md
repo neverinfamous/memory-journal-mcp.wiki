@@ -52,17 +52,23 @@ visualize_relationships({
   "root_entry": 55,
   "depth": 2,
   "mermaid": "```mermaid\ngraph TD\n    E50[\"#50: Race test alpha<br/>personal_reflection\"]\n    E51[\"#51: Race test beta<br/>personal_reflection\"]\n    E55[\"#55: Implementing visualization<br/>feature_implementation\"]\n    E56[\"#56: Testing the new tool<br/>research\"]\n    E57[\"#57: Documentation improvements<br/>learning\"]\n\n    E50 -->|references| E51\n    E56 ==>|implements| E55\n    E57 -.->|clarifies| E55\n    E55 -->|evolves_from| E50\n\n    style E50 fill:#FFF3E0\n    style E51 fill:#FFF3E0\n    style E55 fill:#FFF3E0\n    style E56 fill:#FFF3E0\n    style E57 fill:#FFF3E0\n```",
-  "legend": {
-    "blue": "Personal entries",
-    "orange": "Project entries",
-    "arrows": {
-      "-->": "references / evolves_from",
-      "==>": "implements / resolved",
-      "-.->": "clarifies / caused",
-      "<-->": "response_to",
-      "--x": "blocked_by"
+  "nodes": [
+    {
+      "id": "55",
+      "label": "#55: Implementing visualization",
+      "group": "feature_implementation",
+      "metadata": {
+        "content": "Implementing visualization...",
+        "is_personal": false
+      }
     }
-  }
+  ],
+  "edges": [
+    { "from": 50, "to": 51, "type": "references" },
+    { "from": 56, "to": 55, "type": "implements" },
+    { "from": 57, "to": 55, "type": "clarifies" },
+    { "from": 55, "to": 50, "type": "evolves_from" }
+  ]
 }
 ```
 
@@ -73,8 +79,8 @@ visualize_relationships({
 - `relationship_type` (optional, string): Filter by relationship type (aliases: `type`, `rel` → `relationship_type`)
 - `depth` (optional, integer): Relationship traversal depth 1-3 (default: 2; alias: `path`)
 - `limit` (optional, integer): Max entries to include (default: 20, max: 500; alias: `keep`)
-- `include_content` (optional, boolean): Include short content previews in node labels (default: `true`)
-- `format` (optional, string): Output format (`'mermaid'`, default: `'mermaid'`)
+- `include_content` (optional, boolean): Include full entry content in `nodes[].metadata.content` (default: `false`; when `false`, content is compacted to a 120-character preview)
+- `format` (optional, string): Output shape (`'mermaid' | 'edges' | 'both'`, default: `'both'`)
 - `source` (optional, string): `'personal'` (default) or `'team'`
 - `project_number` (optional, integer): Validate workspace ownership of the root `entry_id` in Mode 1 by GitHub Project number
 - `workspace_id` (optional, string): Validates workspace ownership of the root `entry_id` in Mode 1

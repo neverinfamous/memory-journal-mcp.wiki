@@ -328,7 +328,7 @@ export_entries({
 **Direct file output (using `export_markdown`):**
 
 ```javascript
-// Write entries directly to disk as .md files with YAML frontmatter
+// Write entries directly to disk as .md files with JSON frontmatter
 export_markdown({
   output_dir: "/path/to/vault/journal-2025-10",
   start_date: "2025-10-01",

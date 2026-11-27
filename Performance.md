@@ -131,7 +131,7 @@ CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id D
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, entity, revision, and code anchor queries (migrations 005–028)
+-- Composite & partial indexes for active workspace, project, workflow, revision, and code anchor queries (migrations 005–028)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
@@ -141,20 +141,9 @@ CREATE INDEX idx_memory_journal_ws_recent
 CREATE INDEX idx_memory_journal_ws_proj_recent
   ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL;
-CREATE INDEX idx_memory_journal_issue_ws_recent
-  ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC)
-  WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
-CREATE INDEX idx_memory_journal_pr_ws_recent
-  ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC)
-  WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_workflow
   ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
-CREATE INDEX idx_memory_journal_recent
-  ON memory_journal(deleted_at, timestamp DESC, id DESC);
-CREATE INDEX idx_memory_journal_type_timestamp
-  ON memory_journal(entry_type, timestamp DESC, id DESC)
-  WHERE deleted_at IS NULL;
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);

@@ -290,7 +290,7 @@ const related = await mj.search.semanticSearch({ entry_id: 42, limit: 5 });
 ```
 
 > [!TIP]
-> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`). Always pass `project_number`. If it is omitted, the call is not rejected, and results are not limited to one project. When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
+> **Team Semantic Search (`team_semantic_search`):** To run vector similarity search against the shared team database (`TEAM_DB_PATH`), use `team_semantic_search` (or `mj.team.teamSemanticSearch`). `project_number` is required for cross-tenant isolation (pass explicitly or resolve via a registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved). When using `search_entries` in `hybrid` mode, both the FTS5 and vector legs honor `include_archived: true`.
 
 ---
 
