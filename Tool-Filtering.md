@@ -29,7 +29,6 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 | Surface | Identifier | Example |
 | --- | --- | --- |
 | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | `MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"` |
-| **Environment Variable (`ConfigManager.rawToolFilter` Display Fallback Only)** | `TOOL_FILTER` | Read in `initialization.ts` for `rawToolFilter` display only; does **not** activate startup filtering on its own |
 | **CLI Flag** | `--tool-filter` | `memory-journal-mcp --tool-filter starter` |
 | **JSON Config File** (`memory-journal.config.json`, e.g., `~/.gemini/config/memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
 | **Runtime Tool** (`update_configuration`) | `tool_filter` | `update_configuration({ tool_filter: "full" })` |
@@ -40,7 +39,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
 > 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json` (such as `~/.gemini/config/memory-journal.config.json`)
 >
-> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` in `src/server/mcp-server/initialization.ts` is **only** a `ConfigManager.rawToolFilter` display fallback and does **not** activate tool filtering at startup on its own (`server-options-builder.ts` and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
+> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` is **not** read by the filter parser or `initialization-config.ts` (`server-options-builder.ts`, `initialization-config.ts`, and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 
 ### Cursor / Windsurf / Antigravity (npm)
 
@@ -265,7 +264,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin,-backup"
 
 1. **No Filter = All Tools**: If `MEMORY_JOURNAL_MCP_TOOL_FILTER` is not set or empty, all tools are enabled (backward compatible).
 
-2. **Unknown Tokens**: Unknown tokens do not abort startup and are not logged. A bare name that is not a group or meta-group is stored as a tool name and only takes effect when a registered tool has that exact name.
+2. **Unknown Tokens**: Unknown tokens do not abort startup and are logged as warnings via `warnUnknownFilterTokens()` (`logger.warning(...)`). A bare name that is not a group or meta-group is stored as a tool name and only takes effect when a registered tool has that exact name.
 
 3. **Disabled Tool Calls**: If a disabled tool is called directly, it returns a structured error response (`"Tool '${name}' is disabled by the active --tool-filter configuration."`, `code: 'TOOL_DISABLED'`, `category: 'authorization'`, `recoverable: false`, `suggestion: 'Update the active tool filter or use an enabled tool.'`). Note that `mj_execute_code` and `update_configuration` are in `ALWAYS_ENABLED_TOOLS` and remain accessible under any filter.
 
@@ -367,7 +366,7 @@ No filtering - use all tools for maximum capability.
 1. **Check configuration**: Ensure `MEMORY_JOURNAL_MCP_TOOL_FILTER` (env var), `--tool-filter` (CLI flag), or `"toolFilter"` (in `memory-journal.config.{yaml,yml,json}`) is set accurately
 2. **Restart server (or update dynamically)**: Environment/CLI filter changes apply at startup (or call `update_configuration` with `tool_filter` to update at runtime and trigger `notifications/tools/list_changed`)
 3. **Check syntax**: Use a valid preset/group/tool name for whitelist mode (e.g., `starter`, `codemode`, `core,search`), prefix pure exclusion rules with `-` (e.g., `-admin,-github`), or combine a base preset with `-` and `+` overrides (e.g., `full,-admin,+update_entry`)
-4. **Check the filter string**: Unknown tokens do not abort startup and are not logged
+4. **Check the filter string**: Unknown tokens do not abort startup and are logged as warnings via `logger.warning(...)`
 
 ### Tool Still Appears
 

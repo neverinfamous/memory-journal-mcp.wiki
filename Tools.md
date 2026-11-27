@@ -187,15 +187,15 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
 | `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `author`, `significance_type`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, `validation_status`, and GitHub/CI linkage fields). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including relationships and importance score. |
-| `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (timestamp or importance) and cursor pagination.        |
+| `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (`timestamp`, `importance`, or `blended`) and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
 
 ### Search
 
 | Tool                        | Description                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `team_search`               | Search team entries using FTS5 full-text search or tag filtering. Requires `project_number`. Supports `sort_by` (timestamp or importance), cursor pagination, `include_archived`, `fuzzy_match` (typo tolerance), and `auto_correct`. |
-| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (timestamp or importance), and cursor pagination. Requires `project_number`. |
+| `team_search`               | Search team entries using FTS5 full-text search or tag filtering. Requires `project_number`. Supports `sort_by` (`timestamp`, `importance`, or `blended`), cursor pagination, `include_archived`, `fuzzy_match` (typo tolerance), and `auto_correct`. |
+| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (`timestamp`, `importance`, or `blended`), and cursor pagination. Requires `project_number`. |
 | `team_list_deleted_entries` | List recently soft-deleted team entries that can be restored. Requires TEAM_DB_PATH. |
 
 ### Admin

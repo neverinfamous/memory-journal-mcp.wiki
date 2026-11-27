@@ -495,7 +495,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 >
 > **`CLI Flag > Environment Variable > Config File > Default`**
 >
-> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads environment files in the following order. A variable already in the process environment is kept. Otherwise these files apply in order and a later file overrides an earlier one:
+> - **`.env` & `secrets.env` Auto-Loading**: On startup, the CLI automatically loads environment files in priority order. A variable already in the process environment is kept, and an earlier file takes precedence over a later one (`OS env > ./.env > ./secrets.env > ~/.gemini/config/secrets.env > ~/.gemini/config/.env`):
 >   1. `./.env`
 >   2. `./secrets.env`
 >   3. `~/.gemini/config/secrets.env`
@@ -602,7 +602,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP (SHA-256 of client IP) for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
-- `MCP_WORKSPACE_ID` - Environment fallback for `workspace_id` when omitted or set to `'default'`
+- `MCP_WORKSPACE_ID` - Environment fallback for `workspace_id` when both `workspace_id` and `project_number` are omitted (explicit `workspace_id: 'default'` is preserved)
 - `DISABLE_ISSUE_LOGGING` - Set to `true` to disable writing autonomous healing telemetry to `logs/agent-issues.jsonl`
 - `TEST_DB_PATH` - Test database path override used by E2E and test suites
 - `TEST_TEAM_DB_PATH` - Test team database path override used by E2E and test suites
@@ -657,10 +657,10 @@ Built-in security:
 
 Instead of maintaining separate SQLite database files per project, Memory Journal supports native multi-tenancy on a single shared SQLite database via the `workspace_id` column:
 
-- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` (or when `workspace_id` is set to `'default'`, noting that `MCP_WORKSPACE_ID` is also applied as a schema-preprocessor fallback before `'default'`), `resolveProjectContext` in `src/utils/workspace-resolver.ts` automatically resolves the workspace and project context in priority order (never scanning prose content or tags to infer write scope):
-  1. Explicit `workspace_id` (when provided and not `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and mapped to its registered `project_number`, or falling back to CWD path matching and `DEFAULT_PROJECT_NUMBER` if no `project_number` is registered for that workspace).
+- **Automatic Context Resolution**: When an entry is created or queried without an explicit `workspace_id` or `project_number` (noting that `MCP_WORKSPACE_ID` is applied as a schema-preprocessor fallback only when both `workspace_id` and `project_number` are omitted — explicit `workspace_id: 'default'` is preserved), `resolveProjectContext` in `src/utils/workspace-resolver.ts` resolves the workspace and project context in priority order (never scanning prose content or tags to infer write scope):
+  1. Explicit `workspace_id` (any non-empty value other than `'*'`, including `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and returning `{ workspaceId, projectNumber: registryProject ?? input.project_number ?? undefined }` without CWD or `DEFAULT_PROJECT_NUMBER` fallback).
   2. Explicit `project_number` lookup against `PROJECT_REGISTRY` and the config file's `projectRegistry` (maps the project number to its registered workspace key before `process.cwd()` path matching).
-  3. Unmapped explicit `project_number` fallback (retains the explicit `project_number` with `DEFAULT_WORKSPACE_ID` if not found in `PROJECT_REGISTRY` or `projectRegistry`).
+  3. Unmapped explicit `project_number` fallback (retains the explicit `project_number` and resolves workspace from `registeredCwd ?? DEFAULT_WORKSPACE_ID ?? sessionCtx.workspaceId ?? 'default'`, falling back to `'default'` if that workspace owns a different registered project).
   4. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` if the matched registry entry has no `project_number`).
   5. Sticky session workspace/project (set by a repo-scoped `memory://briefing/{+repo}` or `memory://agent-context/{+repo}` read unless `?pin_session=false` was passed).
   6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` if configured).
