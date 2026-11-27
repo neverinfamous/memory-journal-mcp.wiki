@@ -87,13 +87,13 @@ For AI clients that don't auto-inject server instructions (or where injection is
 
 This provides:
 
-- Server version and surface area (tools, resources, prompts)
-- Behavioral guidance (when to create/search entries)
-- Latest 3 entries preview
-- Test health and unreleased changes
-- GitHub status (if configured)
-- Quick access links to other resources
-- Highly customizable via CLI flags (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`)
+- Latest 3 non-commit journal entries and recent session summary with graph link degrees
+- GitHub branch, CI, milestones, and tracking status (when configured and enabled)
+- Actionable config alerts (such as `mode: readonly`, missing optional config, or `IO: N roots`, omitted when clean)
+- Relationship graph pivots (active threads, 14-day linkage rate, and conditional `Blocked:` / `Stale anchors:` / `Dirty touches:` alerts)
+- Recent git commits with `History-Impact` velocity and commit→entry cross-links
+- Full behavioral guidance lives in `memory://instructions` and server/DB health lives in `memory://health`
+- Highly customizable via CLI flags, env vars, and `memory-journal.config.json` (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`, `--no-briefing-graph`, `--no-briefing-insights`)
 
 **Token-efficient**: ~350 tokens vs ~7K for full instructions.
 

@@ -13,7 +13,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Dynamic Context Management** - Zero-waste adaptive session briefings (conditional blockers, stale anchors, dirty-file decision overlap, and `History-Impact` velocity) plus automatic history recall and entry creation
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance. Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is primary, and `PROJECT_REGISTRY` is still accepted.
-- **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID` (workspace auto-resolution runs automatically when `workspace_id` is omitted or set to `'default'`)
+- **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID` (workspace auto-resolution runs automatically when `workspace_id` is omitted; explicit `workspace_id: 'default'` is preserved)
 - **GitHub Commander** - Native MCP prompts for PR review, triage, and audits
 - **Backup & Restore Tools** - `backup_journal`, `list_backups`, `restore_backup`, `cleanup_backups`
 - **Semantic Search & Embeddings** - ML-powered similarity with swappable embedding models (`--embedding-model`)
