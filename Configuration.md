@@ -533,6 +533,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STATELESS` - Set to `true` to enable stateless HTTP mode without session management (CLI: `--stateless`; default: `false`)
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter` / config file: `"toolFilter"`) - Comma-separated tool filter rules or preset name (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
+- `GITHUB_HOST` - Hostname used in constructed GitHub URLs (default: `github.com`; set for GitHub Enterprise)
 - `PROJECT_REGISTRY` - Still accepted as an environment or config mapping (JSON object mapping repository names to file paths and project numbers). Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is the primary path.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
@@ -546,6 +547,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`; CLI: `--team-default-role`; default: `denied`)
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings (CLI: `--embedding-model`; default: `Xenova/all-MiniLM-L6-v2`)
+- `EMBEDDING_CACHE_DIR` - Custom directory for caching downloaded local embedding model weights
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
 - `MCP_AUTH_SCOPES` - Valid scopes for authentication, comma-separated (CLI: `--auth-scopes`; default: `read`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation

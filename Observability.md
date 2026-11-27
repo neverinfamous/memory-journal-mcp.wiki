@@ -153,24 +153,28 @@ All telemetry is directly inspectable by AI agents over any transport (`stdio` o
 |---|---|---|
 | `memory://metrics/summary` | Public / Standard read | Aggregate tool calls, errors, duration, total input/output tokens, per-tool breakdown |
 | `memory://metrics/tokens` | Public / Standard read | Per-tool token usage sorted by output tokens descending |
-| `memory://metrics/resources` | Public / Standard read | Normalized resource URI read counts, error counts, and last-read timestamps |
+| `memory://metrics/resources` | Public / Standard read | Normalized resource URI read counts and error counts (with snapshot `as_of` timestamp) |
 | `memory://metrics/system` | Public / Standard read | Server `upSince`, uptime seconds, RSS memory MB, Node.js version, platform |
 | `memory://metrics/users` | Requires `audit` scope (when auth enabled) | Per-user invocation counts sourced from Bearer/OAuth identity context |
 | `memory://metrics/latency` | Public / Standard read | Per-tool P50, P95, P99, min/max latency, and sample counts sorted by P99 descending |
 | `memory://health` | Public / Standard read | Database path/size, vector index readiness, backup count, audit logger health (`droppedCount`), and metrics summary |
 
-Example `memory://metrics/summary` inspection payload (excerpt):
+Example `memory://metrics/summary` inspection payload (`text/plain` YAML):
 
-```json
-{
-  "totalCalls": 142,
-  "totalErrors": 2,
-  "totalDurationMs": 1840,
-  "totalInputTokens": 12450,
-  "totalOutputTokens": 48900,
-  "totalResourceReads": 38,
-  "upSince": "2026-05-30T10:00:00.000Z"
-}
+```yaml
+metrics_summary:
+  up_since: 2026-05-30T10:00:00.000Z
+  as_of: 2026-05-30T10:15:00.000Z
+  total_calls: 142
+  total_errors: 2
+  error_rate_pct: 1.4
+  total_duration_ms: 1840
+  avg_duration_ms: 13
+  total_input_tokens: 12450
+  total_output_tokens: 48900
+  total_resource_reads: 38
+  tools_called: 12
+  resources_read: 6
 ```
 
 ---
@@ -194,7 +198,7 @@ scrape_configs:
       type: Bearer
       credentials_file: '/etc/prometheus/metrics.token'
     static_configs:
-      - targets: ['memory-journal-mcp:9465'] # Or ['host.docker.internal:9465'] for host stdio mode
+      - targets: ['memory-journal-mcp:9465'] # Or ['host.docker.internal:9465'] when host uses MJ_METRICS_HOST=0.0.0.0 + MCP_AUTH_TOKEN
 ```
 
 ### Grafana
@@ -289,7 +293,7 @@ When `--oauth-enabled` is enabled **without** a static `--auth-token` / `MCP_AUT
 Setting `MJ_METRICS_HOST=0.0.0.0` (or another non-loopback address) without a non-placeholder `--auth-token` / `MCP_AUTH_TOKEN` throws a fatal startup error (fail-closed security guard). In Docker deployments (`examples/observability/`), generate a random 32-byte token (`openssl rand -hex 32`) for `MCP_AUTH_TOKEN`.
 
 ### Why does `/metrics` return `403 Forbidden` when scraped by Docker container name?
-The standalone metrics listener validates the HTTP `Host` header: loopback binds only accept `localhost`, `127.0.0.1`, or `::1`, and non-wildcard bound hosts require the `Host` header to match the bound address. Use `MJ_METRICS_HOST=0.0.0.0` (paired with `MCP_AUTH_TOKEN`) when scraping by Docker service name (`memory-journal-mcp:9465`), or scrape via `http://host.docker.internal:9465` against host-bound instances.
+The standalone metrics listener validates the HTTP `Host` header: loopback binds only accept `localhost`, `127.0.0.1`, or `::1`, and non-wildcard bound hosts require the `Host` header to match the bound address. Use `MJ_METRICS_HOST=0.0.0.0` (paired with `MCP_AUTH_TOKEN`) when scraping by Docker service name (`memory-journal-mcp:9465`) or from a container via `http://host.docker.internal:9465` (loopback `127.0.0.1` rejects `Host: host.docker.internal:9465` unless a loopback relay rewrites `Host: localhost:9465`).
 
 ### Why don't per-tool or per-resource metrics appear immediately on startup?
 `formatPrometheusMetrics()` intentionally omits conditional per-tool, per-resource, per-user, and latency metric blocks until at least one corresponding call or resource read has been recorded, avoiding empty `# TYPE` families.
