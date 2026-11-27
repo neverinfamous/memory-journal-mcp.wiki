@@ -260,13 +260,13 @@ The `memory://briefing` resource is the primary entry point for AI agents at ses
 
 When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
 
-- GitHub repository, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty summary (`GitHub` row)
+- GitHub repository, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty summary with anchored-decision overlap (`GitHub` row)
 - Tracking summary for open issues, pull requests, active branch PR, Copilot reviews, and milestones (`Tracking` row)
-- Recent personal/team journal entry previews, workspace scope, and session summaries (`Journal` row)
-- Read-only mode indicator (when active), team/GitHub integration availability, and I/O root count (`Config` row)
+- Recent personal (prioritizing non-commit-narrative entries when `Git History` is active) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row)
+- Actionable config indicators only: read-only mode (when active), missing team/GitHub warnings when needed, and I/O root count — omitted when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row, suppressed when `briefingInsights: false`; relationship density appears here only when `briefingGraph: false`)
-- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
-- Recent git commits and velocity summary (`Git History` row), plus optional health/deprecation alerts and closing Directive footer
+- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:`, commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
+- Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts and closing Directive footer
 
 ### Customization Dimensions
 
