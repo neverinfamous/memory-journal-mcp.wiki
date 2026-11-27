@@ -204,7 +204,7 @@ This prevents session confusion and cross-principal hijacking when both protocol
 - UUID-based session IDs via `crypto.randomUUID()`
 - **30-minute idle timeout** with automatic cleanup
 - **Principal-bound sessions (`verifySessionOwner`)** — binds each stateful session to the authenticated caller principal (`403 Forbidden` on cross-principal reuse)
-- **Active session cap (`MAX_ACTIVE_SESSIONS = 100`)** — returns `503 Service Unavailable` when capacity is reached
+- **Active & per-principal session caps (`MAX_ACTIVE_SESSIONS = 100`, `MAX_SESSIONS_PER_PRINCIPAL = 20`)** — enforces tenant-isolated idle (`> 5s`) LRU eviction at capacity, returning `429 Too Many Requests` when a principal hits 20 active sessions and `503 Service Unavailable` when global capacity is saturated
 - **1-minute sweep interval** for expired sessions and subscription listeners
 
 

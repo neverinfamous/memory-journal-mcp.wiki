@@ -566,7 +566,7 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
     tokenize='porter unicode61'
 );
 
--- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
+-- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete, fts_content_restore
 
 -- Full-text search uses FTS5 MATCH with CROSS JOIN (forcing virtual table scan first) and BM25 ranking:
 SELECT e.* FROM fts_content fts
@@ -816,7 +816,7 @@ Planned schema changes:
 Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%).
 
 ### Dual-Schema Pattern (MCP Builder Standards)
-Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields with explicit `.optional()` modifiers (alongside `.strict()` on entry and search schemas), and `buildToolRegistrationOptions` in `src/server/mcp-server/tool-registration/register-tools.ts` wraps every `ZodObject` `inputSchema` with `.partial().passthrough()` (and `outputSchema` with `.passthrough()`) at SDK registration time so missing required fields (including `workspace_id` on `CreateEntrySchemaMcp`) and unknown keys pass through the MCP SDK boundary into `call-interceptor.ts` and the handler's strict Zod parser instead of throwing raw `-32602` InvalidParams errors. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
+Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields with explicit `.optional()` modifiers (alongside `.strict()` on entry and search schemas), and `buildToolRegistrationOptions` (via `src/server/mcp-server/tool-registration/schema-relaxation.ts`) wraps every `ZodObject` `inputSchema` with Zod v4 `.partial().loose()` (and `outputSchema` with `.loose()`, falling back to `.passthrough()` only for non-`ZodObject` schemas) at SDK registration time so missing required fields (including `workspace_id` on `CreateEntrySchemaMcp`) and unknown keys pass through the MCP SDK boundary into `call-interceptor.ts` and the handler's strict Zod parser instead of throwing raw `-32602` InvalidParams errors. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.
 
 ### Error Handling
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.

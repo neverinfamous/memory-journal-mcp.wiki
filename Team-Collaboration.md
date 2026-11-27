@@ -121,13 +121,15 @@ Create an entry in the team database with author attribution and automatic vecto
 | `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly, resolved via `workspace_id` in `PROJECT_REGISTRY` / `projectRegistry`, or configured via `DEFAULT_PROJECT_NUMBER`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`; never inferred from prose or tags) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
-| `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
+| `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed    |
 | `auto_context`      | string   | ❌       | JSON string of Git/GitHub context (when `tags` includes `"commit-narrative"`, or `"session-summary"` with `auto_context` provided, `auto_context` must contain a non-empty `commits` array) |
 | `trust_score`       | number   | ❌       | Trust/veracity score (0.0–1.0)                   |
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
 | `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, and `depends_on` -> `blocked_by`; do not manually call `team_link_entries`) |
+| `anchors`           | object[] | ❌       | Optional array of file/symbol anchors (`{ anchor_path, anchor_type? }`) attached to the created entry |
+| `auto_link`         | boolean  | ❌       | Automatically create suggested semantic/graph links when `true` (default: `false`) |
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
@@ -222,13 +224,13 @@ Retrieve a specific team entry with relationships and importance scoring (`impor
 | ------------------------ | ------- | -------- | -------------------------------------------- |
 | `entry_id`               | number  | ✅       | ID of the team entry                         |
 | `include_relationships`  | boolean | ❌       | Include linked entries (default: `true`)     |
-| `project_number`         | number  | ❌       | Filter by GitHub Project                     |
+| `project_number`         | number  | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id`           | string  | ❌       | Filter by Workspace ID                       |
 
 **Example:**
 
 ```javascript
-team_get_entry_by_id({ entry_id: 15 });
+team_get_entry_by_id({ entry_id: 15, project_number: 1 });
 ```
 
 #### team_list_tags
@@ -329,7 +331,7 @@ List all recently soft-deleted team entries that can be restored.
 
 | Parameter        | Type   | Required | Description                                     |
 | ---------------- | ------ | -------- | ----------------------------------------------- |
-| `project_number` | number | ❌       | Filter by GitHub Project number (optional)      |
+| `project_number` | number | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `limit`          | number | ❌       | Max results (default: 50)                       |
 | `offset`         | number | ❌       | Pagination offset (default: 0)                  |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                          |
@@ -476,7 +478,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. All `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). All five tools thread `workspace_id` into workspace-scoped SQLite alias operations, and `team_resolve_author` and `team_consolidate_authors` reject `workspace_id: "*"` with `ValidationError`.
+Tools for managing author identities and consolidating attributions. All `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). All five tools thread `workspace_id` into workspace-scoped SQLite alias operations, and `team_add_author_alias`, `team_remove_author_alias`, `team_resolve_author`, and `team_consolidate_authors` reject `workspace_id: "*"` with `ValidationError`.
 
 #### team_add_author_alias
 
@@ -488,7 +490,8 @@ Map a raw author name to a canonical identity. Enforces canonical member collisi
 | ------------------ | ------ | -------- | ---------------------------------------------------- |
 | `alias`            | string | ✅       | The raw author name to map                           |
 | `canonical_author` | string | ✅       | The canonical author identity                        |
-| `workspace_id`     | string | ❌       | Optional workspace ID for scoping                    |
+| `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`)    |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping           |
 
 #### team_remove_author_alias
 
@@ -499,7 +502,8 @@ Remove an author alias mapping.
 | Parameter      | Type   | Required | Description                          |
 | -------------- | ------ | -------- | ------------------------------------ |
 | `alias`        | string | ✅       | The alias mapping to remove          |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping    |
+| `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
+| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
 
 #### team_list_author_aliases
 
@@ -511,6 +515,7 @@ List all registered author aliases.
 | ------------------ | ------ | -------- | ------------------------------------------ |
 | `canonical_author` | string | ❌       | Optional canonical author to filter by     |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping          |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping |
 
 #### team_resolve_author
 
@@ -521,7 +526,8 @@ Resolve a raw author name to its canonical identity using registered aliases. Re
 | Parameter      | Type   | Required | Description                        |
 | -------------- | ------ | -------- | ---------------------------------- |
 | `author`       | string | ✅       | The raw author name to resolve     |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping  |
+| `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
+| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
 
 #### team_consolidate_authors
 
@@ -532,7 +538,8 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 | Parameter          | Type   | Required | Description                        |
 | ------------------ | ------ | -------- | ---------------------------------- |
 | `canonical_author` | string | ✅       | The canonical author name          |
-| `workspace_id`     | string | ❌       | Optional workspace ID for scoping  |
+| `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping        |
 
 ### Analytics
 
@@ -794,7 +801,7 @@ Create a typed relationship between two team entries. Duplicate links are handle
 | `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
 | `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`) |
 | `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
-| `project_number`    | number | ❌       | Optional. Pass it so the tool rejects entries from another project. If it is omitted, the link is created whenever both entries exist. |
+| `project_number`    | number | ✅*      | Required GitHub Project number for cross-tenant isolation (resolved via explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or `fromEntry.projectNumber`; fails closed with `VALIDATION_ERROR` if unresolved and rejects cross-project links even when omitted) |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
 
 #### team_visualize_relationships
@@ -809,7 +816,7 @@ Generate a Mermaid diagram of team entry relationships.
 | `tag`          | string | ❌       | Filter entries by a single tag   |
 | `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
 | `limit`          | number | ❌       | Max entries to include (1–500; values `> 500` clamp to 500; omitted defaults: unbounded for `entry_id`, 50 for `tag`, 20 recent) |
-| `project_number` | number | ❌       | Project number to scope the query to                                                                                          |
+| `project_number` | number | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                                                                                                        |
 
 **Response:**
@@ -818,8 +825,15 @@ Generate a Mermaid diagram of team entry relationships.
 {
   "success": true,
   "mermaid": "graph LR\n  e15[\"#15: Decision: Switched to event-driven...\"]\n  e12[\"#12: Spec: Order processing...\"]\n  e15 -->|implements| e12\n",
-  "nodeCount": 3,
-  "edgeCount": 2
+  "nodeCount": 2,
+  "edgeCount": 1,
+  "nodes": [
+    { "id": 15, "entryType": "project_decision", "preview": "Decision: Switched to event-driven...", "author": "Alice" },
+    { "id": 12, "entryType": "technical_note", "preview": "Spec: Order processing...", "author": "Bob" }
+  ],
+  "edges": [
+    { "from": 15, "to": 12, "type": "implements" }
+  ]
 }
 ```
 
@@ -827,7 +841,7 @@ Generate a Mermaid diagram of team entry relationships.
 
 #### team_export_entries
 
-Export team entries to JSON or Markdown. Returns `{ success: true, format, data, count, truncated }` (where `data` is always a string—containing `JSON.stringify(entries)` when `format: "json"` or the formatted Markdown string when `format: "markdown"`—and `truncated` indicates whether the `limit` or 5MB payload cap was reached).
+Export team entries to JSON or Markdown. Returns `{ success: true, format, data, count, truncated }` (where `data` is always a string—containing `JSON.stringify(entries)` when `format: "json"` or the formatted Markdown string when `format: "markdown"`—and `truncated` indicates whether the 5MB payload cap was reached).
 
 **Parameters:**
 
@@ -910,7 +924,8 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 | Parameter      | Type   | Required | Description                                  |
 | -------------- | ------ | -------- | -------------------------------------------- |
 | `name`         | string | ❌       | Custom backup name (default: auto-timestamp) |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
+| `workspace_id`   | string | ❌       | Ignored (database-wide backup)               |
+| `project_number` | number | ❌       | Ignored (database-wide backup)               |
 
 **Response:**
 
@@ -920,7 +935,8 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
   "message": "Team database backup created successfully",
   "filename": "team-backup-2026-03-20.db",
   "path": "team-backup-2026-03-20.db",
-  "sizeBytes": 524288
+  "sizeBytes": 524288,
+  "scopeNote": "Database-wide team backup"
 }
 ```
 

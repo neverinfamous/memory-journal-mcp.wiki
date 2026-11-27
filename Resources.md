@@ -454,7 +454,7 @@ Returns the pre-computed team relationship density matrix, surfacing cross-autho
     "totalEntries": 42,
     "authorActivity": [],
     "crossAuthorLinks": [],
-    "impactFactor": {}
+    "impactFactor": []
   },
   "_meta": {
     "tokenEstimate": 45

@@ -159,7 +159,8 @@ src/ (TypeScript modules)
 │           ├── index.ts           # Entry manager barrel
 │           ├── anchors.ts         # File anchor extraction & queries
 │           ├── crud.ts            # CRUD barrel re-export
-│           ├── crud-write.ts      # Create, update, and soft/hard delete operations
+│           ├── crud-write.ts      # Create and soft/hard delete operations
+│           ├── crud-update.ts     # Update operations
 │           ├── crud-read.ts       # Get by ID, recent, deleted
 │           ├── fuzzy-matcher.ts   # Levenshtein / token-overlap duplicate matching
 │           ├── revisions.ts       # Entry revision history
@@ -332,10 +333,14 @@ src/ (TypeScript modules)
 │       ├── security.ts            # CORS, security headers, rate limiting
 │       ├── handlers.ts            # Health, root info, auth middleware
 │       └── server/                # HTTP server implementations
-│           ├── index.ts           # HttpTransport class
-│           ├── http-transport.ts  # Streamable HTTP session & route orchestration
-│           ├── protocol-handlers.ts # Stateful & stateless MCP request handlers
-│           └── legacy-sse.ts      # SSE transport (MCP 2024-11-05)
+│           ├── index.ts           # Barrel re-exports
+│           ├── context-middleware.ts # Request-context & principal AsyncLocalStorage middleware
+│           ├── http-oauth-setup.ts # OAuth 2.1 metadata & middleware bootstrap
+│           ├── http-transport.ts  # HttpTransport class (Express app, security headers, rate limiting, auth)
+│           ├── protocol-handlers.ts # Stateful/stateless Streamable HTTP & Legacy SSE dispatch + sweep timer
+│           ├── protocol-route-handlers.ts # Express route registration, verifySessionOwner & capacity guards
+│           ├── session-creator.ts # Stateful Streamable HTTP & Legacy SSE session factory
+│           └── legacy-sse.ts      # LegacySSEServerTransport (MCP 2024-11-05)
 ├── types/                          # TypeScript definitions (modularized)
 │   ├── index.ts                   # Barrel re-exports
 │   ├── entities.ts                # Core entity types
@@ -918,14 +923,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 **Full-text search (FTS5):**
 
 > [!NOTE]
-> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, delete, and soft-delete.
+> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, delete, soft-delete, and restore.
 
 ```sql
 -- FTS5 virtual table (managed by schema migrations):
 CREATE VIRTUAL TABLE fts_content USING fts5(
   content, content=memory_journal, content_rowid=id, tokenize='porter unicode61'
 );
--- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete
+-- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete, fts_content_restore
 --
 -- sanitizeFtsQuery strips FTS control syntax and still runs MATCH.
 -- LIKE is the fallback when that MATCH throws a syntax error.
@@ -989,10 +994,11 @@ CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
 CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 
--- Team RBAC & author alias lookups (team_members and author_aliases exist on every database)
+-- Team RBAC, mirror & author alias lookups (team_members and author_aliases exist on every database)
 CREATE INDEX idx_team_members_role ON team_members(role);
 CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COLLATE NOCASE);
 CREATE INDEX idx_author_aliases_workspace ON author_aliases(workspace_id);
+CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_personal_id) WHERE origin_personal_id IS NOT NULL; -- Team DB only (Migration 020)
 ```
 
 ### Lazy Loading
