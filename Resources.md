@@ -532,7 +532,7 @@ These resources require parameters in the URI.
 
 - A targeted version of the session briefing for a specific registered repository (or `owner/repo`).
 - Example: `memory://briefing/my-repo`
-- **Fallback & Validation**: Wildcard `{+repo}` (`*`) is rejected with `InvalidParams`. When `PROJECT_REGISTRY` is configured and `{+repo}` does not match any registered project key, numeric project ID, or `defaultWorkspaceId`, the briefing fails closed with an unresolved-repository prompt guiding `register_project` / `list_projects` rather than falling back to another project. When no registry is configured, `{+repo}` scopes `workspaceId` directly. Append `?pin_session=false` to preview a secondary repo without changing sticky session state.
+- **Fallback & Validation**: Wildcard `{+repo}` (`*`) is rejected with `InvalidParams`. When `PROJECT_REGISTRY` is configured and `{+repo}` does not match any registered project key, numeric project ID, or `defaultWorkspaceId`, the briefing fails closed with an unresolved-repository prompt guiding `list_projects` (`mj.admin.listProjects`) or `memory://briefing/default` rather than falling back to another project. When no registry is configured, `{+repo}` scopes `workspaceId` directly. Append `?pin_session=false` to preview a secondary repo without changing sticky session state.
 
 **Usage:**
 

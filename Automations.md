@@ -275,7 +275,8 @@ function handleSessionStart(payload) {
   const parts = [`[Session Context Anchor] session_id: "${convId}"`];
   if (matched.length > 0) {
     parts.push(
-      `primary_project: { workspace_id: "${matched[0].name}", project_number: ${matched[0].projectNumber} }`
+      `primary_project: { workspace_id: "${matched[0].name}", project_number: ${matched[0].projectNumber} }`,
+      `briefing_uri: "memory://briefing/${matched[0].name}"`
     );
   }
   return { injectSteps: [{ systemMessage: { systemMessage: parts.join(' | ') } }] };
@@ -291,7 +292,36 @@ function foldAndChain(cmd) {
 }
 
 function handlePreToolUse(payload) {
+  const toolName = String(payload.toolCall?.name || '');
   const args = payload.toolCall?.args || {};
+  if (toolName === 'read_resource' && (args.ServerName ?? args.serverName) === 'memory-journal-mcp') {
+    const uriKey = args.Uri !== undefined ? 'Uri' : args.uri !== undefined ? 'uri' : null;
+    const uriVal = uriKey ? String(args[uriKey] || '') : '';
+    const bare = uriVal.match(/^memory:\/\/(?:journal\/)?(agent-id|agent-context|briefing)\/?([?#].*)?$/i);
+    if (bare) {
+      const kind = bare[1].toLowerCase() === 'briefing' ? 'briefing' : 'agent-context';
+      const suffix = bare[2] ?? '';
+      const matched = matchProjects(payload);
+      if (matched.length === 1) {
+        return { decision: 'allow', overwrite: { [uriKey]: `memory://${kind}/${matched[0].name}${suffix}` } };
+      }
+      return { decision: 'deny', reason: `Use repo-scoped memory://${kind}/<repo_name>${suffix}.` };
+    }
+  }
+  if (
+    toolName === 'call_mcp_tool' &&
+    (args.ServerName ?? args.serverName) === 'memory-journal-mcp' &&
+    (args.ToolName ?? args.toolName) === 'mj_execute_code'
+  ) {
+    const mcpArgs = args.Arguments ?? args.arguments ?? {};
+    const ws = String(mcpArgs.workspace_id ?? mcpArgs.workspaceId ?? '').trim();
+    if (!ws) return { decision: 'deny', reason: "mj_execute_code requires explicit 'workspace_id'." };
+    const isReadonly = mcpArgs.readonly === true || mcpArgs.readOnly === true || mcpArgs.read_only === true;
+    const codeText = String(mcpArgs.code ?? mcpArgs.script ?? '');
+    if (!isReadonly && /(?:share_with_team|shareWithTeam)\s*[:=]\s*true\b/.test(codeText)) {
+      return { decision: 'force_ask', reason: 'Confirm mirroring to the shared team database (share_with_team: true).' };
+    }
+  }
   const cmd = String(args.CommandLine || '');
   if (!cmd) return { decision: 'allow' };
   // Example deterministic policy: Windows PowerShell 5.1 has no `&&` pipeline-chain operator.
