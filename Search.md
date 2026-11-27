@@ -37,7 +37,8 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `mode` (optional): `"auto"` (default), `"fts"`, `"semantic"`, or `"hybrid"`
 - `limit` (optional): Max results (default: 10)
 - `cursor` (optional): Cursor for pagination
-- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `sort_by` (optional): `"timestamp"` (default), `"importance"`, or `"blended"`
+- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, and `cross_team_search`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
@@ -178,7 +179,8 @@ Filter entries by date with additional criteria.
 - `end_date` (required, `YYYY-MM-DD`). In Code Mode, a missing `end_date` is filled with today's UTC date only when `start_date` is already set.
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
-- `sort_by` (optional): `"timestamp"` (default) or `"importance"`
+- `sort_by` (optional): `"timestamp"` (default), `"importance"`, or `"blended"`
+- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, and `cross_team_search`)
 - `limit` (optional): Max results (default: 500, max: 500)
 - `cursor` (optional): Pagination cursor
 - `include_team` (optional, default `true`): Merge `TEAM_DB_PATH` results
@@ -399,7 +401,9 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `query` (required): Search query string (1–250 characters)
 - `team_dbs` (optional, string[]): Specific team DB labels to search (omit to search all configured team DBs)
 - `workspace_id` (optional, string): Optional workspace isolation identifier
+- `project_number` (required\* when `workspace_id` is `"*"` or `PROJECT_REGISTRY` is active, integer): Explicit positive integer GitHub Project number bound to the workspace (fails closed with `ValidationError` if unresolved)
 - `tags` (optional, string[]): Filter by tags
+- `exclude_tags` (optional, string[]): Exclude entries carrying any of these tags
 - `entry_type` (optional, string): Filter by entry type
 - `start_date` / `end_date` (optional, `YYYY-MM-DD`): Date range filter
 - `limit` (optional, integer): Max results (default: 20, max: 500)
@@ -415,7 +419,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
   "entries": [
     {
       "id": 15,
-      "entryType": "architectural_decision",
+      "entryType": "project_decision",
       "content": "Adopted shared OAuth JWKS discovery across services...",
       "timestamp": "2026-03-10T14:00:00.000Z",
       "isPersonal": false,

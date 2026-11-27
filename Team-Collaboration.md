@@ -180,10 +180,11 @@ Retrieve recent entries from the team database.
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
 | `project_number`   | number  | ✅*      | Filter by GitHub Project (required for tenant isolation—pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
-| `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` (returned entries always include `importanceScore`) |
+| `sort_by`          | string  | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` (returned entries always include `importanceScore`) |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
 | `include_archived` | boolean | ❌       | Include archived entries (default: `false`)                                                      |
+| `exclude_tags`     | string[] | ❌      | Exclude entries carrying any of these tags                                                       |
 
 **Example:**
 
@@ -262,10 +263,11 @@ Search team entries by text, tags, or both.
 | `query`   | string   | ❌       | Full-text search query    |
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
-| `sort_by` | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `sort_by` | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
 | `project_number`| number | ✅     | Filter by GitHub Project (REQUIRED on all calls to enforce cross-tenant isolation) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
+| `exclude_tags` | string[] | ❌ | Exclude entries carrying any of these tags |
 | `cursor`  | string   | ❌       | Pagination cursor         |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
@@ -301,11 +303,12 @@ Search team entries within a date range with optional filters.
 | `entry_type` | string   | ❌       | Filter by entry type           |
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
-| `sort_by`    | string   | ❌       | `"timestamp"` (default) or `"importance"` |
+| `sort_by`    | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
 | `project_number`| number| ✅       | Required. Rejected when omitted. |
 | `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
 | `include_archived` | boolean | ❌  | Include archived entries (default: `false`) |
+| `exclude_tags` | string[] | ❌     | Exclude entries carrying any of these tags  |
 
 **Example:**
 
@@ -457,7 +460,8 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 | ------------ | ------ | -------- | ------------------------------ |
 | `source_tag` | string | ✅       | Tag to merge from (deleted)    |
 | `target_tag` | string | ✅       | Tag to merge into (kept)       |
-| `workspace_id` | string | ❌   | Accepted for multi-workspace agent compatibility (tag merging operates globally across the team database) |
+| `workspace_id` | string | ❌   | Workspace scope (rejects `'*'` with `ValidationError`; merges tags scoped to `(workspace_id, project_number)`) |
+| `project_number` | number | ✅* | Required GitHub Project number for tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
 
 **Response:**
 
@@ -472,7 +476,7 @@ Merge a source tag into a target tag across all team entries (`requiresAdminScop
 
 ### Identity & Aliases
 
-Tools for managing author identities and consolidating attributions. All `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). Note that `workspace_id` on author alias tools is accepted for multi-workspace agent compatibility and operates globally across the team database.
+Tools for managing author identities and consolidating attributions. All `team_*_author*` alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`) require the `admin` role (`requiresAdminScope: true`). All five tools thread `workspace_id` into workspace-scoped SQLite alias operations, and `team_resolve_author` and `team_consolidate_authors` reject `workspace_id: "*"` with `ValidationError`.
 
 #### team_add_author_alias
 
@@ -542,6 +546,7 @@ Get team database statistics including entry counts, type breakdown, top tags, a
 | -------------- | ------ | -------- | --------------------------------------------------------- |
 | `group_by`     | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
 | `workspace_id` | string | ❌       | Filter by workspace ID                                    |
+| `project_number` | number | ✅*     | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
 
 **Response:**
 
@@ -572,6 +577,7 @@ Analyze patterns across GitHub Projects tracked in the team database.
 | `min_entries`  | integer | ❌       | Minimum entries to include a project (default: 3)         |
 | `limit`        | integer | ❌       | Max projects to return (default: 100, max: 500)           |
 | `workspace_id` | string  | ❌       | Filter by workspace ID                                    |
+| `project_number` | integer | ✅*    | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
 
 **Example:**
 
@@ -619,7 +625,7 @@ team_get_cross_project_insights({
 
 #### team_get_collaboration_matrix
 
-Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data. Accepts `period` (`week`, `month`, `quarter`, default: `month`), `limit` (default: `20`, max: `100`), and `workspace_id`.
+Evaluate team health and interactions by generating a matrix of cross-author interactions based on relationship data. Accepts `period` (`week`, `month`, `quarter`, default: `month`), `limit` (default: `20`, max: `100`), `workspace_id`, and `project_number` (strictly scoped to `(workspace_id, project_number)`).
 
 **Parameters:**
 
@@ -627,7 +633,8 @@ Evaluate team health and interactions by generating a matrix of cross-author int
 | -------------- | ------- | -------- | ------------------------------------------------------------------ |
 | `period`       | string  | ❌       | Time granularity: `week`, `month`, `quarter` (default: `month`)    |
 | `limit`        | integer | ❌       | Max authors to include (default: 20, max: 100)                     |
-| `workspace_id` | string  | ❌       | Accepted for multi-workspace agent compatibility (collaboration matrix is computed globally across the team database) |
+| `workspace_id` | string  | ❌       | Filter by workspace ID                                             |
+| `project_number` | integer | ✅*    | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
 
 **Example:**
 
@@ -673,7 +680,7 @@ Search team entries using ML-powered semantic similarity.
 | `entry_id`             | integer | ❌       | Find entries related to this ID                   |
 | `limit`                | integer | ❌       | Max results (default: 10)                         |
 | `similarity_threshold` | float   | ❌       | Min similarity 0.0–1.0 (default: 0.25)            |
-| `project_number`       | integer | ❌       | Not rejected when omitted. Always pass it. Without it, results are not limited to one project. |
+| `project_number`       | integer | ✅*      | REQUIRED (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` when unresolved). |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 | `tags`                 | string[]| ❌       | Filter results by tags                            |
 | `entry_type`           | string  | ❌       | Filter results by entry type                      |
@@ -723,7 +730,7 @@ team_semantic_search({
 
 Get statistics about the team vector index including entry counts and model information.
 
-**Parameters:** `None` (`z.object({}).strict()`)
+**Parameters:** Optional `workspace_id` (`string`, max 255), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema (`TeamVectorStatsStrictSchema`).
 
 **Response:**
 
@@ -741,7 +748,7 @@ Get statistics about the team vector index including entry counts and model info
 
 Rebuild the team's semantic search vector index from all entries (`requiresAdminScope: true`).
 
-**Parameters:** `None` (`z.object({}).strict()`)
+**Parameters:** Optional `workspace_id` (`string`, max 255; scopes rebuild unless `'*'`), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema.
 
 **Response:**
 
@@ -832,6 +839,8 @@ Export team entries to JSON or Markdown. Returns `{ success: true, format, data,
 | `entry_type` | string   | ❌       | Filter by entry type                         |
 | `tags`       | string[] | ❌       | Filter by tags                               |
 | `limit`      | number   | ❌       | Max entries (default: 100, max: 5000)        |
+| `project_number` | number | ✅*    | Required GitHub Project number (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
+| `workspace_id` | string | ❌       | Filter by workspace ID                       |
 
 **Example:**
 
@@ -919,7 +928,7 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 
 List all available team database backup files.
 
-**Parameters:** `None` (`z.object({}).strict()`)
+**Parameters:** Optional `project_number` (positive integer) and `workspace_id` (`string`, max 255). Enforces strict schema (`TeamListBackupsStrictSchema`).
 
 **Response:**
 
@@ -935,13 +944,13 @@ List all available team database backup files.
     }
   ],
   "total": 1,
-  "backupsDirectory": "backups"
+  "backupsDirectory": "backups-team"
 }
 ```
 
 ### Members
 
-Tools for managing team members and Role-Based Access Control (RBAC). Note that `workspace_id` on member management tools is accepted for multi-workspace agent compatibility and operates globally across the team database. Enforces 3 RBAC safety invariants: (1) empty-table bootstrap (`team_add_member` allows bootstrapping when `team_members` is empty only if the caller matches `TEAM_ADMIN`, or if `TEAM_ADMIN` is unconfigured and the first added member has `role: "admin"`), (2) admin self-removal block (`team_remove_member` blocks administrators from removing themselves), and (3) last-admin demotion protection (`team_remove_member` and `team_update_member_role` block removing or demoting the last remaining `admin`).
+Tools for managing team members and Role-Based Access Control (RBAC). Team membership is global and has no `workspace_id` column: passing `workspace_id` is explicitly rejected with `ValidationError` on `team_add_member`, `team_remove_member`, `team_update_member_role`, and `team_get_member`, and `team_list_members` accepts no parameters (`z.object({}).strict()`). Enforces 3 RBAC safety invariants: (1) empty-table bootstrap (`team_add_member` allows bootstrapping when `team_members` is empty only if the caller matches `TEAM_ADMIN`, or if `TEAM_ADMIN` is unconfigured and the first added member has `role: "admin"`), (2) admin self-removal block (`team_remove_member` blocks administrators from removing themselves), and (3) last-admin demotion protection (`team_remove_member` and `team_update_member_role` block removing or demoting the last remaining `admin`).
 
 #### team_add_member
 
@@ -954,7 +963,6 @@ Add a new member to the team with a specified role. Requires admin privileges.
 | `author`       | string | ✅       | The author name to add                       |
 | `role`         | string | ✅       | Role: `viewer`, `member`, `admin`            |
 | `display_name` | string | ❌       | Optional display name for the team member    |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_remove_member
 
@@ -965,7 +973,6 @@ Remove a member from the team. Requires admin privileges.
 | Parameter      | Type   | Required | Description                                  |
 | -------------- | ------ | -------- | -------------------------------------------- |
 | `author`       | string | ✅       | The author name to remove                    |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_update_member_role
 
@@ -977,13 +984,12 @@ Update the role of an existing team member. Requires admin privileges.
 | -------------- | ------ | -------- | -------------------------------------------- |
 | `author`       | string | ✅       | The author name to update                    |
 | `role`         | string | ✅       | New role: `viewer`, `member`, `admin`        |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 #### team_list_members
 
 List all team members and their roles.
 
-**Parameters:** `workspace_id` (optional, string)
+**Parameters:** `None` (`z.object({}).strict()`)
 
 #### team_get_member
 
@@ -994,7 +1000,6 @@ Get details about a specific team member by their author name.
 | Parameter      | Type   | Required | Description                                  |
 | -------------- | ------ | -------- | -------------------------------------------- |
 | `author`       | string | ✅       | The author name to retrieve                  |
-| `workspace_id` | string | ❌       | Optional workspace ID for scoping            |
 
 
 

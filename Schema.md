@@ -59,7 +59,8 @@ CREATE TABLE memory_journal (
     impact_score REAL DEFAULT 0.0,
     session_id TEXT,
     -- Team databases only
-    author TEXT
+    author TEXT,
+    origin_personal_id INTEGER
 );
 ```
 
@@ -93,31 +94,29 @@ CREATE TABLE memory_journal (
 | `validation_status` | TEXT    | Yes      | Code verification state (passed, none, failed)        |
 | `impact_score`      | REAL    | Yes      | Blast radius/significance multiplier (0.0+)                      |
 | `session_id`        | TEXT    | Yes      | Session identifier (Conversation ID)                             |
-| `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only) |
+| `author` | TEXT | Yes | Author name (identifies who shared the entry; Team DB only, migration 007) |
+| `origin_personal_id` | INTEGER | Yes | Personal entry ID back-reference for mirrored entries (Team DB only, migration 020) |
 
 Create and update still write the documented defaults for columns that are nullable in SQL (`timestamp`, `is_personal`, `is_archived`, `workspace_id`, `trust_score`, `validation_status`, `impact_score`, `tags.usage_count`, `relationships.created_at`, `entry_anchors.status`, `entry_revisions.changed_at`, `analytics_snapshots.created_at`, `schema_migrations.applied_at`).
 
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
-CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
-CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
-CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
--- GitHub Projects indexes
-CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
--- GitHub Issues & PRs indexes
-CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
-CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
--- Composite covering index
+-- Composite covering & partial indexes (migrations 001–028)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
--- Active entry partial index
-CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
--- Workspace active recent index
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
--- Composite entry-type partial index
-CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_proj_recent ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_session ON memory_journal(session_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND session_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_workflow ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_workflow_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND significance_type IS NOT NULL;
+CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
 ```
 
 **Entry Types:**
@@ -221,8 +220,7 @@ CREATE TABLE entry_tags (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_entry_tags_entry ON entry_tags(entry_id);
-CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
+CREATE INDEX idx_entry_tags_tag_entry ON entry_tags(tag_id, entry_id);
 ```
 
 **Cascading Deletes:**
@@ -458,7 +456,6 @@ CREATE TABLE team_members (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_team_members_author ON team_members(author COLLATE NOCASE);
 CREATE INDEX idx_team_members_role ON team_members(role);
 ```
 
@@ -466,33 +463,36 @@ CREATE INDEX idx_team_members_role ON team_members(role);
 
 ### `author_aliases`
 
-Author alias mappings for consolidating multiple author identities. Created on every database, not team-only schema. Only migration 007 (`memory_journal.author`) is team-conditional.
+Author alias mappings for consolidating multiple author identities. Created on every database, not team-only schema. Only migrations `007` (`memory_journal.author`) and `020` (`memory_journal.origin_personal_id`) are team-conditional (`TEAM_ONLY_MIGRATION_VERSIONS = Set([7, 20])`).
 
 ```sql
 CREATE TABLE author_aliases (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    alias TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    alias TEXT NOT NULL COLLATE NOCASE,
     canonical_author TEXT NOT NULL COLLATE NOCASE,
+    workspace_id TEXT,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    created_by TEXT
+    created_by TEXT,
+    UNIQUE (alias, workspace_id)
 );
 ```
 
 **Columns:**
 
-| Column             | Type    | Nullable | Description                                  |
-| ------------------ | ------- | -------- | -------------------------------------------- |
-| `id`               | INTEGER | No       | Primary key (auto-increment)                 |
-| `alias`            | TEXT    | No       | Alias mapped to canonical author (unique)    |
-| `canonical_author` | TEXT    | No       | Target canonical author                      |
-| `created_at`       | TEXT    | No       | Creation timestamp                           |
-| `created_by`       | TEXT    | Yes      | Author who created this alias                |
+| Column             | Type    | Nullable | Description                                                |
+| ------------------ | ------- | -------- | ---------------------------------------------------------- |
+| `id`               | INTEGER | No       | Primary key (auto-increment)                               |
+| `alias`            | TEXT    | No       | Alias mapped to canonical author (unique per workspace)    |
+| `canonical_author` | TEXT    | No       | Target canonical author                                    |
+| `workspace_id`     | TEXT    | Yes      | Workspace scope (`NULL` for legacy shared-tier aliases)    |
+| `created_at`       | TEXT    | No       | Creation timestamp                                         |
+| `created_by`       | TEXT    | Yes      | Author who created this alias                              |
 
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_author_aliases_alias ON author_aliases(alias COLLATE NOCASE);
 CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COLLATE NOCASE);
+CREATE INDEX idx_author_aliases_workspace ON author_aliases(workspace_id);
 ```
 
 ---
@@ -589,7 +589,7 @@ Memory Journal implements a robust, version-controlled schema migrations framewo
 1. **Transactional Safety**: Migrations run sequentially in a strict database transaction (`db.transaction()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
 2. **Self-Healing Legacy Retrofitting**: When connecting to a pre-existing legacy database created before the migration framework was introduced, `MigrationManager` dynamically inspects the database's schema elements (e.g., columns on `memory_journal`, presence of `entry_revisions` table). It automatically backfills the `schema_migrations` tracking table with the corresponding applied version records to ensure seamless backward compatibility.
 3. **Idempotency**: All migrations check against `schema_migrations` and only execute pending steps. Running migrations multiple times is a safe, fast no-op.
-4. **Conditional Team Schema**: Only migration `007-add-team-author` (the `memory_journal.author` column) is team-conditional, applied when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked. `team_members` and `author_aliases` are created on every database.
+4. **Conditional Team Schema**: Only migrations `007-add-team-author` (`memory_journal.author`) and `020-add-team-origin-personal-id` (`memory_journal.origin_personal_id`) are team-conditional (`TEAM_ONLY_MIGRATION_VERSIONS = Set([7, 20])`), applied when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked. `team_members` and `author_aliases` are created on every database.
 
 ### Versioned Migration Stages
 
@@ -624,7 +624,7 @@ The database schema is updated incrementally across sequential stages:
 | **25** | `025-prune-workspace-single-index` | Drops legacy non-partial `idx_memory_journal_workspace` in favor of partial workspace covering indexes. |
 | **26** | `026-optimize-relationships-created-at-index` | Rebuilds `idx_relationships_created_at` with explicit `id DESC` tie-breaker for `ORDER BY created_at DESC, id DESC`. |
 | **27** | `027-optimize-timestamp-indexes` | Drops shadowed `idx_memory_journal_active_timestamp` and aligns timestamp indexes with `deleted_at IS NULL` covering plans. |
-| **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (e.g., `idx_relationships_blocked_by`). |
+| **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (`idx_relationships_blocked_by` and `idx_entry_anchors_stale`). |
 
 ---
 
@@ -817,7 +817,7 @@ Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields
 All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) and format them via `formatHandlerError()`, returning structured error objects (`{ success: false, error, code, category, suggestion, recoverable }`) without throwing raw MCP exceptions to the client.
 
 ### Token Estimation
-Tool responses inject `_meta.tokenEstimate` via the content-type-aware token estimator (`token-estimator.ts`: `4.0` bytes/token for prose, `2.8` bytes/token for JSON, and `3.2` bytes/token for code), while JSON resources compute `_meta.tokenEstimate` via `Math.ceil(length / 4)` and raw YAML/Markdown resources return plain text without a JSON wrapper.
+Tool responses and JSON resources both inject `_meta.tokenEstimate` via `injectTokenEstimate` (`token-estimator.ts`: `4.0` bytes/token for prose, `2.8` bytes/token for JSON (`Math.ceil(rawBytes / 2.8)`), and `3.2` bytes/token for code), while raw YAML/Markdown resources return plain text without a JSON wrapper.
 
 ### Distribution Limits
 - `DOCKER_README.md` must remain under Docker Hub's 25,000 character hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.

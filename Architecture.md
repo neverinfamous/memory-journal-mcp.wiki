@@ -501,7 +501,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 013) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 028) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` enum and `ErrorFieldsMixin` on all outputs
@@ -848,7 +848,8 @@ CREATE TABLE memory_journal (
     impact_score REAL DEFAULT 0.0,
     session_id TEXT,
     -- Team databases only
-    author TEXT
+    author TEXT,
+    origin_personal_id INTEGER
 );
 ```
 
@@ -910,7 +911,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 - **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
 - **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
 - **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
-- **`author_aliases`**: Created on every database. Maps alternate author identities (`alias COLLATE NOCASE`) to a `canonical_author`. Only `memory_journal.author` (migration 007) is team-conditional.
+- **`author_aliases`**: Created on every database. Maps alternate author identities (`alias COLLATE NOCASE`, scoped by `workspace_id`) to a `canonical_author`. Only migrations `007` (`memory_journal.author`) and `020` (`memory_journal.origin_personal_id`) are team-conditional (`TEAM_ONLY_MIGRATION_VERSIONS = Set([7, 20])`).
 - **`schema_migrations`**: Tracks applied migration versions (`version`, `name`, `applied_at`) managed by `MigrationManager`.
 - **`vector_metadata`**: Key-value store (`key`, `value`) tracking vector index metadata and incremental rebuild state.
 
@@ -938,7 +939,7 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 
 To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
 - **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
-- **Token Estimation**: JSON resource handlers (e.g., `src/handlers/resources/core/utilities.ts`, `health.ts`, `insights.ts`, `team.ts`) embed a `_meta.tokenEstimate` property calculated via `Math.ceil(length / 4)` to proactively inform agents of payload constraints, while tool call observability (`src/observability/token-estimator.ts`) uses content-type-aware byte ratios (`4.0` prose, `2.8` JSON, `3.2` code).
+- **Token Estimation**: JSON resource handlers (e.g., `src/handlers/resources/core/utilities.ts`, `health.ts`, `insights.ts`, `team.ts`) delegate to `injectTokenEstimate` (`src/observability/token-estimator.ts`) to embed `_meta.tokenEstimate` using `BYTES_PER_TOKEN_JSON = 2.8` (`Math.ceil(rawBytes / 2.8)`), matching tool call observability (`4.0` prose, `2.8` JSON, `3.2` code).
 
 ### SQLite Configuration
 
@@ -955,42 +956,43 @@ PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry insertion-
 ### Indexes
 
 ```sql
--- Entry lookups
-CREATE INDEX idx_memory_journal_timestamp ON memory_journal(timestamp);
-CREATE INDEX idx_memory_journal_type ON memory_journal(entry_type);
-CREATE INDEX idx_memory_journal_personal ON memory_journal(is_personal);
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–028)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
-CREATE INDEX idx_memory_journal_workspace ON memory_journal(workspace_id);
--- GitHub Projects, Issues & PRs indexes
-CREATE INDEX idx_memory_journal_project ON memory_journal(project_number);
-CREATE INDEX idx_memory_journal_issue ON memory_journal(issue_number);
-CREATE INDEX idx_memory_journal_pr ON memory_journal(pr_number);
--- Composite covering & partial indexes
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
-CREATE INDEX idx_memory_journal_active_timestamp ON memory_journal(timestamp DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
-CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_proj_recent ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_session ON memory_journal(session_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND session_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_workflow ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_workflow_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND significance_type IS NOT NULL;
+CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
 
 -- Anchor, revision & analytics snapshot lookups
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
+CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
-CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC);
+CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC, id DESC);
 
 -- Tag lookups
-CREATE INDEX idx_tags_name ON tags(name);
-CREATE INDEX idx_entry_tags_entry ON entry_tags(entry_id);
-CREATE INDEX idx_entry_tags_tag ON entry_tags(tag_id);
+CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
+CREATE INDEX idx_entry_tags_tag_entry ON entry_tags(tag_id, entry_id);
 
 -- Relationship lookups
 CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
 CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 
 -- Team RBAC & author alias lookups (team_members and author_aliases exist on every database)
-CREATE INDEX idx_team_members_author ON team_members(author COLLATE NOCASE);
 CREATE INDEX idx_team_members_role ON team_members(role);
-CREATE INDEX idx_author_aliases_alias ON author_aliases(alias COLLATE NOCASE);
 CREATE INDEX idx_author_aliases_canonical ON author_aliases(canonical_author COLLATE NOCASE);
+CREATE INDEX idx_author_aliases_workspace ON author_aliases(workspace_id);
 ```
 
 ### Lazy Loading
@@ -1176,7 +1178,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–013; migration 007 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–028; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!
