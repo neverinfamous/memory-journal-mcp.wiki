@@ -490,7 +490,7 @@ If you use a CLI-based MCP client such as **Claude Code** (`claude`), you can sc
 45 4 * * * cd /path/to/memory-journal-mcp && claude -p "Execute the memory-journal-mcp cms-rem-supervisor prompt with lookbackHours=24, autoRestore=true. Skip lint/build/test gates if git status --porcelain is clean." --allowedTools "mcp__memory-journal-mcp__*,Bash,Read,Edit"
 
 # Optional zero-token CLI maintenance (for headless hosts without IDE sidecars)
-15 2 * * * memory-journal-mcp admin backup --name nightly
+15 2 * * * memory-journal-mcp admin backup --dest /path/to/backups/nightly.db
 45 2 * * * memory-journal-mcp admin prune
 0 3 * * 0 memory-journal-mcp admin vacuum
 ```

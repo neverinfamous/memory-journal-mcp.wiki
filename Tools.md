@@ -11,7 +11,7 @@ Explore the definitive reference for the Memory Journal toolkit. Systematically 
 >
 > Use [Tool Filtering](#tool-filtering) to select the groups you need. See [Code Mode](#recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating input (stringified, loosely typed for LLMs) and output (strict internal domain types) validations. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
+> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
 
 ---
 
