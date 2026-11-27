@@ -117,7 +117,7 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin` except `admin audit`, `search`, `session`, `analytics`, `io`, `entry`, `visualize`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec`, `admin prune`, `admin rebuild-index`, `search`, `session`, `analytics`, `io`, and `visualize` also inherit `--workspace <id>` / `--default-project <number>` / `--default-workspace-id <string>` scoping, and `exec` additionally inherits Vector, Code Mode, and Audit options; `admin audit` inherits Core, Audit, and `--json` options). All `project` subcommands (`list`, `create`, `update`, `delete`) inherit Core (`--config`, `--log-level`, `--dump-config`) and `--json` (with `project create` also inheriting Database options). In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (all `io` subcommands output JSON directly to `stdout`).
+> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin` except `admin audit`, `search`, `session`, `analytics`, `io`, `entry`, `visualize`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec`, `admin prune`, `admin rebuild-index`, `search`, `session`, `analytics`, `io`, and `visualize` also inherit `--workspace <id>` / `--default-project <number>` / `--default-workspace-id <string>` scoping, and `exec` additionally inherits Vector, Code Mode, and Audit options; `admin audit` inherits Core, Audit, and `--json` options). All `project` subcommands (`list`, `create`, `update`, `delete`) inherit Core (`--config`, `--log-level`, `--dump-config`) and `--json` (with `project create` also inheriting Database options). In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (`io` subcommands emit JSON by default unless `--no-json` is passed).
 
 > [!TIP]
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
@@ -150,8 +150,8 @@ memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <ta
 # Search operational telemetry audit logs (reads --audit-log <path>, AUDIT_LOG_PATH, or MEMORY_JOURNAL_AUDIT_LOG; --limit defaults to 100 and emits JSON by default unless --no-json is passed)
 memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--config <path>] [--json] [--no-json]
 
-# Rebuild semantic search vector index (always outputs JSON)
-memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json]
+# Rebuild semantic search vector index (outputs JSON by default; pass --no-json for plain-text summary)
+memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json] [--no-json]
 ```
 
 ### Search
@@ -172,7 +172,7 @@ memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team]
 
 ### IO
 
-Import and export database entries. All `io` subcommands emit JSON results to `stdout`, and `--dir <path>` is required for `io export-markdown`, `io import-markdown`, and `io import-external`.
+Import and export database entries. All `io` subcommands emit JSON results to `stdout` by default (pass `--no-json` for a plain-text summary), and `--dir <path>` is required for `io export-markdown`, `io import-markdown`, and `io import-external`.
 
 ```bash
 # Export database entries to a JSON file
@@ -206,14 +206,14 @@ memory-journal-mcp visualize [--out <path>] [--team] [--workspace <id>] [--db <p
 
 ### Analytics
 
-Database analytics and cross-project insights. Both `analytics stats` and `analytics insights` always emit formatted JSON output to `stdout`.
+Database analytics and cross-project insights. Both `analytics stats` and `analytics insights` emit formatted JSON to `stdout` by default (pass `--no-json` for a plain-text summary).
 
 ```bash
-# Get basic database statistics (always emits formatted JSON to stdout)
-memory-journal-mcp analytics stats [--team] [--db <path>] [--config <path>] [--json]
+# Get basic database statistics (JSON by default; pass --no-json for plain-text summary)
+memory-journal-mcp analytics stats [--team] [--db <path>] [--config <path>] [--json] [--no-json]
 
-# Get cross-project insights (always emits formatted JSON to stdout)
-memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [--json]
+# Get cross-project insights (JSON by default; pass --no-json for plain-text summary)
+memory-journal-mcp analytics insights [--team] [--db <path>] [--config <path>] [--json] [--no-json]
 ```
 
 ### Project

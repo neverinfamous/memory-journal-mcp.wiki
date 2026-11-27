@@ -285,7 +285,7 @@ Find conceptually similar entries using ML embeddings.
 - `limit` (optional): Max results (default: 10)
 - `similarity_threshold` (optional): Minimum cosine similarity 0.0–1.0 (default: `0.25`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
-- `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `entry_type`, `start_date`, `end_date`, `include_team` (accepted for schema compatibility; `semantic_search` queries the personal vector index via `context.vectorManager`—use `team_semantic_search` to query the team vector index directly), `include_archived`, `hint_on_empty` (optional): Filtering and response flags
+- `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id`, `tags`, `exclude_tags`, `entry_type`, `start_date`, `end_date`, `include_team` (default `true`; when authorized and team vector search is configured, queries the team vector index alongside the personal index and merges/deduplicates hits by similarity), `include_archived`, `hint_on_empty` (optional): Filtering and response flags
 
 **Basic Usage:**
 

@@ -112,7 +112,7 @@ semantic_search({
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
-- `include_team` (optional): Accepted for schema compatibility across search tools, default `true` (`semantic_search` queries the personal vector index via `context.vectorManager`; use `team_semantic_search` to query the team vector index directly—callers of `team_semantic_search` should always supply `project_number` to match project-scoped team entries)
+- `include_team` (optional): Default `true`; when authorized and team vector search is configured, `semantic_search` also queries the team vector index and merges/deduplicates personal and team results by similarity (use `team_semantic_search` to query only the team vector index directly—callers of `team_semantic_search` should always supply `project_number` to match project-scoped team entries)
 - `include_archived` (optional): Include archived entries, default `false` (also honored by both FTS5 and vector legs in `search_entries` with `mode: "hybrid"`)
 
 ---

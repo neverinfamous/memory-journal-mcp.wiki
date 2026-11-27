@@ -84,7 +84,7 @@ export_entries({
 ## Filtered Exports
 
 > [!NOTE]
-> Unfiltered `export_entries` and `team_export_entries` return the newest `limit` entries (default `100`, max `5000`), not the whole database. `truncated: false` only means the 5MB ceiling was not hit. For a full file snapshot, use `backup_journal`. To export a window, pass `start_date` and `end_date`. Personal export fills a missing side with `1970-01-01` or `2999-12-31`. Team export applies the date filter only when both dates are set. `export_entries` additionally accepts `workspace_id` (primary workspace filter) and `project_number` (accepted for schema compatibility; `workspace_id` is the primary workspace filter). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB payload byte ceiling—estimated as UTF-8 content byte length + 500 bytes per entry—is exceeded). For directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_external`), whenever `errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`), whereas `team_import_markdown` returns `{ success: errors.length === 0, ...result }` directly.
+> Unfiltered `export_entries` and `team_export_entries` return the newest `limit` entries (default `100`, max `5000`), not the whole database. `truncated: false` only means the 5MB ceiling was not hit. For a full file snapshot, use `backup_journal`. To export a window, pass `start_date` and/or `end_date`—both personal and team exports fill any omitted bound with `1970-01-01` or `2999-12-31`. `export_entries` additionally accepts `workspace_id` and `project_number` (actively resolving workspace and filtering SQL queries by `project_number`). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB payload byte ceiling—estimated as UTF-8 content byte length + 500 bytes per entry—is exceeded). For all directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`), whenever `!result.success && result.errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
 >
 > **Supported Preprocessor & Interceptor Aliases:**
 > - `type` -> `format` on `export_entries` (and global `exportFormat` / `output_format` -> `format` on both `export_entries` and `team_export_entries`)
@@ -411,7 +411,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 - `entry_types` (optional, array): Filter by entry types
 - `limit` (optional, integer): Maximum entries to export (default: 100, max: 500)
 - `workspace_id` (optional, string): Primary workspace isolation filter.
-- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
+- `project_number` (optional, integer): Resolves workspace and filters exported entries by GitHub Project number.
 
 **Example:**
 
@@ -457,7 +457,7 @@ Import `.md` files with strict JSON frontmatter enclosed in `---` fences back in
 - `dry_run` (optional, boolean): Preview what would be imported without writing (default: `false`)
 - `limit` (optional, integer): Maximum entries to process (default: 100, max: 500)
 - `workspace_id` (optional, string): Primary workspace isolation filter.
-- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
+- `project_number` (optional, integer): Locks workspace ownership via `resolveImportScope` and stamps `project_number` on imported entries.
 
 
 **Example:**
@@ -473,7 +473,7 @@ import_markdown({
 
 - Files without `mj_id` frontmatter are created as new entries
 - Files with `mj_id` are matched to existing entries and automatically updated/upserted (unless `dry_run: true`)
-- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Note that `TeamImportMarkdownOutputSchema` / `TeamImportExternalOutputSchema` declare `{ success, created, updated, skipped, errors, dry_run }`, while the underlying `ImportResult` at runtime (and `import_markdown` / `import_external` output schema) also includes `relationshipsLinked` and `vectorsIndexed`.
+- Files with empty body content are skipped (reported in `skipped` count), while malformed frontmatter or schema validation failures are recorded in the `errors` array (`{ file, error }`). Both personal (`import_markdown` / `import_external`) and team (`TeamImportMarkdownOutputSchema` / `TeamImportExternalOutputSchema`) import output schemas declare `{ success, created, updated, skipped, relationshipsLinked, vectorsIndexed, errors, dry_run }`.
 
 ---
 
@@ -489,7 +489,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the journal.
 - `limit` (optional, integer): Maximum files to process (default: 100, max: 500).
 - `default_entry_type` (optional, string): Fallback entry type if heuristics cannot determine one.
 - `workspace_id` (optional, string): Primary workspace isolation filter.
-- `project_number` (optional, integer): Accepted for schema compatibility (`workspace_id` is the primary workspace filter).
+- `project_number` (optional, integer): Locks workspace ownership via `resolveImportScope` and stamps `project_number` on imported entries.
 
 **Example:**
 

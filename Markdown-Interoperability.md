@@ -113,7 +113,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `tags` | string[] | ❌ | Filter by tags |
 | `limit` | number | ❌ | Max entries to export (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
+| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
 
 ### `import_markdown` (and `team_import_markdown`)
 
@@ -123,7 +123,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
+| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
 
 ### `import_external` (and `team_import_external`)
 
@@ -135,7 +135,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `default_entry_type` | string | ❌ | Fallback entry type if heuristics cannot determine one |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Accepted for schema compatibility with team I/O tools (personal I/O tools resolve workspace via `workspace_id` or server default; `team_*` I/O tools require `project_number` for workspace resolution and entry tagging) |
+| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
 
 ### Return Payloads
 
@@ -169,11 +169,13 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     created: number;
     updated: number;
     skipped: number;
+    relationshipsLinked: number;
+    vectorsIndexed: number;
     errors: { file: string; error: string }[];
     dry_run: boolean;
   }
   ```
-  > **Note:** `TeamImportMarkdownOutputSchema` / `TeamImportExternalOutputSchema` declare `{ success, created, updated, skipped, errors, dry_run }`, while the underlying `ImportResult` returned at runtime also includes `relationshipsLinked` and `vectorsIndexed`. Whenever one or more files fail with parse or validation errors (`errors.length > 0`, setting `result.success = false`), `import_markdown`, `import_external`, and `team_import_external` throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`. By contrast, `team_import_markdown` returns `{ success: errors.length === 0, created, updated, skipped, errors, dry_run }` directly without throwing `AggregateMcpError`.
+  > **Note:** `TeamImportMarkdownOutputSchema` and `TeamImportExternalOutputSchema` declare the same `{ success, created, updated, skipped, relationshipsLinked, vectorsIndexed, errors, dry_run }` shape as personal imports. Whenever one or more files fail with parse or validation errors (`!result.success && result.errors.length > 0`), all four directory import handlers (`import_markdown`, `import_external`, `team_import_markdown`, and `team_import_external`) throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

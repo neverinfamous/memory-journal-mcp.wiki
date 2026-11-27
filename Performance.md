@@ -554,7 +554,7 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
-| `sqlite-adapter.bench.ts` | `calculateImportance` | **~4,194 Hz** | **0.27 ms** | 256-entry insertion-order prepared statement cache + scoped stats hydration |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~4,194 Hz** | **0.27 ms** | 256-entry LRU prepared statement cache + scoped stats hydration |
 | `sqlite-adapter.bench.ts` | `updateEntry` | **~4,404 Hz** | **0.55 ms** | Narrow pre-update existence & version check + `inTransaction` guard (`0.32 ms` p75) |
 | `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~2,676 Hz** | **0.43 ms** | Composite index + batch tag hydration (post-seed `ANALYZE`) |
 | `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~2,757 Hz** | **0.41 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
@@ -599,9 +599,9 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 - **Deferred Batch Importance Hydration**: When `sortBy !== 'importance'`, `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), accelerating FTS5 search **~94×** (from ~321ms to ~3.4ms).
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against `idx_memory_journal_timestamp`.
 
-### Insertion-Order Prepared Statement Cache
+### LRU Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry insertion-order cache on `db.prepare()`. A hit does not move the statement to the newest end. DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,552 ops/sec, ~0.26ms mean) and `updateEntry` (~4,121 ops/sec, ~0.56ms mean) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` (`installStatementCache`). Cache hits refresh recency (`delete` + `set`), the least-recently-used statement is evicted at capacity, and DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~4,552 ops/sec, ~0.26ms mean) and `updateEntry` (~4,121 ops/sec, ~0.56ms mean) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 

@@ -526,7 +526,7 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
     // Delegates to NativeConnectionManager.initialize():
     // - Opens better-sqlite3 file directly (native, not WASM)
     // - Configures PRAGMAs (WAL, synchronous = NORMAL, foreign_keys = ON, temp_store = MEMORY, busy_timeout = 5000, cache_size = -64000)
-    // - Installs a 256-entry insertion-order prepared statement cache (a hit does not move the statement to the newest end; DDL CREATE, ALTER, DROP clears it)
+    // - Installs a 256-entry LRU prepared statement cache (hits refresh recency; DDL CREATE, ALTER, DROP clears it)
     // - Runs versioned schema migrations via MigrationManager
     return this.connection.initialize();
   }
@@ -955,7 +955,7 @@ PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
 PRAGMA busy_timeout = 5000;          -- 5s wait for locks
 PRAGMA temp_store = MEMORY;          -- In-memory temporary tables
-PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry insertion-order prepared statement cache; a hit does not move the statement to the newest end; DDL CREATE, ALTER, DROP clears it)
+PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache; hits refresh recency; DDL CREATE, ALTER, DROP clears it)
 ```
 
 ### Indexes
