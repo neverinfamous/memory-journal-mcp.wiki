@@ -932,8 +932,8 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 );
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete, fts_content_restore
 --
--- sanitizeFtsQuery strips FTS control syntax and still runs MATCH.
--- LIKE is the fallback when that MATCH throws a syntax error.
+-- sanitizeFtsQuery strips FTS control syntax and runs MATCH.
+-- LIKE (degraded: true) is the fallback on empty sanitized input, page-1 zero-hit MATCH queries with LIKE substring matches, or MATCH syntax errors.
 ```
 
 ---

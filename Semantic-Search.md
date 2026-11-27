@@ -561,7 +561,7 @@ When semantic search returns no results or low-confidence matches, a `hint` fiel
 }
 ```
 
-**Hint messages (`src/handlers/tools/search/semantic-search.ts`):**
+**Hint messages (`src/handlers/tools/search/semantic-search-helpers.ts`):**
 
 - **Empty index:** `"No entries in vector index. Use rebuild_vector_index to index existing entries."`
 - **No matches above threshold:** `"No entries matched your query above the similarity threshold (0.25). Try lowering similarity_threshold (e.g., 0.15) for broader matches."`

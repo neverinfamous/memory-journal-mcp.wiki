@@ -139,7 +139,7 @@ Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts
 
 ### 1. `get_commit_history`
 
-Retrieve structured commit history with Conventional Commit parsing and trailer extraction (`Impact`, `Confidence`, `Validation`, `Tech-Debt`).
+Retrieve structured commit history with Conventional Commit parsing and trailer extraction (`Impact`, `Confidence`, `Trust`, `Validation`; `techDebtAudit` filters on those parsed trailers).
 
 - **Parameters:**
   - `ref` (`string`, optional, default: `"HEAD"`): Git reference or range (e.g., `"HEAD~10..HEAD"`, `"main"`)

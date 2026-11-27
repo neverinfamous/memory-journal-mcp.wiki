@@ -281,7 +281,7 @@ For remote access, web-based clients, or HTTP-compatible MCP hosts.
 memory-journal-mcp --transport http --port 3000 --allowed-io-roots /path/to/allowed/dir
 ```
 
-**npm (stateless - serverless):**
+**npm (stateless — no-session HTTP):**
 
 ```bash
 memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /path/to/allowed/dir
@@ -325,10 +325,10 @@ docker run --rm -p 3000:3000 \
 
 ### Stateful vs Stateless Modes
 
-| Mode                      | Progress Notifications | Legacy SSE | Serverless |
+| Mode                      | Progress Notifications | Legacy SSE | Sessionless HTTP |
 | ------------------------- | ---------------------- | ---------- | ---------- |
-| Stateful (default)        | ✅ Yes                 | ✅ Yes     | ⚠️ Complex |
-| Stateless (`--stateless`) | ❌ No                  | ❌ No      | ✅ Native  |
+| Stateful (default)        | ✅ Yes                 | ✅ Yes     | ❌ Requires session |
+| Stateless (`--stateless`) | ❌ No                  | ❌ No      | ✅ Per-request   |
 
 **Choose Stateful when:**
 
@@ -338,7 +338,7 @@ docker run --rm -p 3000:3000 \
 
 **Choose Stateless when:**
 
-- Deploying to serverless (Lambda, Workers, Vercel)
+- Running on persistent Node/container hosts with local SQLite where you want per-request JSON-RPC without session state (edge/serverless platforms such as Lambda, Workers, and Vercel are unsupported due to native SQLite)
 - Horizontal scaling without sticky sessions
 - Simple request-response patterns
 
@@ -525,7 +525,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - Installs to global npm directory
 - Database stored in `./memory_journal.db` (or custom path via `--db` / `DB_PATH`)
-- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is already cached. GitHub, OAuth JWKS, and report webhooks connect only when those features are configured.
+- The first semantic-search warm-up downloads the embedding model from Hugging Face unless it is already cached. GitHub and OAuth JWKS connect only when those features are configured.
 
 ### Docker Installation
 

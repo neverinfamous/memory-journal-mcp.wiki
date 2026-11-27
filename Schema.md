@@ -552,7 +552,7 @@ CREATE TABLE vector_metadata (
 The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching.
 
 > [!NOTE]
-> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. `sanitizeFtsQuery` strips FTS control syntax and still runs `MATCH`. `LIKE` is the fallback when that `MATCH` throws a syntax error.
+> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. `sanitizeFtsQuery` strips FTS control syntax and runs `MATCH`. `LIKE` (`degraded: true`) is the fallback on empty sanitized input, page-1 zero-hit `MATCH` queries with `LIKE` substring matches, or `MATCH` syntax errors.
 
 **Current implementation:**
 
@@ -580,7 +580,7 @@ LIMIT ?;
 - BM25 relevance ranking
 - Phrase search and prefix matching
 - Porter stemming via unicode61 tokenizer
-- `sanitizeFtsQuery` strips FTS control syntax and still runs `MATCH`. `LIKE` is the fallback when that `MATCH` throws a syntax error.
+- `sanitizeFtsQuery` strips FTS control syntax and runs `MATCH`; `LIKE` (`degraded: true`) is the fallback on empty sanitized input, page-1 zero-hit `MATCH` queries with `LIKE` substring matches, or `MATCH` syntax errors.
 
 ---
 
