@@ -454,7 +454,7 @@ Soft-delete a team entry (marks as deleted, preservable). Members can soft-delet
 
 #### team_merge_tags
 
-Merge a source tag into a target tag across all team entries (`requiresAdminScope: true`).
+Merge a source tag into a target tag across team entries in the scoped `(workspace_id, project_number)` workspace/project (`requiresAdminScope: true`).
 
 **Parameters:**
 
@@ -834,8 +834,8 @@ Generate a Mermaid diagram of team entry relationships.
   "nodeCount": 2,
   "edgeCount": 1,
   "nodes": [
-    { "id": 15, "label": "#15: Decision: Switched to event-driven..." },
-    { "id": 12, "label": "#12: Spec: Order processing..." }
+    { "id": 15, "label": "Decision: Switched to event-driven..." },
+    { "id": 12, "label": "Spec: Order processing..." }
   ],
   "edges": [
     { "from": 15, "to": 12, "type": "implements" }

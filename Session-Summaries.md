@@ -54,8 +54,8 @@ await mj.core.createEntry({
   impact_score: 0.8,
   trust_score: 0.9,
   validation_status: "passed",
-  // Note: for full team session summaries that persist auto_context, session_id, and relationships,
-  // call mj.team.teamCreateEntry (team_create_entry) directly instead of share_with_team: true.
+  // Note: share_with_team: true already mirrors auto_context, session_id, and anchors;
+  // call mj.team.teamCreateEntry (team_create_entry) directly when persisting team-DB relationships or auto_link edges.
 });
 ```
 
@@ -95,7 +95,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 > `create_entry` (personal journal) populates `entry_anchors` via `resolveEntryAnchors` from explicit `anchors` or modified files automatically extracted from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
 
 ### Option 3: MCP Prompt (`/session-summary` or `/team-session-summary`)
-You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`, and for full team session summaries that persist `auto_context`, `session_id`, and `relationships`, prefer `mj.team.teamCreateEntry` (`team_create_entry`).
+You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`; `share_with_team: true` mirrors `auto_context`, `session_id`, and `anchors`, while `mj.team.teamCreateEntry` (`team_create_entry`) is needed to persist team-DB `relationships` or `auto_link` edges directly.
 
 ### 📏 Size Limits
 See [Schema](Schema) for all size and length constraints.
