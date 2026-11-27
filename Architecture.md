@@ -1258,7 +1258,7 @@ export function createServerDatabase(primaryDb: IDatabaseAdapter, testDb: IDatab
 ## Platform & API Technical Improvements
 
 > [!NOTE]
-> These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`simple-git` configured with `spawnOptions: { windowsHide: true }` and `child_process` helpers with isolated `stdio` for subprocess handling, plus `cwd` / `baseDir` options for working directory management).
+> These improvements were originally implemented in the legacy Python codebase. The modern TypeScript rewrite preserved all fixes using equivalent patterns (`simple-git` instantiated with `{ baseDir }` — setting `windowsHide: true` internally — alongside direct `child_process` helpers passing `windowsHide: true` and isolated `stdio`, plus `cwd` / `baseDir` options for working directory management).
 
 ### Windows Platform Fixes
 
@@ -1266,7 +1266,7 @@ export function createServerDatabase(primaryDb: IDatabaseAdapter, testDb: IDatab
 
 - **Issue**: Git commands hung indefinitely on Windows when MCP server used stdio communication
 - **Root Cause**: Subprocess calls inherited stdin from MCP server's stdio channel, causing deadlocks
-- **Solution**: Isolated subprocess execution (`simple-git` with `spawnOptions: { windowsHide: true }` and isolated `stdio`)
+- **Solution**: Isolated subprocess execution (`simple-git` setting `windowsHide: true` internally with `{ baseDir }`, and direct `child_process` helpers passing `windowsHide: true` and isolated `stdio`)
 - **Impact**: All Git operations now work reliably on Windows
 
 **Working Directory Management:**

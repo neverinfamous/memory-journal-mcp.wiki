@@ -79,7 +79,7 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 | Field | Type | Description |
 |---|---|---|
 | `timestamp` | `string` | ISO 8601 UTC timestamp of the invocation |
-| `requestId` | `string` | Unique correlation ID (`aud-<timestamp-base36>-<8-hex>` or active `RequestContext.requestId`) |
+| `requestId` | `string` | Unique correlation ID (`aud-<timestamp-base36>-<8-hex>`, or `denied-<timestamp-ms>` for denied-access records) |
 | `sessionId` | `string?` | HTTP/SSE transport session ID when present |
 | `tool` | `string` | MCP tool name or resource/prompt audit target identifier |
 | `category` | `'read' \| 'write' \| 'admin' \| 'team' \| 'audit'` | Operation category mapped from required OAuth scope |
@@ -102,7 +102,7 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 
 | Operation / Scope | Examples | Logged? | Notes |
 |---|---|---|---|
-| **`write`** | `create_entry`, `link_entries`, `create_entry_minimal` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope |
+| **`write`** | `create_entry`, `link_entries`, `import_markdown` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope |
 | **`admin`** | `update_entry`, `run_auto_prune`, `merge_tags`, `team_merge_tags`, `backup_journal`, `restore_backup`, `update_configuration`, admin prompts | ✅ Always | Always captured including failures |
 | **`team`** | `team_create_entry`, `team_link_entries`, `memory://team/*`, team prompts | ✅ Always | Both team mutations and sensitive `memory://team/*` / `memory://insights/team-collaboration` reads |
 | **`audit`** | `search_audit_log`, `memory://audit`, `memory://metrics/users` | ✅ Always | Auditing and sensitive user/log reads are always recorded |
@@ -124,21 +124,21 @@ When audit logging is active, agents with the `audit` scope (in authenticated de
 ```yaml
 audit_log: ./logs/mcp-audit.jsonl
 entries_shown: 2
-as_of: "2026-05-30T14:22:15.000Z"
+as_of: 2026-05-30T14:22:15.000Z
 session_summary:
   total_tokens: 412
   total_duration_ms: 19
   error_count: 0
   dropped_count: 0
   redact_mode: true
-entries:
-  - timestamp: "2026-05-30T14:22:10.412Z"
-    tool: create_entry
-    scope: write
-    category: write
-    duration_ms: 4
-    success: true
-    token_estimate: 185
+
+- timestamp: 2026-05-30T14:22:10.412Z
+  tool: "create_entry"
+  scope: write
+  category: write
+  duration_ms: 4
+  success: true
+  token_estimate: 185
 ```
 
 You can also scope the resource query with URI parameters:

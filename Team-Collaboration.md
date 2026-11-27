@@ -545,7 +545,7 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 
 #### team_get_statistics
 
-Get team database statistics including entry counts, type breakdown, top tags, and author activity.
+Get team database statistics including entry counts, type breakdown, period/activity breakdowns, and author activity.
 
 **Parameters:**
 
@@ -561,9 +561,15 @@ Get team database statistics including entry counts, type breakdown, top tags, a
 {
   "success": true,
   "totalEntries": 42,
-  "periodEntries": 12,
   "entriesByType": { "project_decision": 15, "technical_achievement": 12 },
-  "topTags": [{ "name": "architecture", "count": 20 }],
+  "entriesByPeriod": [
+    { "period": "2026-W20", "count": 12 }
+  ],
+  "decisionDensity": 0.36,
+  "relationshipComplexity": 0.85,
+  "activityTrend": "stable",
+  "causalMetrics": { "totalEdges": 18, "resolvedCount": 4, "blockedCount": 1 },
+  "relationshipBreakdown": { "references": 10, "implements": 8 },
   "authors": [
     { "author": "Alice", "count": 20 },
     { "author": "Bob", "count": 15 }

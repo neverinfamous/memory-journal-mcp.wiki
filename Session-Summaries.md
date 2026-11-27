@@ -123,7 +123,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 > [!WARNING]
 > **Strict Formatting Rule**
-> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Keep the four headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`. Code Mode may insert missing sections before validation. Synonym rewriting happens on the search/create interceptor path. The create-entry key normalizer does not rewrite synonyms; it appends `- None.` for each missing header. Direct MCP calls validate the four headers and do not run that healer. The CLI writes through `DatabaseAdapter.createEntry` and does not check the headers.
+> Do NOT add sections like "## Summary", "## Overview", or "## Notes". Keep the four headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`. Code Mode may insert missing sections before validation. Synonym rewriting happens on the search/create interceptor path, while the create-entry key normalizer appends `- None.` for each missing header. Direct MCP calls to `create_entry` / `team_create_entry` also normalize heading synonyms and append `- None.` for missing headers when `content` contains at least one Markdown heading and agent healing is enabled (default `true`), strictly rejecting heading-free prose or when `--no-agent-healing` / `MCP_AGENT_HEALING=false` is set. The CLI writes through `DatabaseAdapter.createEntry` and does not check the headers.
 
 ---
 

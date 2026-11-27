@@ -152,7 +152,7 @@ All telemetry is directly inspectable by AI agents over any transport (`stdio` o
 
 | Resource URI | Access Control | Contents |
 |---|---|---|
-| `memory://metrics/summary` | Public / Standard read | Aggregate tool calls, errors, duration, total input/output tokens, per-tool breakdown |
+| `memory://metrics/summary` | Public / Standard read | Aggregate tool calls, errors, duration, total input/output tokens, distinct tools called and resources read counts |
 | `memory://metrics/tokens` | Public / Standard read | Per-tool token usage sorted by output tokens descending |
 | `memory://metrics/resources` | Public / Standard read | Normalized resource URI read counts and error counts (with snapshot `as_of` timestamp) |
 | `memory://metrics/system` | Public / Standard read | Server `upSince`, uptime seconds, RSS memory MB, Node.js version, platform |
