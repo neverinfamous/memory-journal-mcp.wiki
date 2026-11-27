@@ -101,7 +101,6 @@ src/ (TypeScript modules)
 │   ├── index.ts                   # Barrel re-export
 │   ├── types.ts                   # Auth config & token types
 │   ├── auth-context.ts            # Request-scoped auth context
-│   ├── context.ts                 # Base context interface
 │   ├── scopes.ts                  # Scope definitions & enforcement
 │   ├── scope-map.ts               # Tool → scope mapping
 │   ├── middleware.ts              # Bearer token extraction
@@ -137,7 +136,7 @@ src/ (TypeScript modules)
 │   ├── core/                      # Core database interfaces (`interfaces.ts`)
 │   │   └── interfaces.ts         # DatabaseAdapter interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   ├── migrations/                # Version-controlled migrations
-│   │   ├── 001-init.ts ... 013-add-session-id.ts
+│   │   ├── 001-init.ts ... 028-add-briefing-signal-indexes.ts
 │   │   ├── migration.ts          # Migration interface contract
 │   │   ├── migration-list.ts     # Sequential migration chain array registry
 │   │   └── migration-manager.ts  # Transactional runner & self-healing legacy retrofitting

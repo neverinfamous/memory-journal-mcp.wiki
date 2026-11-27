@@ -15,7 +15,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 - **Dedicated tools** — `team` (core, search, analytics, relationships, io, backup, admin, and vector tools) for team operations
 - **Team resources** — Read-only resources for browsing team data
 - **Real-Time Subscriptions** — `resources/subscribe` notifies clients on team data changes
-- **Cross-DB search** — When `TEAM_DB_PATH` is set, `search_entries` in FTS mode (including short `auto` queries) and `search_by_date_range` merge team hits. `mode: "semantic"` and `mode: "hybrid"` stay on the personal index.
+- **Cross-DB search** — When `TEAM_DB_PATH` is set and `include_team` is `true` (default), `search_entries` (across `fts`, `semantic`, `hybrid`, and `auto` modes, querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and `search_by_date_range` merge team hits.
 
 ## 🔧 Configuration
 
@@ -25,7 +25,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | -------- | -------- | ----------- | ------- |
 | `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
-| `TEAM_AUTHOR` | _(env only)_ | Override author name for team entries (when OAuth is active, authenticated `email` / `preferred_username` / `sub` / `subject` claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding; preserves original case) | `authCtx.claims.sub` / lowercase OS `USERNAME` or `USER` |
+| `TEAM_AUTHOR` | _(env only)_ | Explicit author name for unauthenticated team operations (when OAuth is active, authenticated JWT claims resolve `sub` → `subject` → verified `email` (`email_verified === true`) → `client_id` → `'unknown'` without falling back to `TEAM_AUTHOR` or OS username; preserves original case) | `'unknown'` (rejected by team writes/RBAC unless `TEAM_AUTHOR` or OAuth is active) |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
@@ -70,8 +70,8 @@ volumes:
 
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
-- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`).
-- **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), index entries (`team_add_to_vector_index`), import/export Markdown (`team_export_markdown`, `team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, or the `team_*_author*` alias tools).
+- **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, `team_export_markdown`).
+- **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), index entries (`team_add_to_vector_index`), import Markdown/external records (`team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, `team_export_markdown`, or the `team_*_author*` alias tools).
 - **Viewer**: Read-only access (`readOnlyHint: true`, including `team_export_entries` and `team_list_deleted_entries`). Cannot create, update, or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
@@ -87,8 +87,6 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 - `memory://team/recent`
 - `memory://team/statistics`
 - `memory://briefing`
-- `memory://recent`
-- `memory://statistics`
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates add or update shared entries, without needing to manually refresh.
 
@@ -120,7 +118,7 @@ Create an entry in the team database with author attribution and automatic vecto
 | `pr_number`         | number   | ❌       | Link to GitHub PR                                |
 | `pr_url`            | string   | ❌       | Full URL to GitHub PR                            |
 | `pr_status`         | string   | ❌       | PR status: draft/open/merged/closed              |
-| `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly or resolved via `workspace_id`, content/tag keyword matching, or CWD in `PROJECT_REGISTRY` / `projectRegistry`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`) |
+| `project_number`    | number   | ✅*      | Link to GitHub Project (must resolve to a valid project—either passed explicitly, resolved via `workspace_id` in `PROJECT_REGISTRY` / `projectRegistry`, or configured via `DEFAULT_PROJECT_NUMBER`—otherwise `team_create_entry` returns a `VALIDATION_ERROR`; never inferred from prose or tags) |
 | `workflow_run_id`   | number   | ❌       | Link to GitHub Actions workflow run              |
 | `workflow_name`     | string   | ❌       | GitHub Actions workflow name                     |
 | `workflow_status`   | string   | ❌       | Workflow status: queued/in_progress/completed (Note: `workflow_run_id`, `workflow_name`, and `workflow_status` are accepted by `TeamCreateEntrySchema` and persisted via `team_batch_create_entries` and `team_update_entry`) |
@@ -133,13 +131,13 @@ Create an entry in the team database with author attribution and automatic vecto
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
-1. Authenticated OAuth JWT claim (`resolveAuthenticatedAuthor()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `resolveAuthor()` (`TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS user -> `'unknown'`), and `getCallerIdentity()` resolves `email` -> `preferred_username` -> `sub` -> `subject` -> `client_id` -> `TEAM_AUTHOR` -> `'unknown'`, trimmed, case preserved)
-2. `TEAM_AUTHOR` environment variable (trimmed, case preserved)
-3. Lowercase OS `USERNAME` or `USER` environment variable
+1. Authenticated OAuth JWT claim (`resolveAuthenticatedAuthor()` and `getCallerIdentity()` resolve `sub` -> `subject` -> verified `email` (`email_verified === true`) -> `client_id` -> `'unknown'`, trimmed, case preserved, with no fallback to `TEAM_AUTHOR` or OS user when OAuth is active)
+2. `TEAM_AUTHOR` environment variable (unauthenticated mode only via `resolveExplicitTeamAuthor()`, trimmed, case preserved)
+3. Legacy unauthenticated fallback: `resolveAuthor()` falls back to lowercase OS `USERNAME` or `USER` only when unauthenticated and `TEAM_AUTHOR` is unset; `resolveAuthenticatedAuthor()` and `getCallerIdentity()` do not fall back to OS user
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, authenticated identity claims (`email`, `preferred_username`, `sub`, `subject` — not `name`) take precedence over `TEAM_AUTHOR` for RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (`email` -> `preferred_username` -> `sub` -> `subject`, or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims (`sub` -> `subject` -> verified `email` where `email_verified === true` -> `client_id` -> `'unknown'`; `preferred_username` and `name` are not trusted and there is no fallback to `TEAM_AUTHOR` or OS username) govern RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 
@@ -180,7 +178,7 @@ Retrieve recent entries from the team database.
 
 | Parameter          | Type    | Required | Description                                                                                      |
 | ------------------ | ------- | -------- | ------------------------------------------------------------------------------------------------ |
-| `project_number`   | number  | ❌       | Filter by GitHub Project (optional; if omitted, returns recent entries without project filtering) |
+| `project_number`   | number  | ✅*      | Filter by GitHub Project (required for tenant isolation—pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
 | `sort_by`          | string  | ❌       | `"timestamp"` (default) or `"importance"` (returned entries always include `importanceScore`) |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
@@ -236,7 +234,7 @@ team_get_entry_by_id({ entry_id: 15 });
 
 List all tags used in the team database with usage counts.
 
-**Parameters:** `None` (`z.object({}).strict()`)
+**Parameters:** Optional `project_number` (`number`, positive integer; required when `projectRegistry` is active or `workspace_id` is `'*'`) and `workspace_id` (`string`, max 255 chars). Enforces strict schema (`z.object({ project_number, workspace_id }).strict()`).
 
 **Response:**
 
@@ -1061,7 +1059,7 @@ Provides team database statistics including author breakdown.
 
 ## 🔍 Cross-Database Search
 
-When `TEAM_DB_PATH` is set, `search_entries` in FTS mode (including short `auto` queries) and `search_by_date_range` merge team hits. `mode: "semantic"` and `mode: "hybrid"` stay on the personal index.
+When `TEAM_DB_PATH` is set and `include_team` is `true` (default), `search_entries` (across `fts`, `semantic`, `hybrid`, and `auto` modes, querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and `search_by_date_range` merge team hits.
 
 ### search_entries
 
@@ -1206,7 +1204,7 @@ If you encounter `"no such column"` errors after upgrading, the server automatic
 
 ### Author Shows as "unknown"
 
-**Cause:** `resolveAuthor()` could not find an explicit `author`, `TEAM_AUTHOR`, `authCtx.claims.sub`, or OS `USERNAME` / `USER` environment variable.
+**Cause:** `resolveAuthenticatedAuthor()` / `getCallerIdentity()` could not find an authenticated OAuth identity claim (`sub`, `subject`, verified `email`, or `client_id`) or (when unauthenticated) `TEAM_AUTHOR`.
 
 **Solution:**
 
@@ -1214,7 +1212,7 @@ If you encounter `"no such column"` errors after upgrading, the server automatic
 # Option 1: Set TEAM_AUTHOR env var (recommended)
 export TEAM_AUTHOR="Your Name"
 
-# Option 2: Authenticate with OAuth (email / preferred_username / sub / subject)
+# Option 2: Authenticate with OAuth (sub / subject / verified email [email_verified: true] / client_id)
 ```
 
 ## 📚 Related Documentation

@@ -610,6 +610,21 @@ The database schema is updated incrementally across sequential stages:
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |
 | **13** | `013-add-session-id` | Adds `session_id` column to `memory_journal`. |
+| **14** | `014-add-alias-workspace` | Adds `workspace_id` column and index to `author_aliases` for workspace-scoped alias isolation. |
+| **15** | `015-alias-workspace-unique` | Rebuilds `author_aliases` with workspace-scoped uniqueness while preserving legacy `NULL` workspace rows as shared tier. |
+| **16** | `016-fts-soft-delete-triggers` | Rebuilds FTS5 triggers so `fts_content` holds exactly active (`deleted_at IS NULL`) rows across soft deletes and restores. |
+| **17** | `017-add-performance-indexes` | Adds partial covering indexes for workspace recent, session, workflow, significance, lowercase tags, `entry_tags(tag_id, entry_id)`, and relationships recency. |
+| **18** | `018-add-project-and-prune-duplicate-indexes` | Adds partial composite `(workspace_id, project_number, timestamp DESC, id DESC)` index and drops duplicate `entry_tags`/`team_members` indexes. |
+| **19** | `019-normalize-legacy-commit-entries` | Tags legacy commit narratives with `commit-narrative` and canonicalizes legacy `entry_type` values. |
+| **20** | `020-add-team-origin-personal-id` | Team-only: adds `origin_personal_id` back-reference so cross-DB search collapses personal/team mirror pairs. |
+| **21** | `021-add-entity-lookup-and-prune-alias-index` | Adds partial covering indexes for workspace workflow/issue/PR lookups and drops redundant `idx_author_aliases_alias`. |
+| **22** | `022-add-autocontext-index` | Adds partial index on `auto_context IS NOT NULL` for fast briefing commit→entry cross-link resolution. |
+| **23** | `023-add-project-recent-index` | Replaces single-column `idx_memory_journal_project` with partial covering `(project_number, timestamp DESC, id DESC)`. |
+| **24** | `024-prune-legacy-journal-indexes` | Prunes three redundant legacy `001-init` indexes (`personal`, `timestamp`, `type`) shadowed by partial covering indexes. |
+| **25** | `025-prune-workspace-single-index` | Drops legacy non-partial `idx_memory_journal_workspace` in favor of partial workspace covering indexes. |
+| **26** | `026-optimize-relationships-created-at-index` | Rebuilds `idx_relationships_created_at` with explicit `id DESC` tie-breaker for `ORDER BY created_at DESC, id DESC`. |
+| **27** | `027-optimize-timestamp-indexes` | Drops shadowed `idx_memory_journal_active_timestamp` and aligns timestamp indexes with `deleted_at IS NULL` covering plans. |
+| **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (e.g., `idx_relationships_blocked_by`). |
 
 ---
 

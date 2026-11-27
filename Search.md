@@ -19,7 +19,7 @@ Memory Journal provides four complementary search engines—FTS5 keyword matchin
 **Why This Matters for AI:** Intelligent context retrieval requires multiple strategies. By unifying exact keyword matching, temporal filtering, and conceptual semantic search into a hybrid RRF engine, Memory Journal can surface architectural context across different query phrasings. The `search_entries` tool uses a heuristic `auto` mode by default to pick a strategy, or can be forced into `hybrid` mode.
 
 > [!TIP]
-> **Cross-Database Search:** When `TEAM_DB_PATH` is configured, FTS searches (`search_entries` with `mode: 'fts'` or 1–2 word `auto` queries) and `search_by_date_range` automatically merge team results with a `source` marker (`"personal"` or `"team"`), giving you results from both your personal journal and the team database in a single query. Note that `semantic` and `hybrid` modes in `search_entries` search the personal index (use `team_semantic_search` or `team_search` for team vector search, or `cross_team_search` to query across multiple configured team databases simultaneously).
+> **Cross-Database Search:** When `TEAM_DB_PATH` is configured and `include_team` is `true` (default), `search_entries` (across `fts`, `semantic`, `hybrid`, and `auto` modes, querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and `search_by_date_range` automatically merge team results with a `source` marker (`"personal"` or `"team"`), giving you results from both your personal journal and the team database in a single query. Use `team_semantic_search` or `team_search` to query the team database directly, or `cross_team_search` to query across multiple configured team databases simultaneously.
 
 ---
 
@@ -41,7 +41,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
-- `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` only for `mode: "fts"` and for `auto` when it resolves to FTS. `semantic` and `hybrid` search the personal index only. `search_by_date_range` also merges team results when `include_team` is true.
+- `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` across `fts`, `semantic`, `hybrid`, and `auto` modes in `search_entries` (querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and in `search_by_date_range`. When defaulted, team results are silently omitted if unauthorized or unscoped; explicit `include_team: true` enforces Team RBAC, OAuth `team` scope, and scoped `project_number`.
 - `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
@@ -107,8 +107,8 @@ search_entries({
 
 The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
-- `semantic` - Vector similarity search (diverting the query to ML embeddings on the personal vector index with a default `0.25` similarity threshold; use `team_semantic_search` for team embeddings).
-- `hybrid` - Executes both FTS and Semantic searches concurrently on the personal index (using a broader `0.15` vector similarity threshold to maximize candidate recall), merging the results using Reciprocal Rank Fusion (RRF) for ultimate precision. Both the FTS and vector legs honor `include_archived`.
+- `semantic` - Vector similarity search (default `0.25` similarity threshold; merges `teamVectorManager` hits with FTS fallback when `TEAM_DB_PATH` is configured and `include_team: true`; use `team_semantic_search` to query only the team index).
+- `hybrid` - Executes both FTS and Semantic searches concurrently (using a broader `0.15` vector similarity threshold to maximize candidate recall) across the personal store and (when `TEAM_DB_PATH` is configured and `include_team: true`) the team store (`teamDb` + `teamVectorManager`), merging results with Reciprocal Rank Fusion (RRF) and collapsing personal/team mirror pairs. Both the FTS and vector legs honor `include_archived`.
 - `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
   1. **Quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
