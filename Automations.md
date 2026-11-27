@@ -112,7 +112,7 @@ sequenceDiagram
    - **Case 2 — Docs-Only Changes**: Skips `build`/`vitest`/`playwright` and commits explicit paths with `--validation none`.
    - **Case 3 — Code, Test, or Instruction Changes**: Runs sequentially targeted `pnpm exec eslint <modified-files>` → `pnpm run typecheck` → targeted `pnpm exec vitest run <affected-test-files>`, and ONLY when runtime `src/` or markdown instructions changed runs `pnpm run build` → `PLAYWRIGHT_WORKERS=1 pnpm exec playwright test <affected-e2e-specs>` (never full `vitest`/`playwright` sweeps, `pnpm run test:e2e`, or `update-badges.ts` inside scheduled sidecars; full suites stay in interactive audits, `prepublishOnly`, and CI), then commits **explicit modified paths only** (`--add <paths>`, never `--add .`).
 5. **Phase D — Clear Issue Logs & Log REM Supervisor Entry**:
-   - Purges resolved entries from `logs/agent-issues.jsonl` and creates a `maintenance` milestone entry tagged `['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, linked via `evolves_from` to the prior `CMS-04` entry and `references` to today's `CMS-02` entry (both within Project #5).
+   - Purges resolved entries from `logs/agent-issues.jsonl` and creates a `maintenance` milestone entry tagged `['cms', 'cms-04-rem-supervisor', 'meta-learning', 'maintenance']`, linked via `evolves_from` to the prior `CMS-04` entry and `references` to today's `CMS-02` entry (both within your configured project).
 
 ---
 
