@@ -878,7 +878,7 @@ Reading `memory://briefing` (or running the `load-briefing` prompt) returns a co
 | **GitHub** | **owner/repo**<br>main<br>✅ [CI](https://github.com/owner/repo/actions/runs/123) |
 | **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
 | **Journal** | 50 entries · Team: 12<br>Latest: #50 (bug_fix): Fixed flaky test - was timing-dependent... |
-| **Graph** | 64 relationships · 🔗 density 1.28 · Unlinked (14d): 0/12<br>Active threads (14d): #140 (project_decision) Architecture Decision (+4)<br>Causal: resolved: 12<br>Expand: `visualize_relationships({ entry_id, depth: 2 })` · Neighborhood: `memory://graph/repo` |
+| **Graph** | 64 relationships · 🔗 density 1.28 · Unlinked (14d): 0/12<br>Active threads (14d): #140 (project_decision) Architecture Decision (+4)<br>Causal: resolved: 12<br>Expand: `visualize_relationships` · Neighborhood: `memory://graph/repo` |
 | **Git History** | Velocity (10): 2 high · 8 low<br>Recent: abc12345 fix: resolve timing-dependent test →#50 |
 
 > **Directive:** Context ingested. Await explicit user instruction before execution.

@@ -21,7 +21,7 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 The briefing assembles a live contextual snapshot, including:
 - **Journal Health & Guardrails**: `memory://briefing` surfaces 14-day unlinked-entry alerts (recommending `relationships` / `link_entries`, or `optimize-journal` in legacy `--no-briefing-graph` mode) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
-- **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, timestamp, and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
+- **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, type, link degree badge (when graph pivots are enabled), and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
 - **Git History & Velocity**: Recent Git commits are displayed with aggregate velocity (`Velocity (N): X high · Y low`) and commit→entry links (`→#<id>`), while `briefingImportanceThreshold` filters low-importance personal journal entries in the briefing (`session-summary`-tagged entries automatically bypass `briefingImportanceThreshold`).
 - **Active Workspace Details**: Active projects, environment configurations, and metrics.
 

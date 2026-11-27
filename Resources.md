@@ -28,8 +28,8 @@ A compact, high-value Markdown summary of the project state designed to be read 
 - Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row)
 - Recent personal and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
 - Read-only mode indicator (when active), team/GitHub integration availability, and I/O root count (`Config` row)
-- Repository insights (stars/forks/traffic), analytics digest, and relationship density (`Insights` row; controlled by `BRIEFING_INSIGHTS`)
-- Knowledge graph summary and 14-day pivots: node degrees, top hubs, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row; controlled by `BRIEFING_GRAPH`)
+- Repository insights (stars/forks/traffic) and analytics digest (`Insights` row; controlled by `BRIEFING_INSIGHTS`; relationship density moves here when `BRIEFING_GRAPH=false`)
+- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
 - Recent git commits (with commit→entry links) and commit velocity (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
 - Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, and Closing Directive Footer
 
