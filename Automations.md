@@ -5,7 +5,7 @@
 
 Memory Journal provides two complementary layers of automation (plus optional startup auto-pruning and one-shot `memory-journal-mcp admin` CLI subcommands for zero-token OS `cron` / container schedules):
 
-1. **Session Hooks & Issue Telemetry (`SessionStart`, `PostToolUse`, & Built-In Logger)** — Client hooks inject deterministic `workspace_id` and `project_number` context at startup, while the server's built-in issue logger (`logs/agent-issues.jsonl`, configurable via `DISABLE_ISSUE_LOGGING`) and client post-tool hooks capture redacted validation friction for nightly healing.
+1. **Session Hooks & Issue Telemetry (`SessionStart`, `PreToolUse`, `PostToolUse`, & Built-In Logger)** — Client hooks inject deterministic `workspace_id`, `project_number`, and optional `peer_repos` context at startup, guard bare `memory://briefing` / `memory://agent-context` URIs and `mj_execute_code` scope/`share_with_team: true` calls before execution, and pair with the server's built-in issue logger (`logs/agent-issues.jsonl`, configurable via `DISABLE_ISSUE_LOGGING`) to capture redacted validation friction for nightly healing.
 2. **Agentic Cognitive Automations (`CMS-02` & `CMS-04`)** — Scheduled AI sessions powered by native MCP prompts ([`optimize-journal`](Prompts#optimize-journal) and [`cms-rem-supervisor`](Prompts#cms-rem-supervisor)) and **Code Mode** (`mj_execute_code`) to compact fragmented notes, verify Git/GitHub ground truth, repair graph links, audit soft-deletions, and self-heal agent friction.
 
 ---
@@ -164,7 +164,7 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "run_command|read_resource|write_file|edit_file",
+        "matcher": "run_command|read_resource|write_file|edit_file|call_mcp_tool",
         "hooks": [
           {
             "type": "command",

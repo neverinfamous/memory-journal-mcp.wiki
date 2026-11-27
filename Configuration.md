@@ -268,6 +268,9 @@ When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a spe
 - Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:`, commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
 - Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts and closing Directive footer
 
+> [!TIP]
+> **Zero-Waste Suppression:** Every briefing option set to `0` or `false` skips **both** its rendered Markdown row and its underlying GitHub API, SQLite, or `git` calls (for example, `briefingGraph` uses a narrow SQLite summary query instead of full weekly statistics, `briefingInsights: false` skips repo stats/traffic and the analytics digest, and `Blocked:` / `Stale anchors:` / `Dirty touches:` emit zero tokens when empty or on clean trees).
+
 ### Customization Dimensions
 
 

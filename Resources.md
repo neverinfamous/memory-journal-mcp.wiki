@@ -32,6 +32,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 - Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads (deduplicated against Latest/Summary), unresolved `Blocked:` edges, `Stale anchors:` count, commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
 - Recent git commits (with commit→entry links) and commit velocity (`History-Impact` trailers when present, else conventional prefixes) (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
 - Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, and Closing Directive Footer
+- **Zero-Waste Guarantee:** Setting any briefing toggle to `0` or `false` skips both its rendered output and its underlying GitHub API, SQLite, or `git` calls; conditional signals (`Blocked:`, `Stale anchors:`, `Dirty touches:`) emit zero tokens and run zero dirty-anchor queries on empty/clean state.
 
 **Advanced Capabilities:**
 

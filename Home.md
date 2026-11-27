@@ -10,7 +10,7 @@ Welcome to the complete documentation for Memory Journal MCP Server!
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **Expansive MCP Tool Suite** with intelligent configurable filtering
 - **Code Mode** — Execute multi-step workflows in a hardened `worker_threads` + `vm.createContext` sandbox via the `mj.*` API, featuring a pre-warmed worker pool, frozen prototypes, RPC allowlisting, and a 100KB egress boundary with auto-compaction.
-- **Dynamic Context Management** - AI agents automatically query history and create entries
+- **Dynamic Context Management** - Zero-waste adaptive session briefings (conditional blockers, stale anchors, dirty-file decision overlap, and `History-Impact` velocity) plus automatic history recall and entry creation
 - **GitHub Integration** - Issues, PRs, CI/CD, Kanban boards, and Milestones CRUD
 - **Dynamic Project Routing** - Seamlessly switch contexts across multiple repositories using a single server instance. Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is primary, and `PROJECT_REGISTRY` is still accepted.
 - **Multi-Tenancy** - Isolate data and contexts via `--default-workspace-id` or `DEFAULT_WORKSPACE_ID` (workspace auto-resolution runs automatically when `workspace_id` is omitted or set to `'default'`)
