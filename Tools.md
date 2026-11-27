@@ -156,7 +156,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |
 | `get_commit_history`      | Get recent commit history with file changes and stats.                      |
-| `search_commits`          | Search commit messages and changes for specific patterns.                   |
+| `search_commits`          | Search commit messages for specific patterns (`git log --grep`).            |
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
@@ -279,6 +279,7 @@ Control which tools are exposed via `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--to
 | Filter               | Use Case                 |
 | -------------------- | ------------------------ |
 | `full`               | All tools (default)      |
+| `codemode`           | Code Mode only (`mj_execute_code` + `update_configuration`) — minimal tool context |
 | `starter`            | Core + search + codemode |
 | `essential`          | Minimal footprint        |
 | `readonly`           | Expose `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`, then drop tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. `update_configuration` and `mj_execute_code` stay registered. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`. |

@@ -139,14 +139,14 @@ Optionally, when `--enable-hsts` is set:
 
 ### Rate Limiting
 
-- **100 requests per 60-second fixed window** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
+- **100 requests per 60-second fixed window** (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap, keyed strictly by SHA-256 of the client IP (ignoring `Authorization` headers to prevent fake-token rotation DoS). The limiter runs before authentication.
 - Returns `429 Too Many Requests` when exceeded
 - Bearer mode: only `GET`/`HEAD /health` skips the static token; `/metrics` requires the Bearer token (and `audit` scope for per-user metrics). OAuth: `/metrics` requires a valid access token with `audit` scope. The standalone `--metrics-port` server (default `127.0.0.1:9465`) enforces Bearer auth when configured, refuses non-loopback binds without auth, and is skipped fail-closed when OAuth 2.1 is active without a static token. All main HTTP endpoints remain subject to rate limiting.
 
 ### DNS Rebinding Protection (Host Header Validation)
 
-- When bound to loopback (`localhost`, `127.0.0.1`, or `::1`), the server enforces `localhostHostValidation()` to block DNS rebinding attacks.
-- When bound to a custom hostname or `0.0.0.0` (`--server-host`), the server enforces `hostHeaderValidation([host, 'localhost', '127.0.0.1', '[::1]'])`. When running behind a reverse proxy with `--server-host 0.0.0.0`, configure the proxy to forward `Host: localhost` or set `--server-host` to the public hostname.
+- When bound to loopback (`localhost`, `127.0.0.1`, or `::1`), the server enforces `localhostHostValidation()` (plus `--public-origin` hostnames when configured) to block DNS rebinding attacks.
+- When bound to `0.0.0.0` or `::` with authentication enabled and no `--public-origin`, the server uses `createWildcardHostValidationMiddleware()` (permitting any syntactically valid `Host` header). When `--public-origin` (`PUBLIC_ORIGIN`) is configured or bound to a custom hostname (`--server-host`), `buildAllowedHostHeaders()` enforces `hostHeaderValidation()` against the configured host, `publicOrigin` hostname/`host:port`, and loopback hosts.
 
 ### CORS
 
@@ -300,7 +300,7 @@ src/transports/http/
 
 - **HTTP home** — HTTP transport is `src/transports/http/`. Server setup is `src/server/mcp-server/`.
 - **Dual-protocol** — Both `@modelcontextprotocol/node` (`NodeStreamableHTTPServerTransport` / `createMcpHandler`) and `LegacySSEServerTransport` share the same Express app
-- **Built-in rate limiting** — 100 requests per 60-second fixed window (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap. When the request has a Bearer token, the key is the SHA-256 of that token; otherwise it is the SHA-256 of the client IP. The limiter runs before authentication and does not read JWT claims.
+- **Built-in rate limiting** — 100 requests per 60-second fixed window (`MCP_RATE_LIMIT_MAX`, default 100), 10,000-key cap, keyed strictly by SHA-256 of the client IP (ignoring `Authorization` headers to prevent fake-token rotation DoS). The limiter runs before authentication.
 - **Server timeouts** — Request (120s), keep-alive (65s), and headers (66s) for DoS mitigation
 - **Session isolation & ownership** — Stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances, dispatch by transport instance type, and enforce principal ownership (`verifySessionOwner`, `403 Forbidden` on cross-principal reuse); stateless mode rejects legacy SSE requests (`legacy: 'reject'`)
 
@@ -375,7 +375,7 @@ src/transports/http/
 | `--metrics-path <path>`              | `METRICS_PATH`                    | —                     | File path for persisted metrics JSON state                 |
 | `--metrics-port <port>`              | `MJ_METRICS_PORT`                 | `9465` (when prometheus export enabled) | Standalone HTTP port for `/metrics` endpoint |
 | —                                    | `MJ_METRICS_HOST`                 | `127.0.0.1`           | Bind host for standalone Prometheus `/metrics` server      |
-| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window. Key is the SHA-256 of the Bearer token when present, otherwise the SHA-256 of the client IP. Runs before authentication and does not read JWT claims. 10,000-key cap. |
+| —                                    | `MCP_RATE_LIMIT_MAX`              | `100`                 | Max HTTP requests per 60-second fixed window, keyed strictly by SHA-256 of the client IP (ignoring `Authorization` headers). Runs before authentication. 10,000-key cap. |
 | `--config <path>`                    | `MEMORY_JOURNAL_CONFIG`           | —                     | Load configuration from `.yaml`, `.yml`, or `.json` file   |
 | `--dump-config`                      | —                                 | `false`               | Print resolved configuration and exit                      |
 | `--log-level <level>`                | `LOG_LEVEL`                       | `info`                | Logging level (`debug`, `info`, `warning`, `error`)        |

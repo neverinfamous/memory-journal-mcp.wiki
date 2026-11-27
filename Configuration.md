@@ -599,7 +599,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
 - `TRUST_PROXY` - Trust proxy headers (e.g. `X-Forwarded-For`) for rate limiting and IP validation; when enabled (`true`), configures Express `trust proxy` to `'loopback'` so only loopback reverse proxies are trusted (CLI: `--trust-proxy`; default: `false`)
 - `PUBLIC_ORIGIN` - Public origin URL for OAuth redirects (CLI: `--public-origin`). **Mandatory when `--oauth-enabled` (`OAUTH_ENABLED=true`) is bound to a non-loopback interface** (e.g. `0.0.0.0`).
-- `MCP_RATE_LIMIT_MAX` - Max requests per minute per authenticated subject or fallback client IP for HTTP transport (default: `100`)
+- `MCP_RATE_LIMIT_MAX` - Max requests per minute per client IP (SHA-256 of client IP) for HTTP transport (default: `100`)
 - `MCP_ENABLE_HSTS` - Enable HSTS security header on HTTP responses (CLI: `--enable-hsts`; default: `false`)
 - `OAUTH_ALLOW_PLAINTEXT_LOOPBACK` - Allow plaintext loopback OAuth issuer for local development (CLI: `--oauth-allow-plaintext-loopback`; default: `false`)
 - `MCP_WORKSPACE_ID` - Environment fallback for `workspace_id` when omitted or set to `'default'`
