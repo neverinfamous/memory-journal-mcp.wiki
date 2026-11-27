@@ -9,7 +9,7 @@ Explore the definitive reference for the Memory Journal toolkit. Systematically 
 
 > **Tool shortcuts** (`starter`, `essential`, `readonly`, `full`, `codemode`) provide curated subsets for common use cases.
 >
-> Use [Tool Filtering](#tool-filtering) to select the groups you need. See [Code Mode](#recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
+> Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
 
@@ -31,8 +31,8 @@ Entry lifecycle — create, retrieve, tags, and test.
 
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
-| `create_entry`         | Create a new journal entry with context and tags (GitHub Actions support, supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, `validation_status`, `anchors`, `relationships`, and `share_with_team`). |
-| `get_entry_by_id`      | Get a specific journal entry by ID with full details.                              |
+| `create_entry`         | Create a new journal entry with context and tags (supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, `validation_status`, `anchors`, `relationships`, `auto_link: true` for deterministic same-session/shared-anchor linking, `suggested_links` when `relationships` is omitted, and `share_with_team`). |
+| `get_entry_by_id`      | Get a specific journal entry by ID with full details (`source: "team"` queries Team DB). |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
 | `test_simple`          | Simple test tool that just returns a message. Accepts optional `message` (or `msg`, default `"Hello"`). |
@@ -79,7 +79,7 @@ Link entries and visualize knowledge graphs.
 | Tool                      | Description                                                      |
 | ------------------------- | ---------------------------------------------------------------- |
 | `link_entries`            | Create a relationship between two journal entries.               |
-| `visualize_relationships` | Generate a Mermaid diagram visualization of entry relationships. |
+| `visualize_relationships` | Generate a Mermaid/edges visualization of entry relationships (`include_content: false` default, `format`, `source: "team"`). |
 
 ---
 
@@ -155,7 +155,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |
-| `get_commit_history`      | Get recent commit history with file changes and stats.                      |
+| `get_commit_history`      | Get recent commit history with file changes and stats (or pass `uncommitted: true` for working-tree status/diffstat). |
 | `search_commits`          | Search commit messages for specific patterns (`git log --grep`).            |
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
