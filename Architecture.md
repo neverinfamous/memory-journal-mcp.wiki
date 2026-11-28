@@ -1142,6 +1142,7 @@ npm install -g memory-journal-mcp
 ~/.npm/lib/node_modules/memory-journal-mcp/
     │
     ├── dist/cli.js
+    ├── skills/ (memory-journal-mcp, opentelemetry, datadog — served via SEP-2640)
     └── ...
 ```
 

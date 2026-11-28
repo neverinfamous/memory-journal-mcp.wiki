@@ -586,7 +586,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`028` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **26** applied migrations.
 
 ### Migration Strategy
 
