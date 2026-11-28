@@ -10,7 +10,7 @@ Explore powerful, real-world usage patterns that demonstrate how Memory Journal 
 If you want copy-paste deployment stacks alongside these usage prompts, see the repository's [`examples/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples) directory:
 
 - **[`examples/observability/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/observability)** — Self-hosted Prometheus, Grafana, Loki, Grafana Alloy, and Datadog OpenMetrics Autodiscovery v2 monitoring stack with pre-built dashboards.
-- **[`examples/oauth-keycloak/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/oauth-keycloak)** — Local Keycloak 26.4.7 OAuth 2.1 Compose stack with imported `mcp` realm (`read`, `write`, `team`, `audit`, `admin`, `full`), Audience Mapper, and `curl` verification flow.
+- **[`examples/oauth-keycloak/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/oauth-keycloak)** — Local Keycloak 26.8.2 OAuth 2.1 Compose stack with imported `mcp` realm (`read`, `write`, `team`, `audit`, `admin`, `full`), Audience Mapper, and `curl` verification flow.
 - **[`examples/configs/`](https://github.com/neverinfamous/memory-journal-mcp/tree/main/examples/configs)** — Annotated multi-repo YAML configuration (`memory-journal.config.yaml`) and precedence/hot-reload reference.
 
 ---
