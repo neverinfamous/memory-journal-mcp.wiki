@@ -9,7 +9,7 @@ Seamlessly capture Git and GitHub context with every entry, empowering AI to ins
 
 ## Overview
 
-Memory Journal links Git/GitHub state to journal entries and exposes live repository inspection via `get_github_context`, `memory://briefing/{+repo}`, and `memory://agent-context/{+repo}`, providing **critical context** for AI to understand:
+Memory Journal links Git/GitHub state to journal entries and exposes live repository inspection via `get_github_context`, `memory://briefing/{+repo}`, `memory://repo-map/{+repo}` (single-pass cached `git log` recency overlaid with live `entry_anchors` and `code-map.md` discovery), and `memory://agent-context/{+repo}`, providing **critical context** for AI to understand:
 
 - **Which repository** and **branch** work was done in
 - **What commit** was current at the time

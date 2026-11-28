@@ -24,7 +24,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Contains:**
 
-- Repository name, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty indicator with anchored-decision overlap (`Dirty (XM, YU) · touches #id`) (`GitHub` row)
+- Repository name, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, local Git dirty indicator with anchored-decision overlap (`Dirty (XM, YU) · touches #id`), and live navigation pointers (`Map: memory://repo-map/{repo}` when a local repo root is resolved, plus conditional `Code map: <path>` when `test-server/code-map.md`, `docs/code-map.md`, or `code-map.md` exists — 0 tokens when absent) (`GitHub` row)
 - Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row)
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is enabled) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
 - Actionable config indicators only: read-only mode (when active), unset team/GitHub warnings when needed, and I/O root count — omitted completely when empty (`Config` row)
@@ -48,6 +48,40 @@ A compact, high-value Markdown summary of the project state designed to be read 
 **Configurable via env vars / CLI flags:**
 
 `--briefing-entries` (entries shown), `--briefing-commits` (commits shown), `--briefing-summaries` (session summaries shown), `--briefing-include-team` (team entries), `--no-briefing-graph` (`BRIEFING_GRAPH=false` disables graph pivots, enabled by default), `--no-briefing-insights` (`BRIEFING_INSIGHTS=false` hides the Insights row and skips its GitHub repo stats/traffic calls and analytics digest, enabled by default), `--briefing-milestones` (milestones shown), `--briefing-issues` / `--briefing-prs` (list titles), `--briefing-pr-status` (open/merged/closed breakdown), `--briefing-importance-threshold`, `--briefing-workflows`, `--briefing-workflow-status`, `--briefing-copilot`, plus companion resource flags `--rules-file` (`memory://rules`), `--skills-dir` (`memory://skills`), and `--workflow-summary` (`memory://workflows`). See [Configuration](Configuration).
+
+---
+
+### `memory://repo-map` / `memory://repo-map/{+repo}`
+
+**Live Repository Map & Code-Map Discovery**
+
+A live, read-only, token-budgeted Markdown tree of any local or `PROJECT_REGISTRY`-registered repository—requiring **zero external scripts** and **zero tracked-file edits**. Also available offline from the terminal via `memory-journal-mcp admin repo-map`.
+
+**Contains:**
+
+- Compact bounded directory tree with recursive non-ignored file counts (`(N files)`)
+- Single-pass cached Git recency (`sha MM-DD` per file, newest `YYYY-MM-DD` rolled up to parent directories; degrades cleanly on non-git directories)
+- Live SQLite `entry_anchors` overlay (`📌 count #id1, #id2` plus stale count) rolled up to ancestor directories, updated immediately on new journal writes even while the filesystem/git scan is cached (`60s` private LRU cache)
+- Two-tier file descriptions: curated `# labels` hydrated from the repository's `AGENT_README.md` (`<!-- BEGIN: REPO_TREE -->`) or `REPO_MAP.md` when present, plus automatic deterministic fallback from file headers (`# H1` Markdown titles, `[INTENT]` / leading JSDoc summaries, and `package.json` `description`)
+- Automatic `code-map.md` discovery (`test-server/code-map.md`, `docs/code-map.md`, or `code-map.md`), surfacing `Last updated` and top `##` section headings right in the header (0 tokens when absent)
+
+**Query Parameters:**
+
+| Parameter | Default | Bounds / Values | Description |
+| --- | --- | --- | --- |
+| `path` | _(repo root)_ | Safe relative subpath | Drill down into a specific subdirectory (e.g. `?path=src/handlers`) |
+| `depth` | `2` | `1`–`4` | Directory traversal depth |
+| `max_entries` | `120` | `1`–`250` | Maximum rendered tree rows |
+| `include_git` | `true` | `true` \| `false` | Toggle single-pass git recency overlay |
+| `include_anchors` | `true` | `true` \| `false` | Toggle live SQLite `entry_anchors` overlay |
+
+**Setting Up Your Own Repositories:**
+
+- **Zero-config single repo:** Run `memory-journal-mcp` inside your repository and read `memory://repo-map` (or `memory://repo-map/default`).
+- **Multi-repo setups:** Add your repository's local `path` (and optional `project_number`) to `PROJECT_REGISTRY` (via `memory-journal-mcp project create <name> --path /abs/path` or `memory-journal.config.json`) and read `memory://repo-map/<name>`.
+- **Optional curated labels & deep architecture map:** Add an `AGENT_README.md` with a `<!-- BEGIN: REPO_TREE -->` fenced tree for curated folder notes, and/or place a `code-map.md` (`test-server/code-map.md`, `docs/code-map.md`, or `code-map.md`) to surface its section index automatically in both `memory://briefing/{+repo}` and `memory://repo-map/{+repo}`.
+
+**Security:** Enforces `realpathSync.native()` containment, skips symlinks/junctions, excludes secret files (`.env*` except templates, `secrets.env`, `*.pem`/`*.key`, SSH keys, `mcp_config.json`, `memory-journal.config.json`), caps walks at `5,000` entries and header reads at `40` files (`1 KB` via `O_NOFOLLOW`), and wraps the rendered tree in `<untrusted_remote_content>`. Does not mutate sticky session workspace scope. Alias: `memory://journal/repo-map`.
 
 ---
 

@@ -24,7 +24,7 @@ Memory Journal is an MCP (Model Context Protocol) server designed to solve the *
 
 - **Modern TypeScript Architecture** - Complete ground-up rewrite in TypeScript with native SQLite via better-sqlite3
 - **Decoupled Workflow Analytics** - Prompts logic for analytics is now fully decoupled from workflow mutations
-- **Token Footprint Optimized** - Removed raw git fallback instructions from prompt payloads to reduce overhead
+- **Token Footprint Optimized** - Removed raw git fallback instructions from prompt payloads and added read-only `memory://repo-map/{+repo}` + conditional `code-map.md` discovery for low-token workspace orientation
 
 ---
 
