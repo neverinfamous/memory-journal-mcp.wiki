@@ -27,14 +27,14 @@ sequenceDiagram
     Hook->>Day: Inject workspace_id + project_number at startup
     Day->>DB: Create entries, commits, anchors, & session summaries
     Hook->>Logs: Capture redacted MCP validation / tool friction
-    Note over NREM,DB: 02:00 AM — Data-Plane / Zero-Build (Fast Model)
+    Note over NREM,DB: 02:00 AM — Data-Plane + Closed-Loop Self-Improvement
     NREM->>DB: 1. Pre-flight backup & retain 15 newest snapshots
     NREM->>DB: 2. Migrate unassigned / default workspace entries
     NREM->>DB: 3. Verify Git/GitHub ground truth & mark stale code anchors
     NREM->>DB: 4. Episodic-to-semantic compaction (>10 fragments >14d old)
     NREM->>DB: 5. Link orphans, merge synonym tags, & auto-prune noise
     NREM->>DB: 6. Sync vectors, run optimizeDatabase (integrity/FTS5/WAL/VACUUM) & log CMS-02
-    NREM->>Logs: Log any discovered server bugs (never builds or edits code)
+    NREM->>Logs: Apply self-improvements (conditional gate) or log blockers for CMS-04
     Note over REM,Logs: 04:45 AM — Meta-Plane / Targeted Code-vs-Docs Gate
     REM->>DB: 1. Audit CMS-02 soft-deletions & auto-restore high-value entries
     REM->>DB: 2. Verify 0 unassigned entries & vector index parity
@@ -49,8 +49,8 @@ sequenceDiagram
 | Dimension | `CMS-02`: NREM Memory Consolidation | `CMS-04`: REM Meta-Cognitive Supervisor |
 | :--- | :--- | :--- |
 | **Schedule** | Nightly at `02:00 AM` local time | Nightly at `04:45 AM` local time |
-| **Plane** | **Data-Plane Only** (SQLite + `sqlite-vec` mutations via MCP) | **Meta-Plane + Safety Audit** (Database rollback + source/prompt adaptation) |
-| **Build / Test Policy** | **Zero-Build** — Never runs `lint`, `typecheck`, `vitest`, or `playwright` | **Targeted Code-vs-Docs Single-Pass Gate** — Skips builds/tests on clean or docs-only trees; runs targeted `eslint`, `typecheck`, targeted `vitest`, and conditional `build` + targeted `playwright` only when `src/`/instructions change (never full sweeps) |
+| **Plane** | **Data-Plane + Closed-Loop Self-Improvement** (SQLite + `sqlite-vec` curation + proactive prompt/code/doc fixes) | **Meta-Plane + Safety Audit** (Database rollback + source/prompt adaptation) |
+| **Build / Test Policy** | **Conditional Code-vs-Docs Gate** — Zero-Build on data-only or docs-only runs; runs targeted `eslint`, `typecheck`, targeted `vitest`, and conditional `build` + targeted `playwright` only when applying observed code/prompt/instruction improvements (logs unresolvable blockers for `CMS-04`) | **Targeted Code-vs-Docs Single-Pass Gate** — Skips builds/tests on clean or docs-only trees; runs targeted `eslint`, `typecheck`, targeted `vitest`, and conditional `build` + targeted `playwright` only when `src/`/instructions change (never full sweeps) |
 | **Recommended Model** | Fast / cost-efficient tier (e.g., `flash`, `haiku`, `gpt-4o-mini`) | Reasoning / coding tier (e.g., `pro`, `sonnet`, `o3` / `gpt-5`) |
 | **Native MCP Prompt** | [`/mcp:memory-journal-mcp:optimize-journal`](Prompts#optimize-journal) | [`/mcp:memory-journal-mcp:cms-rem-supervisor`](Prompts#cms-rem-supervisor) |
 | **Audit Trail Tag** | `cms-02-nrem-consolidation`, `database-optimizer` | `cms-04-rem-supervisor`, `meta-learning` |
@@ -463,7 +463,7 @@ Cursor supports both **MCP execution hooks** (`.cursor/hooks.json`) and **reusab
    1. Read `memory://briefing/memory-journal-mcp` and `memory://health`.
    2. Use `mj_execute_code` to create a backup (`mj.backup.backupJournal({})`), retain 15 backups (`mj.backup.cleanupBackups({ keep_count: 15 })`), also run `mj.team.teamBackup({})` if `teamDatabase.configured` is true, and migrate any unassigned/`default` workspace entries across `workspace_id: '*'`.
    3. Verify recent entries against Git/GitHub ground truth, run `mj.git.checkEntryStaleness({})`, calibrate missing heuristic scores/tags, compact dense episodic clusters (>10 fragments older than 14 days) into semantic entries (`evolves_from` within same DB + `is_archived: true`), link orphans using concrete `workspace_id` + `project_number` (never `'*'`), merge duplicate tags, run `mj.admin.runAutoPrune({ workspace_id: '*' })`, verify vector index parity (`mj.search.getVectorIndexStats({})`), run Team DB parity checks when `teamDatabase.configured` is true, and call `mj.admin.optimizeDatabase({ target: 'both', vacuum: 'auto' })`.
-   4. Do NOT run build or test suites during `CMS-02`. Log the final 5-Part Markdown Report as a `maintenance` entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`.
+   4. Skip builds/tests on data-only or docs-only runs; if applying observed code/prompt improvements, run targeted lint/typecheck/tests once and commit explicit paths only. Log the final 5-Part Markdown Report as a `maintenance` entry tagged `['cms', 'cms-02-nrem-consolidation', 'database-optimizer', 'maintenance']`.
    ```
 
 3. **`.cursor/commands/cms-04-rem.md`** (runnable via `/cms-04-rem`):
