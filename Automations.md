@@ -35,7 +35,7 @@ sequenceDiagram
     NREM->>DB: 5. Link orphans, merge synonym tags, & auto-prune noise
     NREM->>DB: 6. Sync vectors, run optimizeDatabase (integrity/FTS5/WAL/VACUUM) & log CMS-02
     NREM->>Logs: Apply self-improvements (conditional gate) or log blockers for CMS-04
-    Note over REM,Logs: 04:45 AM — Meta-Plane / Targeted Code-vs-Docs Gate
+    Note over REM,Logs: 04:45 AM — Meta-Plane + Closed-Loop / Targeted Gate
     REM->>DB: 1. Audit CMS-02 soft-deletions & auto-restore high-value entries
     REM->>DB: 2. Verify 0 unassigned entries & vector index parity
     REM->>Logs: 3. Mine agent-issues.jsonl, audit logs, & session blockers
@@ -49,7 +49,7 @@ sequenceDiagram
 | Dimension | `CMS-02`: NREM Memory Consolidation | `CMS-04`: REM Meta-Cognitive Supervisor |
 | :--- | :--- | :--- |
 | **Schedule** | Nightly at `02:00 AM` local time | Nightly at `04:45 AM` local time |
-| **Plane** | **Data-Plane + Closed-Loop Self-Improvement** (SQLite + `sqlite-vec` curation + proactive prompt/code/doc fixes) | **Meta-Plane + Safety Audit** (Database rollback + source/prompt adaptation) |
+| **Plane** | **Data-Plane + Closed-Loop Self-Improvement** (SQLite + `sqlite-vec` curation + proactive prompt/code/doc fixes) | **Meta-Plane + Closed-Loop Self-Improvement** (Safety audit/rollback + proactive code/prompt/automation/doc adaptation) |
 | **Build / Test Policy** | **Conditional Code-vs-Docs Gate** — Zero-Build on data-only or docs-only runs; runs targeted `eslint`, `typecheck`, targeted `vitest`, and conditional `build` + targeted `playwright` only when applying observed code/prompt/instruction improvements (logs unresolvable blockers for `CMS-04`) | **Targeted Code-vs-Docs Single-Pass Gate** — Skips builds/tests on clean or docs-only trees; runs targeted `eslint`, `typecheck`, targeted `vitest`, and conditional `build` + targeted `playwright` only when `src/`/instructions change (never full sweeps) |
 | **Recommended Model** | Fast / cost-efficient tier (e.g., `flash`, `haiku`, `gpt-4o-mini`) | Reasoning / coding tier (e.g., `pro`, `sonnet`, `o3` / `gpt-5`) |
 | **Native MCP Prompt** | [`/mcp:memory-journal-mcp:optimize-journal`](Prompts#optimize-journal) | [`/mcp:memory-journal-mcp:cms-rem-supervisor`](Prompts#cms-rem-supervisor) |
@@ -97,9 +97,9 @@ sequenceDiagram
    - Inspects the latest `CMS-02` maintenance report, recent soft-deletions (`mj.search.listDeletedEntries({ limit: 50, workspace_id: '*' })`), and audit log mutations (`mj.admin.searchAuditLog({ limit: 100 })`).
    - **Automatic Safety Rollback**: Immediately restores (`mj.admin.restoreEntry`) any soft-deleted entry from the last 24 hours that has `significanceType !== null`, `impactScore >= 0.5`, or active relationships.
    - Confirms `0` unassigned entries remain across `workspace_id: '*'` and verifies `mj.search.getVectorIndexStats({})` parity.
-3. **Phase B — Cross-Run Experience & Telemetry Mining**:
+3. **Phase B — Cross-Run Experience, Telemetry Mining & Closed-Loop Self-Improvement**:
    - Inspects `logs/agent-issues.jsonl`—populated automatically by the server's built-in issue logger (disabled in Vitest and Playwright runs via `DISABLE_ISSUE_LOGGING=true`), client `PostToolUse` / `afterMCPExecution` hooks, and manual agent telemetry—plus `logs/mcp-audit.jsonl` (when `--audit-log` / `AUDIT_LOG_PATH` is configured), the Root-Cause Investigation section of the latest `CMS-02` entry, and recent `session-summary` `## Unfinished / Blocked` sections.
-   - Formulates adaptations across the **6 Architectural Healing Layers**:
+   - Proactively implements any deterministic bug fixes, workflow/prompt/tool/schema/instruction optimizations, or automation/doc improvements noticed during the run (in addition to logged telemetry issues), formulating adaptations across the **6 Architectural Healing Layers**:
      1. *Schema & Instruction Hardening* (`.describe()` hints, `src/constants/instructions/markdown/*.md` compiled via `pnpm run generate:instructions`)
      2. *Dispatcher Healing* (`param-normalizer.ts`, `hallucination-healer.ts`)
      3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`, `namespace-shims.ts`)
