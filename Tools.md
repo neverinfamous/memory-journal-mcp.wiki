@@ -67,7 +67,7 @@ Statistics, cross-project insights, and analytics.
 
 | Tool                         | Description                                                                 |
 | ---------------------------- | --------------------------------------------------------------------------- |
-| `get_statistics`             | Get journal statistics and analytics (Phase 2: includes project breakdown). |
+| `get_statistics`             | Get journal statistics and analytics (`group_by`: `'day' \| 'week' \| 'month'`; `entriesByType` is always included; `project_breakdown: true` auto-spans `workspace_id: '*'`). |
 | `get_cross_project_insights` | Analyze patterns across all GitHub Projects tracked in journal entries.     |
 
 ---
@@ -112,7 +112,8 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `batch_create_entries` | Create multiple journal entries at once (Max 50). Requires an `{ entries: [...] }` array wrapper where each item requires `content` (plus top-level `project_number`, auto-resolved if configured). Agent directives recommend populating `impact_score`, `trust_score`, `validation_status`, and `relationships`/`related_to` per entry. |
 | `batch_update_entries` | Update multiple existing journal entries in a single transaction. Takes `{ updates: [...] }` (max 50). Pass `expected_version` per item. `project_number` is optional. A bare array fails on a direct MCP call. Code Mode wraps a bare array. |
 | `batch_delete_entries` | Delete multiple existing journal entries in a single transaction. Takes `{ entry_ids: number[] }` (max 50). A bare array fails on a direct MCP call. Code Mode wraps a bare array. Supports `workspace_id` for scoping. |
-| `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process. Supports `dry_run` mode to preview deletions without applying them.                                                                      |
+| `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process across `target` (`'personal' \| 'team' \| 'both'`). Supports `dry_run` mode to preview deletions without applying them. |
+| `optimize_database`    | Run physical SQLite integrity/foreign-key checks, prune dead zero-usage tags, clean stale vectors, compact FTS5 indexes, refresh query planner stats, checkpoint WAL, and conditionally `VACUUM` (`target`: `'personal' \| 'team' \| 'both'`, `vacuum`: `'auto' \| 'always' \| 'never'`, `freelist_threshold`, `dry_run`). |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
 | `register_project`     | Register a new project in the global registry. This is required before the agent can switch context to this repository. |
 | `update_project`       | Update the details (path, number, or name) of an existing project in the registry.                                                                                     |
@@ -160,7 +161,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
-| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Accepts optional `entry_id` (or `entryId`) — when provided, evaluates that specific entry; when omitted, scans and evaluates the 20 most recent active entries in the workspace. Also accepts optional `workspace_id` and `project_number`. |
+| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Accepts optional `entry_id` (`entryId`), `workspace_id` (Code Mode heals matching/unset `repo`), `project_number`, `limit` (`1`–`50`, capped `20` single-workspace / `8` multi-workspace), `include_invalidated` (default `false`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
 
 ---
 

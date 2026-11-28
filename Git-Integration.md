@@ -191,10 +191,12 @@ Compute aggregate statistics over recent commit history, returning `{ success: t
 Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show --name-only` for up to 25 unique file paths across up to 10 commit SHAs in `auto_context.commits`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate and automatically persist anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) in the database, returning `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
-  - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, evaluates the 20 most recent active entries in the workspace)
-  - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation
+  - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, scans and evaluates the most recent active entries in the workspace)
+  - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation (Code Mode heals matching/unset `repo`/`repo_name` into `workspace_id`)
   - `project_number` / `projectNumber` (`number`, optional): Project number for workspace ID resolution when querying entries
-  - `session_id` / `sessionId` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID
+  - `limit` (`number`, optional, `1`–`50`): Maximum recent entries to scan when `entry_id` is omitted (capped at `20` single-workspace / `8` multi-workspace)
+  - `include_invalidated` / `includeInvalidated` (`boolean`, optional, default: `false`): Include anchors already marked `'invalidated'` when re-checking staleness
+  - `session_id` / `sessionId` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID (must be passed explicitly; not auto-inherited from top-level `mj_execute_code` `session_id`)
 
 ---
 

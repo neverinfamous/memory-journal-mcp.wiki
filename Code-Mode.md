@@ -70,7 +70,7 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | Top-level method alias in the Worker Sandbox for `mj.io.exportEntries` (`mj.export({ format: "json" })` or `mj.export("json")`; host-side `JournalApi` also exposes `mj.export.*` as a legacy group alias for `mj.io.*`) | `mj.export({ format: "json" })`               |
-| `mj.admin`         | `updateConfiguration`† (*requires `--codemode-internal-full-access`*), `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
+| `mj.admin`         | `updateConfiguration`† (*requires `--codemode-internal-full-access`*), `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `optimizeDatabase`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
@@ -129,6 +129,7 @@ mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete
 mj.admin.config({ tool_filter: "full" }); // mj.admin.updateConfiguration() (requires --codemode-internal-full-access)
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
 mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
+mj.admin.optimize({ target: "both", vacuum: "auto" }); // mj.admin.optimizeDatabase() (Also: vacuum)
 mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo" }); // mj.admin.registerProject()
 mj.admin.updateProject({ name: "my-project", project_number: 2 }); // mj.admin.updateProject()
 mj.admin.deleteProject({ name: "my-project" }); // mj.admin.deleteProject()

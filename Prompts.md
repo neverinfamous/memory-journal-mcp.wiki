@@ -231,7 +231,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 > See the **[Automations Guide](Automations)** to configure `optimize-journal` (`CMS-02`) and `cms-rem-supervisor` (`CMS-04`) as unattended nightly background tasks in Antigravity, Cursor, or CLI cron jobs.
 
 ### `cms-rem-supervisor`
-**PRIMARY USE:** REM Meta-Cognitive Supervisor & Self-Adaptation workflow (`CMS-04`). Audits recent NREM consolidation (`CMS-02`) mutations and soft-deletions, mines cross-run telemetry and unresolved blockers, and enforces the Targeted Code-vs-Docs Single-Pass Validation Gate.
+**PRIMARY USE:** Closed-loop, self-improving REM Meta-Cognitive Supervisor workflow (`CMS-04`). Audits recent NREM consolidation (`CMS-02`) mutations and soft-deletions, mines cross-run telemetry and unresolved blockers, proactively implements bug/prompt/tool/schema/instruction/doc improvements noticed during the run, and enforces the Targeted Code-vs-Docs Single-Pass Validation Gate.
 **Arguments:**
 - `lookbackHours` (optional): Hours to look back for CMS-02 maintenance entries and soft-deleted entries (`1`–`168`, default: `24`)
 - `autoRestore` (optional): `"true"` | `"false"` (default: `"true"`) — automatically restore any high-significance entry erroneously soft-deleted
