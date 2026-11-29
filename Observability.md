@@ -226,14 +226,14 @@ Use [`examples/observability/datadog-labels.yml`](https://github.com/neverinfamo
 
 ```yaml
 labels:
-  tags.datadoghq.com/service: memory-journal-mcp
+  tags.datadoghq.com/service: memory_journal_mcp
   com.datadoghq.ad.check_names: '["openmetrics"]'
   com.datadoghq.ad.init_configs: '[{}]'
   com.datadoghq.ad.instances: |-
     [{
       "openmetrics_endpoint": "http://memory-journal-mcp:9465/metrics",
-      "namespace": "memory_journal",
-      "metrics": ["mcp_*"],
+      "namespace": "memory_journal_mcp",
+      "metrics": [".*"],
       "headers": {
         "Authorization": "Bearer ${MCP_AUTH_TOKEN}"
       },
@@ -241,14 +241,14 @@ labels:
       "send_monotonic_counter": true,
       "timeout": 10,
       "min_collection_interval": 15,
-      "tags": ["service:memory-journal-mcp"]
+      "tags": ["service:memory_journal_mcp"]
     }]
 ```
 
 **Datadog Hardening Best Practices:**
 - **Single Scrape Source**: Never combine Docker Autodiscovery v2 labels (`com.datadoghq.ad.*`) with a duplicate static `openmetrics.d/conf.yaml` targeting the same container.
 - **Agent Limits & Host Isolation**: Set `DD_EXTRA_PERFORMANCE_METRICS: false`, `pid: host`, `cgroup: host` (not `cgroupns_mode: host`), and `mem_limit: 1536m` on the Datadog Agent container.
-- **Metric Normalization**: Datadog automatically translates Prometheus `_total` counter suffixes into `.count` metrics (e.g., `mcp_tool_calls_total` becomes `memory_journal.mcp_tool_calls.count`).
+- **Metric Normalization**: Datadog automatically translates Prometheus `_total` counter suffixes into `.count` metrics (e.g., `mcp_tool_calls_total` becomes `memory_journal_mcp.mcp_tool_calls.count`).
 
 ### OpenTelemetry Collector
 
