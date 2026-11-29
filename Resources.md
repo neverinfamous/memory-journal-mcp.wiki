@@ -698,6 +698,7 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | --- | --- | --- |
 | `memory://journal/recent` | `memory://recent` | Safe fallback for recent entries |
 | `memory://journal/briefing` | `memory://briefing` | Safe fallback for initial briefings |
+| `memory://journal/repo-map` | `memory://repo-map` | Safe fallback for live repository maps |
 | `memory://entries/recent` | `memory://recent` | Safe fallback for recent entries |
 | `memory://status` | `memory://health` | Safe fallback for server health checks |
 | `memory://server` | `memory://health` | Safe fallback for server health checks |

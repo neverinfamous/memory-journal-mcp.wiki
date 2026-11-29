@@ -276,7 +276,8 @@ function handleSessionStart(payload) {
   if (matched.length > 0) {
     parts.push(
       `primary_project: { workspace_id: "${matched[0].name}", project_number: ${matched[0].projectNumber} }`,
-      `briefing_uri: "memory://briefing/${matched[0].name}"`
+      `briefing_uri: "memory://briefing/${matched[0].name}"`,
+      `repo_map_uri: "memory://repo-map/${matched[0].name}"`
     );
   }
   return { injectSteps: [{ systemMessage: { systemMessage: parts.join(' | ') } }] };
@@ -297,9 +298,10 @@ function handlePreToolUse(payload) {
   if (toolName === 'read_resource' && (args.ServerName ?? args.serverName) === 'memory-journal-mcp') {
     const uriKey = args.Uri !== undefined ? 'Uri' : args.uri !== undefined ? 'uri' : null;
     const uriVal = uriKey ? String(args[uriKey] || '') : '';
-    const bare = uriVal.match(/^memory:\/\/(?:journal\/)?(agent-id|agent-context|briefing)\/?([?#].*)?$/i);
+    const bare = uriVal.match(/^memory:\/\/(?:journal\/)?(agent-id|agent-context|briefing|graph|repo-map)\/?([?#].*)?$/i);
     if (bare) {
-      const kind = bare[1].toLowerCase() === 'briefing' ? 'briefing' : 'agent-context';
+      const rawKind = bare[1].toLowerCase();
+      const kind = rawKind === 'agent-id' ? 'agent-context' : rawKind;
       const suffix = bare[2] ?? '';
       const matched = matchProjects(payload);
       if (matched.length === 1) {

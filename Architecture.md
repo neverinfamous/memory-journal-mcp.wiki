@@ -300,6 +300,13 @@ src/ (TypeScript modules)
 │   │   ├── team.ts               # team resources
 │   │   ├── help.ts               # help resources (memory://help, memory://help/{group})
 │   │   ├── tools-catalog.ts      # tools catalog resource (memory://tools/available)
+│   │   ├── repo-map/             # live repository map resource (memory://repo-map/{+repo})
+│   │   │   ├── index.ts          # Resource handler, target resolver, and 60s LRU scan cache
+│   │   │   ├── scanner.ts        # Bounded filesystem scanner, realpath containment, secret exclusion
+│   │   │   ├── labels.ts         # AGENT_README.md tree labels + header fallback extractor
+│   │   │   ├── git-recency.ts    # Single-pass cached git log recency overlay
+│   │   │   ├── renderer.ts       # Compact single-fenced Markdown tree renderer
+│   │   │   └── types.ts          # Traversal, cache, and rendering constants/types
 │   │   ├── templates.ts          # template resources
 │   │   └── staleness.ts          # staleness resources
 │   └── prompts/                   # multiple MCP prompts (modularized)
