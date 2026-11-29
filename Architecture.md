@@ -155,6 +155,7 @@ src/ (TypeScript modules)
 │       ├── insights-operations.ts # Cross-project & collaboration insights
 │       ├── insights/              # Modular insight query helpers (entry-digest-queries, cross-project, team-collaboration)
 │       ├── vector-operations.ts   # sqlite-vec vector table operations
+│       ├── repo-map-anchors.ts    # Indexed entry_anchors aggregation for memory://repo-map
 │       └── entries/               # Entry operations
 │           ├── index.ts           # Entry manager barrel
 │           ├── anchors.ts         # File anchor extraction & queries
