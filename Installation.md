@@ -427,7 +427,7 @@ The server should provide:
 - **Multiple prompts**: Such as `prepare-standup`, `session-summary`, and `issue-commander`. [View all workflow prompts in the Prompts Guide](Prompts).
 - **Multiple Resources**:
   - **Static** (includes): `memory://briefing`, `memory://instructions`, `memory://recent`, `memory://staleness`, `memory://audit`, `memory://health`, etc.
-  - **Template** (includes): `memory://agent-context/{repo}`, `memory://briefing/{repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
+  - **Template** (includes): `memory://agent-context/{+repo}`, `memory://briefing/{+repo}`, `memory://staleness/{project_number}`, `memory://issues/{issue_number}/entries`, `memory://prs/{pr_number}/entries`, etc.
 
 **Listing Resources:** To discover available resources, call `ListMcpResources()` with NO parameters or with the specific server name. Note: Static resources appear in the listing; template resources require parameters and are accessed directly by URI.
 
@@ -488,7 +488,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 
 - **Server instructions**: Auto-injected via MCP protocol. The `memory://instructions` resource is available for manual reference if needed.
 - **Session start**: Use the `/load-briefing` prompt. When called without arguments (and a project registry is configured), it displays an interactive `Available Projects` table and asks which project(s) to load (where the user can append `--show` to their reply to print the loaded briefing table in chat instead of silent ingestion), or accepts an optional `projects` argument (`"my-app,1"`) to read `memory://briefing/{name}` directly, falling back to `memory://briefing` when no project registry is configured.
-- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{repo}` (alias: `memory://agent-id/{repo}`; use bare `memory://agent-context` / `memory://agent-id` only in single-repo setups) to efficiently reorient yourself.
+- **Mid-thread context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{+repo}` (alias: `memory://agent-id/{+repo}`; use bare `memory://agent-context` / `memory://agent-id` only in single-repo setups) to efficiently reorient yourself.
 - **Prompts**: All workflow prompts are accessible via MCP prompts support.
 
 ---

@@ -260,7 +260,7 @@ The `memory://briefing` resource is the primary entry point for AI agents at ses
 
 ### How It Works
 
-When an agent reads `memory://briefing` (or `memory://briefing/{repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
+When an agent reads `memory://briefing` (or `memory://briefing/{+repo}` for a specific repository), the server compiles a compact payload (~350 tokens at default settings) containing:
 
 - GitHub repository, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty summary with anchored-decision overlap (`GitHub` row)
 - Tracking summary for open issues, pull requests, active branch PR, Copilot reviews, and milestones (`Tracking` row)
@@ -339,12 +339,12 @@ Surface additional agent context as companion resources alongside the briefing:
 In multi-repo setups using dynamic project registration, agents can request a briefing scoped to a specific repository:
 
 ```
-memory://briefing/{repo}
+memory://briefing/{+repo}
 ```
 
 This resolves the repository dynamically (registered via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method), runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
-> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{repo}` again. Instead, use `read_resource` on `memory://agent-context/{repo}` (alias: `memory://agent-id/{repo}`; avoid bare `memory://agent-id` in multi-repo workspaces so repository resolution stays unambiguous) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
+> **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{+repo}` again. Instead, use `read_resource` on `memory://agent-context/{+repo}` (alias: `memory://agent-id/{+repo}`; avoid bare `memory://agent-id` in multi-repo workspaces so repository resolution stays unambiguous) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
 
 ### Preset Recipes
 

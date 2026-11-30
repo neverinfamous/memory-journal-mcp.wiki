@@ -119,7 +119,7 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 
 ### 1. `memory://audit` MCP Resource
 
-When audit logging is active, agents with the `audit` scope (in authenticated deployments) can read `memory://audit` (`text/plain` YAML) over stdio or HTTP. It uses a `64 KB` bounded tail-read (`O(1)` memory) to return the `session_summary` and up to **50** most recent entries:
+When audit logging is active, agents with the `audit` scope (in authenticated deployments) can read `memory://audit` (`text/plain` YAML) over stdio or HTTP. It streams backward from EOF in `64 KB` chunks (`O(1)` chunk buffer) until up to **50** most recent entries are collected (or start-of-file is reached) and returns the `session_summary` alongside them:
 
 ```yaml
 audit_log: ./logs/mcp-audit.jsonl

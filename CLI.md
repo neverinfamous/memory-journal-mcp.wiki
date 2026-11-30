@@ -196,7 +196,7 @@ memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|log
 Stage explicit paths, enforce commit safety/trailers, and optionally record a Memory Journal entry via the bundled commit wrapper.
 
 ```bash
-memory-journal-mcp commit --msg "type(scope): summary" --add <path> [--journal] [--journal-project <number>] [--session-id <id>]
+memory-journal-mcp commit --msg "type(scope): summary" --impact <0.0-1.0> --confidence <0.0-1.0> --validation <passed|none|failed> --add <path> [--journal] [--journal-project <number>] [--session-id <id>] [--no-history]
 ```
 
 ### Visualize
