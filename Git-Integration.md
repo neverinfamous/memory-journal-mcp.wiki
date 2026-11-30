@@ -658,8 +658,8 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 
 | Prompt | Description |
 | :--- | :--- |
-| **`commit`** | Stage, validate, and commit changes with a structured journal entry and `auto_context`. |
-| **`quickcommit`** | Fast-path commit workflow with journal entry creation for low-friction changes. |
+| **`commit`** | Guided validation + atomic commit workflow via `memory-journal-mcp commit` (with optional `--journal` entry & `auto_context`). |
+| **`quickcommit`** | Fast-path commit workflow (`--validation none`) for docs, config, Markdown, or pre-verified changes. |
 | **`pr-summary`** | Generate a comprehensive pull request description from journal entries and Git history. |
 | **`code-review-prep`** | Prepare context, linked journal decisions, and verification notes ahead of code review. |
 | **`pr-retrospective`** | Summarize lessons learned, review feedback, and architectural outcomes after a PR merges. |
@@ -961,7 +961,7 @@ auto_context TEXT  -- JSON string in memory_journal table
 
 ### Custom Context Parsing
 
-The `auto_context` column stores caller-supplied structured metadata (such as linked commit SHAs passed by `commit.ts` or an agent) as a JSON string, or `null` if omitted when creating the entry:
+The `auto_context` column stores caller-supplied structured metadata (such as linked commit SHAs passed by `memory-journal-mcp commit --journal` / `commit.ts` or an agent) as a JSON string, or `null` if omitted when creating the entry:
 
 ```javascript
 // Get entry with caller-supplied auto_context
@@ -974,7 +974,7 @@ const parsed = entry.autoContext ? JSON.parse(entry.autoContext) : null;
 
 **Parse for analysis:**
 
-- Correlate entries with commit SHAs recorded by `commit.ts`
+- Correlate entries with commit SHAs recorded by `memory-journal-mcp commit --journal` / `commit.ts`
 - Filter or group entries by caller-supplied metadata
 - Track session commits over time
 

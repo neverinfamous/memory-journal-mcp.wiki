@@ -193,11 +193,23 @@ memory-journal-mcp io import-external --dir <path> --format <notion|obsidian|log
 
 ### Commit
 
-Stage explicit paths, enforce commit safety/trailers, and optionally record a Memory Journal entry via the bundled commit wrapper.
+Stage explicit paths, enforce scratch/sensitive/conflict safety guards and `History-*` trailers, and optionally record a linked Memory Journal entry via the bundled commit wrapper.
 
 ```bash
-memory-journal-mcp commit --msg "type(scope): summary" --impact <0.0-1.0> --confidence <0.0-1.0> --validation <passed|none|failed> [--add <path>...] [--journal] [--journal-project <number>] [--session-id <id>] [--no-history]
+memory-journal-mcp commit \
+  --msg "type(scope): summary" \
+  --impact <0.0-1.0> \
+  --confidence <0.0-1.0> \
+  --validation <passed|none|failed> \
+  --add <path> [--add <path2>] \
+  [--no-history | --history "<summary>" | --history-file <path>] \
+  [--journal] [--journal-project <number>] [--session-id <id>] \
+  [--tags <tag>] [--relate <id[:type]>] [--significance <type>] \
+  [--category <cat>] [--cwd <path>] [--no-auto-link] [--dry-run-links]
 ```
+
+> [!NOTE]
+> `--msg` (or first positional argument), `--impact`, `--confidence`, and `--validation` (`passed` | `none` | `failed`) are **required** (no defaults). Pass `--no-history` on trivial commits or `--history` / `--history-file` for a narrative. When `--journal` is set, `workspace_id` and `project_number` auto-resolve in precedence order (`PROJECT_REGISTRY`, `MEMORY_JOURNAL_CONFIG`, `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, `~/.memory-journal/config.json`). Run `memory-journal-mcp commit --help` for the full option list.
 
 ### Visualize
 
