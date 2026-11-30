@@ -244,8 +244,8 @@ Personal `visualize_relationships` color-codes entries. `team_visualize_relation
 Example node:
 
 ```
-#42: Implemented lazy loading for ML de...
-technical_achievement
+#42: Implemented lazy loading for ML…
+technical_achievemen
 ```
 
 ---
@@ -321,9 +321,9 @@ visualize_relationships({
 
 ```mermaid
 graph TD
-    E40["#40: Specification for lazy loading ML...<br/>planning"]
-    E42["#42: Implemented lazy loading for ML d...<br/>technical_achievemen"]
-    E43["#43: Documented the lazy loading patte...<br/>other"]
+    E40["#40: Specification for lazy loading ML…<br/>planning"]
+    E42["#42: Implemented lazy loading for ML…<br/>technical_achievemen"]
+    E43["#43: Documented the lazy loading pattern and…<br/>other"]
 
     E42 ==>|implements| E40
     E43 -.->|clarifies| E42

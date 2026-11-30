@@ -26,7 +26,7 @@ Memory Journal resolves repository and project routing via the Project Registry 
 
 ### 📋 **Kanban Summary in `memory://github/status`**
 
-The `memory://github/status` resource and `memory://briefing` include a live `kanbanSummary` alongside repository, issue, PR, and CI status:
+The `memory://github/status` resource includes a live `kanbanSummary` alongside repository, issue, PR, and CI status:
 
 - Column-level item counts (`kanbanSummary`) for instant sprint triage
 - Full board items, status columns, and item IDs via `get_kanban_board` or `memory://kanban/{n}`

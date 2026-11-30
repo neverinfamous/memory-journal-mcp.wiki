@@ -1458,8 +1458,9 @@ for (const tool of allTools) {
       : { content: [{ type: "text", text: textContent }] };
   });
 }
-attachListToolsInterceptor(requestHandlers, configManager, allToolNames);
-attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, allToolNames, customToolHandlerConfig);
+attachListToolsInterceptor(requestHandlers, configManager, allToolNames, readOnlyHints, context.runtime.auditLogger);
+attachReadScopeListInterceptors(requestHandlers, context.runtime.auditLogger);
+attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, allToolNames, customToolHandlerConfig, readOnlyHints);
 ```
 
 **2. Modular Tool Definitions (`ToolDefinition` & `ToolRegistration`)**

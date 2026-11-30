@@ -195,7 +195,7 @@ create_entry({
   impact_score: 0.8,
   validation_status: "passed",
   relationships: [
-    { target_id: 2, relation_type: "implements" } // camelCase targetId / relationType is also auto-healed
+    { targetId: 2, relationType: "implements" } // snake_case target_id / relation_type is also auto-healed
   ]
 });
 // Now AI can trace: Decision → Implementation → Results

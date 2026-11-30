@@ -232,7 +232,7 @@ The MCP server focuses on **value-added features** that integrate journal entrie
 2. **Milestone Tracking** - Full CRUD for milestones with completion percentages and progress tracking
 3. **Timeline Resources** - `memory://issues/{n}/entries`, `memory://prs/{n}/timeline`
 4. **Context Linking** - Journal entries automatically linked to issues, PRs, workflow runs
-5. **Visualization** - Mermaid diagrams for Kanban and CI/CD workflows
+5. **Relationship Visualization** - Mermaid diagrams for entry relationship graphs (`visualize_relationships`, `team_visualize_relationships`), plus structured Kanban and CI/CD tracking resources (`memory://kanban/{project_number}`, `memory://actions/recent`)
 
 Issue create and close are MCP tools (`create_github_issue_with_entry`, `close_github_issue_with_entry`) that also write journal entries. Pull request create, merge, and close, and issue reopen or comment, are `gh` CLI operations.
 

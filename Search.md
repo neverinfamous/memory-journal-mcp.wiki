@@ -517,7 +517,7 @@ In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`
 | **Highlighting** | Yes (`include_highlights: true`, when `mode: "fts"` or `"auto"` resolves to FTS5 -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | All filters | `semantic_search` filters (no `pr_status`; use `search_entries` with `mode: "semantic"` to filter by `pr_status`) | All filters |
-| **Sort by**      | Timestamp, Importance, Blended | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance / Blended (`search_entries`) | RRF score, Timestamp, Importance, Blended (`search_entries`) |
+| **Sort by**      | BM25 rank / Timestamp (merged or filter-only), Importance, Blended (FTS5 queries) | Timestamp, Importance | Cosine similarity (default / `sort_by: "timestamp"`), Importance, Blended (`search_entries`) | RRF score (default / `sort_by: "timestamp"`), Importance, Blended (`search_entries`) |
 
 ---
 

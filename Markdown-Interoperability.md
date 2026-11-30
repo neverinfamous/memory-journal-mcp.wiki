@@ -101,7 +101,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 ## 📋 Tool Parameter Reference
 
 > [!NOTE]
-> The team counterparts (`team_export_markdown`, `team_import_markdown`, and `team_import_external`) accept the same parameters below, with `project_number` required (`✅`) for team workspace scoping (`team_export_markdown` omits `entry_types`).
+> The team counterparts (`team_export_markdown`, `team_import_markdown`, and `team_import_external`) accept the same parameters below (`team_export_markdown` omits `entry_types`), with `project_number` marked `✅*` for team workspace scoping: it is auto-resolved via `resolveTeamProjectNumber` from `workspace_id`, `output_dir`/`source_dir`, or `DEFAULT_PROJECT_NUMBER`, failing closed with `VALIDATION_ERROR` only when unresolved.
 
 ### `export_markdown` (and `team_export_markdown`)
 
@@ -114,7 +114,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `tags` | string[] | ❌ | Filter by tags |
 | `limit` | number | ❌ | Max entries to export (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
+| `project_number` | number | ❌ (`✅*` in team) | Resolves workspace and scopes exported entries by GitHub Project number (on `team_export_markdown`, auto-resolved via `resolveTeamProjectNumber` from `workspace_id`, `output_dir`, or `DEFAULT_PROJECT_NUMBER`, failing closed with `VALIDATION_ERROR` only when unresolved) |
 
 ### `import_markdown` (and `team_import_markdown`)
 
@@ -124,7 +124,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `dry_run` | boolean | ❌ | Parse and validate without writing to database (default: `false`) |
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
+| `project_number` | number | ❌ (`✅*` in team) | Resolves workspace and scopes/stamps imported entries by GitHub Project number (on `team_import_markdown`, auto-resolved via `resolveTeamProjectNumber` from `workspace_id`, `source_dir`, or `DEFAULT_PROJECT_NUMBER`, failing closed with `VALIDATION_ERROR` only when unresolved; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
 
 ### `import_external` (and `team_import_external`)
 
@@ -136,7 +136,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 | `limit` | number | ❌ | Max files to process (default: `100`, max: `500`) |
 | `default_entry_type` | string | ❌ | Fallback entry type if heuristics cannot determine one |
 | `workspace_id` | string | ❌ | Workspace isolation identifier |
-| `project_number` | number | ❌ (`✅` in team) | Resolves workspace and scopes exported/imported entries by GitHub Project number (required on `team_*` I/O tools; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
+| `project_number` | number | ❌ (`✅*` in team) | Resolves workspace and scopes/stamps imported entries by GitHub Project number (on `team_import_external`, auto-resolved via `resolveTeamProjectNumber` from `workspace_id`, `source_dir`, or `DEFAULT_PROJECT_NUMBER`, failing closed with `VALIDATION_ERROR` only when unresolved; on personal imports locks workspace ownership and stamps `project_number` on imported entries) |
 
 ### Return Payloads
 

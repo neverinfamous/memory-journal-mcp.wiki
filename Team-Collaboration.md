@@ -1167,7 +1167,7 @@ Team data is surfaced in several existing resources:
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
 | `memory://briefing` | Includes `Team: N` count and previews inside the `Journal` row (and `team: no (TEAM_DB_PATH unset)` inside `Config` when team briefing is enabled without `TEAM_DB_PATH`) |
-| `memory://health`   | Includes `teamDatabase` block with `{ database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup } }` |
+| `memory://health`   | Includes `teamDatabase` block with `{ configured: true, database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup } }` (or `{ configured: false }` when `TEAM_DB_PATH` is unset) |
 
 ## 🎨 Use Cases
 
