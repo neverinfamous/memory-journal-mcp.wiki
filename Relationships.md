@@ -332,8 +332,8 @@ Generate Mermaid diagrams showing relationships:
 - `include_content` (optional): Include full entry content in `nodes[].metadata.content` (default: `false`; when `false`, content is compacted to a 120-character preview)
 - `format` (optional): Output format (`'mermaid' | 'edges' | 'both'`, default: `'both'`)
 - `source` (optional): `'personal'` (default) or `'team'`
-- `project_number` (optional): Passed to `resolveWorkspaceId()` alongside `workspace_id` to validate workspace ownership of the root `entry_id`
-- `workspace_id` (optional): Validates workspace ownership of the root `entry_id` when specified
+- `project_number` (optional): Passed to `resolveWorkspaceId()` alongside `workspace_id` (and `alignedProjectFilter()`) to scope all three graph modes—Mode 1 (`entry_id` seed, traversal hops, and result selection), Mode 2 (`tags` and peer endpoints when `relationship_type` is set), and Mode 3 (recent linked entries and peer endpoints)—as well as `source: 'team'` delegation
+- `workspace_id` (optional): Scopes all three graph modes (Mode 1 `entry_id` seed, traversal hops, and result selection; Mode 2 `tags` and peer endpoints when `relationship_type` is set; Mode 3 recent linked entries and peer endpoints) and `source: 'team'` delegation (`'*'` disables workspace filtering on personal queries)
 
 **Team Parameters (`team_visualize_relationships`):**
 - `entry_id` (optional): Center entry ID for subgraph traversal
@@ -536,7 +536,7 @@ visualize_relationships({
 
 ### Tag-Based & Scoped Relationship Discovery
 
-Find all relationships for a specific tag or relationship type (`workspace_id` and `project_number` resolve the active workspace to validate root `entry_id` ownership when `entry_id` is specified):
+Find all relationships for a specific tag or relationship type (`workspace_id` and `project_number` resolve the active workspace and scope all three graph modes—Mode 1 `entry_id` seed + traversal hops, Mode 2 `tags`, and Mode 3 recent linked entries, including peer endpoints—as well as `source: 'team'` delegation):
 
 ```javascript
 visualize_relationships({

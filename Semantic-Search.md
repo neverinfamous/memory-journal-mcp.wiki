@@ -620,18 +620,22 @@ async generateEmbedding(text: string): Promise<Float32Array> {
 ### Similarity Calculation
 
 ```typescript
-public async search(
+public search(
   query: string,
   limit = 10,
   threshold = 0.0,
   workspaceId?: string,
+  projectNumber?: number,
 ): Promise<SemanticSearchResult[]> {
-  // Generate normalized query embedding (Float32Array)
-  const queryEmbedding = await this.generateEmbedding(query);
-  // Query sqlite-vec k-NN (filter oversampling is performed by the calling tool handlers
-  // semantic_search / search_entries before invoking vectorManager.search())
-  const rawResults = this.dbAdapter.searchVectors(queryEmbedding, limit);
-  // Filter by similarity >= threshold, hydrate entries via getEntriesByIds(), and enforce workspaceId isolation
+  return this.trackRead(async () => {
+    const targetWs = effectiveWorkspace(workspaceId);
+    // Validate inputs, clamp safeLimit = Math.min(limit, 10_000), and generate Float32Array embedding
+    const queryEmbedding = await this.generateEmbedding(query);
+    // Query sqlite-vec k-NN (filter oversampling is performed by the calling tool handlers
+    // semantic_search / search_entries before invoking vectorManager.search())
+    const results = this.dbAdapter.searchVectors(queryEmbedding, safeLimit, targetWs, projectNumber);
+    // Collect candidates with similarity >= threshold, hydrate entries via getEntriesByIds(), and enforce workspace/project isolation
+  });
 }
 
 // Cosine similarity for normalized vectors from sqlite-vec L2 distance:

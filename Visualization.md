@@ -82,8 +82,8 @@ visualize_relationships({
 - `include_content` (optional, boolean): Include full entry content in `nodes[].metadata.content` (default: `false`; when `false`, content is compacted to a 120-character preview)
 - `format` (optional, string): Output shape (`'mermaid' | 'edges' | 'both'`, default: `'both'`)
 - `source` (optional, string): `'personal'` (default) or `'team'`
-- `project_number` (optional, integer): Validate workspace ownership of the root `entry_id` in Mode 1 by GitHub Project number
-- `workspace_id` (optional, string): Validates workspace ownership of the root `entry_id` in Mode 1
+- `project_number` (optional, integer): Resolves workspace scope and filters by GitHub Project number across all three modes (Mode 1 `entry_id` seed, traversal hops, and result selection; Mode 2 `tags` and peer endpoints when `relationship_type` is set; Mode 3 recent linked entries and peer endpoints), as well as `source: 'team'` delegation
+- `workspace_id` (optional, string): Scopes graph queries across all three modes (Mode 1 `entry_id` seed, traversal hops, and result selection; Mode 2 `tags` and peer endpoints when `relationship_type` is set; Mode 3 recent linked entries and peer endpoints) and `source: 'team'` delegation (`'*'` disables workspace filtering on personal queries)
 
 ---
 

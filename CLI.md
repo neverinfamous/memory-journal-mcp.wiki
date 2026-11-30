@@ -254,6 +254,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 > **Metadata Precedence (`CLI flags > --metadata > YAML frontmatter`):** The `entry create` and `entry update` commands support parsing YAML frontmatter embedded in the markdown file (`-f` / `--file` / `--content-file`) as well as JSON metadata via `--metadata <path>`. Explicit CLI flags take highest priority, overriding `--metadata <path>`, which in turn overrides YAML frontmatter uniformly across all fields including `relationships` (`--rel-file > --rel/--relationships > --metadata > YAML frontmatter`).
 
 **Common Entry Flags:**
+
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
 - `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[args...]` on `create` / `[content]` on `update` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control

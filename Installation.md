@@ -480,6 +480,7 @@ Semantic search is included by default using @huggingface/transformers. If issue
 ### Client Compatibility Notes
 
 **MCP Clients:**
+
 - **Listing Resources**: Call `ListMcpResources()` without specifying a server parameter, or with the client-specific server name prefix.
 
 **Google Antigravity IDE:**

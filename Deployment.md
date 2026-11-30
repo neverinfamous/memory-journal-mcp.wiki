@@ -14,6 +14,7 @@ The full CI/CD pipeline (`gatekeeper.yml`) triggers automatically on push to `ma
 5. **E2E Validation** (`e2e.yml`)
 
 Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `docker-publish.yml` once all five gates pass, executing the release pipeline in strict sequence:
+
 1. **Docker Scout CVE Scan** (builds local image and fails on critical/high CVEs with fixes)
 2. **Functional Smoke Test** (`--help` CLI verification and `/health` HTTP endpoint readiness check)
 3. **Multi-Arch Native Build (`linux/amd64` + `linux/arm64`) & SBOM/Provenance Attestation**

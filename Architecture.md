@@ -290,7 +290,7 @@ src/ (TypeScript modules)
 │   │   │   ├── health.ts        # Health check resource
 │   │   │   ├── instructions.ts  # Server instructions resource
 │   │   │   ├── metrics-resource.ts # Metrics resource
-│   │   │   ├── utilities.ts     # Shared resource utilities
+│   │   │   ├── utilities.ts     # Recent, significant, rules, workflows & skills resources
 │   │   │   └── briefing/        # Briefing resource (modularized)
 │   │   │       ├── index.ts     # Briefing builder
 │   │   │       ├── context-section.ts   # Context section
@@ -427,6 +427,7 @@ This creates a navigable project history that semantic search can traverse.
 ### Briefing Architecture (Phase 1.1)
 
 The system employs advanced preprocessing to construct the `memory://briefing` resource efficiently:
+
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
 - **Health Metrics**: With default graph pivots enabled, calculates the 14-day unlinked rate and recommends `relationships` on create or `link_entries` / `mj.relationships.linkEntries` when >30% of recent entries (≥5 samples) are unlinked; in legacy `--no-briefing-graph` mode, calculates `orphanRatio` and recommends the `optimize-journal` prompt when `orphanRatio > 0.2`.
@@ -465,7 +466,7 @@ const server = new McpServer(
       },
       experimental: { progress: {} },
     },
-    instructions: getInstructions(),
+    instructions: buildServerInstructions(context, options, prompts, allToolNames, readOnlyHints),
     maxToolInputElements: resolveEffectiveMaxToolInputElements(options.maxToolInputElements),
   },
 );
@@ -529,7 +530,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 - Version-controlled schema migrations via `MigrationManager` (001 to 028) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
-- Strict error handling with `ErrorCategory` enum and `ErrorFieldsMixin` on all outputs
+- Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
 - Tag auto-creation
 
 **Key Methods:**
@@ -626,7 +627,7 @@ const { pipeline } = await import("@huggingface/transformers");
 this.pipeline = await pipeline("feature-extraction", this.modelName, { dtype: "fp32" });
 // initializationPromise is retained after success
 
-// searchVectors: WHERE embedding MATCH ? AND k = ? AND deleted_at IS NULL LIMIT ?
+// searchVectors: FROM vec_embeddings v CROSS JOIN memory_journal mj ON v.entry_id = mj.id WHERE v.embedding MATCH ? AND v.k = ? AND mj.deleted_at IS NULL LIMIT ?
 // k is bound to limit * 4; LIMIT is the caller's limit
 const similarity = 1 - (distance * distance) / 2;
 const entriesMap = this.db.getEntriesByIds(entryIds);
@@ -971,6 +972,7 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 ### Token Efficiency
 
 To maximize context windows for LLM clients, the server aggressively optimizes payload serialization:
+
 - **YAML / Key-Value Serialization**: Resource text payloads are flattened into YAML or strict key-value formats rather than verbose JSON to save tokens.
 - **Token Estimation**: JSON resource handlers (e.g., `src/handlers/resources/core/utilities.ts`, `health.ts`, `insights.ts`, `team.ts`) delegate to `injectTokenEstimate` (`src/observability/token-estimator.ts`) to embed `_meta.tokenEstimate` using `BYTES_PER_TOKEN_JSON = 2.8` (`Math.ceil(rawBytes / 2.8)`), matching tool call observability (`4.0` prose, `2.8` JSON, `3.2` code).
 
@@ -1108,7 +1110,7 @@ export async function handleCreateEntry(args: Record<string, unknown>) {
 // Git integration optional
 let gitContext: GitContext | null = null;
 try {
-  gitContext = getGitContext();
+  gitContext = await github.getRepoContext();
 } catch {
   // Continue without Git - not a fatal error
 }
@@ -1118,7 +1120,7 @@ try {
   const results = await vectorManager.search(query, limit, 0.25);
   return results;
 } catch (error) {
-  logger.warn("VECTOR_SEARCH_FAILED", "Semantic search unavailable", { error });
+  logger.warning("Semantic search unavailable", { error });
   return { success: false, error: "Semantic search temporarily unavailable" };
 }
 ```
@@ -1277,15 +1279,13 @@ export async function callTool(
 **3. Dependency Injection via `ServerContext` & `DatabaseAdapterProxy`**
 
 ```typescript
-// src/server/mcp-server/initialization.ts — ServerContext wires DatabaseAdapterProxy, teamDbAdapter, vectorManager, github, and configManager
-const primaryDb = await DatabaseAdapterFactory.create(dbPath);
+// src/server/mcp-server/initialization.ts & src/server/mcp-server/types.ts — ServerContext wires db, teamDb, vectorManager, github, and configManager
+// Inside setupCoreDatabasesAndAudit(options, runtime):
+const primaryDb = await DatabaseAdapterFactory.create(dbPath, options);
 await primaryDb.initialize();
-let vectorManager: VectorSearchManager | null = null;
+const db = DatabaseAdapterProxy.create(primaryDb, testDb);
 
-export function createServerDatabase(primaryDb: IDatabaseAdapter, testDb: IDatabaseAdapter | null): IDatabaseAdapter {
-  const db = DatabaseAdapterProxy.create(primaryDb, testDb);
-  return db;
-}
+// Inside initializeDependencies(options): combines setupCoreDatabasesAndAudit(), initializeTeamDatabase() (teamDb), vectorManager, github, and configManager into ServerContext
 ```
 
 ### Benefits Realized
@@ -1354,6 +1354,7 @@ Every tool defines two input schemas—a relaxed SDK-facing `*SchemaMcp` input s
 All tool handlers catch domain and validation errors (`MemoryJournalMcpError` subclasses) and return deterministic `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError(err)`—never throwing raw MCP protocol exceptions. Every tool output schema mixes in `ErrorFieldsMixin` so error payloads pass strict output validation.
 
 **Limits:**
+
 - `DOCKER_README.md` must not exceed 25,000 characters.
 - `server.json` must use `:latest` for identifier.
 
