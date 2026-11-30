@@ -84,7 +84,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 
 - `type`: Must be exactly `"retrospective"`.
 - `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`).
-- `project`: The numeric ID or repository name of the active workspace (optional, auto-resolved from the active workspace).
+- `project`: Positive integer GitHub Project number (e.g., `5` or `p5`; optional, auto-resolved from the active workspace; repository names go in `workspace` / `workspace_id`).
 - `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.

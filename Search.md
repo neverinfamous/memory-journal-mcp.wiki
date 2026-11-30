@@ -47,7 +47,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
 - `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results. On the MCP tool, `exact_match: false` sets `fuzzy_match: true` and `auto_correct: true`. `fuzzy_match: true` does not imply `auto_correct`. In Code Mode, `fuzzy_match: true` with `auto_correct` omitted also sets `auto_correct: true`, except on `cross_team_search`.
+- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results. `exact_match: false` sets `fuzzy_match: true` and `auto_correct: true`. With default agent healing enabled (`MCP_AGENT_HEALING !== 'false'`), `fuzzy_match: true` with `auto_correct` omitted also auto-enables `auto_correct: true` in both direct MCP and Code Mode, except on `cross_team_search` (disabled only when `MCP_AGENT_HEALING=false`, where `fuzzy_match: true` leaves `auto_correct: false`).
 - `auto_correct` (optional, boolean): Automatically re-run search with the corrected query when Levenshtein fuzzy matching finds a high-confidence match (`distance <= 1`)
 
 **Basic Usage (Finding Past Decisions):**
@@ -175,8 +175,8 @@ Filter entries by date with additional criteria.
 
 **Parameters:**
 
-- `start_date` (required, `YYYY-MM-DD`)
-- `end_date` (required, `YYYY-MM-DD`). In Code Mode, a missing `end_date` is filled with today's UTC date only when `start_date` is already set.
+- `start_date` (required, `YYYY-MM-DD`). With agent healing enabled (both direct MCP and Code Mode), omitting `start_date` when `end_date` is set defaults `start_date` to `'1970-01-01'`.
+- `end_date` (required, `YYYY-MM-DD`). With agent healing enabled (both direct MCP and Code Mode), omitting `end_date` when `start_date` is set defaults `end_date` to today's UTC date.
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `entry_type`, `tags`, `is_personal`, `project_number`, `issue_number`, `pr_number`, `workflow_run_id` (optional): Filtering criteria
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"`
@@ -499,7 +499,7 @@ When `sort_by: "importance"` is active, each entry includes the computed score:
 }
 ```
 
-In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `cross_team_search`, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass when `sort_by` is `"timestamp"`, or computed inline in SQL when `sort_by` is `"importance"`). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` is explicitly set.
+In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `cross_team_search`, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass when `sort_by` is `"timestamp"`, or computed inline in SQL when `sort_by` is `"importance"` or `"blended"`). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` or `sort_by: "blended"` is explicitly set.
 
 > [!TIP]
 > **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.

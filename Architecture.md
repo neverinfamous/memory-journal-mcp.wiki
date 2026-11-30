@@ -232,10 +232,11 @@ src/ (TypeScript modules)
 │   │   │   ├── index.ts          # Admin tools barrel
 │   │   │   ├── schemas.ts        # Admin Zod schemas barrel
 │   │   │   ├── schemas/          # Modular admin input/output schemas
-│   │   │   ├── core-tools.ts     # Entry update, delete, restore, merge
+│   │   │   ├── core-tools.ts     # Entry update, delete, restore
+│   │   │   ├── restore-entry-tool.ts # Entry restore tool & schema
 │   │   │   ├── batch-tools.ts    # Batch create, update, delete
 │   │   │   ├── vector-tools.ts   # Vector index rebuild/stats/add
-│   │   │   ├── misc-tools.ts     # Audit log search & maintenance tools
+│   │   │   ├── misc-tools.ts     # Tag merge & audit log search tools
 │   │   │   ├── lifecycle-tools.ts # Auto-prune & lifecycle management
 │   │   │   ├── project-tools.ts  # Project registry management tools
 │   │   │   └── update_configuration.ts # Runtime update_configuration
@@ -272,6 +273,7 @@ src/ (TypeScript modules)
 │   │   └── github/               # GitHub tools
 │   │       ├── schemas.ts        # GitHub output schemas
 │   │       ├── helpers.ts        # resolveOwner, resolveOwnerRepo
+│   │       ├── context-tool.ts   # get_github_context tool
 │   │       ├── read-tools.ts     # read tools
 │   │       ├── mutation-tools.ts # Backward-compat barrel (re-exports kanban + issue tools)
 │   │       ├── issue-tools.ts   # issue lifecycle tools (create/close with entry)
@@ -315,7 +317,8 @@ src/ (TypeScript modules)
 │       ├── index.ts              # Prompt composition root
 │       ├── workflow.ts           # workflow & entry management prompts
 │       ├── analytics.ts          # analytics & goal-tracker prompts
-│       ├── github.ts             # GitHub Commander prompts
+│       ├── github.ts             # GitHub project, PR & Commander prompts (barrel)
+│       ├── github-commander.ts   # issue-commander & pr-commander prompts
 │       ├── git.ts                # Git commit & quickcommit prompts
 │       ├── adversarial.ts        # adversarial review & audit prompts
 │       ├── adversarial-helpers.ts # adversarial prompt builders & rubrics
@@ -567,10 +570,18 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
 **Key Functions:**
 
 ```typescript
-// src/handlers/tools/github/read-tools.ts — get_github_context handler
+// src/handlers/tools/github/context-tool.ts — get_github_context handler
 const resolved = await resolveOwnerRepo(context, input, "would you like the context for");
-if ("error" in resolved) return resolved.error;
-const ctx = await resolved.github.getRepoContext();
+if ("error" in resolved) {
+  if (callerScoped || context.github === undefined || resolved.response["code"] === "VALIDATION_ERROR") {
+    return resolved.response;
+  }
+  targetGithub = context.github;
+} else {
+  targetGithub = resolved.github;
+  target = { owner: resolved.owner, repo: resolved.repo };
+}
+const ctx = await targetGithub.getRepoContext(undefined, target);
 return {
   repoName: ctx.repoName,
   branch: ctx.branch,
@@ -581,7 +592,7 @@ return {
   issueCount: ctx.issues.length,
   prCount: ctx.pullRequests.length,
 };
-// Returned directly from the get_github_context tool handler
+// Returned directly from the get_github_context tool handler (with untrusted field fencing applied)
 ```
 
 **Connection Management:**
@@ -1132,9 +1143,9 @@ db.prepare('INSERT INTO memory_journal (content) VALUES (?)').run(content);
 Tools strictly separate input and output validations.
 
 ```typescript
-export const BackupResultOutputSchema = z
+const BackupResultOutputSchema = z
   .object({
-    success: z.boolean().optional(),
+    success: z.boolean(),
     message: z.string().optional(),
     filename: z.string().optional(), // present on success
     path: z.string().optional(),
@@ -1225,24 +1236,40 @@ attachListToolsInterceptor(requestHandlers, configManager, allToolNames);
 attachCallToolInterceptor(requestHandlers, context, options, prompts, allTools, allToolNames, customToolHandlerConfig);
 ```
 
-**2. Modular Tool Definitions (`ToolDefinition`)**
+**2. Modular Tool Definitions (`ToolDefinition` & `ToolRegistration`)**
 
 ```typescript
-// Each domain module (src/handlers/tools/core/, search/, github/, etc.) exports ToolDefinition[] via getTools(db, vectorManager, config)
-// src/handlers/tools/index.ts — getTools() aggregates domain ToolDefinition[] and callTool() dispatches by tool.name
-export function getTools(db: IDatabaseAdapter, vectorManager?: VectorSearchManager | null, config?: ToolFilterConfig): ToolDefinition[] {
-  const allTools: ToolDefinition[] = [
-    ...getCoreTools({ db, vectorManager }),
-    ...getSearchTools({ db, vectorManager }),
-    ...getAnalyticsTools({ db, vectorManager }),
-    // ... relationships, io, admin, github, backup, codemode, team
-  ];
-  return config ? allTools.filter((t) => config.enabledTools.has(t.name)) : allTools;
+// Each domain module (src/handlers/tools/core/, search/, github/, etc.) exports ToolDefinition[] via get<Group>Tools(context)
+// src/handlers/tools/index.ts — getTools() returns cached/filtered ToolRegistration[] and callTool() dispatches via Map.get(name)
+export function getTools(
+  db: IDatabaseAdapter,
+  filterConfig: ToolFilterConfig | null,
+  vectorManager?: VectorSearchManager,
+  github?: GitHubIntegration,
+  config?: ToolHandlerConfig,
+  teamDb?: IDatabaseAdapter,
+  teamVectorManager?: VectorSearchManager
+): ToolRegistration[] {
+  ensureToolCache(db, vectorManager, github, config, teamDb, teamVectorManager);
+  // Returns filtered ToolRegistration[] (cached per filterConfig/runtime) or full mappedToolsCache
+  // ...
 }
 
-export async function callTool(name: string, args: Record<string, unknown>, db: IDatabaseAdapter, vectorManager?: VectorSearchManager | null): Promise<unknown> {
-  const tool = getTools(db, vectorManager).find((t) => t.name === name);
-  if (!tool) return formatHandlerError(new ResourceNotFoundError(`Unknown tool: ${name}`, "tool", name));
+export async function callTool(
+  name: string,
+  args: Record<string, unknown>,
+  db: IDatabaseAdapter,
+  vectorManager?: VectorSearchManager,
+  github?: GitHubIntegration,
+  config?: ToolHandlerConfig,
+  progress?: ProgressContext,
+  teamDb?: IDatabaseAdapter,
+  teamVectorManager?: VectorSearchManager
+): Promise<unknown> {
+  ensureToolCache(db, vectorManager, github, config, teamDb, teamVectorManager);
+  const mapToUse = config?.runtime?.toolMapCache ?? toolMapCache ?? EMPTY_TOOL_MAP;
+  const tool = mapToUse.get(name); // (after pre-healing guards, healing, and optional read_resource rewrite)
+  if (!tool) throwToolNotFoundError(name);
   return await tool.handler(args);
 }
 ```

@@ -219,27 +219,32 @@ function updateEntry(...) {
 
 ### Thread-Safe Tag Creation
 
-**Batched race-safe pattern:**
+**Prepared-statement & chunked lookup pattern (`TagsManager.linkTagsToEntry()`):**
 
 ```typescript
-// Batch insert all tags at once — INSERT OR IGNORE prevents race conditions
-const placeholders = tags.map(() => "(?, 0)").join(", ");
-db.prepare(
-  `INSERT OR IGNORE INTO tags (name, usage_count) VALUES ${placeholders}`,
-).run(...tags);
+// Inside runImmediateWriteTx(db, ...) (or active tx): reuse a single prepared statement per tag
+const insertTagStmt = db.prepare(
+  "INSERT OR IGNORE INTO tags (name, usage_count) VALUES (?, 0)",
+);
+for (const tag of uniqueTags) {
+  insertTagStmt.run(tag);
+}
 
-// Batch lookup all tag IDs in one query
-const inClause = tags.map(() => "?").join(", ");
-const result = db.prepare(
-  `SELECT id, name FROM tags WHERE name IN (${inClause})`,
-).all(...tags);
+// Chunked IN (...) lookup via bucketInParams() stays within SQLite parameter limits
+const tagIds: number[] = [];
+for (const { placeholders, params } of bucketInParams(uniqueTags)) {
+  const rows = db
+    .prepare(`SELECT id FROM tags WHERE name IN (${placeholders})`)
+    .all(...params);
+  for (const row of rows) tagIds.push(row.id);
+}
 ```
 
 **Benefits:**
 
-- Batch insert + batch lookup (2 queries instead of 2N)
-- No duplicates, no conflicts
-- Multiple entries creating same tag handled atomically
+- Single prepared `INSERT OR IGNORE INTO tags (name, usage_count) VALUES (?, 0)` reused inside an immediate write transaction (`runImmediateWriteTx`), paired with `bucketInParams`-chunked `SELECT id FROM tags WHERE name IN (...)` lookups
+- No duplicates, no parameter-limit overflows, no conflicts
+- Multiple entries creating the same tag handled atomically
 
 ---
 

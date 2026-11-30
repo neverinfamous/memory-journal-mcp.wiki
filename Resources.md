@@ -424,7 +424,7 @@ Per-tool latency percentile tracking using a sliding-window sorted-insert algori
 
 ## Team Resources
 
-These resources require `TEAM_DB_PATH` to be configured. If team collaboration is not configured, `memory://team/recent` and `memory://team/statistics` return structured JSON error payloads (`code: -32002`), while `memory://insights/team-collaboration` raises an MCP `InternalError` (`-32603`).
+These resources require `TEAM_DB_PATH` to be configured. When team collaboration is not configured, `memory://team/recent`, `memory://team/statistics`, and `memory://insights/team-collaboration` all throw an MCP `ProtocolError` with `ProtocolErrorCode.ResourceNotFound` (`-32002`).
 
 ### `memory://team/recent`
 

@@ -109,7 +109,7 @@ Create an entry in the team database with author attribution and automatic vecto
 | Parameter           | Type     | Required | Description                                      |
 | ------------------- | -------- | -------- | ------------------------------------------------ |
 | `content`           | string   | ✅       | Entry content (1–50,000 chars)                   |
-| `workspace_id`      | string   | ✅       | Workspace ID for data isolation (defaults to `'default'` if unresolved) |
+| `workspace_id`      | string   | ❌       | Workspace ID for data isolation (defaults to `'default'` if unresolved) |
 | `author`            | string   | ❌       | Override author (default: auto-detected)         |
 | `entry_type`        | string   | ❌       | Entry type (default: `personal_reflection`)   |
 | `tags`              | string[] | ❌       | Tags to attach (when `tags` includes `"session-summary"`, `TeamCreateEntrySchema` requires the 4 session-summary markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`, and rejects content containing duplicate session-summary headers) |
@@ -269,7 +269,7 @@ Search team entries by text, tags, or both.
 | `tags`    | string[] | ❌       | Filter by tags            |
 | `limit`   | number   | ❌       | Max results (default: 10) |
 | `sort_by` | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
-| `project_number`| number | ✅     | Filter by GitHub Project (REQUIRED on all calls to enforce cross-tenant isolation) |
+| `project_number`| number | ✅*     | Filter by GitHub Project (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `exclude_tags` | string[] | ❌ | Exclude entries carrying any of these tags |
@@ -281,7 +281,7 @@ Search team entries by text, tags, or both.
 > [!NOTE]
 > `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 >
-> `project_number` is required on all `team_search` calls to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the specified `project_number`.
+> A resolved `project_number` (via `resolveTeamProjectNumber` from explicit `project_number`, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`) is required on `team_search` to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the resolved `project_number`.
 
 
 
@@ -312,7 +312,7 @@ Search team entries within a date range with optional filters.
 | `tags`       | string[] | ❌       | Filter by tags                 |
 | `limit`      | number   | ❌       | Max results (default: 50)      |
 | `sort_by`    | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
-| `project_number`| number| ✅       | Required. Rejected when omitted. |
+| `project_number`| number| ✅*      | GitHub Project number (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `cursor`     | string   | ❌       | Pagination cursor              |
 | `workspace_id` | string | ❌       | Filter by workspace ID         |
 | `include_archived` | boolean | ❌  | Include archived entries (default: `false`) |
@@ -358,14 +358,14 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 | `entries`      | object[] | ✅       | Array of entry objects to create                        |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
+| `project_number`| number  | ✅*      | GitHub Project number (resolved at root/item level or via registered `workspace_id`; fails closed if unresolved) |
 
 #### team_batch_update_entries
 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
 > [!NOTE]
-> REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
+> `project_number` resolves via `resolveTeamMutationProjectNumber` (explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or each entry's existing `projectNumber` when omitted). Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
 
 **Parameters:**
 
@@ -374,14 +374,14 @@ Update multiple existing team journal entries in a single transaction (Max 50 pe
 | `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`)      |
 | `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
+| `project_number`| number  | ✅*      | GitHub Project number (resolved via `resolveTeamMutationProjectNumber` from explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 
 #### team_batch_delete_entries
 
 Delete multiple existing team journal entries in a single transaction (Max 50 per batch).
 
 > [!NOTE]
-> REQUIRED: You MUST include `project_number`.
+> Requires a resolved `project_number` (via `resolveTeamProjectNumber` from explicit `project_number`, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`).
 
 **Parameters:**
 
@@ -390,7 +390,7 @@ Delete multiple existing team journal entries in a single transaction (Max 50 pe
 | `entry_ids`    | number[] | ✅       | Array of entry IDs to delete (Members can soft-delete their own entries; Admins can delete any member's entries) |
 | `permanent`    | boolean  | ❌       | Permanently delete (default: `false` for soft-delete; `permanent: true` requires `admin` role) |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
-| `project_number`| number  | ✅       | REQUIRED. GitHub Project number                         |
+| `project_number`| number  | ✅*      | GitHub Project number (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
 
 #### team_restore_entry
 
@@ -401,7 +401,7 @@ Restore a soft-deleted team entry. Allowed for both `member` and `admin` roles.
 | Parameter        | Type   | Required | Description                                             |
 | ---------------- | ------ | -------- | ------------------------------------------------------- |
 | `entry_id`       | number | ✅       | ID of team entry to restore                             |
-| `project_number` | number | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation |
+| `project_number` | number | ✅*      | GitHub Project ID to enforce cross-tenant isolation (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                                  |
 
 #### team_update_entry
@@ -417,7 +417,7 @@ Update an existing team entry.
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
-| `project_number`   | number   | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation (falls back to the entry's existing `projectNumber` if omitted) |
+| `project_number`   | number   | ✅*      | GitHub Project ID to enforce cross-tenant isolation (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or the entry's existing `projectNumber` when omitted) |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
 | `expected_version` | number   | ❌       | Pass expected_version for optimistic locking         |
 | `project_owner`    | string   | ❌       | Update GitHub project owner (nullable to clear)      |
@@ -457,7 +457,7 @@ Soft-delete a team entry (marks as deleted, preservable). Members can soft-delet
 | Parameter          | Type   | Required | Description                                                          |
 | ------------------ | ------ | -------- | -------------------------------------------------------------------- |
 | `entry_id`         | number | ✅       | ID of entry to delete                                                |
-| `project_number`   | number | ✅       | REQUIRED. GitHub Project ID to enforce cross-tenant isolation |
+| `project_number`   | number | ✅*      | GitHub Project ID to enforce cross-tenant isolation (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 | `expected_version` | number | ❌       | Expected entry version for optimistic concurrency safety             |
 | `workspace_id`     | string | ❌       | Filter by workspace ID                                               |
 
@@ -500,7 +500,7 @@ Map a raw author name to a canonical identity. Enforces canonical member collisi
 | `alias`            | string | ✅       | The raw author name to map                           |
 | `canonical_author` | string | ✅       | The canonical author identity                        |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`)    |
-| `project_number`   | number | ✅       | Required GitHub Project number for scoping           |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping           |
 
 #### team_remove_author_alias
 
@@ -512,7 +512,7 @@ Remove an author alias mapping.
 | -------------- | ------ | -------- | ------------------------------------ |
 | `alias`        | string | ✅       | The alias mapping to remove          |
 | `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number` | number | ✅       | Required GitHub Project number for scoping        |
+| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
 
 #### team_list_author_aliases
 
@@ -524,7 +524,7 @@ List all registered author aliases.
 | ------------------ | ------ | -------- | ------------------------------------------ |
 | `canonical_author` | string | ❌       | Optional canonical author to filter by     |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping          |
-| `project_number`   | number | ✅       | Required GitHub Project number for scoping |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping |
 
 #### team_resolve_author
 
@@ -536,7 +536,7 @@ Resolve a raw author name to its canonical identity using registered aliases. Re
 | -------------- | ------ | -------- | ---------------------------------- |
 | `author`       | string | ✅       | The raw author name to resolve     |
 | `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number` | number | ✅       | Required GitHub Project number for scoping        |
+| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
 
 #### team_consolidate_authors
 
@@ -548,7 +548,7 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 | ------------------ | ------ | -------- | ---------------------------------- |
 | `canonical_author` | string | ✅       | The canonical author name          |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number`   | number | ✅       | Required GitHub Project number for scoping        |
+| `project_number`   | number | ❌       | Optional GitHub Project number for scoping        |
 
 ### Analytics
 
@@ -574,10 +574,20 @@ Get team database statistics including entry counts, type breakdown, period/acti
   "entriesByPeriod": [
     { "period": "2026-W20", "count": 12 }
   ],
-  "decisionDensity": 0.36,
-  "relationshipComplexity": 0.85,
-  "activityTrend": "stable",
-  "causalMetrics": { "totalEdges": 18, "resolvedCount": 4, "blockedCount": 1 },
+  "decisionDensity": [
+    { "period": "2026-W20", "significantCount": 5 }
+  ],
+  "relationshipComplexity": {
+    "totalRelationships": 18,
+    "avgPerEntry": 0.43,
+    "density": 0.3571
+  },
+  "activityTrend": {
+    "currentPeriod": "2026-W20",
+    "previousPeriod": "2026-W19",
+    "growthPercent": 20
+  },
+  "causalMetrics": { "blocked_by": 1, "resolved": 4, "caused": 2 },
   "relationshipBreakdown": { "references": 10, "implements": 8 },
   "authors": [
     { "author": "Alice", "count": 20 },
@@ -791,7 +801,7 @@ Add or re-index a specific team entry in the vector index (requires `member` or 
 | Parameter        | Type    | Required | Description                     |
 | ---------------- | ------- | -------- | ------------------------------- |
 | `entry_id`       | integer | ✅       | ID of team entry to index       |
-| `project_number` | integer | ✅       | REQUIRED. GitHub Project number |
+| `project_number` | integer | ✅*      | GitHub Project number (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 | `workspace_id`   | string  | ❌       | Filter by workspace ID          |
 
 **Response:**
@@ -892,7 +902,7 @@ Export team journal to a structured directory of Markdown files.
 | Parameter        | Type     | Required | Description                                          |
 | ---------------- | -------- | -------- | ---------------------------------------------------- |
 | `output_dir`     | string   | ✅       | Target directory for .md files                       |
-| `project_number` | number   | ✅       | GitHub Project number                                |
+| `project_number` | number   | ✅*      | GitHub Project number (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id` / `output_dir` path, or `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
 | `start_date`     | string   | ❌       | Start date filter (YYYY-MM-DD)                       |
 | `end_date`       | string   | ❌       | End date filter (YYYY-MM-DD)                         |
 | `tags`           | string[] | ❌       | Filter by tags                                       |
@@ -908,7 +918,7 @@ Import team entries from a structured directory of Markdown files.
 | Parameter        | Type     | Required | Description                                          |
 | ---------------- | -------- | -------- | ---------------------------------------------------- |
 | `source_dir`     | string   | ✅       | Directory containing .md files to import             |
-| `project_number` | number   | ✅       | GitHub Project number                                |
+| `project_number` | number   | ✅*      | GitHub Project number (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id` / `source_dir` path, or `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
 | `dry_run`        | boolean  | ❌       | Parse and validate without writing (default: false)  |
 | `limit`          | number   | ❌       | Max files to process (default: 100, max: 500)        |
 | `workspace_id`   | string   | ❌       | Filter by workspace ID                               |
@@ -923,7 +933,7 @@ Import knowledge management exports (Notion, Obsidian, Logseq) into the team jou
 | -------------------- | -------- | -------- | ---------------------------------------------------- |
 | `source_dir`         | string   | ✅       | Directory containing files to import                 |
 | `source_format`      | string   | ✅       | Source format (notion, obsidian, logseq)             |
-| `project_number`     | number   | ✅       | GitHub Project number                                |
+| `project_number`     | number   | ✅*      | GitHub Project number (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id` / `source_dir` path, or `DEFAULT_PROJECT_NUMBER`; fails closed if unresolved) |
 | `dry_run`            | boolean  | ❌       | Parse and validate without writing (default: false)  |
 | `limit`              | number   | ❌       | Max files to process (default: 100, max: 500)        |
 | `default_entry_type` | string   | ❌       | Default entry type to use for imported files         |

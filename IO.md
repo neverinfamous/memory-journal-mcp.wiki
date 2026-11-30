@@ -87,9 +87,9 @@ export_entries({
 > Unfiltered `export_entries` and `team_export_entries` return the newest `limit` entries (default `100`, max `5000`), not the whole database. `truncated: false` only means the 5MB ceiling was not hit. For a full file snapshot, use `backup_journal`. To export a window, pass `start_date` and/or `end_date`—both personal and team exports fill any omitted bound with `1970-01-01` or `2999-12-31`. `export_entries` additionally accepts `workspace_id` and `project_number` (actively resolving workspace and filtering SQL queries by `project_number`). Export payloads are capped at **5MB** (`truncated: true` is returned when the 5MB payload byte ceiling—estimated as UTF-8 content byte length + 500 bytes per entry—is exceeded). For all directory-based Markdown/external imports (`import_markdown`, `import_external`, `team_import_markdown`, `team_import_external`), whenever `!result.success && result.errors.length > 0`, the handler throws `AggregateMcpError` (formatted via `formatHandlerError`).
 >
 > **Supported Preprocessor & Interceptor Aliases:**
-> - `type` -> `format` on `export_entries` (and global `exportFormat` / `output_format` -> `format` on both `export_entries` and `team_export_entries`)
-> - `path` / `filepath` / `dir` (plus global interceptor `file` / `folder` / `target`, Code Mode `source` / `filename`, and `target_dir` on personal IO tools) -> `output_dir` (on `export_markdown` / `team_export_markdown`) or `source_dir` (on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external`)
-> - `source` (plus global interceptor `format`) -> `source_format` on `import_external` and `team_import_external`
+> - `type` -> `format` on `export_entries` (schema preprocessor `preprocessExportEntries`, plus Code Mode `convertKeysToSnakeCase` for `export_entries` / `team_export_entries`), and Code Mode `format_type` (or camelCase `formatType`) -> `format`
+> - Directory aliases: schema preprocessors (`export_markdown`, `import_markdown`, `import_external`) map `path` / `filepath` / `target_dir` / `dir` -> `output_dir` or `source_dir`; `applyIoInterceptions` (across both personal and team IO tools) maps `path` / `file` / `filepath` / `dir` / `folder` / `target` / `target_dir` (`targetDir`) / `source` -> `output_dir` (on `export_markdown` / `team_export_markdown`) or `source_dir` (on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external`, excluding `source` on `import_external` / `team_import_external`); and `filename` -> `source_dir` (never `output_dir`) on `import_external` / `team_import_external` (`applyGenericInterceptions`) and in Code Mode `convertKeysToSnakeCase` on `import_markdown` / `team_import_markdown` / `import_external` / `team_import_external` when `project_number`, `tags`, or `dry_run` is present
+> - `source` (plus `applyIoInterceptions` `format`) -> `source_format` on `import_external` and `team_import_external`
 > - `keep` -> `limit` via the global IO argument interceptor (`applyIoInterceptions`)
 
 ### By Date Range
@@ -433,6 +433,7 @@ export_markdown({
   "mj_id": 1,
   "entry_type": "technical_achievement",
   "timestamp": "2026-04-08T12:00:00Z",
+  "workspace_id": "default",
   "tags": [
     "milestone",
     "performance"
@@ -445,7 +446,7 @@ Implemented lazy loading for ML dependencies...
 ```
 
 > [!NOTE]
-> Filenames are deterministic (`{id}-{slug}.md`) — re-exporting the same entries overwrites existing files without duplication.
+> Filenames are deterministic (`{id}-{slug}.md`) — re-exporting the same entries overwrites existing files without duplication. `workspace_id` is emitted explicitly (preserving `"default"` so round-trip imports stay isolated), and `project_number` is also emitted in frontmatter whenever present on the entry.
 
 ---
 

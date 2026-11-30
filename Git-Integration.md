@@ -392,7 +392,7 @@ Memory Journal links journal entries to Pull Requests via explicit parameters on
 
 **Explicit PR linking on `create_entry`:**
 
-- Pass `pr_number`, `pr_url` (auto-resolved from `pr_number` when `GITHUB_TOKEN` is configured), and `pr_status` (`'draft' | 'open' | 'merged' | 'closed'`)
+- Pass `pr_number`, `pr_url`, and `pr_status` (`'draft' | 'open' | 'merged' | 'closed'`) (on `create_entry`, only `issue_url` is auto-resolved locally from `projectRegistry` / git remote + `GITHUB_HOST`; pass `pr_url` explicitly)
 - Query PR-linked entries via `search_entries({ pr_number: 456, pr_status: "open" })` or `memory://prs/{n}/timeline`
 
 ```javascript
@@ -401,7 +401,7 @@ create_entry({
   entry_type: "code_review",
   tags: ["code-review", "refactoring", "auth"],
   pr_number: 456, // Link to PR #456
-  pr_url: "https://github.com/owner/repo/pull/456", // Optional: auto-resolved if omitted
+  pr_url: "https://github.com/owner/repo/pull/456", // Optional explicit PR URL
   pr_status: "open",
   impact_score: 0.5,
   trust_score: 1.0,
@@ -743,12 +743,12 @@ create_entry({
 
 - Use `batch_create_entries` when recording multiple entries at once
 
-**3. Omit issue/PR URL resolution for fast test entries:**
+**3. Omit `issue_number` to skip local `issue_url` resolution:**
 
 ```javascript
 create_entry({
   content: "Test entry",
-  // Omitting issue_number / pr_number skips external GitHub URL resolution
+  // Omitting issue_number skips local issue_url resolution from projectRegistry / git remote + GITHUB_HOST
 });
 ```
 
@@ -918,7 +918,7 @@ gh auth login
 
 **Solutions:**
 
-- Omit `issue_number` / `pr_number` on `create_entry` when offline to skip URL resolution
+- Omit `issue_number` (or supply `issue_url` explicitly) on `create_entry` to skip local git remote inspection via `resolveIssueUrl` (note: `issue_url` resolution is local via `projectRegistry` / git remote + `GITHUB_HOST`, with no external GitHub API calls)
 - Reduce briefing counts (`--briefing-issues 0`, `--briefing-prs 0`, `--briefing-workflows 0`)
 - Check Git repository size (large repos are slower to inspect)
 - Verify `GITHUB_TOKEN` is set for `@octokit/rest` and `@octokit/graphql` (backed by a 5-minute API / 10-minute traffic LRU cache) and `simple-git` local repository inspection
@@ -964,13 +964,11 @@ The `auto_context` column stores caller-supplied structured metadata (such as li
 
 ```javascript
 // Get entry with caller-supplied auto_context
-get_entry_by_id({ entry_id: 42 })
+const { entry } = await get_entry_by_id({ entry_id: 42 });
 
-// entry.autoContext field (parsed from JSON, or null if omitted):
-{
-  "commits": ["abc1234"],
-  "branch": "feature/visualization"
-}
+// entry.autoContext is returned as a raw JSON string (or null if omitted):
+// '{"commits":["abc1234"],"branch":"feature/visualization"}'
+const parsed = entry.autoContext ? JSON.parse(entry.autoContext) : null;
 ```
 
 **Parse for analysis:**

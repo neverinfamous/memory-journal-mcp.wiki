@@ -63,7 +63,7 @@ View and manage GitHub Projects v2 as Kanban boards:
 
 - **GitHub Actions Integration** - Workflow run tracking and CI status
 - **GraphQL API** - Native integration for all Projects v2 operations
-- **Auto-Healed Parameter Aliases** - GitHub and Kanban tool schemas automatically normalize common LLM parameter aliases: `number` / `id` -> `issue_number` (on `get_github_issue`, `close_github_issue_with_entry`, `add_kanban_item`) or `pr_number` (on `get_github_pr`, `get_copilot_reviews`); `status` -> `state` (on `get_github_milestones`, `get_github_issues`, `get_github_prs`); `content` / `description` / `message` -> `body` (on `create_github_issue_with_entry`); and `itemId` / `id` -> `item_id` plus `targetStatus` / `status` / `column` -> `target_status` (on `move_kanban_item`)
+- **Auto-Healed Parameter Aliases** - `create_github_issue_with_entry`'s input schema normalizes `journal_content` -> `entry_content`, while the Code Mode / arg-interception pipeline (`applyGithubAndBackupInterceptions` & `convertKeysToSnakeCase`) converts camelCase keys to snake_case and normalizes `repo_name` -> `repo` (plus `owner/repo` slug splitting), `text` / `message` / `description` -> `body` (on `create_github_issue_with_entry`), `text` / `message` -> `title` (on milestone creates/updates), `text` / `message` -> `comment` and `description` -> `resolution_notes` (on `close_github_issue_with_entry`), `keep` -> `state` (on `get_github_issues`, `get_github_prs`, `get_github_milestones`), `keep` / `path` -> `project_number` (on `get_kanban_board`), `keep` -> `item_id` and `path` -> `target_status` (on `move_kanban_item`), `keep` -> `issue_number` (on `add_kanban_item`), `keep` -> `item_id` (on `delete_kanban_item`), `keep` -> `milestone_number` (on singular milestone tools), `issue` / `issue_id` -> `issue_number`, `pr` / `pr_id` / `pull_number` / `pull_request_id` -> `pr_number`, `milestone_id` -> `milestone_number`, and `mode: "summary"` -> `summary_only: true`
 
 ## Configuration
 
@@ -387,8 +387,8 @@ echo $env:GITHUB_TOKEN  # Windows PowerShell
 
 **Solutions:**
 
-1. GitHub API calls timeout after 10 seconds (no indefinite waiting)
-2. Omit `issue_number` / `pr_number` when offline to skip external URL resolution
+1. GitHub API calls timeout after 15 seconds (`@octokit/rest` / `@octokit/graphql`), and `memory://github/status` queries timeout after 10 seconds (no indefinite waiting)
+2. Omit `issue_number` (or pass `issue_url` explicitly) to skip local `issue_url` resolution from `projectRegistry` / git remote + `GITHUB_HOST` (which uses local git metadata, not external GitHub API calls)
 3. Use `batch_create_entries` when creating multiple entries at once
 
 ## Best Practices
@@ -535,7 +535,7 @@ memory://kanban/memory-journal-mcp/5
 Kanban board queries are cached in a bounded LRU cache (5-minute TTL, fetching up to 100 items per board from GraphQL and slicing per column via `item_limit` with a per-column `truncated: true` indicator) and automatically invalidated whenever items are moved, added, or deleted (`move_kanban_item`, `add_kanban_item`, `delete_kanban_item`):
 
 ```javascript
-// Move an item to "Done" (supports aliases itemId/id -> item_id and targetStatus/status/column -> target_status)
+// Move an item to "Done" (in Code Mode, camelCase itemId/targetStatus convert to snake_case, and keep -> item_id, path -> target_status)
 move_kanban_item({
   project_number: 5,
   item_id: "PVTI_lADOA...", // From get_kanban_board response

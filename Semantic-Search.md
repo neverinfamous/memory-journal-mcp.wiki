@@ -62,7 +62,7 @@ semantic_search({
 **Output:**
 
 > [!NOTE]
-> In Code Mode (`mj.search.semanticSearch`), if vector search returns 0 entries for a string `query`, the sandbox wrapper automatically falls back to `mj.search.searchEntries` so queries still resolve against FTS/hybrid search when the vector index is empty or below threshold.
+> In Code Mode (`mj.search.semanticSearch`), if vector search returns 0 entries, the sandbox wrapper appends a `warning` field (`{ ...res, warning: 'Semantic search returned no entries' }`) rather than falling back to keyword search. Use `mj.search.searchEntries({ query, mode: 'hybrid' })` to combine vector similarity and FTS5 keyword matching when semantic search yields no results.
 
 ```json
 {
