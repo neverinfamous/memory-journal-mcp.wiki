@@ -345,6 +345,7 @@ Generate Mermaid diagrams showing relationships:
 - `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: unbounded for `entry_id`, `50` for `tag`, `20` for recent entries)
 - `project_number` (required*): Numeric GitHub Project ID for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved)
 - `workspace_id` (optional): Optional workspace isolation identifier
+
 *(Note: `team_visualize_relationships` does not accept `relationship_type`. When `limit` is omitted, `entry_id` traverses up to `depth` hops with no node cap, `tag` loads up to 50 matches, and default recent mode loads 20 team entries; passing `limit` caps all three modes up to 500. `team_link_entries` uses the MCP and Code Mode parameter aliases described above.)*
 
 ```javascript
