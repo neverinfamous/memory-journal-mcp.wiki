@@ -150,7 +150,7 @@ Retrieve structured commit history with Conventional Commit parsing and trailer 
   - `scope` (`string`, optional): Filter by Conventional Commit scope (e.g., `"auth"`, `"db"`)
   - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
   - `summary` (`boolean`, optional): Return compact summaries without commit bodies
-  - `uncommitted` (`boolean`, optional): Inspect working-tree status/diffstats instead of committed history
+  - `uncommitted` (`boolean`, optional): Include uncommitted working-tree status and diffstats (staged, unstaged, untracked) in `uncommitted`; omits commit history (`commits: []`) only when no history filters (`ref`, `maxCount`/`max_count`/`limit`, `since`, `sortBy`, `scope`, `techDebtAudit: true`) are provided
   - `repo` / `repo_name` / `workspace_id` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 2. `search_commits`

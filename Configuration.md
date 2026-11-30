@@ -835,7 +835,7 @@ cp ./backups/journal-20251004.db ./data/memory_journal.db
 
 **Slow queries:**
 
-- Run ANALYZE: included in maintenance
+- Run planner optimization (`PRAGMA optimize`): included post-migration, on close / `admin vacuum`, and via the `optimize_database` tool
 - Check database size: `ls -lh ./data/memory_journal.db`
 - Consider archiving old entries
 

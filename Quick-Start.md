@@ -474,13 +474,13 @@ Use `semantic_search` (passing `entry_id` to find similar entries without re-emb
 - **`references`** - General connection between entries (inline alias: `relates_to`)
 - **`implements`** - Implementation of a spec/plan
 - **`clarifies`** - Explanation or elaboration
-- **`evolves_from`** - Iteration or improvement
+- **`evolves_from`** - Iteration or improvement (inline alias: `builds_on`)
 - **`response_to`** - Reply or follow-up
 - **`blocked_by`** - Entry was blocked by another (causal; inline alias: `depends_on`)
 - **`resolved`** - Entry resolved/fixed another (causal; inline alias: `resolves`)
 - **`caused`** - Entry caused/led to another (causal)
 
-*(Note: Inline `relationships` payloads on `create_entry` automatically normalize aliases: `resolves` → `resolved`, `relates_to` → `references`, and `depends_on` → `blocked_by`.)*
+*(Note: Inline `relationships` payloads on `create_entry` automatically normalize aliases: `resolves` → `resolved`, `relates_to` → `references`, `depends_on` → `blocked_by`, and `builds_on` → `evolves_from`.)*
 
 ### Auto-Context Capture (Critical for AI Context)
 
