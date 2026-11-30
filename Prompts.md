@@ -177,12 +177,12 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
-- `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
+- `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Phase 4 external GitHub Copilot CLI validation
 - `workspace_id` (optional): Target workspace ID for prior review context
 - `project_number` (optional): Target GitHub project number for prior review context
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, and `adversarial-audit-skill` orchestrate parallel `research` subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate.
+> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. Additionally, `adversarial-audit-code-quality`, `adversarial-audit-security`, `adversarial-audit-performance`, `adversarial-audit-seo`, `adversarial-audit-skill`, `adversarial-build-skill`, and `adversarial-audit-workflow` orchestrate parallel read-only subagents for deep decomposition, while the code-quality, security, and performance audits enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate.
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).
