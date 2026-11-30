@@ -19,6 +19,7 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 > **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` / `memory://agent-id/{+repo}` (or `memory://agent-context` / `memory://agent-context/{+repo}`) resource rather than reloading the full `memory://briefing`.
 
 The briefing assembles a live contextual snapshot, including:
+
 - **Journal Health & Guardrails**: `memory://briefing` surfaces 14-day unlinked-entry alerts (recommending `relationships` / `link_entries`, or `optimize-journal` in legacy `--no-briefing-graph` mode) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, type, link degree badge (when graph pivots are enabled), and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
@@ -33,6 +34,7 @@ The briefing assembles a live contextual snapshot, including:
 Before you can effectively record session summaries for a project, the workspace must be registered. Workspaces are not implicitly created; they must be explicitly bootstrapped to establish the tracking metadata and boundaries.
 
 You can bootstrap a workspace using:
+
 - **CLI:** `memory-journal-mcp project create "my-project" --path "/path/to/repo" --number 123 [--db <path>]`
 - **MCP Code Mode:** `mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo", project_number: 123 })`
 
@@ -99,6 +101,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`; `share_with_team: true` mirrors `auto_context`, `session_id`, and `anchors`, while `mj.team.teamCreateEntry` (`team_create_entry`) is needed to persist team-DB `relationships` or `auto_link` edges directly.
 
 ### 📏 Size Limits
+
 - `content`: `1`–`50,000` characters (`MAX_CONTENT_LENGTH`).
 - `tags`: up to `100` tags, each `<= 100` characters.
 - `auto_context`: up to `100,000` characters.
@@ -138,6 +141,7 @@ For maximum readability and parsing efficiency by future agents, the markdown co
 
 Session Summaries are designed to track **substantive momentum**. 
 Do **NOT** create a session summary if:
+
 - You ran a testing pass and everything passed, but no code was changed.
 - You merely viewed files or explored architecture without making decisions or edits.
 - The session was aborted or failed without producing actionable insights.

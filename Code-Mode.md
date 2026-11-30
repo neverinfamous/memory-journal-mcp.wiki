@@ -241,6 +241,7 @@ mj.relationships.linkEntries(1, 2, "implements");
 ### Parameter Aliases
 
 To gracefully handle common parameter hallucinations without failing the execution, Code Mode includes built-in fallbacks for standard parameter names. If an agent supplies the alias instead of the canonical name, the system auto-corrects it behind the scenes:
+
 - `query` ← `search`, `q`
 - `output_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target`, `source` (plus `target_dir` on `exportMarkdown`)
 - `source_dir` ← `path`, `file`, `filepath`, `dir`, `folder`, `target` (plus `source` and `target_dir` on `importMarkdown`, `target_dir` on `importExternal`, and `filename` when `project_number`, `tags`, or `dry_run` is also present; on `importExternal`, `source`/`format` map to `source_format`)
@@ -289,7 +290,7 @@ Code Mode provides several built-in quality-of-life enhancements for agents:
 - **Async Utilities:** Built-in `sleep(ms)` and `setTimeout` allow agents to implement polling or delay logic directly inside the sandbox.
 - **Auto-Serialization:** The `auto_context` parameter now accepts plain objects and automatically serializes them to JSON strings, preventing errors when agents pass objects directly to creation tools.
 - **Pagination Convenience:** When returning paginated list results that contain a `next_cursor`, the execution pipeline automatically injects a `hasMore` boolean into the result object, making it trivial for agents to determine if they should fetch another page.
-- **Optimistic Concurrency:** All update tools automatically run with `auto_version: true` inside the sandbox. This automatically resolves the `expected_version` concurrency check, preventing agents from accidentally failing updates due to strict version requirements while keeping the database safe from silent overwrites.
+- **Optimistic Concurrency:** With `auto_version: true` (default), the sandbox automatically resolves optional `expected_version` for single-entry update and delete tools (`update_entry`, `delete_entry`, `team_update_entry`, `team_delete_entry`), whereas batch updates (`batch_update_entries`, `team_batch_update_entries`) do not receive per-item auto-version injection. This prevents agents from accidentally failing single-entry updates or deletes due to strict version requirements while keeping the database safe from silent overwrites.
 - **URI-Aware Resource Guidance:** Inside the Worker Sandbox, top-level `mj.readResource(...)` and `mj.core.readResource(...)` / `mj.core.memoryReadResource(...)` do not return live resource data or invoke `read_resource`; they resolve to `{ success: false, code: 'VALIDATION_ERROR', ... }` (citing `memory://briefing` only as an unsupported example in the base message) with URI-aware `Try:` suggestions for `memory://recent`, `memory://statistics`, `memory://tags`, `memory://significant`, `memory://insights`, `memory://agent-context`, and `memory://agent-id`.
 - **Autonomous Healing:** The result proxy intercepts specific API errors and prefixes them with "AUTONOMOUS HEALING:" to actively trigger the agent's self-correction loops when missing context or encountering schema violations.
 

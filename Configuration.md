@@ -520,7 +520,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 > | **Config File** (`memory-journal.config.json` / `.yaml`) | `"toolFilter"` | camelCase property in the configuration file |
 > | **Runtime MCP Tool** (`update_configuration`) | `tool_filter` | snake_case parameter on the `update_configuration` admin tool |
 
-**All environment variables:**
+### All Environment Variables
 
 - `LOG_LEVEL` - Log level: `debug`, `info`, `warning`, `error` (default: `info`; CLI: `--log-level`)
 - `INSTRUCTION_LEVEL` - Server instruction verbosity: `essential`, `detailed`, or `full` (default: `detailed`; CLI: `--instruction-level`)
@@ -616,7 +616,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 **Multi-Project Workflows**: For agents to seamlessly support multiple projects, register projects using the `memory-journal-mcp project create` CLI command or the Code Mode `mj.admin.registerProject` method.
 
-#### Dynamic Context Resolution & Auto-Detection
+### Dynamic Context Resolution & Auto-Detection
 
 When executing GitHub tools (issues, PRs, context, etc.), the server resolves repository context in this order:
 

@@ -157,6 +157,7 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 **Proactive Analytics Snapshot**
 
 Returns the latest analytics digest using a 2-tier resolution strategy:
+
 1. Live on-demand computation via `db.computeDigest()`
 2. Fallback to the latest persisted snapshot in `analytics_snapshots`
 

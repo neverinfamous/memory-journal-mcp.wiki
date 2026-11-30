@@ -35,6 +35,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 
 > [!NOTE]
 > **Three Ways to Configure Active Tool Filtering at Startup:**
+>
 > 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
 > 3. **Config File:** `"toolFilter"` property in `memory-journal.config.{yaml,yml,json}` (such as `~/.config/memory-journal-mcp/memory-journal.config.json`)

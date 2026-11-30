@@ -60,6 +60,7 @@ docker run --rm -p 3000:3000 \
 
 > [!NOTE]
 > **Fail-Closed HTTP Startup Guards:**
+>
 > 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
 > 2. **Authentication is mandatory on `0.0.0.0` (or any non-loopback address)**: The default bind address is `localhost`. To accept connections from outside the container, pass `--server-host 0.0.0.0` (or `-e MCP_HOST=0.0.0.0`). Binding to `0.0.0.0` (or any address other than `localhost`, `127.0.0.1`, or `::1`) enforces a fail-closed security check and requires either `--auth-token` (`MCP_AUTH_TOKEN`) or `--oauth-enabled` (`OAUTH_ENABLED=true`).
 > 3. **Wildcard CORS (`*`) requires authentication**: Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`).
@@ -371,7 +372,7 @@ src/transports/http/
 | `--max-tool-input-elements <count>`  | `MAX_TOOL_INPUT_ELEMENTS`         | `25000`               | Max elements allowed in tool input arrays/objects          |
 | `--agent-healing` / `--no-agent-healing` | `MCP_AGENT_HEALING`           | `healing=true`        | Enable or disable autonomous agent self-healing error guidance (`healing=true` by default) |
 | `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
-| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | `default`             | Default workspace ID for isolating journal entries         |
+| `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | — (unset; CWD/registry resolved, runtime fallback 'default') | Default workspace ID for isolating journal entries         |
 | `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`              | `false`               | Auto-rebuild vector index on startup                       |
 | `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | `Xenova/all-MiniLM-L6-v2` | HuggingFace embedding model ID                         |
 | `--metrics-export <format>`          | `METRICS_EXPORT`                  | —                     | Enable Prometheus metrics export                           |

@@ -37,11 +37,13 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `load-briefing`
 **PRIMARY USE:** Triggers the AI to load the `memory://briefing` resource and provide a structured project summary at the start of a session.
 **Arguments:**
+
 - `projects` (optional): Optional comma-separated project names or registry project numbers
 
 ### `optimize-journal`
 **PRIMARY USE:** Guided database pruning, graph verification, episodic-to-semantic compaction (`CMS-02` NREM Consolidation), and multi-agent audit workflow. In `mode: "full"` / `autoRun: "true"` (`limit: 0`), executes unattended closed-loop, self-improving NREM maintenance across `workspace_id: "*"` (batches `<= 30` with `auto_index: false` for metadata/archive updates, `semantic-summary` >14d compaction, concrete-scope `linkEntries`, global `mergeTags`, per-project Team DB parity, and physical SQLite maintenance via `optimizeDatabase`).
 **Arguments:**
+
 - `lookback` (optional): Number of recent entries to inspect for unverified status (`1`–`2000`, default: `10`)
 - `limit` (optional): Entry processing cap (`0` = unlimited across all time, or `1`–`50000`, default: `500` or `0` in `full`/`autoRun` mode)
 - `project` (optional): Target project name or number (omit to optimize all projects globally)
@@ -60,36 +62,42 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `create-entry`
 **PRIMARY USE:** Create a structured mid-thread journal entry without interrupting context flow.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
 ### `update-entry`
 **PRIMARY USE:** Safely update an existing mid-thread entry or session summary. The server pre-fetches the latest entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` call is needed.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
 ### `session-summary`
 **PRIMARY USE:** Create a perfectly-formatted session summary entry (`entry_type: "retrospective"`) structured around `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits` headers (enforced by `CreateEntrySchema` and `TeamCreateEntrySchema`; with default agent healing enabled (`MCP_AGENT_HEALING !== 'false'`), both Code Mode (`mj_execute_code`) and direct MCP calls to `create_entry` / `team_create_entry` run `applyArgInterceptions`, auto-healing `entry_type: "session-summary"` -> `"retrospective"` + tag `"session-summary"` and calling `healSessionSummaryContent` to normalize synonym headers such as `## Accomplishments` -> `## Accomplished`, `## Blockers` -> `## Unfinished / Blocked`, and `## Next Steps` -> `## Context for Next Session`, deduplicate repeated headers, and append missing headers (`## Accomplished` → `- `, `## Unfinished / Blocked` → `- None`, `## Context for Next Session` → `- `, `## Commits` → `- None`) even on heading-free prose; only direct schema parsing bypassing `applyArgInterceptions` restricts `healSessionSummaryContent` to payloads containing a Markdown heading matching `/^#+\s+/m` (filling missing headers with `- None.`), and `MCP_AGENT_HEALING=false` strictly rejects non-canonical or heading-free payloads). When `auto_context` is supplied, its `commits` array must be non-empty; also mandates validation and heuristic scoring (confidence/impact) metrics.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
 ### `create-team-entry`
 **PRIMARY USE:** Create a structured mid-thread team journal entry.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
 ### `update-team-entry`
 **PRIMARY USE:** Safely update an existing team entry or team session summary. The server pre-fetches the latest team entry as the default target (if the user did not specify an ID in chat) and embeds its ID, version, type, tags, and content directly into the prompt payload so no extra `get_entry_by_id` / `team_get_entry_by_id` call is needed.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
 ### `team-session-summary`
 **PRIMARY USE:** Create a formatted team session summary entry.
 **Arguments:**
+
 - `workspace_id` (optional): Target workspace ID (rejects `*`)
 - `project_number` (optional): Target GitHub project number
 
@@ -100,38 +108,45 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `issue-commander`
 **PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
 **Arguments:**
+
 - `project_number` (optional): GitHub Project number
 - `workflow_type` (optional): Workflow mode (`triage | milestone`, default: `triage`)
 
 ### `project-status-summary`
 **PRIMARY USE:** Quick overview of the current status of a GitHub project.
 **Arguments:**
+
 - `project_number` (optional): GitHub Project number
 
 ### `project-milestone-tracker`
 **PRIMARY USE:** Detailed tracking of milestones for a GitHub project.
 **Arguments:**
+
 - `project_number` (optional): GitHub Project number
 
 ### `pr-commander`
 **PRIMARY USE:** Comprehensive context for pull requests (summaries, review prep, retrospectives).
 **Arguments:**
+
 - `pr_number` (optional): Pull request number
 - `workflow_type` (optional): Workflow mode (`summary | review | dependencies`, default: `summary`)
 
 ### `pr-summary`
 **PRIMARY USE:** Generate a concise summary for a specific PR.
 **Arguments:**
+
 - `pr_number` (required): Pull request number
 
 ### `code-review-prep`
 **PRIMARY USE:** Prepare context and diffs for an upcoming code review.
 **Arguments:**
+
 - `pr_number` (required): Pull request number
 
 ### `pr-retrospective`
 **PRIMARY USE:** Generate a retrospective summary after a PR is merged or closed.
 **Arguments:**
+
 - `pr_number` (required): Pull request number
 
 ### `actions-failure-digest`
@@ -145,6 +160,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `commit`
 **PRIMARY USE:** High-integrity procedure for committing code changes. Runs quality gates and records context automatically.
 **Arguments:**
+
 - `validation` (optional): Validation level (`lint | none | full`, default: `lint`)
 
 ### `quickcommit`
@@ -158,6 +174,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-plan-review`
 **PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
 **Arguments:**
+
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Stage 2.5 GitHub Copilot CLI validation
@@ -170,6 +187,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).
 **Arguments:**
+
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -178,6 +196,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-security`
 **PRIMARY USE:** Multi-pass adversarial security audit (threat modeling, attack surfaces).
 **Arguments:**
+
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -186,6 +205,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-performance`
 **PRIMARY USE:** Multi-pass adversarial performance audit (profiling, stress-testing).
 **Arguments:**
+
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -194,6 +214,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-seo`
 **PRIMARY USE:** Adversarial SEO audit (technical, semantic HTML, ARIA, structured data, Core Web Vitals).
 **Arguments:**
+
 - `target` (optional): File, folder, or component to audit
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -202,6 +223,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-skill`
 **PRIMARY USE:** Multi-pass adversarial skill audit (research, evaluate triggers, stress-test).
 **Arguments:**
+
 - `target` (optional): Skill name or path
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -210,6 +232,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-build-skill`
 **PRIMARY USE:** Author, refine, and trigger-tune an agent skill (2026 `agentskills.io` frontmatter, progressive disclosure, negative triggers, trigger evals, and validation). Companion to `adversarial-audit-skill`.
 **Arguments:**
+
 - `target` (optional): Existing skill path to refine, or the name and purpose of a new skill
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior skill-build context
@@ -218,6 +241,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `adversarial-audit-workflow`
 **PRIMARY USE:** Multi-pass adversarial workflow audit (clarity, safety gates, loop prevention).
 **Arguments:**
+
 - `target` (optional): Workflow name or path
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
@@ -233,5 +257,6 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ### `cms-rem-supervisor`
 **PRIMARY USE:** Closed-loop, self-improving REM Meta-Cognitive Supervisor workflow (`CMS-04`). Audits recent NREM consolidation (`CMS-02`) mutations and soft-deletions, mines cross-run telemetry and unresolved blockers, proactively implements bug/prompt/tool/schema/instruction/doc improvements noticed during the run, and enforces the Targeted Code-vs-Docs Single-Pass Validation Gate.
 **Arguments:**
+
 - `lookbackHours` (optional): Hours to look back for CMS-02 maintenance entries and soft-deleted entries (`1`–`168`, default: `24`)
 - `autoRestore` (optional): `"true"` | `"false"` (default: `"true"`) — automatically restore any high-significance entry erroneously soft-deleted

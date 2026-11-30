@@ -824,6 +824,7 @@ All tool handlers catch errors (including `MemoryJournalMcpError` subclasses) an
 Tool responses and JSON resources both inject `_meta.tokenEstimate` via `injectTokenEstimate` (`token-estimator.ts`: `4.0` bytes/token for prose, `2.8` bytes/token for JSON (`Math.ceil(rawBytes / 2.8)`), and `3.2` bytes/token for code), while raw YAML/Markdown resources return plain text without a JSON wrapper.
 
 ### Distribution Limits
+
 - `DOCKER_README.md` must remain under Docker Hub's 25,000 character hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.
 - `server.json` must use `:latest` for the identifier.
 

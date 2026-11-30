@@ -562,6 +562,7 @@ Instructions: Use your Conversation ID as the session_id for all tool calls.
 ```
 
 **Use cases:**
+
 - Quick reorientation mid-session
 - Retrieve your current `project_number` and `workspace_id`
 - Remind yourself of the active session rules

@@ -45,6 +45,7 @@ create_entry({
 To link entries that already exist, use the `link_entries` tool (which also supports an optional `description`):
 
 **Parameters:**
+
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
@@ -324,6 +325,7 @@ get_entry_by_id({
 Generate Mermaid diagrams showing relationships:
 
 **Parameters:**
+
 - `entry_id` (optional): Root entry ID for subgraph traversal (alias: `id`)
 - `tags` (optional): Filter entries by tags (aliases: `q`, `text`, `message`, `description`)
 - `depth` (optional): Traversal depth (`1`–`3`, default: `2`; alias: `path`)
@@ -336,6 +338,7 @@ Generate Mermaid diagrams showing relationships:
 - `workspace_id` (optional): Scopes all three graph modes (Mode 1 `entry_id` seed, traversal hops, and result selection; Mode 2 `tags` and peer endpoints when `relationship_type` is set; Mode 3 recent linked entries and peer endpoints) and `source: 'team'` delegation (`'*'` disables workspace filtering on personal queries)
 
 **Team Parameters (`team_visualize_relationships`):**
+
 - `entry_id` (optional): Center entry ID for subgraph traversal
 - `tag` (optional, singular `string`): Filter entries by a single tag
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)

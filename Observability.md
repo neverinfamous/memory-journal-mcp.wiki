@@ -284,8 +284,8 @@ receivers:
 | — | `MJ_METRICS_HOST` | — | `127.0.0.1` | Bind host for standalone `/metrics` server (non-loopback requires `MCP_AUTH_TOKEN`) |
 | `--persist-metrics` | `PERSIST_METRICS` | `persistMetrics` | `false` | Persist metric counters/breakdowns to disk across restarts |
 | `--metrics-path <path>` | `METRICS_PATH` | `metricsPath` | — | File path for persisted metrics JSON state |
-| `--auth-token <token>` | `MCP_AUTH_TOKEN` | — | — | Static Bearer token protecting `/metrics` (required for non-loopback `MJ_METRICS_HOST`) |
-| `--auth-scopes <scopes>` | `MCP_AUTH_SCOPES` | — | `read` | Include `audit` scope to expose `mcp_user_calls_total` and `memory://metrics/users` |
+| `--auth-token <token>` | `MCP_AUTH_TOKEN` | `authToken` (prefer `MCP_AUTH_TOKEN` / env secrets over plaintext config files) | — | Static Bearer token protecting `/metrics` (required for non-loopback `MJ_METRICS_HOST`) |
+| `--auth-scopes <scopes>` | `MCP_AUTH_SCOPES` | `authScopes` | `read` | Include `audit` scope to expose `mcp_user_calls_total` and `memory://metrics/users` |
 | `--audit-log <path>` | `AUDIT_LOG_PATH` | `auditLog` | _disabled_ | JSONL audit log path or `stderr` (see [Audit Trail](Audit-Trail)) |
 
 For all server flags, OAuth 2.1 options, and configuration file precedence, see [Configuration](Configuration).

@@ -107,6 +107,7 @@ search_entries({
 **Search Modes & Hybrid RRF:**
 
 The `search_entries` tool supports a `mode` parameter with four strategies:
+
 - `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
 - `semantic` - Vector similarity search (default `0.25` similarity threshold; merges `teamVectorManager` hits with FTS fallback when `TEAM_DB_PATH` is configured and `include_team: true`; use `team_semantic_search` to query only the team index).
 - `hybrid` - Executes both FTS and Semantic searches concurrently (using a broader `0.15` vector similarity threshold to maximize candidate recall) across the personal store and (when `TEAM_DB_PATH` is configured and `include_team: true`) the team store (`teamDb` + `teamVectorManager`), merging results with Reciprocal Rank Fusion (RRF) and collapsing personal/team mirror pairs. Both the FTS and vector legs honor `include_archived`.
@@ -499,7 +500,7 @@ When `sort_by: "importance"` is active, each entry includes the computed score:
 }
 ```
 
-In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `cross_team_search`, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass when `sort_by` is `"timestamp"`, or computed inline in SQL when `sort_by` is `"importance"` or `"blended"`). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by: "importance"` or `sort_by: "blended"` is explicitly set.
+In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`auto`-fts mode, `cross_team_search`, `team_search`, and `team_get_recent`), `importanceScore` is always attached (hydrated in a single batched pass when `sort_by` is `"timestamp"`, or computed inline in SQL when `sort_by` is `"importance"` or `"blended"` where supported). By contrast, in `search_by_date_range`, `get_recent_entries` (without `is_personal` filter), `team_search_by_date_range`, and semantic/hybrid modes of `search_entries`, `importanceScore` is computed and returned when `sort_by` is explicitly set to `"importance"` (or `"blended"` where supported). Note that `sort_by: "blended"` applies only to `search_entries`, `team_search`, `team_get_recent`, and `team_search_by_date_range`, whereas `get_recent_entries`, `search_by_date_range`, and `cross_team_search` accept only `"timestamp"` or `"importance"`.
 
 > [!TIP]
 > **When to use importance sorting:** Use `sort_by: "importance"` when you want to surface the most structurally significant entries (decisions, milestones, highly-connected nodes) rather than just the most recent. This is especially useful for context retrieval before major decisions or when reviewing a large date range.
