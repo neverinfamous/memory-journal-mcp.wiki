@@ -32,7 +32,7 @@ You execute the command by defining an `output_dir` (e.g., `../my-vault` or `C:\
 **Results:**
 The system renders a localized file named using the deterministic `{id}-{slug}.md` pattern derived from the entry ID and content slug. Example file generated: `813-session-summary-markdown-interoperability.md`.
 
-Inside the file, everything is structurally preserved as strict JSON frontmatter enclosed in `---` fences:
+Inside the file, everything is structurally preserved as strict JSON frontmatter enclosed in `---` fences (personal `export_markdown` omits `author`, which is emitted only by `team_export_markdown`, while `workspace_id` and `project_number` are emitted before `source` when present):
 
 ```markdown
 ---
@@ -46,7 +46,6 @@ Inside the file, everything is structurally preserved as strict JSON frontmatter
     "markdown-interoperability"
   ],
   "significance": "milestone",
-  "author": "Alice",
   "relationships": [
     {
       "type": "implements",

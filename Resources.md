@@ -320,7 +320,7 @@ Diagnostic information about the server instance.
 - Database size and location
 - Vector search index status
 - Backup count and location
-- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), and metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`, `_meta.tokenEstimate`)
+- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`), and top-level `_meta.tokenEstimate`
 - Tool filter configuration
 - `teamDatabase`: Team database status (`configured` boolean plus team DB health stats when configured)
 

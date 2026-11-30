@@ -644,7 +644,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 ```
 
 > [!NOTE]
-> **`get_github_context` vs `memory://github/status`:** When calling the `get_github_context` tool directly (accepting `{ owner?, repo? }`), it returns `{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }`, whereas `memory://github/status` additionally aggregates `ci`, `kanbanSummary`, and `milestones` (and includes `failures` only when `status` is `"degraded"` or `"failed"`).
+> **`get_github_context` vs `memory://github/status`:** When calling the `get_github_context` tool directly (accepting `{ owner?, repo?, workspace_id?, project_number? }`), it returns `{ repoName, branch, commit, remoteUrl, issues, pullRequests, issueCount, prCount }` (plus optional `degraded` / `warning` fields on partial fetch failures), whereas `memory://github/status` additionally aggregates `ci`, `kanbanSummary`, and `milestones` (and includes `failures` only when `status` is `"degraded"` or `"failed"`).
 
 **Use cases:**
 

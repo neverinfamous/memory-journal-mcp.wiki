@@ -579,7 +579,15 @@ semantic_search({ query: "optimization techniques" });
 > Full-text search uses FTS5 with BM25 relevance ranking. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported. Queries with unsafe FTS5 characters fall back to LIKE matching.
 
 **Size limits:**
-See [Schema](Schema) for all size and length constraints.
+
+- `query`: max 250 characters (`cross_team_search` also requires min 1 character)
+- `cursor`: max 500 characters (`search_entries`, `search_by_date_range`)
+- `workspace_id`: max 255 characters
+- `tags` / `exclude_tags`: max 100 items × 100 characters each on `search_entries`, `search_by_date_range`, and `cross_team_search` (`team_dbs`: max 50 items × 100 characters on `cross_team_search`)
+- `limit`: max 500 results per query (`MAX_QUERY_LIMIT`)
+- Entry `content`: max 50,000 characters (`MAX_CONTENT_LENGTH`); batch operations: max 50 items (`MAX_BATCH_SIZE`)
+
+See [Schema](Schema) for the full database schema and constraint reference.
 
 **For advanced matching needs**, use `semantic_search` which finds conceptually related content using ML embeddings:
 
