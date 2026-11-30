@@ -106,7 +106,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ## GitHub Commander Workflows
 
 ### `issue-commander`
-**PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{project_number}/timeline` resources.
+**PRIMARY USE:** Project status, issue triage, and milestone tracking. Leverages `memory://projects/{number}/timeline` resources.
 **Arguments:**
 
 - `project_number` (optional): GitHub Project number

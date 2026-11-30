@@ -142,6 +142,7 @@ Returns entries marked with significance types (e.g., `breakthrough`, `milestone
 **Importance Formula:**
 
 - Significance Type (30%) + Relationship Count (35%) + Causal Relationships (20%) + Recency (15%)
+
 *(Note: While `memory://significant` uses a fast inline query, the canonical importance engine factors `impact_score`, `trust_score`, `validation_status`, and `entry_anchors` into runtime importance.)*
 
 **Usage:**
@@ -204,7 +205,7 @@ Returns the workflow summary string configured via `MEMORY_JOURNAL_WORKFLOW_SUMM
 
 **Example config:**
 
-```
+```bash
 MEMORY_JOURNAL_WORKFLOW_SUMMARY=/bump-deploy: version bump + PR deploy | /update-deps: dependency + CVE updates
 ```
 
