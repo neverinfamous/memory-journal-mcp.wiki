@@ -142,6 +142,7 @@ session_summary:
 ```
 
 You can also scope the resource query with URI parameters:
+
 - `memory://audit?workspace_id=my-repo`
 - `memory://audit?project_number=1`
 - `memory://audit?workspace_id=my-repo&project_number=1`
@@ -211,6 +212,7 @@ See [Maintenance & Optimization](Maintenance-and-Optimization) and [Tools Refere
 ### OAuth 2.1 & Bearer Identity Attribution
 
 When OAuth 2.1 (`--oauth-enabled`) or Bearer authentication is active, every audit entry records:
+
 - `user`: Authenticated `claims.sub` identifier (or `null` when unauthenticated)
 - `scopes`: Array of granted scopes from the token
 - `sessionId`, `workspaceId`, and `projectNumber`: Transport and multi-tenant scope correlation across multi-agent deployments

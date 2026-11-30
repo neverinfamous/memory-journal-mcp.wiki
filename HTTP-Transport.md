@@ -146,8 +146,8 @@ Optionally, when `--enable-hsts` is set:
 
 ### DNS Rebinding Protection (Host Header Validation)
 
-- When bound to loopback (`localhost`, `127.0.0.1`, or `::1`), the server enforces `localhostHostValidation()` (plus `--public-origin` hostnames when configured) to block DNS rebinding attacks.
-- When bound to `0.0.0.0` or `::` with authentication enabled and no `--public-origin`, the server uses `createWildcardHostValidationMiddleware()` (permitting any syntactically valid `Host` header). When `--public-origin` (`PUBLIC_ORIGIN`) is configured or bound to a custom hostname (`--server-host`), `buildAllowedHostHeaders()` enforces `hostHeaderValidation()` against the configured host, `publicOrigin` hostname/`host:port`, and loopback hosts.
+- `createWildcardHostValidationMiddleware()` validates `Host` header syntax on all HTTP binds (rejecting missing or malformed `Host` headers with `403`).
+- Loopback binds (`localhost`, `127.0.0.1`, or `::1`) without `--public-origin` additionally enforce `localhostHostValidation()`. Loopback binds with `--public-origin`, custom-host binds (`--server-host`), or `--public-origin` (`PUBLIC_ORIGIN`) binds additionally enforce `hostHeaderValidation(buildAllowedHostHeaders(host, publicOrigin))` against loopback hosts, the configured host, and `publicOrigin` hostname/`host:port`. Authenticated `0.0.0.0`/`::` binds without `--public-origin` skip this secondary allowlist check.
 
 ### CORS
 

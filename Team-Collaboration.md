@@ -23,7 +23,7 @@ Memory Journal supports team collaboration through a **dedicated team database**
 
 | Variable | CLI Flag | Description | Default |
 | -------- | -------- | ----------- | ------- |
-| `TEAM_DB_PATH` | `--team-db` | Absolute path to the team database file | _(none — team disabled)_ |
+| `TEAM_DB_PATH` | `--team-db` | Path to the team database file (absolute path recommended for MCP clients) | _(none — team disabled)_ |
 | `ADDITIONAL_TEAM_DBS` | `--additional-team-dbs` | JSON object mapping team labels to database file paths (e.g., `'{"Platform":"/data/platform.db"}'`) for cross-team search discovery | _(none)_ |
 | `TEAM_AUTHOR` | _(env only)_ | Explicit author name for unauthenticated team operations (when OAuth is active, authenticated JWT claims resolve `sub` → `subject` → verified `email` (`email_verified === true`) → `client_id` → `'unknown'` without falling back to `TEAM_AUTHOR` or OS username; preserves original case) | `'unknown'` (rejected by team writes/RBAC unless `TEAM_AUTHOR` or OAuth is active) |
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
@@ -141,7 +141,7 @@ Create an entry in the team database with author attribution and automatic vecto
 4. `"unknown"` (fallback — rejected by `team_create_entry` with `PERMISSION_DENIED`)
 
 > [!IMPORTANT]
-> When OAuth is active, authenticated identity claims (`sub` -> `subject` -> verified `email` where `email_verified === true` -> `client_id` -> `'unknown'`; `preferred_username` and `name` are not trusted and there is no fallback to `TEAM_AUTHOR` or OS username) govern RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal (or `TEAM_AUTHOR` when unauthenticated) — any mismatched explicit `author` override is rejected to prevent spoofing. Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
+> When OAuth is active, authenticated identity claims (`sub` -> `subject` -> verified `email` where `email_verified === true` -> `client_id` -> `'unknown'`; `preferred_username` and `name` are not trusted and there is no fallback to `TEAM_AUTHOR` or OS username) govern RBAC role resolution and author binding, and `team_create_entry` strictly binds authorship to the authenticated token principal — any mismatched explicit `author` override is always rejected under OAuth with `PERMISSION_DENIED`. In unauthenticated mode, mismatched explicit `author` overrides are rejected only for non-admin callers when Team RBAC is active (admins with active RBAC, and callers when RBAC is inactive, may override `author`). Furthermore, if author resolution falls back to `'unknown'`, `team_create_entry` rejects the request with `PERMISSION_DENIED`.
 
 **Example:**
 

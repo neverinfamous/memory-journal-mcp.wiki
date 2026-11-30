@@ -44,7 +44,7 @@ export_entries({
       "id": 42,
       "entryType": "technical_achievement",
       "content": "Implemented lazy loading for ML dependencies...",
-      "timestamp": "2025-10-04 16:45:30",
+      "timestamp": "2025-10-04T16:45:30.000Z",
       "isPersonal": false,
       "tags": ["performance", "optimization", "ml"],
       "significanceType": "breakthrough",
@@ -73,7 +73,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "## 2025-10-04 16:45:30\n\n**Type:** technical_achievement\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---",
+  "content": "## 2025-10-04T16:45:30.000Z\n\n**Type:** technical_achievement\n\nImplemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!\n\n---",
   "count": 1,
   "truncated": false
 }
@@ -183,7 +183,7 @@ export_entries({
       "isPersonal": boolean,
       "tags": [string],
       "significanceType": string | null,
-      "workspaceId": string | null,
+      "workspaceId": string (optional),
       "sessionId": string | null,
       "autoContext": string | null
     }
@@ -216,7 +216,7 @@ export_entries({
 ```json
 {
   "format": "markdown",
-  "content": "## 2025-10-04 16:45:30\n\n**Type:** technical_achievement\n\nImplemented lazy loading...\n\n---",
+  "content": "## 2025-10-04T16:45:30.000Z\n\n**Type:** technical_achievement\n\nImplemented lazy loading...\n\n---",
   "count": integer,
   "truncated": boolean
 }

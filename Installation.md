@@ -318,6 +318,7 @@ docker run --rm -p 3000:3000 \
 
 > [!NOTE]
 > **Fail-Closed HTTP Startup Guards:**
+>
 > 1. **`ALLOWED_IO_ROOTS` is mandatory for HTTP transport**: Starting the server in HTTP mode without `--allowed-io-roots` (or `ALLOWED_IO_ROOTS`) terminates immediately with `FATAL: Refusing to bind HTTP transport without explicit ALLOWED_IO_ROOTS`.
 > 2. **Authentication is mandatory on `0.0.0.0` (or any non-loopback address)**: Binding to `0.0.0.0` or any non-loopback address (anything other than `localhost`, `127.0.0.1`, or `::1`) requires explicit authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). The server fails closed if exposed on a non-loopback interface without authentication.
 > 3. **Wildcard CORS (`*`) requires authentication**: Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`).

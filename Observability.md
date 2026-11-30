@@ -253,6 +253,7 @@ labels:
 ```
 
 **Datadog Hardening Best Practices:**
+
 - **Single Scrape Source**: Never combine Docker Autodiscovery v2 labels (`com.datadoghq.ad.*`) with a duplicate static `openmetrics.d/conf.yaml` targeting the same container.
 - **Agent Limits & Host Isolation**: Set `DD_EXTRA_PERFORMANCE_METRICS: false`, `pid: host`, `cgroup: host` (not `cgroupns_mode: host`), and `mem_limit: 1536m` on the Datadog Agent container.
 - **Metric Normalization**: Datadog automatically translates Prometheus `_total` counter suffixes into `.count` metrics (e.g., `mcp_tool_calls_total` becomes `memory_journal_mcp.mcp_tool_calls.count`).

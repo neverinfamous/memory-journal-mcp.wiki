@@ -51,7 +51,7 @@ visualize_relationships({
   "relationship_count": 4,
   "root_entry": 55,
   "depth": 2,
-  "mermaid": "```mermaid\ngraph TD\n    E50[\"#50: Race test alpha<br/>personal_reflection\"]\n    E51[\"#51: Race test beta<br/>personal_reflection\"]\n    E55[\"#55: Implementing visualization<br/>feature_implementation\"]\n    E56[\"#56: Testing the new tool<br/>research\"]\n    E57[\"#57: Documentation improvements<br/>learning\"]\n\n    E50 -->|references| E51\n    E56 ==>|implements| E55\n    E57 -.->|clarifies| E55\n    E55 -->|evolves_from| E50\n\n    style E50 fill:#FFF3E0\n    style E51 fill:#FFF3E0\n    style E55 fill:#FFF3E0\n    style E56 fill:#FFF3E0\n    style E57 fill:#FFF3E0\n```",
+  "mermaid": "```mermaid\ngraph TD\n    E50[\"#50: Race test alpha<br/>personal_reflection\"]\n    E51[\"#51: Race test beta<br/>personal_reflection\"]\n    E55[\"#55: Implementing visualization<br/>feature_implementati\"]\n    E56[\"#56: Testing the new tool<br/>research\"]\n    E57[\"#57: Documentation improvements<br/>learning\"]\n\n    E50 -->|references| E51\n    E56 ==>|implements| E55\n    E57 -.->|clarifies| E55\n    E55 -->|evolves_from| E50\n\n    style E50 fill:#FFF3E0\n    style E51 fill:#FFF3E0\n    style E55 fill:#FFF3E0\n    style E56 fill:#FFF3E0\n    style E57 fill:#FFF3E0\n```",
   "nodes": [
     {
       "id": 55,
@@ -322,7 +322,7 @@ visualize_relationships({
 ```mermaid
 graph TD
     E40["#40: Specification for lazy loading ML...<br/>planning"]
-    E42["#42: Implemented lazy loading for ML d...<br/>technical_achievement"]
+    E42["#42: Implemented lazy loading for ML d...<br/>technical_achievemen"]
     E43["#43: Documented the lazy loading patte...<br/>other"]
 
     E42 ==>|implements| E40
