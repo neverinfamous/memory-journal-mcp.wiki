@@ -111,7 +111,7 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 ### Argument Redaction & Sensitive Field Scrubbing
 
 - **Default Redacted (`AUDIT_REDACT=true`)**: Tool input `args` are omitted from audit entries by default so entry bodies, search queries, and credentials never leak into log streams.
-- **Unredacted Opt-In (`--no-audit-redact` / `AUDIT_REDACT=false`)**: Includes scrubbed `args` (capped at `4096` chars per value with sensitive secret keys stripped by `scrubAuditArgs()`).
+- **Unredacted Opt-In (`--no-audit-redact` / `AUDIT_REDACT=false`)**: Includes scrubbed `args` (capped at `2048` chars per value after a `4096`-char pre-scrub slice, with sensitive secret keys stripped by `scrubAuditArgs()`).
 
 ---
 
