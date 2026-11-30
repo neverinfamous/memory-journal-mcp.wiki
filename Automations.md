@@ -165,7 +165,7 @@ In Google Antigravity, real-time session hooks live in `~/.gemini/config/hooks.j
     "enabled": true,
     "PreToolUse": [
       {
-        "matcher": "run_command|read_resource|write_file|edit_file|call_mcp_tool",
+        "matcher": "run_command|read_resource|write_file|edit_file|call_mcp_tool|mcp_memory-journal-mcp_.*",
         "hooks": [
           {
             "type": "command",
