@@ -634,7 +634,8 @@ The database schema is updated incrementally across sequential stages:
 
 ## Database Size Estimates
 
-> **Note:** The figures below represent raw row payload sizes for concise notes (~500 bytes of content). For full on-disk capacity projections—including FTS5 virtual table indexes, B-tree indexes, revision history, and `sqlite-vec` chunk overhead on verbose agent-authored entries (~1.5–2.5 KB)—see [Capacity Planning](Capacity-Planning).
+> [!NOTE]
+> The figures below represent raw row payload sizes for concise notes (~500 bytes of content). For full on-disk capacity projections—including FTS5 virtual table indexes, B-tree indexes, revision history, and `sqlite-vec` chunk overhead on verbose agent-authored entries (~1.5–2.5 KB)—see [Capacity Planning](Capacity-Planning).
 
 ### Typical Entry
 

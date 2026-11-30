@@ -590,7 +590,7 @@ src/ (TypeScript modules)
 ├── vendor/                              # Vendored internal tooling & sync manifest
 │   ├── VENDOR.json                      # Upstream commit & sync manifest
 │   ├── commit/                          # Vendored conventional commit & journal linker CLI (`commit.ts`, `commit-cli-help.ts`, `commit-cli-schema.ts`, `commit-git-paths.ts`, `commit-journal.ts`, `commit-journal-bridge.ts`, `commit-journal-config.ts`, `commit-security.ts`, `commit-win-cmd.ts`)
-│   ├── lib-agent-exec/                  # Safe command execution proxy & interceptors (113 files incl. `AGENT_README.md`, `agent-exec.ts`, `interceptors/`)
+│   ├── lib-agent-exec/                  # Safe command execution proxy & interceptors (114 files incl. `AGENT_README.md`, `agent-exec.ts`, `interceptors/`)
 │   └── lib-git-history/                 # Deterministic git log/uncommitted extractor (20 files incl. `AGENT_README.md`, `cli.ts`, `git-runner.ts`, `parser*.ts`, `security-*.ts`, `uncommitted.ts`)
 └── vector/                              # ML/semantic search
     └── vector-search-manager/           # `sqlite-vec` + `@huggingface/transformers`

@@ -269,9 +269,9 @@ const entrySchema = await mj.schema.help();
 // Use `mj.core.createEntry.schema()` for that method's parameter string.
 ```
 
-### TypeScript Definition Injection
+### Runtime Type Signature Generation
 
-To maximize type safety when agents write Code Mode scripts, the server can dynamically inject comprehensive TypeScript definitions (`.d.ts`) containing the exact Zod schema representations of all available `mj.*` tools, tailored to the current `--tool-filter`. This dynamic TS injection allows IDE agents to rely on precise intellisense and structural typing before execution.
+To help agents inspect tool signatures at runtime without preloading all schemas upfront, `src/codemode/type-generator.ts` (`getZodTypeString`) converts Zod input schemas for tools enabled by `--tool-filter` into compact TypeScript parameter signature strings returned by `await mj.<group>.<method>.schema()`. This exposes exact per-method parameter types on demand rather than generating or injecting standalone `.d.ts` files into an IDE.
 
 ### Context Parameter for Large Strings
 
