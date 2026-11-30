@@ -7,7 +7,7 @@ Empower AI agents with deterministic operating procedures, anti-hallucination gu
 
 ## 1. Workflow Skills Evolved into Native MCP Prompts
 
-> [!NOTE]  
+> [!NOTE]
 > Workflow skills (like PR reviews, issue triage, and adversarial audits) have evolved into zero-configuration native MCP Prompts, offering a deeply integrated experience. Seamlessly orchestrate complex workflows directly through our precision-engineered prompt interfaces. See the [Prompts Guide](Prompts) for the complete reference.
 
 ## 2. Bundled `memory-journal-mcp` Agent Skill & `memory://skills`
@@ -26,12 +26,12 @@ The bundled `memory-journal-mcp` skill reinforces the following core capability 
 
 ### Discovery & Customization
 
-- **SEP-2640 & Resource Discovery:** The bundled skills are served via SEP-2640 (`skills/list`, `skill://<name>/SKILL.md`) and indexed automatically via the `memory://skills` resource (with `source: 'shipped'`).
+- **SEP-2640 & Resource Discovery:** The bundled skills are served via SEP-2640 (`skills/list`, `skills/get`, `skill://<name>/SKILL.md`) and indexed automatically via the `memory://skills` resource (with `source: 'shipped'`).
 
 ### Bundled Observability Skills (`datadog` & `opentelemetry`)
 
-- **`datadog`:** Datadog guidance centered on the dashboards, OpenMetrics Autodiscovery, and log configs shipped with this project (`examples/observability/`, `test-server/infrastructure/`), plus the upstream MIT-licensed [`datadog-labs/agent-skills`](https://github.com/datadog-labs/agent-skills) `dd-*` sub-skills (`dd-pup`, `dd-monitors`, `dd-logs`, `dd-apm`, `dd-audit`, `dd-docs`, and more) served as nested SEP-2640 skills (`skill://datadog/dd-pup/SKILL.md`). Sub-skill `name`/`description` frontmatter was adjusted only to satisfy SEP-2640 discovery rules.
+- **`datadog`:** Datadog guidance centered on the dashboards, OpenMetrics Autodiscovery, and log configs shipped with this project (`examples/observability/`, `test-server/infrastructure/`), plus the upstream MIT-licensed [`datadog-labs/agent-skills`](https://github.com/datadog-labs/agent-skills) `dd-*` sub-skills (`dd-pup`, `dd-monitors`, `dd-logs`, `dd-apm`, `dd-audit`, `dd-docs`, and more) and `agent-observability/*` sub-skills (`agent-observability-eval-bootstrap`, `agent-observability-eval-pipeline`, `agent-observability-experiment-analyzer`, `agent-observability-experiment-py-bootstrap`, `agent-observability-session-classify`, `agent-observability-trace-rca`) served as nested SEP-2640 skills (`skill://datadog/dd-pup/SKILL.md`, `skill://datadog/agent-observability/agent-observability-trace-rca/SKILL.md`). Sub-skill `name`/`description` frontmatter was adjusted only to satisfy SEP-2640 discovery rules.
 - **`opentelemetry`:** OTLP, `gen_ai.*` semantic conventions, cumulative-monotonic-sum invariants, Prometheus `/metrics` hygiene, and the server's metrics/audit telemetry.
-- `memory://skills` lists the three top-level skills; `skills/list` also exposes the nested `datadog/dd-*` skills.
+- `memory://skills` lists the three top-level skills; `skills/list` also exposes the nested `datadog/dd-*` and `datadog/agent-observability/*` skills.
 - **Custom User Skills:** You can also point the server to a custom skills directory using `--skills-dir` or `SKILLS_DIR_PATH`. Any `SKILL.md` files found there are indexed alongside the shipped skill (with `source: 'user'`, overriding shipped skills of the same name).
 - **Security:** When reading `memory://skills`, host filesystem paths are stripped from the response (`{ configured: true, count, skills: [{ name, excerpt, source }], _meta: { tokenEstimate } }`). See [Resources](Resources) for details.

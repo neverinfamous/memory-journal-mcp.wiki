@@ -69,7 +69,7 @@ Session Summary: Markdown Interoperability Testing (Phase 3)
 
 ### ⬆️ Importing a Vault (`import_markdown`)
 
-Conversely, you can batch-import up to 500 `.md` files per call into the SQLite and Vector databases directly from your OS. Point the tool at any mapped folder structure, and Memory Journal sweeps the directories for `.md` files containing `---`-fenced JSON frontmatter (any `.md` files without a `---` frontmatter block are imported directly as body content with default metadata, e.g., `entry_type: 'personal_reflection'`).
+Conversely, you can batch-import up to 500 `.md` files per call into the SQLite and Vector databases directly from your OS. Point the tool at any mapped folder structure, and Memory Journal scans the target directory (non-recursively) for `.md` files containing `---`-fenced JSON frontmatter (any `.md` files without a `---` frontmatter block are imported directly as body content with default metadata, e.g., `entry_type: 'personal_reflection'`).
 
 It runs dual-schema validation logic parsing strict Zod patterns (`FrontmatterSchema`, enforcing bounds including `tags` max `50` and `relationships` max `100`) over the JSON frontmatter (strictly separating input validation from strict internal domain type validation). 
 
@@ -80,7 +80,8 @@ It runs dual-schema validation logic parsing strict Zod patterns (`FrontmatterSc
 }
 ```
 
-> **Dry Run Warning:** Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
+> [!WARNING]
+> Always ensure you execute an import with `dry_run: true` on an untested vault first! The system will simulate the mapping algorithms but prevent writes, confirming exactly how many valid structural rows the system identified vs how many parse errors it hit.
 
 #### Resolving Updates vs. Creates
 When iterating over the directories, if the JSON frontmatter explicitly carries an `mj_id` integer matching an existing local entry in the target workspace, the system fires an **Update** (`updateEntry`, updating `content`, `entryType`, `tags`, `workspaceId`, `significance` / `significanceType`, `project_number`, `anchors`, and additive `relationships`) instead of an **Insert** (`createEntry`, which likewise applies `significance` / `significanceType`, `project_number`, and `anchors` from frontmatter). This ensures no data is duplicated across roundtrip exports and imports. If the `mj_id` is not found in the target workspace, the importer gracefully falls back to creating a new entry. In team mode (`team_import_markdown`), updates also verify author ownership before overwriting an existing entry.
@@ -175,7 +176,9 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
     dry_run: boolean;
   }
   ```
-  > **Note:** `TeamImportMarkdownOutputSchema` and `TeamImportExternalOutputSchema` declare the same `{ success, created, updated, skipped, relationshipsLinked, vectorsIndexed, errors, dry_run }` shape as personal imports. Whenever one or more files fail with parse or validation errors (`!result.success && result.errors.length > 0`), all four directory import handlers (`import_markdown`, `import_external`, `team_import_markdown`, and `team_import_external`) throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`.
+
+> [!NOTE]
+> `TeamImportMarkdownOutputSchema` and `TeamImportExternalOutputSchema` declare the same `{ success, created, updated, skipped, relationshipsLinked, vectorsIndexed, errors, dry_run }` shape as personal imports. Whenever one or more files fail with parse or validation errors (`!result.success && result.errors.length > 0`), all four directory import handlers (`import_markdown`, `import_external`, `team_import_markdown`, and `team_import_external`) throw an `AggregateMcpError` (`code: "AGGREGATE_ERROR"`) formatted via `formatHandlerError()`, returning `{ success: false, error, code: "AGGREGATE_ERROR", category: "internal", recoverable: false, aggregated_errors: [{ file, message }] }`.
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 

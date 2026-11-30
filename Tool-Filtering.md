@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Value Proposition:** Maximize context window efficiency and prevent client overload by selectively exposing only necessary tools, ensuring agents remain fast, focused, and reliable.
 
-Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable (or `--tool-filter` CLI flag / `"toolFilter"` in `memory-journal.config.json`) to expose only the tools you need, reducing token overhead and staying under client limits.
+Some MCP clients have tool limits. Use the `MEMORY_JOURNAL_MCP_TOOL_FILTER` environment variable (or `--tool-filter` CLI flag / `"toolFilter"` in `memory-journal.config.{yaml,yml,json}`) to expose only the tools you need, reducing token overhead and staying under client limits.
 
 ---
 
@@ -30,16 +30,16 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 | --- | --- | --- |
 | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | `MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"` |
 | **CLI Flag** | `--tool-filter` | `memory-journal-mcp --tool-filter starter` |
-| **JSON Config File** (`memory-journal.config.json`, e.g., `~/.gemini/config/memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
+| **Config File** (`memory-journal.config.{yaml,yml,json}`, e.g., `~/.config/memory-journal-mcp/memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
 | **Runtime Tool** (`update_configuration`) | `tool_filter` | `update_configuration({ tool_filter: "full" })` |
 
 > [!NOTE]
 > **Three Ways to Configure Active Tool Filtering at Startup:**
 > 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
-> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.json` (such as `~/.gemini/config/memory-journal.config.json`)
+> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.{yaml,yml,json}` (such as `~/.config/memory-journal-mcp/memory-journal.config.json`)
 >
-> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` is **not** read by the filter parser or `initialization-config.ts` (`server-options-builder.ts`, `initialization-config.ts`, and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.json`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
+> *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` is **not** read by the filter parser or `initialization-config.ts` (`server-options-builder.ts`, `initialization-config.ts`, and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.{yaml,yml,json}`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 
 ### Cursor / Windsurf / Antigravity (npm)
 
@@ -110,6 +110,8 @@ docker run -i --rm \
 | `-group`         | Disable all tools in a group         | `-analytics` disables analytics tools    |
 | `-tool`          | Disable a specific tool              | `-delete_entry` disables only delete_entry |
 | `+tool`          | Re-enable a tool after group disable | `full,-admin,+update_entry` re-enables update |
+| `-write`         | Disable all mutating tools and activate the read-only gate | `-write` or `full,-write` keeps only read-only tools active |
+| `+write`         | Re-enable mutating tools and clear the read-only gate | `-write,+write` or `readonly,+write` restores mutating tools |
 
 **Rules are processed left-to-right**, so order matters.
 
@@ -224,7 +226,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries. `-admin` does not remove team write tools.
 
 > [!TIP]
-> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode`, then drops tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. It leaves out `admin`, `github`, `backup`, and `team`. `update_configuration` and `mj_execute_code` stay available under every filter. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`.
+> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode` (leaving out `admin`, `github`, `backup`, and `team`), then drops tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. Passing `-write` activates the same read-only visibility gate (without omitting read-only tools from other groups, unless excluded), and a subsequent `+write` (or `write` / `-readonly`) clears the gate. `update_configuration` and `mj_execute_code` stay available under every filter. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`.
 
 ### Core Only (Minimal Footprint)
 
@@ -420,7 +422,6 @@ Then restart the server.
 ### Example 2: Docker Compose
 
 ```yaml
-version: "3.8"
 services:
   memory-journal:
     image: writenotenow/memory-journal-mcp:latest

@@ -86,7 +86,7 @@ Complementing `optimize-journal`, the `/mcp:memory-journal-mcp:cms-rem-superviso
 ## 5. SQLite Engine & Statement Cache Optimizations
 
 - **Prepared Statement Cache**: `NativeConnectionManager` maintains a 256-entry LRU prepared statement cache (`prepare()`). Cache hits refresh recency before evicting the least-recently-used statement at capacity, and `CREATE`, `ALTER`, and `DROP` clear it. This avoids repeated SQL compilation on hot paths (`createEntry`, `searchEntries`, `getRecentEntries`, `calculateImportance`).
-- **PRAGMA Tuning**: Concurrency, referential integrity, and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, and `busy_timeout = 5000`.
+- **PRAGMA Tuning**: Concurrency, safety, referential integrity, and read/write throughput are optimized via `journal_mode = WAL`, `synchronous = NORMAL`, `foreign_keys = ON`, `trusted_schema = OFF`, `cache_size = -64000` (64MB), `temp_store = MEMORY`, `busy_timeout = 5000`, and `mmap_size = 268435456` (256MB, applied when unencrypted / non-SQLCipher).
 - **Virtual Table Query Planner Pinning**: FTS5 (`fts_content`) queries use `CROSS JOIN memory_journal` to pin virtual table index driving, while `sqlite-vec` (`vec_embeddings`) queries drive from the `vec0` table first using `CROSS JOIN memory_journal` with `k = limit * 4` over-fetching to filter out soft-deleted entries.
 - **Single-Transaction Mutations & Batched Importance**: Write operations execute inside a single `better-sqlite3` synchronous transaction, and search/list hydration computes importance scores in a single batched pass (`attachImportanceScoresToEntries` / `getEntriesByIdsWithImportance`).
 

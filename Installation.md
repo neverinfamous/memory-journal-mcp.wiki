@@ -350,7 +350,7 @@ docker run --rm -p 3000:3000 \
 | `POST`   | `/mcp`      | JSON-RPC requests (initialize, tools/call, etc.) | Both     |
 | `GET`    | `/mcp`      | SSE stream for active session (requires `mcp-session-id` header or `?sessionId=` in stateful mode, returning `405` if omitted and `400` if unknown; in stateless mode: `POST /mcp` uses per-request transports, `GET /mcp` returns `405`, `GET /sse` returns `404`, and `POST /messages` returns `400`) | Stateful |
 | `DELETE` | `/mcp`      | Session termination (returns `204 No Content` no-op in stateless mode) | Both     |
-| `GET`    | `/sse`      | Legacy SSE connection (MCP 2024-11-05)           | Stateful |
+| `GET / POST` | `/sse`      | Legacy SSE connection (`GET`, MCP 2024-11-05) and shared JSON-RPC POST dispatch (`POST`) | GET: Stateful / POST: Both |
 | `POST`   | `/messages` | Legacy SSE message endpoint                      | Stateful |
 | `GET`    | `/health`   | Health check (`{ status, timestamp }`)           | Both     |
 | `GET`    | `/metrics`  | Prometheus metrics export (when enabled)         | Both     |

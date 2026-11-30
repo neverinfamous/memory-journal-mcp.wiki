@@ -172,6 +172,7 @@ Inspect tag and release boundaries in the repository, returning `{ success: true
 
 - **Parameters:**
   - `ref` (`string`, optional, default: `'HEAD'`): Specific tag or git ref to inspect
+  - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 4. `get_unreleased_commits`
 
@@ -184,7 +185,8 @@ Return up to `maxCount` commits (default: `100`, max: `5000`) since the latest r
 Compute aggregate statistics over recent commit history, returning `{ success: true, analysis: { totalCommits, byType, byAuthor, breakingCount, totalInsertions, totalDeletions, totalImpact, byCategory } }`.
 
 - **Parameters:**
-  - `maxCount` (`number`, optional, default: `50`): Number of recent commits to analyze
+  - `maxCount` / `max_count` / `limit` (`number`, optional, default: `50`): Number of recent commits to analyze
+  - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 6. `check_entry_staleness`
 
@@ -195,8 +197,8 @@ Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, p
   - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation (Code Mode heals matching/unset `repo`/`repo_name` into `workspace_id`)
   - `project_number` / `projectNumber` (`number`, optional): Project number for workspace ID resolution when querying entries
   - `limit` (`number`, optional, `1`–`50`): Maximum recent entries to scan when `entry_id` is omitted (capped at `20` single-workspace / `8` multi-workspace)
-  - `include_invalidated` / `includeInvalidated` (`boolean`, optional, default: `false`): Include anchors already marked `'invalidated'` when re-checking staleness
-  - `session_id` / `sessionId` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID (must be passed explicitly; not auto-inherited from top-level `mj_execute_code` `session_id`)
+  - `include_invalidated` (`boolean`, optional, default: `false`): Canonical MCP parameter to include anchors already marked `'invalidated'` when re-checking staleness (`includeInvalidated` is also accepted by `CheckEntryStalenessParseSchema` for Code Mode / internal callers)
+  - `session_id` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID (must be passed explicitly; not auto-inherited from top-level `mj_execute_code` `session_id`)
 
 ---
 

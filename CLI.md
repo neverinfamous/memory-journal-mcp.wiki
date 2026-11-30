@@ -11,6 +11,8 @@ memory-journal-mcp [command] [options]
 
 If no command is provided, it defaults to `serve` (starts the MCP server). Passing `--help --json` outputs a machine-readable JSON CLI manifest of all commands, options, arguments, and AI usage instructions. The CLI also automatically normalizes `snake_case` long flags (e.g., `--project_number`, `--expected_version`) to `kebab-case` (`--project-number`, `--expected-version`).
 
+## Server Options
+
 | Option                       | Default               | Description                                         |
 | ---------------------------- | --------------------- | --------------------------------------------------- |
 | `--config <path>`            | (none)                | Path to configuration file (.yaml, .yml, .json) (env: `MEMORY_JOURNAL_CONFIG`) |
@@ -117,9 +119,8 @@ memory-journal-mcp --transport http --port 3000 --stateless --allowed-io-roots /
 In addition to starting the server, the CLI provides several subcommands for local administration and scripting. Agent-optimized CLI commands include `search`, `visualize`, `analytics`, `io`, and `admin`.
 
 > [!NOTE]
-> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin` except `admin audit`, `search`, `session`, `analytics`, `io`, `entry`, `visualize`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, and `--no-agent-healing`; `exec`, `admin prune`, `admin rebuild-index`, `admin repo-map`, `search`, `session`, `analytics`, `io`, and `visualize` also inherit `--workspace <id>` / `--default-project <number>` / `--default-workspace-id <string>` scoping, and `exec` additionally inherits Vector, Code Mode, and Audit options; `admin audit` inherits Core, Audit, and `--json` options). All `project` subcommands (`list`, `create`, `update`, `delete`) inherit Core (`--config`, `--log-level`, `--dump-config`) and `--json` (with `project create` also inheriting Database options). In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (`io` subcommands emit JSON by default unless `--no-json` is passed).
-
-> [!TIP]
+> **Shared Subcommand Options & Output Streams:** Database-backed subcommands (`exec`, `admin` except `admin audit`, `search`, `session`, `analytics`, `io`, `entry`, `visualize`) inherit the Core, Database, and `--json` option groups (`--db` / `--database <path>`, `--team-db` / `--team-database <path>`, `--additional-team-dbs <json>`, `--team-default-role <role>`, `--team-admin <author>`, `--config <path>`, `--dump-config`, `--log-level <level>`, `--max-tool-input-elements <n>`, `--agent-healing` / `--no-agent-healing`, and `--instruction-level <level>`; `exec`, `admin prune`, `admin rebuild-index`, `admin repo-map`, `search`, `session`, `analytics`, `io`, and `visualize` also inherit `--workspace <id>` / `--default-project <number>` / `--default-workspace-id <string>` scoping, and `exec` additionally inherits Vector, Code Mode, and Audit options; `admin audit` inherits Core, Audit, and `--json` options). All `project` subcommands (`list`, `create`, `update`, `delete`) inherit Core (`--config`, `--log-level`, `--dump-config`, `--max-tool-input-elements`, `--agent-healing` / `--no-agent-healing`, `--instruction-level`) and `--json` (with `project create` also inheriting Database options). In addition, human-readable mutation confirmations across `admin` (`backup`, `restore`, `vacuum`, `prune`), `entry` (`create`, `update`), and `visualize --out` emit to `stderr` so `stdout` stays pipe-safe for `--json` (`io` subcommands emit JSON by default unless `--no-json` is passed).
+>
 > **Native File Flags for JSON:** All CLI subcommands that accept JSON strings (like `--rel` or `--auto-context`) also provide native file flags (e.g., `--rel-file`, `--auto-context-file`, `--metadata`). This eliminates shell quoting friction when agents execute commands.
 
 ### Exec
@@ -154,7 +155,7 @@ memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit
 memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json] [--no-json]
 
 # Render a live repository map (mirrors memory://repo-map/{+repo} with git recency, anchors, labels, and code-map discovery)
-memory-journal-mcp admin repo-map [--repo <name>] [--path <subpath>] [--depth <1-4>] [--max-entries <1-250>] [--no-git] [--no-anchors] [--workspace <id>] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp admin repo-map [--repo <name>] [--path <subpath>] [--depth <1-4>] [--max-entries <1-250>] [--git|--no-git] [--anchors|--no-anchors] [--workspace <id>] [--db <path>] [--config <path>] [--json]
 ```
 
 ### Search
@@ -170,7 +171,7 @@ memory-journal-mcp search [query] [-q|--query|--term|--keyword <string>] [--mode
 Search or list journal entries associated with sessions, returning results in JSON format optimized for agents. By default it searches for `"session summary"`, or searches for `"session <args...>"` when positional arguments are supplied.
 
 ```bash
-memory-journal-mcp session [args...] [--mode <mode>] [--limit <number>] [--team] [--db <path>] [--config <path>] [--json]
+memory-journal-mcp session [args...] [-q, --query <string>] [--term <string>] [--keyword <string>] [--mode <mode>] [--limit <number>] [--team] [--workspace <id>] [--db <path>] [--config <path>] [--json]
 ```
 
 ### IO

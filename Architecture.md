@@ -171,8 +171,9 @@ src/ (TypeScript modules)
 │           ├── digest.ts          # Digest generation
 │           └── shared.ts          # Shared query helpers
 ├── filtering/                      # Tool management
-│   ├── tool-constants.ts          # Canonical TOOL_GROUPS, META_GROUPS, ALWAYS_ENABLED_TOOLS
-│   └── tool-filter.ts             # Tool group filtering + getEnabledGroups() for instruction section gating
+│   ├── readonly-filter-cache.ts   # Memoized readonly / post-readonly filter state cache
+│   ├── tool-constants.ts          # Canonical TOOL_GROUPS, META_GROUPS
+│   └── tool-filter.ts             # Tool group filtering, ALWAYS_ENABLED_TOOLS, & getEnabledGroups()
 ├── audit/                          # Audit logging & resource
 │   ├── index.ts
 │   ├── types.ts
@@ -455,13 +456,21 @@ const server = new McpServer(
       logging: {},
       prompts: { listChanged: true },
       tools: { listChanged: true },
-      resources: { subscribe: true, listChanged: true },
+      resources: {
+        subscribe: options.statelessHttp !== true,
+        listChanged: options.statelessHttp !== true,
+      },
       experimental: { progress: {} },
     },
     instructions: getInstructions(),
     maxToolInputElements: resolveEffectiveMaxToolInputElements(options.maxToolInputElements),
   },
 );
+
+// Attach bundled SEP-2640 skill catalog if loaded
+if (context.skillCatalog !== undefined && typeof server.isConnected === "function") {
+  context.skillCatalog.attach(server);
+}
 
 // Register tool, resource, and prompt handlers (via createServerInstance in register-tools.ts)
 // Tools are registered via server.registerTool(...) alongside attachListToolsInterceptor & attachCallToolInterceptor
@@ -533,7 +542,7 @@ export class DatabaseAdapter extends AdapterDelegates implements IDatabaseAdapte
   async initialize(): Promise<void> {
     // Delegates to NativeConnectionManager.initialize():
     // - Opens better-sqlite3 file directly (native, not WASM)
-    // - Configures PRAGMAs (WAL, synchronous = NORMAL, foreign_keys = ON, temp_store = MEMORY, busy_timeout = 5000, cache_size = -64000)
+    // - Configures PRAGMAs (WAL, synchronous = NORMAL, foreign_keys = ON, trusted_schema = OFF, temp_store = MEMORY, busy_timeout = 5000, cache_size = -64000, plus mmap_size = 268435456 when unencrypted)
     // - Installs a 256-entry LRU prepared statement cache (hits refresh recency; DDL CREATE, ALTER, DROP clears it)
     // - Runs versioned schema migrations via MigrationManager
     return this.connection.initialize();
@@ -764,7 +773,7 @@ User Query
     ▼
 Check VectorSearchManager
     │
-    ├─ Not Initialized ──► Lazy Load ML Model (~5s)
+    ├─ Not Initialized ──► Wait for Background Warmup / Initialize if Pending
     │                              │
     └──────────────────────────────┘
     │
@@ -961,9 +970,11 @@ To maximize context windows for LLM clients, the server aggressively optimizes p
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
+PRAGMA trusted_schema = OFF;         -- Disable potentially unsafe schema constructs
 PRAGMA busy_timeout = 5000;          -- 5s wait for locks
 PRAGMA temp_store = MEMORY;          -- In-memory temporary tables
 PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache; hits refresh recency; DDL CREATE, ALTER, DROP clears it)
+PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypted)
 ```
 
 ### Indexes
@@ -1013,9 +1024,6 @@ CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_persona
 
 **ML dependencies:**
 
-- Not imported at startup
-- Loaded on first semantic search
-- Cached for subsequent uses
 - Triggered asynchronously in the background during server startup (`void vectorManager.initialize()`)
 - Guarded by `initialize()` (`initializationPromise`) so on-demand calls wait safely if warmup is still in progress
 - Cached in memory for subsequent semantic and hybrid searches
@@ -1035,17 +1043,17 @@ CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_persona
 ### Transaction Safety
 
 ```typescript
-// better-sqlite3 uses synchronous atomic transactions via db.transaction()
+// better-sqlite3 uses synchronous atomic transactions via db.transaction() (using .immediate() via runImmediateWriteTx() for top-level writes)
 const db = this.db!;
 const createEntryTx = db.transaction(() => {
   db.prepare("INSERT INTO memory_journal ...").run(...);
   db.prepare("INSERT OR IGNORE INTO tags ...").run(...);
   db.prepare("INSERT INTO entry_tags ...").run(...);
 });
-createEntryTx(); // Automatically commits on success or rolls back on thrown error
+createEntryTx.immediate(); // Acquires BEGIN IMMEDIATE so WAL writers honor busy_timeout; commits or rolls back automatically
 ```
 
-**Key principle:** Atomic synchronous transactions via `better-sqlite3`'s native `db.transaction()` wrapper with automatic rollback on error.
+**Key principle:** Atomic synchronous transactions via `better-sqlite3`'s native `db.transaction()` wrapper (invoking `.immediate()` via `runImmediateWriteTx()` for top-level write transactions so WAL writers honor `busy_timeout`, falling back to nested savepoints via `tx()` when already inside a transaction) with automatic rollback on error.
 
 ---
 

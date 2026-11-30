@@ -29,7 +29,8 @@ Memory Journal supports team collaboration through a **dedicated team database**
 | `TEAM_DEFAULT_ROLE` | `--team-default-role` | Default role for unrecognized members once RBAC is initialized | `denied` |
 | `TEAM_ADMIN` | `--team-admin` | Bootstrap admin author name | _(none)_ |
 
-> ⚠️ **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
+> [!WARNING]
+> **Security Warning:** Because `TEAM_DB_PATH` is accessed by multiple users or processes, it must be placed on a secure shared volume with strict access controls to prevent unauthorized data access or modification.
 
 ### MCP Client Configuration
 
@@ -92,7 +93,8 @@ This enables seamless collaboration, ensuring you're instantly notified when tea
 
 ## Team Tools
 
-> **Note:** Equip your AI workforce with a comprehensive suite of `team_*` tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. All `team_*` tools support workspace isolation, structured error reporting, and role checks. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
+> [!NOTE]
+> Equip your AI workforce with a comprehensive suite of `team_*` tools—mirroring the power of the core journal while automatically enforcing Role-Based Access Control (RBAC) and strict author attribution. All `team_*` tools support workspace isolation, structured error reporting, and role checks. From bulk data processing to semantic vector searches, your agents have everything they need to synchronize collective intelligence.
 >
 > **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema input pattern separating relaxed SDK-facing `*SchemaMcp` input schemas (accepting stringified/aliased values from LLMs) and strict handler-internal `*Schema` input schemas, alongside separate `*OutputSchema` definitions. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. Handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` responses via `formatHandlerError()`.
 
@@ -127,7 +129,7 @@ Create an entry in the team database with author attribution and automatic vecto
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
-| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, and `depends_on` -> `blocked_by`; do not manually call `team_link_entries`) |
+| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`, and `builds_on` -> `evolves_from`; do not manually call `team_link_entries`) |
 | `anchors`           | object[] | ❌       | Optional array of file/symbol anchors (`{ anchor_path, anchor_type, status? }`) attached to the created entry |
 | `auto_link`         | boolean  | ❌       | Automatically create up to 2 deterministic same-session/shared-anchor links when `true` (default: `false`) |
 
@@ -184,6 +186,7 @@ Retrieve recent entries from the team database.
 | `limit`            | number  | ❌       | Max entries to return (default: 10)                                                              |
 | `sort_by`          | string  | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` (returned entries always include `importanceScore`) |
 | `cursor`           | string  | ❌       | Pagination cursor                                                                                |
+| `offset`           | number  | ❌       | Zero-based pagination offset (default: `0`; used when `cursor` is omitted)                       |
 | `workspace_id`     | string  | ❌       | Filter by Workspace ID                                                                           |
 | `include_archived` | boolean | ❌       | Include archived entries (default: `false`)                                                      |
 | `exclude_tags`     | string[] | ❌      | Exclude entries carrying any of these tags                                                       |
@@ -270,14 +273,17 @@ Search team entries by text, tags, or both.
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `exclude_tags` | string[] | ❌ | Exclude entries carrying any of these tags |
+| `entry_type`   | string   | ❌ | Filter results by entry type |
 | `cursor`  | string   | ❌       | Pagination cursor         |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
 
 > [!NOTE]
 > `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
+>
+> `project_number` is required on all `team_search` calls to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the specified `project_number`.
 
-> **Note:** `project_number` is required on all `team_search` calls to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the specified `project_number`.
+
 
 **Examples:**
 
@@ -342,7 +348,8 @@ List all recently soft-deleted team entries that can be restored.
 
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
-> **Note:** Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, `author`, `session_id`, `relationships`, `auto_context`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are supported directly on each batch entry.
+> [!NOTE]
+> Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, `author`, `session_id`, `relationships`, `auto_context`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are supported directly on each batch entry.
 
 **Parameters:**
 
@@ -357,7 +364,8 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
-> **Note:** REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
+> [!NOTE]
+> REQUIRED: You MUST include `project_number`. Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
 
 **Parameters:**
 
@@ -372,7 +380,8 @@ Update multiple existing team journal entries in a single transaction (Max 50 pe
 
 Delete multiple existing team journal entries in a single transaction (Max 50 per batch).
 
-> **Note:** REQUIRED: You MUST include `project_number`.
+> [!NOTE]
+> REQUIRED: You MUST include `project_number`.
 
 **Parameters:**
 
@@ -491,7 +500,7 @@ Map a raw author name to a canonical identity. Enforces canonical member collisi
 | `alias`            | string | ✅       | The raw author name to map                           |
 | `canonical_author` | string | ✅       | The canonical author identity                        |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`)    |
-| `project_number`   | number | ❌       | Optional GitHub Project number for scoping           |
+| `project_number`   | number | ✅       | Required GitHub Project number for scoping           |
 
 #### team_remove_author_alias
 
@@ -503,7 +512,7 @@ Remove an author alias mapping.
 | -------------- | ------ | -------- | ------------------------------------ |
 | `alias`        | string | ✅       | The alias mapping to remove          |
 | `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
+| `project_number` | number | ✅       | Required GitHub Project number for scoping        |
 
 #### team_list_author_aliases
 
@@ -515,7 +524,7 @@ List all registered author aliases.
 | ------------------ | ------ | -------- | ------------------------------------------ |
 | `canonical_author` | string | ❌       | Optional canonical author to filter by     |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping          |
-| `project_number`   | number | ❌       | Optional GitHub Project number for scoping |
+| `project_number`   | number | ✅       | Required GitHub Project number for scoping |
 
 #### team_resolve_author
 
@@ -527,7 +536,7 @@ Resolve a raw author name to its canonical identity using registered aliases. Re
 | -------------- | ------ | -------- | ---------------------------------- |
 | `author`       | string | ✅       | The raw author name to resolve     |
 | `workspace_id`   | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number` | number | ❌       | Optional GitHub Project number for scoping        |
+| `project_number` | number | ✅       | Required GitHub Project number for scoping        |
 
 #### team_consolidate_authors
 
@@ -539,7 +548,7 @@ Retroactively rewrite all past entries matching an author's aliases to the canon
 | ------------------ | ------ | -------- | ---------------------------------- |
 | `canonical_author` | string | ✅       | The canonical author name          |
 | `workspace_id`     | string | ❌       | Optional workspace ID for scoping (rejects `"*"`) |
-| `project_number`   | number | ❌       | Optional GitHub Project number for scoping        |
+| `project_number`   | number | ✅       | Required GitHub Project number for scoping        |
 
 ### Analytics
 
@@ -696,6 +705,7 @@ Search team entries using ML-powered semantic similarity.
 | `project_number`       | integer | ✅*      | REQUIRED (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` when unresolved). |
 | `workspace_id`         | string  | ❌       | Filter by workspace ID                            |
 | `tags`                 | string[]| ❌       | Filter results by tags                            |
+| `exclude_tags`         | string[]| ❌       | Exclude entries carrying any of these tags        |
 | `entry_type`           | string  | ❌       | Filter results by entry type                      |
 | `start_date`           | string  | ❌       | Start date filter (YYYY-MM-DD)                    |
 | `end_date`             | string  | ❌       | End date filter (YYYY-MM-DD)                      |
@@ -805,7 +815,7 @@ Create a typed relationship between two team entries. Duplicate links are handle
 | ------------------- | ------ | -------- | --------------------------------------------------- |
 | `from_entry_id`     | number | ✅       | Source entry ID (MCP wire aliases: `from`, `from_id`, `source_id`) |
 | `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
-| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`) |
+| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`, `builds_on` -> `evolves_from`) |
 | `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
 | `project_number`    | number | ✅*      | Required GitHub Project number for cross-tenant isolation (resolved via explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or `fromEntry.projectNumber`; fails closed with `VALIDATION_ERROR` if unresolved and rejects cross-project links even when omitted) |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
@@ -1118,7 +1128,7 @@ Team entries are merged into results with `source: "team"` markers.
 
 ### cross_team_search
 
-When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` (registered in the `search` tool group and exposed in Code Mode as `mj.search.crossTeamSearch`; requires `query` of `1–250` characters) to run a federated search across all configured team databases simultaneously:
+When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` (registered in the `search` tool group and exposed in Code Mode as `mj.search.crossTeamSearch`; requires `query` of `1–250` characters, and requires `project_number` bound to the workspace — failing closed with `ValidationError` when unresolved — whenever `projectRegistry` is active or `workspace_id` is `'*'`) to run a federated search across all configured team databases simultaneously:
 
 ```javascript
 cross_team_search({
@@ -1127,11 +1137,13 @@ cross_team_search({
   entry_type: "project_decision",
   start_date: "2026-01-01",
   end_date: "2026-03-31",
+  exclude_tags: ["commit-narrative"], // Optional tags to exclude
   team_dbs: ["primary", "Platform"], // Optional subset of configured team DB labels
   sort_by: "importance",             // "timestamp" (default) or "importance"
   include_archived: false,           // Default: false
   fuzzy_match: false,                // Optional (default: false)
   limit: 20,                         // Default: 20, max: 500
+  project_number: 1,                 // Required (fail-closed) when projectRegistry is active or workspace_id is "*"
   workspace_id: "memory-journal-mcp"
 });
 ```

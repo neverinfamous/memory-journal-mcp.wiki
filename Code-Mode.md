@@ -128,7 +128,7 @@ mj.admin.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.admin.batchUpdateEn
 mj.admin.batchDelete([1]);    // mj.admin.batchDeleteEntries() (Also: bulkDelete, deleteEntries)
 mj.admin.config({ tool_filter: "full" }); // mj.admin.updateConfiguration() (requires --codemode-internal-full-access)
 mj.admin.auditLog("delete_entry"); // mj.admin.searchAuditLog()
-mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune()
+mj.admin.runAutoPrune({ dry_run: true }); // mj.admin.runAutoPrune() (Also: prune, autoPrune)
 mj.admin.optimize({ target: "both", vacuum: "auto" }); // mj.admin.optimizeDatabase() (Also: vacuum)
 mj.admin.registerProject({ name: "my-project", absolute_path: "/path/to/repo" }); // mj.admin.registerProject()
 mj.admin.updateProject({ name: "my-project", project_number: 2 }); // mj.admin.updateProject()
@@ -150,6 +150,7 @@ mj.git.search("fix");         // mj.git.searchCommits() (Also: find)
 mj.git.release();             // mj.git.getReleaseInfo()
 mj.git.unreleased();          // mj.git.getUnreleasedCommits()
 mj.git.analyze(10);           // mj.git.analyzeCommitPatterns()
+mj.git.staleness();           // mj.git.checkEntryStaleness() (Also: checkStaleness)
 
 // Backup
 mj.backup.save();             // mj.backup.backupJournal()
@@ -272,7 +273,7 @@ To maximize type safety when agents write Code Mode scripts, the server can dyna
 
 ### Context Parameter for Large Strings
 
-When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo`, `readonly`, `dry_run`, `auto_version`, `timeout` (alias: `timeout_ms`), and `max_result_size` (aliases: `maxResultSize`, `max_result_size_kb`, `max_result_size_bytes`; up to 50MB per call).
+When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo` (alias: `repo_name`), `session_id`, `readonly`, `dry_run`, `auto_version`, `use_test_db`, `timeout` (alias: `timeout_ms`), and `max_result_size` (aliases: `maxResultSize`, `max_result_size_kb`, `max_result_size_bytes`; up to 50MB per call).
 
 ```javascript
 // Access the provided context string via the `context` global variable
@@ -313,10 +314,12 @@ Code Mode enforces **pre-validation rate limiting, 50KB byte caps, a single-pass
 | `__proto__` | No prototype pollution |
 | `constructor.constructor` | No constructor chaining |
 | `['constructor']` | No bracket-notation constructor access |
-| `Reflect.*` | No Reflect API (getPrototypeOf, ownKeys, construct, etc.) |
+| `Reflect` | No Reflect API access or destructuring (`Reflect.*` or bare `Reflect`) |
 | `Object.getPrototypeOf` / `setPrototypeOf` / `defineProperty` / `defineProperties` | No prototype or property descriptor manipulation |
+| `getPrototypeOf` / `setPrototypeOf` / `defineProperty` / `defineProperties` / `__defineGetter__` / `__defineSetter__` / `__lookupGetter__` / `__lookupSetter__` | No bare or destructured prototype/descriptor helpers |
 | `Symbol.*` | No Symbol access (hasInstance, toPrimitive, etc.) |
 | `new Proxy()` | No Proxy construction |
+| `with (...)` | No sloppy-mode scope injection |
 | `child_process` | No child processes |
 | `fs.*` | No filesystem (indirect via `mj.io.*` is controlled by `ALLOWED_IO_ROOTS`) |
 | `net.*` | No networking |
@@ -342,7 +345,7 @@ Code Mode uses a **pre-warmed `worker_threads` sandbox pool** (`WorkerSandboxPoo
 Main Thread (WorkerSandboxPool)      Persistent Worker (node:vm context)
 ───────────────────────────────      ───────────────────────────────────
 mj_execute_code handler              new Worker(getWorkerScriptPath(),
-  │                                    { workerData: {}, resourceLimits })
+  │                                    { workerData: {}, env: {}, resourceLimits })
   ├─ Security validation               │ (15s lifecycle sweep: age/idle/rewarm)
   ├─ Build API bindings & schemaList   │
   ├─ Create MessageChannel()           │
@@ -361,7 +364,7 @@ mj_execute_code handler              new Worker(getWorkerScriptPath(),
 
 ### Key Implementation Details
 
-- **Pre-warmed worker pool (`WorkerSandboxPool`)**: Maintains persistent worker threads (`new Worker(getWorkerScriptPath(), { workerData: {}, resourceLimits })`) with 15s lifecycle sweeps for age-based recycling (`maxWorkerAgeMs`), idle eviction (`idleTimeoutMs`), and automatic pool re-warming to `minInstances`
+- **Pre-warmed worker pool (`WorkerSandboxPool`)**: Maintains persistent worker threads (`new Worker(getWorkerScriptPath(), { workerData: {}, env: {}, resourceLimits })`) with 15s lifecycle sweeps for age-based recycling (`maxWorkerAgeMs`), idle eviction (`idleTimeoutMs`), and automatic pool re-warming to `minInstances`
 - **Per-execution `MessageChannel`**: Each `WorkerSandbox.execute()` call creates a fresh `new MessageChannel()` (`{ port1: hostPort, port2: workerPort }`) and sends `{ type: 'EXECUTE', id, code, methodList, schemaList, timeoutMs, maxResultSize, rpcPort: workerPort, contextObj, readonlyMode }` with `[workerPort]` in the transfer list
 - **Two message channels & pool reuse**: `hostPort.on('message')` handles RPC requests for the active execution with `Object.hasOwn()` prototype-safe allowlist checks and request-shape validation; upon completion, the worker closes `rpcPort` and sends `{ type: 'RESULT', id, result }` via `parentPort.postMessage(...)` while staying alive in the pool for subsequent calls
 - **Sandbox context & cross-realm constructor lockdown**: `vm.createContext` inside the worker runs with `codeGeneration: { strings: false, wasm: false }` to disable `eval()`/`Function()` at the V8 engine level, `Proxy: undefined` to prevent meta-object protocol abuse, `Object.freeze()` on all built-in prototypes and `mj.*` API namespaces, and neutered `.constructor` descriptors across `Function`, `AsyncFunction`, `GeneratorFunction`, and `AsyncGeneratorFunction` prototypes in both the inner `vm` realm and outer worker realm (plus an inert, frozen `process.exit` stub that can never terminate the worker or host server)
@@ -388,6 +391,8 @@ Code Mode replaces multiple sequential tool calls with a single execution:
 > _"When using memory-journal-mcp, prefer `mj_execute_code` (Code Mode) for multi-step journal operations to minimize token usage."_
 >
 > For maximum savings, use `--tool-filter codemode` to run with Code Mode as your only tool. See the section below for configuration.
+
+### Client Instruction Delivery
 
 > [!NOTE]
 > **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. If your MCP client does not surface server instructions automatically (such as AntiGravity), agents can read the `memory://instructions` or `memory://help` resources at runtime, or you can manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) in your prompt or user rules.

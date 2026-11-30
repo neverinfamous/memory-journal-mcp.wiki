@@ -31,7 +31,7 @@ memory-journal-mcp --audit-log ./logs/mcp-audit.jsonl --no-audit-redact
 | `--audit-log-max-size <bytes>` | `AUDIT_LOG_MAX_SIZE` | `auditLogMaxSize` | `10485760` (10 MB) | Max file size before rotation (min: `1024` bytes via CLI/env; `0` disables rotation programmatically only) |
 
 > [!NOTE]
-> `auditLog`, `auditRedact`, `auditReads`, and `auditLogMaxSize` in `memory-journal.config.{json,yaml}` are **startup-only** settings (not hot-reloaded on file change). The offline CLI subcommand `memory-journal-mcp admin audit` reads `MEMORY_JOURNAL_AUDIT_LOG` (or `AUDIT_LOG_PATH`).
+> `auditLog`, `auditRedact`, `auditReads`, and `auditLogMaxSize` in `memory-journal.config.{json,yaml}` are **startup-only** settings (not hot-reloaded on file change). Both the server and the offline CLI subcommand `memory-journal-mcp admin audit` read `AUDIT_LOG_PATH` with `MEMORY_JOURNAL_AUDIT_LOG` as a fallback.
 
 ### Docker & Container Mode (`--audit-log stderr`)
 

@@ -7,7 +7,7 @@
 
 ---
 
-### 🚀 Getting Started
+## 🚀 Getting Started
 
 - [Quick Start](Quick-Start)
 - [Installation](Installation)
@@ -22,7 +22,7 @@
 
 ---
 
-### 🛠️ Core Features
+## 🛠️ Core Features
 
 - [Search Guide](Search)
 - [Semantic Search](Semantic-Search)
@@ -31,14 +31,14 @@
 
 ---
 
-### 🧠 Knowledge Graph
+## 🧠 Knowledge Graph
 
 - [Entry Relationships](Relationships)
 - [Visualization](Visualization)
 
 ---
 
-### 🐙 GitHub Integration
+## 🐙 GitHub Integration
 
 - [Git Integration](Git-Integration)
 - [GitHub Projects](GitHub-Projects-Integration)
@@ -47,7 +47,7 @@
 
 ---
 
-### 🤖 AI Integration
+## 🤖 AI Integration
 
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
@@ -58,7 +58,7 @@
 
 ---
 
-### 🔐 Enterprise & Architecture
+## 🔐 Enterprise & Architecture
 
 - [Architecture](Architecture)
 - [Observability](Observability)
@@ -70,7 +70,7 @@
 
 ---
 
-### 🔗 External Links
+## 🔗 External Links
 
 - [🔍 AI Wiki Search](https://search.adamic.tech)
 - [GitHub Repository](https://github.com/neverinfamous/memory-journal-mcp)

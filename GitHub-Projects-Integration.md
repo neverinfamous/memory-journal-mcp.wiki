@@ -169,7 +169,8 @@ create_entry({
 
 #### Quick Entry with Project
 
-> **Note:** To link a quick entry to a project, pass `project_number` to `create_entry`:
+> [!NOTE]
+> To link a quick entry to a project, pass `project_number` to `create_entry`:
 
 ```javascript
 create_entry({

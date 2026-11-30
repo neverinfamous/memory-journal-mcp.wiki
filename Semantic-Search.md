@@ -109,6 +109,7 @@ semantic_search({
 - `pr_number` (optional): Filter results by GitHub PR number (Note: `pr_status` filtering is available on `search_entries` with `mode: "semantic"`)
 - `workflow_run_id` (optional): Filter results by GitHub Actions workflow run ID
 - `tags` (optional): Filter results to include only these tags (array)
+- `exclude_tags` (optional, `string[]`): Exclude entries having any of these tags
 - `entry_type` (optional): Filter results to a specific entry type
 - `start_date` / `end_date` (optional): Filter results to a specific date range (YYYY-MM-DD)
 - `hint_on_empty` (optional): Include hint when no results found, default `true`
@@ -679,7 +680,7 @@ You can configure a custom embedding model at startup using the `--embedding-mod
 
 ---
 
-## Best Practices
+## Quick Reference Summary
 
 **1. Use for discovery:**
 

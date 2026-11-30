@@ -75,7 +75,7 @@ memory-journal-mcp --transport http --port 3000 --server-host 0.0.0.0 \
 
 ### Stdio Mode
 
-In stdio mode (used by Antigravity, Claude Desktop, Cursor, and VS Code), passing `--metrics-export prometheus` spawns the standalone `/metrics`-only listener on `127.0.0.1:9465` (`requestTimeout = 30s`, `keepAliveTimeout = 65s`, `headersTimeout = 66s`), alongside `/health` (`200 { "status": "ok" }`):
+In stdio mode (used by Antigravity, Claude Desktop, Cursor, and VS Code), passing `--metrics-export prometheus` spawns the standalone `/metrics`-only listener on `127.0.0.1:9465` (`requestTimeout = 30s`, `keepAliveTimeout = 65s`, `headersTimeout = 66s`), alongside `/health` (`200 { "status": "ok" }`). Both `/metrics` and `/health` on the standalone listener enforce `GET`/`HEAD`-only requests, returning `405 Method Not Allowed` with `Allow: GET, HEAD` for any other HTTP method:
 
 ```bash
 memory-journal-mcp --transport stdio \
@@ -204,7 +204,7 @@ scrape_configs:
 
 ### Grafana
 
-`examples/observability/docker-compose.monitoring.yml` launches Grafana (`grafana/grafana:13.3.2`, `mem_limit: 512m`) on `http://localhost:3001` with Prometheus (`v3.16.0` on `:9090`) and Loki (`3.7.11` on `:3100`) datasources and **three auto-provisioned dashboards**:
+`examples/observability/docker-compose.monitoring.yml` launches Grafana (`grafana/grafana:13.3.2`, `mem_limit: 512m`) on `http://localhost:3001` with Prometheus (`v3.16.0` on `:9090`) and Loki (`3.7.11` on `:3100`; distroless image with `healthcheck: disable: true` and external readiness probe at `http://localhost:3100/ready`) datasources and **three auto-provisioned dashboards**:
 
 - **Memory-Journal-MCP Token & Tool Metrics** (`grafana-dashboard.json`)
 - **Memory-Journal-MCP AI Efficiency** (`grafana-ai-dashboard.json`)
@@ -217,8 +217,8 @@ scrape_configs:
 
 `examples/observability/alloy-config.alloy` ships `mcp-audit.jsonl` entries to Loki while promoting `tool`, `category`, `scope`, and `success` labels. Apply these hardening settings when running under Docker on WSL2 `/mnt/c` (`9p`) bind mounts:
 
-- **Grafana Alloy**: Set `sync_period = "10s"`, `tail_from_end = true`, and explicit `file_watch { min_poll_frequency = "1s" max_poll_frequency = "5s" }` so file-rotation checks do not re-read historical log archives across `9p`.
-- **Loki Container Limits**: Constrain Loki with `mem_limit: 512m` and `GOMEMLIMIT=400MiB`.
+- **Grafana Alloy**: Set `sync_period = "10s"`, `tail_from_end = true`, and explicit `file_watch { min_poll_frequency = "1s" max_poll_frequency = "5s" }` so file-rotation checks do not re-read historical log archives across `9p` (with `depends_on: loki: condition: service_started`).
+- **Loki Container Limits & Distroless Healthcheck**: Constrain Loki with `mem_limit: 512m` and `GOMEMLIMIT=400MiB`. Because `grafana/loki:3.7+` is a distroless image without `wget`/`curl`, `docker-compose.monitoring.yml` sets `healthcheck: disable: true`; probe `http://localhost:3100/ready` externally for readiness checks.
 
 ### Datadog (OpenMetrics Autodiscovery v2)
 
@@ -226,22 +226,29 @@ Use [`examples/observability/datadog-labels.yml`](https://github.com/neverinfamo
 
 ```yaml
 labels:
+  tags.datadoghq.com/env: production
   tags.datadoghq.com/service: memory_journal_mcp
   com.datadoghq.ad.check_names: '["openmetrics"]'
   com.datadoghq.ad.init_configs: '[{}]'
   com.datadoghq.ad.instances: |-
     [{
-      "openmetrics_endpoint": "http://memory-journal-mcp:9465/metrics",
+      "reported_hostname": "${DD_REPORTED_HOSTNAME:-memory-journal-mcp-host}",
+      "openmetrics_endpoint": "http://%%host%%:9465/metrics",
       "namespace": "memory_journal_mcp",
       "metrics": [".*"],
-      "headers": {
-        "Authorization": "Bearer ${MCP_AUTH_TOKEN}"
-      },
       "max_returned_metrics": 10000,
       "send_monotonic_counter": true,
       "timeout": 10,
       "min_collection_interval": 15,
-      "tags": ["service:memory_journal_mcp"]
+      "headers": {
+        "Authorization": "Bearer ${MCP_AUTH_TOKEN}"
+      },
+      "tags": ["service:memory_journal_mcp", "env:production"]
+    }]
+  com.datadoghq.ad.logs: |-
+    [{
+      "source": "memory_journal_mcp",
+      "service": "memory_journal_mcp"
     }]
 ```
 

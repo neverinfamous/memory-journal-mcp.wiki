@@ -219,9 +219,11 @@ The server automatically configures SQLite for optimal performance:
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
+PRAGMA trusted_schema = OFF;         -- Disable potentially unsafe schema constructs
 PRAGMA busy_timeout = 5000;          -- 5s wait for locks
 PRAGMA temp_store = MEMORY;          -- Store temporary tables and indices in RAM
 PRAGMA cache_size = -64000;          -- ~64MB page cache (+ 256-entry LRU prepared statement cache)
+PRAGMA mmap_size = 268435456;        -- when unencrypted (256MB memory-mapped I/O)
 ```
 
 These settings provide:
@@ -539,7 +541,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `DEFAULT_PROJECT_NUMBER` - *(Legacy)* Default GitHub Project number for auto-assignment when creating issues
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
 - `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
-- `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`, evaluated in `createServer()` when `--cors-origin`, `CORS_ORIGIN`, and config file `corsOrigin` are unset) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
+- `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`, evaluated in `resolveCorsOriginsOption()` when `--cors-origin`, `CORS_ORIGIN`, and config file `corsOrigin` are unset) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
@@ -585,6 +587,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 > [!TIP]
 > **Full Guides:** See [Observability](Observability) for the 17-metric Prometheus reference, Grafana/Loki/Datadog integration templates, and security rules, and [Audit Trail](Audit-Trail) for JSONL schema, log rotation, and `search_audit_log`.
+
 - `ARCHIVE_OLDER_THAN_DAYS` - Archive active entries older than N days with importance below threshold; `0` = disabled (CLI: `--archive-older-than-days`; default: `0`, where `0` = disabled and `14` is the recommended retention window when enabled)
 - `PRUNE_OLDER_THAN_DAYS` - Soft-delete entries older than N days with importance below threshold on startup; `0` = disabled (CLI: `--prune-older-than-days`; default: `0`, where `0` = disabled and `30` is the recommended retention window when enabled)
 - `HARD_DELETE_OLDER_THAN_DAYS` - Permanently delete soft-deleted entries that have been dead for N days; `0` = disabled (CLI: `--hard-delete-older-than-days`; default: `0`)
@@ -593,6 +596,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STALENESS_STALE_DAYS` - Days after which an entry is considered 'stale' (default: `30`)
 
 > **Note**: `STALENESS_ACTIVE_HOURS`, `STALENESS_RECENT_DAYS`, and `STALENESS_STALE_DAYS` do not currently have CLI flag mappings.
+
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
 - `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)

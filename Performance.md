@@ -94,9 +94,11 @@ Memory Journal uses optimal SQLite settings:
 PRAGMA journal_mode = WAL;           -- Write-Ahead Logging for concurrent reads
 PRAGMA synchronous = NORMAL;         -- Balanced durability/performance
 PRAGMA foreign_keys = ON;
+PRAGMA trusted_schema = OFF;         -- Disable untrusted schema/trigger extensions
 PRAGMA busy_timeout = 5000;          -- 5s wait for concurrent locks
 PRAGMA cache_size = -64000;          -- 64MB page cache in RAM
 PRAGMA temp_store = MEMORY;          -- Keep temporary B-trees in RAM
+PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (applied when unencrypted / non-SQLCipher)
 ```
 
 **Benefits:**

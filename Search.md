@@ -96,7 +96,7 @@ search_entries({
       "source": "personal"
     }
   ],
-  "count": 3,
+  "count": 2,
   "searchMode": "fts (auto)",
   "degraded": false
 }
@@ -231,7 +231,7 @@ search_by_date_range({
       "source": "personal"
     }
   ],
-  "count": 5,
+  "count": 2,
   "degraded": false
 }
 ```
@@ -516,7 +516,7 @@ In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`
 | **Highlighting** | Yes (`include_highlights: true`, when `mode: "fts"` or `"auto"` resolves to FTS5 -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | All filters | `semantic_search` filters (no `pr_status`; use `search_entries` with `mode: "semantic"` to filter by `pr_status`) | All filters |
-| **Sort by**      | Timestamp, Importance | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance (`search_entries`) | RRF score, Timestamp, Importance (`search_entries`) |
+| **Sort by**      | Timestamp, Importance, Blended | Timestamp, Importance | Cosine similarity (`semantic_search`); Timestamp / Importance / Blended (`search_entries`) | RRF score, Timestamp, Importance, Blended (`search_entries`) |
 
 ---
 

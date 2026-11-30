@@ -5,7 +5,7 @@
 
 Welcome to the complete documentation for Memory Journal MCP Server!
 
-### Key Highlights
+## Key Highlights
 
 - **Complete TypeScript Rewrite** - Native SQLite via better-sqlite3, zero WASM dependencies
 - **Expansive MCP Tool Suite** with intelligent configurable filtering

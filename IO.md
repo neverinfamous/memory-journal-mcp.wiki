@@ -380,6 +380,8 @@ interface JournalEntryOutput {
   workflowStatus?: string | null;
   workspaceId?: string;
   source?: "personal" | "team";
+  alsoInTeam?: number;
+  originPersonalId?: number;
   importanceScore?: number;
   impactScore?: number;
   trustScore?: number;
