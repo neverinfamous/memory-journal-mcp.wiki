@@ -184,7 +184,7 @@ MEMORY_JOURNAL_AUDIT_LOG=./logs/mcp-audit.jsonl memory-journal-mcp admin audit -
 
 ## 🛡️ Backup & Recovery Parity
 
-Unlike relational DDL MCP servers (`db-mcp`, `mysql-mcp`) that create per-DDL schema snapshots (`.snapshot.json.gz`), `memory-journal-mcp` provides **database-level SQLite backups** for point-in-time recovery across destructive journal operations:
+Unlike relational DDL MCP servers (such as `mysql-mcp`) that create per-DDL schema snapshots (`.snapshot.json.gz`), `memory-journal-mcp` provides **database-level SQLite backups** for point-in-time recovery across destructive journal operations:
 
 - **`backup_journal`** — Create a consistent snapshot of the SQLite journal database
 - **`list_backups`** — Inspect available backup files, timestamps, and sizes

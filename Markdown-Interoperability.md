@@ -19,11 +19,11 @@ The system uses **strict JSON frontmatter** enclosed in `---` fences layered on 
 
 When you run `export_markdown`, the MCP server grabs matching entries out of SQLite and converts each to a standard `.md` flat file in the target directory. 
 
-You execute the command by defining an `output_dir` (e.g., `../my-vault` or `C:\Users\<you>\obsidian`), and the application handles the rest:
+You execute the command by defining an `output_dir` (e.g., `../my-vault` or `/path/to/obsidian`), and the application handles the rest:
 
 ```json
 {
-  "output_dir": "C:\\Users\\<you>\\Documents\\obsidian\\MemoryJournal",
+  "output_dir": "/path/to/obsidian/MemoryJournal",
   "tags": ["architecture"],
   "limit": 500
 }
@@ -74,7 +74,7 @@ It runs dual-schema validation logic parsing strict Zod patterns (`FrontmatterSc
 
 ```json
 {
-  "source_dir": "C:\\Users\\<you>\\Documents\\obsidian\\MemoryJournal",
+  "source_dir": "/path/to/obsidian/MemoryJournal",
   "dry_run": true
 }
 ```
