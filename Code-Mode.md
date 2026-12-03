@@ -9,7 +9,7 @@ Instead of spending thousands of tokens on back-and-forth tool calls, AI agents 
 
 - **V8 code generation restrictions** — `eval()` and `Function()` construction from strings disabled at the V8 engine level via `codeGeneration: { strings: false, wasm: false }`
 - **Frozen prototypes** — all built-in prototypes (Object, Function, Array, Error, etc.) frozen inside the vm context to prevent dynamic constructor chain escapes
-- **Static code validation** — strict regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and filesystem/network access
+- **Static code validation** — strict regex rules blocking `require()`, `process`, `eval()`, `Reflect.*`, `Symbol.*`, `new Proxy()`, and real host filesystem/network access (only a deterministic `path` shim and read-only virtual `fs` backed by `context.content` are exposed)
 - **Proxy constructor nullified** — `Proxy: undefined` in the sandbox prevents meta-object protocol abuse
 - **RPC allowlist** — host-side validation prevents workers from invoking unauthorized API methods
 - **Rate limiting** — 60 executions per minute per client
@@ -275,7 +275,7 @@ To help agents inspect tool signatures at runtime without preloading all schemas
 
 ### Context Parameter for Large Strings
 
-When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo` (alias: `repo_name`), `session_id`, `readonly`, `dry_run`, `auto_version`, `use_test_db`, `timeout` (alias: `timeout_ms`), and `max_result_size` (aliases: `maxResultSize`, `max_result_size_kb`, `max_result_size_bytes`; up to 50MB per call).
+When passing very large strings (e.g., massive log dumps or source files) or structured payloads, use the `context` parameter in `mj_execute_code` instead of injecting them directly into your JavaScript string literal. This avoids template escaping bugs, syntax errors, and V8 string length limits. `mj_execute_code` (`ExecuteCodeSchemaMcp`) also supports `query`, `payload`, and `entry` optional synthesis/query parameters, alongside `project_number`, `workspace_id`, `repo` (alias: `repo_name`), `session_id`, `readonly`, `dry_run`, `auto_version`, `use_test_db`, `timeout` (alias: `timeout_ms`), and `max_result_size` (aliases: `maxResultSize`, `max_result_size_kb`, `max_result_size_bytes`; up to 50MB per call). `context` accepts a string, object, array, or auto-parsed JSON string (prefer `JSON.stringify(...)` for nested arrays of objects to avoid MCP client null coercion).
 
 ```javascript
 // Access the provided context string via the `context` global variable
@@ -323,7 +323,7 @@ Code Mode enforces **pre-validation rate limiting, 50KB byte caps, a single-pass
 | `new Proxy()` | No Proxy construction |
 | `with (...)` | No sloppy-mode scope injection |
 | `child_process` | No child processes |
-| `fs.*` | No filesystem (indirect via `mj.io.*` is controlled by `ALLOWED_IO_ROOTS`) |
+| `fs.*` | No real host filesystem (a deterministic `path` shim and read-only virtual `fs` backed by `context.content` are exposed with writes throwing `VALIDATION_ERROR`; indirect I/O via `mj.io.*` is controlled by `ALLOWED_IO_ROOTS`) |
 | `net.*` | No networking |
 | `http.*` | No HTTP |
 | `https.*` | No HTTPS |
