@@ -633,6 +633,7 @@ The database schema is updated incrementally across sequential stages:
 | **27** | `027-optimize-timestamp-indexes` | Drops shadowed `idx_memory_journal_active_timestamp` and aligns timestamp indexes with `deleted_at IS NULL` covering plans. |
 | **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (`idx_relationships_blocked_by` and `idx_entry_anchors_stale`). |
 | **29** | `029-add-fts-trigram-and-search-indexes` | Adds content-sync `fts_trigram` (`tokenize='trigram'`) virtual table with 5 canonical sync triggers populated atomically inside an `.immediate()` transaction, plus structural search indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, and function-free partial `idx_memory_journal_ws_validation`). |
+| **30** | `030-optimize-fts-trigram-detail-none` | Rebuilds `fts_trigram` with `detail=none` (~8.6× smaller trigram index) and recreates all 5 pure canonical sync triggers + atomic live-row population inside `.immediate()` tx, preserving native BM25 ranking (`INDEX 32:L0` via unescaped `fts.content LIKE ?` + exact `ESCAPE '\'` verification). |
 
 ---
 

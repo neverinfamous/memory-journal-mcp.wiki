@@ -129,7 +129,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 
 - Content search via FTS5 `MATCH` with BM25 relevance ranking, cascading cleanly on page-1 zero-hit queries:
   1. **`fts`** (`fts_content`, Porter unicode61 tokenizer) — exact/stemmed terms, phrases, prefix (`auth*`), and boolean `AND`/`OR`/`NOT`
-  2. **`trigram`** (`fts_trigram`, trigram tokenizer) — indexed substring matching for `>= 3`-char tokens (`degraded: false`), ideal for error codes, mid-word identifiers, and file paths
+  2. **`trigram`** (`fts_trigram`, trigram tokenizer with `detail=none`) — indexed substring matching for `>= 3`-char non-wildcard tokens (`fts.content LIKE ?` via `INDEX 32:L0` + exact `ESCAPE '\'` verification across all tokens, `degraded: false`), ideal for error codes, mid-word identifiers, and file paths
   3. **`fts_relaxed`** — relaxed multi-term `OR` over plain multi-word prose queries (`degraded: false`, weighted `0.5×` in hybrid RRF; disabled when `exact_match: true`)
   4. **`like`** — substring `LIKE` fallback for punctuation-only or `< 3`-char zero-hit queries (`degraded: true`)
 - The resolved strategy is returned in `matchStrategy` and encoded in `next_cursor` so subsequent pages preserve the same retrieval tier.
