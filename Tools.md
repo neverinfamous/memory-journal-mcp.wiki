@@ -52,12 +52,12 @@ Full-text, date-range, and semantic/vector search.
 
 | Tool                     | Description                                                                                                                                                                                              |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `search_entries`         | Search journal entries. Use `mode` (`auto`, `fts`, `semantic`, `hybrid`) to control strategy. FTS5 full text search is used instead of LIKE. Optional filters including `workspace_id`, `sort_by`, cursor pagination, `include_facets`, `include_highlights`, hybrid weights, `fuzzy_match` (typo tolerance), and `auto_correct`. |
+| `search_entries`         | Search journal entries. Use `mode` (`auto`, `fts`, `semantic`, `hybrid`) to control strategy. Cascades `fts` → `trigram` → `fts_relaxed` → `like` (`matchStrategy`). Supports `workspace_id`, structural filters (`anchor_path`, `exclude_invalidated_anchors`, `min_trust_score`, `validation_status`, `session_id`), `compact`/`max_content_chars`, `include_neighbors`, `sort_by`, cursor pagination, `include_facets`, universal `include_highlights`, hybrid weights, `fuzzy_match`, and `auto_correct`. |
 | `search_by_date_range`   | Search journal entries within a date range with optional filters including `workspace_id`, `sort_by` (timestamp or importance), and cursor pagination.                                                                                                |
-| `semantic_search`        | Perform semantic/vector search on journal entries using AI embeddings. Optional `workspace_id` filter supported.                                                                                                                                   |
-| `get_vector_index_stats` | Get statistics about the semantic search vector index.                                                                                                                                                   |
+| `semantic_search`        | Perform semantic/vector search on journal entries using chunk-pooled, anchor-enriched AI embeddings. Optional `workspace_id` filter supported. |
+| `get_vector_index_stats` | Get statistics about the semantic search vector index (`available`, `itemCount`, `modelName`, `dimensions`, `formatVersionStale`). |
 | `list_deleted_entries`   | List recently soft-deleted entries that can be restored.                                                                                                                                                 |
-| `cross_team_search`      | Search across multiple configured team databases simultaneously. Returns results with team_db labels. Read-only and degrades gracefully. |
+| `cross_team_search`      | Search across multiple configured team databases simultaneously (supports structural filters, `compact`, `max_content_chars`, `include_neighbors`, `matchStrategy`). Returns results with `team_db` labels. Read-only and degrades gracefully. |
 
 ---
 
@@ -195,7 +195,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                        | Description                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `team_search`               | Search team entries using FTS5 full-text search or tag filtering. Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`, unless `workspace_id: 'default'` or `'*'` is passed). Supports `sort_by` (`timestamp`, `importance`, or `blended`), cursor pagination, `include_archived`, `fuzzy_match` (typo tolerance), and `auto_correct`. |
+| `team_search`               | Search team entries using FTS5 + trigram/relaxed cascade (`matchStrategy`) or structural filters (`anchor_path`, `exclude_invalidated_anchors`, `min_trust_score`, `validation_status`, `session_id`, `compact`, `max_content_chars`, `include_neighbors`). Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`, unless `workspace_id: 'default'` or `'*'` is passed). Supports `sort_by` (`timestamp`, `importance`, or `blended`), cursor pagination, `include_archived`, `fuzzy_match`, and `auto_correct`. |
 | `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (`timestamp`, `importance`, or `blended`), and cursor pagination. Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`, unless `workspace_id: 'default'` or `'*'` is passed). |
 | `team_list_deleted_entries` | List recently soft-deleted team entries that can be restored. Requires TEAM_DB_PATH. |
 
@@ -247,7 +247,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | Tool                          | Description                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
 | `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings (requires `TEAM_DB_PATH` and `project_number`, auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER` unless `workspace_id: 'default'` or `'*'` is passed). |
-| `team_get_vector_index_stats` | Get statistics about the team vector search index (item count, model, dimensions). Requires TEAM_DB_PATH. |
+| `team_get_vector_index_stats` | Get statistics about the team vector search index (`itemCount`, `modelName`, `dimensions`, `formatVersionStale`). Requires TEAM_DB_PATH. |
 | `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH. Admins only.      |
 | `team_add_to_vector_index`    | Add a specific team entry to the semantic search vector index. Requires TEAM_DB_PATH.                     |
 

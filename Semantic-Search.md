@@ -127,16 +127,17 @@ semantic_search({
 - **Dimensions:** 384
 - **Speed:** Fast (50-100ms per embedding)
 - **Size:** ~80–90MB on disk, ~100MB in memory (`dtype: 'fp32'`, self-contained local execution via `@huggingface/transformers` ONNX Runtime and `sqlite-vec`)
-- **Quality:** Excellent for semantic similarity
-- **Content Limits:** See [Schema](Schema) for all size and length constraints. (Note: Embedding model has a 256 token context window, so only the beginning of long entries directly affects the embedding.)
+- **Quality:** Excellent for semantic similarity, enhanced with anchor-enriched chunk-pooled embeddings (`embedding_format_version = '2'`)
+- **Chunk-Pooled Long-Entry Embeddings:** Entries `<= 850` chars embed in a single pass; longer entries are split into overlapping `700`-char chunks (`100`-char overlap, capped at `MAX_CHUNKS_PER_ENTRY = 6`, length-sorted and batched in `MAX_ONNX_CHUNK_BATCH = 32` ONNX micro-batches), mean-pooled and L2-normalized into a single 384D vector so decisions late in long entries remain semantically searchable. Linked file/symbol `anchors` are batch-prefetched and prefixed as `[Anchors: ...]` alongside `[entryType]` and `[Tags: ...]`. Updating `anchors` via `update_entry` re-embeds automatically.
+- **Non-Destructive Format Versioning:** `get_vector_index_stats` / `team_get_vector_index_stats` expose `formatVersionStale: boolean` when a legacy v1 index predates chunk-pooled anchor-enriched embeddings; running `rebuild_vector_index` / `team_rebuild_vector_index` upgrades the index in place without dropping vectors on startup.
 
 **Process:**
 
-1. Entry content → Embedding (384D vector)
+1. Entry `[entryType]` + `[Tags: ...]` + `[Anchors: ...]` + content → Single or chunk-pooled L2-normalized 384D embedding
 2. Store directly in the `vec_embeddings` (`sqlite-vec` `vec0`) virtual table
 3. Query → Query embedding
-4. sqlite-vec finds nearest neighbors
-5. Fetch and rank results
+4. sqlite-vec finds nearest neighbors (with proportional KNN over-fetching when workspace/project filters are selective)
+5. Fetch and rank results (with batch `getEntriesByIds` hydration)
 
 ---
 

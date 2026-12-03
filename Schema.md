@@ -102,7 +102,7 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–028)
+-- Composite covering & partial indexes (migrations 001–029)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -116,6 +116,7 @@ CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, t
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 -- Team databases only (migration 020)
 CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_personal_id) WHERE origin_personal_id IS NOT NULL;
 ```
@@ -318,6 +319,8 @@ CREATE TABLE entry_anchors (
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
+CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
 ```
 
 **Cascading Deletes:**
@@ -586,7 +589,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`028` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **26** applied migrations.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`029` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **27** applied migrations.
 
 ### Migration Strategy
 
@@ -629,6 +632,7 @@ The database schema is updated incrementally across sequential stages:
 | **26** | `026-optimize-relationships-created-at-index` | Rebuilds `idx_relationships_created_at` with explicit `id DESC` tie-breaker for `ORDER BY created_at DESC, id DESC`. |
 | **27** | `027-optimize-timestamp-indexes` | Drops shadowed `idx_memory_journal_active_timestamp` and aligns timestamp indexes with `deleted_at IS NULL` covering plans. |
 | **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (`idx_relationships_blocked_by` and `idx_entry_anchors_stale`). |
+| **29** | `029-add-fts-trigram-and-search-indexes` | Adds content-sync `fts_trigram` (`tokenize='trigram'`) virtual table with 5 canonical sync triggers populated atomically inside an `.immediate()` transaction, plus structural search indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, and function-free partial `idx_memory_journal_ws_validation`). |
 
 ---
 

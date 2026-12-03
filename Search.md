@@ -33,21 +33,29 @@ Fast keyword-based search with result highlighting - **use this when you know th
 
 **Parameters:**
 
-- `query` (optional): The search query string (note: `search_entries` requires at least one of `query` or a metadata filter such as `tags`, `entry_type`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id`, `start_date`, `end_date`, or `is_personal`)
+- `query` (optional): The search query string (note: `search_entries` requires at least one of `query` or a metadata filter such as `tags`, `entry_type`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id`, `start_date`, `end_date`, `is_personal`, `anchor_path`, `exclude_invalidated_anchors`, `min_trust_score`, `validation_status`, or `session_id`)
 - `mode` (optional): `"auto"` (default), `"fts"`, `"semantic"`, or `"hybrid"`
 - `limit` (optional): Max results (default: 10)
-- `cursor` (optional): Cursor for pagination
+- `cursor` (optional): Cursor for pagination (persists the active FTS cascade `strategy` across pages)
 - `sort_by` (optional): `"timestamp"` (default), `"importance"`, or `"blended"`
 - `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, and `cross_team_search`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
+- `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-insensitive, backslash-normalized)
+- `exclude_invalidated_anchors` (optional, `boolean`): Exclude entries whose linked anchors are all marked `invalidated`
+- `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score`
+- `validation_status` (optional, `'passed' | 'none' | 'failed'`): Filter entries by verification state
+- `session_id` (optional, `string`): Explicitly filter entries from a specific conversation/session UUID (Code Mode never auto-injects the active top-level `session_id` into `search_entries`, `team_search`, or `cross_team_search`)
+- `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `240` for dense result scanning
+- `max_content_chars` (optional, `integer`, `>= 32`): Surrogate-safe content truncation with `truncated: true` and `contentLength` metadata
+- `include_neighbors` (optional, `boolean`): Attach tenant-isolated 1-hop relationship summaries (`neighbors`, capped at 5 per entry and 100 unique peers total)
 - `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` across `fts`, `semantic`, `hybrid`, and `auto` modes in `search_entries` (querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and in `search_by_date_range`. When defaulted, team results are silently omitted if unauthorized or unscoped; explicit `include_team: true` enforces Team RBAC, OAuth `team` scope, and scoped `project_number`.
 - `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
-- `include_highlights` (optional): Include snippets with matched terms highlighted (applies when `mode` is `"fts"` or when `"auto"` resolves to FTS5)
+- `include_highlights` (optional): Include bounded `«...»` highlight snippets universally across `fts`, `trigram`, `fts_relaxed`, `like`, `hybrid`, and `semantic` modes
 - `fts_weight`, `semantic_weight` (optional): Weight multipliers for hybrid search (default: 1.0)
-- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results. `exact_match: false` sets `fuzzy_match: true` and `auto_correct: true`. With default agent healing enabled (`MCP_AGENT_HEALING !== 'false'`), `fuzzy_match: true` with `auto_correct` omitted also auto-enables `auto_correct: true` in both direct MCP and Code Mode, except on `cross_team_search` (disabled only when `MCP_AGENT_HEALING=false`, where `fuzzy_match: true` leaves `auto_correct: false`).
+- `fuzzy_match` (optional, boolean): Enable Levenshtein typo-tolerant matching (`maxDistance = 2`) against the journal's tag and entry-type ontology when exact FTS yields no results. `exact_match: true` maps to `fuzzy_match: false` and disables the relaxed multi-term OR cascade; `exact_match: false` sets `fuzzy_match: true` and `auto_correct: true`. With default agent healing enabled (`MCP_AGENT_HEALING !== 'false'`), `fuzzy_match: true` with `auto_correct` omitted also auto-enables `auto_correct: true` in both direct MCP and Code Mode, except on `cross_team_search` (disabled only when `MCP_AGENT_HEALING=false`, where `fuzzy_match: true` leaves `auto_correct: false`).
 - `auto_correct` (optional, boolean): Automatically re-run search with the corrected query when Levenshtein fuzzy matching finds a high-confidence match (`distance <= 1`)
 
 **Basic Usage (Finding Past Decisions):**
@@ -114,15 +122,18 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
   1. **Quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
-  3. **Questions** (3+ words starting with question/action words like `how`, `what`, `why`, `explain`, `find`, or ending with `?`) -> `semantic`
+  3. **Questions** (3+ words starting with question/action words like `how`, `what`, `why`, `explain`, `find`, or ending with `?`) -> `hybrid`
   4. **Multi-word conceptual queries** (3+ words, unquoted, non-question) -> `hybrid`
 
-**SQLite FTS5 Search:**
+**SQLite FTS5 Search & Strategy Cascade (`matchStrategy`):**
 
-- Content search via FTS5 MATCH with BM25 relevance ranking
-- Special character escaping for safe queries
-- Rank-ordered results
-- Query term highlighting (when `include_highlights: true` in `mode: "fts"` or when `mode: "auto"` resolves to FTS5, returned in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` via `snippet(fts_content, 0, '«', '»', '…', 64)`)
+- Content search via FTS5 `MATCH` with BM25 relevance ranking, cascading cleanly on page-1 zero-hit queries:
+  1. **`fts`** (`fts_content`, Porter unicode61 tokenizer) — exact/stemmed terms, phrases, prefix (`auth*`), and boolean `AND`/`OR`/`NOT`
+  2. **`trigram`** (`fts_trigram`, trigram tokenizer) — indexed substring matching for `>= 3`-char tokens (`degraded: false`), ideal for error codes, mid-word identifiers, and file paths
+  3. **`fts_relaxed`** — relaxed multi-term `OR` over plain multi-word prose queries (`degraded: false`, weighted `0.5×` in hybrid RRF; disabled when `exact_match: true`)
+  4. **`like`** — substring `LIKE` fallback for punctuation-only or `< 3`-char zero-hit queries (`degraded: true`)
+- The resolved strategy is returned in `matchStrategy` and encoded in `next_cursor` so subsequent pages preserve the same retrieval tier.
+- Universal query term highlighting: when `include_highlights: true`, returns a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` across FTS (`snippet(...)`), trigram, hybrid, and semantic modes.
 
 **How Multi-Keyword Matching Works:**
 
@@ -130,11 +141,11 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
-- Matched terms are highlighted in result snippets when `include_highlights: true` is passed (`mode: "fts"` or when `mode: "auto"` resolves to FTS5), returning snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`)
+- Matched terms are highlighted in result snippets when `include_highlights: true` is passed across all search modes (`fts`, `trigram`, `fts_relaxed`, `like`, `hybrid`, and `semantic`), returning bounded snippets in a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)` on FTS5 matches, with bounded term excerpts for trigram/hybrid/semantic hits)
 - Queries whose FTS5 expression fails after sanitization (such as punctuation-only queries like `()[]{}`) fall back to `LIKE` matching (`degraded: true`)
 
 > [!NOTE]
-> This uses FTS5 for ranked full-text search. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Queries containing unsafe FTS5 characters automatically fall back to LIKE matching. Highlighting requires passing `include_highlights: true` (`mode: "fts"` or when `mode: "auto"` resolves to FTS5) and returns snippets in a top-level `highlights: [{ id, snippet }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)`). Use `semantic_search` for conceptual matching.
+> This uses FTS5 for ranked full-text search with automatic cascade to `fts_trigram` (for `>= 3`-char substrings, `degraded: false`) and `fts_relaxed` (unless `exact_match: true`). Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) **are** supported directly. Punctuation-only or `< 3`-char zero-hit queries fall back to LIKE matching (`degraded: true`). Highlighting requires passing `include_highlights: true` and returns snippets in a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` across all search modes. Use `semantic_search` for conceptual matching.
 
 **Examples:**
 
@@ -514,7 +525,7 @@ In FTS/keyword search (`db.searchEntries`, including `search_entries` in `fts`/`
 | **Speed**        | Fast      | Fast        | Medium      | Medium       |
 | **Precision**    | High      | High        | Variable    | Highest      |
 | **Use Case**     | Keywords  | Time-based  | Concepts    | Combined keyword + conceptual |
-| **Highlighting** | Yes (`include_highlights: true`, when `mode: "fts"` or `"auto"` resolves to FTS5 -> `highlights: [{ id, snippet }]` with `«...»`) | No          | No          | No           |
+| **Highlighting** | Yes (`include_highlights: true` -> `highlights: [{ id, snippet, source }]` with `«...»`) | No          | Yes (`search_entries` with `include_highlights: true`) | Yes (`include_highlights: true`) |
 | **Dependencies** | None      | None        | Built-in ML | Built-in ML  |
 | **Filters**      | All filters | `search_by_date_range` filters (no `pr_status`; use `search_entries` with `start_date`/`end_date` to filter by `pr_status`) | `semantic_search` filters (no `pr_status`; use `search_entries` with `mode: "semantic"` to filter by `pr_status`) | All filters |
 | **Sort by**      | BM25 rank / Timestamp (merged or filter-only), Importance, Blended (FTS5 queries) | Timestamp, Importance | Cosine similarity (`semantic_search`, no `sort_by`); Cosine similarity (default / `sort_by: "timestamp"`), Importance, Blended (`search_entries` with `mode: "semantic"`) | RRF score (default / `sort_by: "timestamp"`), Importance, Blended (`search_entries`) |

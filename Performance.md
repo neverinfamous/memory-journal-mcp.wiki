@@ -114,13 +114,14 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (applied when un
 **Indexes created:**
 
 ```sql
--- Entry lookups (core + active-partition partial covering indexes, migrations 001–028)
+-- Entry lookups (core + active-partition partial covering indexes, migrations 001–029)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 
 -- Tag lookups
 CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
@@ -133,7 +134,7 @@ CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id D
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, workflow, revision, and code anchor queries (migrations 005–028)
+-- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–029)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
@@ -146,9 +147,16 @@ CREATE INDEX idx_memory_journal_ws_proj_recent
 CREATE INDEX idx_memory_journal_workflow
   ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_validation
+  ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC)
+  WHERE deleted_at IS NULL;
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
 CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
 CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
+CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
+CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
 ```
 
 **Query optimization:**
@@ -172,10 +180,10 @@ CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 
 **Optimization:**
 
-- FTS5 queries with BM25 ranking
-- Query term escaping for safe search
-- Result limits (default 10)
-- Fallback to LIKE for queries with special characters
+- FTS5 (`fts_content`) BM25 ranking with indexed `fts_trigram` (`MATCH`, `INDEX 32:M1`) substring cascade for `>= 3`-char tokens and `fts_relaxed` multi-term OR fallback
+- Structural filter indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, `idx_memory_journal_ws_validation`) keep `anchor_path` prefix queries (`~1.0ms`) and batched 1-hop neighbor hydration (`~1.5ms` for 20 entries) sub-millisecond to low single-digit milliseconds
+- Proportional KNN over-fetching on selective workspace/project filters (`~3.6ms` at 2% selectivity) and length-sorted ONNX micro-batching (`MAX_ONNX_CHUNK_BATCH = 32`, `MAX_CHUNKS_PER_ENTRY = 6`) for chunk-pooled long-entry embeddings
+- Query term escaping for safe search, result limits (default 10), and `LIKE` fallback only for punctuation-only or `< 3`-char zero-hit queries
 
 ---
 
