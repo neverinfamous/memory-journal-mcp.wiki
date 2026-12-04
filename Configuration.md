@@ -109,6 +109,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   ],
   "embeddingModel": "Xenova/all-MiniLM-L6-v2",
   "autoRebuildIndex": false,
+  "autoUpgradeVectors": false,
   "briefingEntries": 3,
   "briefingCommits": 5,
   "briefingSummaries": 1,
@@ -268,7 +269,7 @@ When an agent reads `memory://briefing` (or `memory://briefing/{+repo}` for a sp
 - Actionable config indicators only: read-only mode (when active), missing team/GitHub warnings when needed, and I/O root count — omitted when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row, suppressed when `briefingInsights: false`; relationship density appears here only when `briefingGraph: false`)
 - Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:`, commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
-- Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts and closing Directive footer
+- Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts, transient one-line `Vector Maintenance` alerts (rendered only while `formatVersionStale && itemCount > 0 && !rebuildInProgress`, Team RBAC + tool-filter aware, disappearing once upgraded to v2), and closing Directive footer
 
 > [!TIP]
 > **Zero-Waste Suppression:** Every briefing option set to `0` or `false` skips **both** its rendered Markdown row and its underlying GitHub API, SQLite, or `git` calls (for example, `briefingGraph` uses a narrow SQLite summary query instead of full weekly statistics, `briefingInsights: false` skips repo stats/traffic and the analytics digest, and `Blocked:` / `Stale anchors:` / `Dirty touches:` emit zero tokens when empty or on clean trees).
@@ -451,6 +452,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - Vector model warms asynchronously in the background on startup (non-blocking)
 - Subsequent searches: <1s (~5s only if queried before background warm-up finishes)
 - Models cached locally
+- Small corpora (`<= 1,000` active entries) automatically upgrade stale v1 embeddings to v2 in the background 15s post-boot; large corpora (`> 1,000`) can opt into throttled post-boot upgrades via `AUTO_UPGRADE_VECTORS=true` / `--auto-upgrade-vectors` / `"autoUpgradeVectors": true` (or trigger `rebuild_vector_index({ workspace_id: '*', background: true })` / CLI `admin rebuild-index --all-workspaces`)
 
 ---
 
@@ -540,7 +542,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number (CLI: `--default-project`, config key: `defaultProjectNumber`, hot-reloadable via `update_configuration`) used as fallback for Kanban resources, GitHub issue tools, `team_*` tools/resources, and `mj_execute_code` when `projectRegistry` or an explicit `project_number` is unspecified
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
-- `AUTO_REBUILD_INDEX` - Set to `true` to rebuild vector index on server startup (useful when index gets out of sync)
+- `AUTO_REBUILD_INDEX` - Set to `true` to backfill missing vector entries on server startup (passes `allowFormatUpgrade: false` so startup never forces a full v1→v2 re-embed)
+- `AUTO_UPGRADE_VECTORS` - Set to `true` to automatically upgrade stale v1 embeddings to v2 in the background (throttled, 15s post-boot) on large (`> 1,000` entry) databases; small corpora (`<= 1,000` entries) auto-upgrade post-boot automatically (CLI: `--auto-upgrade-vectors`, config: `"autoUpgradeVectors"`; default: `false`)
 - `CORS_ORIGIN` (fallback: `MCP_CORS_ORIGIN`, evaluated in `resolveCorsOriginsOption()` when `--cors-origin`, `CORS_ORIGIN`, and config file `corsOrigin` are unset) - CORS allowed origin for HTTP transport (default: blank, strict opt-in). Set to a specific origin in production (e.g., `http://localhost:3000`).
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)

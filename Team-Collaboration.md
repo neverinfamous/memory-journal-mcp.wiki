@@ -769,7 +769,7 @@ team_semantic_search({
 
 #### team_get_vector_index_stats
 
-Get statistics about the team vector index including entry counts, model information, and `formatVersionStale` (plus `scopeNote` when any scope parameter is passed).
+Get statistics about the team vector index including entry counts, model information, `isReady`, `formatVersionStale`, `rebuildInProgress`, and optional `rebuildProgress` (`{ inProgress, processed, total, indexed, failed, startedAt }`), plus `scopeNote` when any scope parameter is passed.
 
 **Parameters:** Optional `workspace_id` (`string`, max 255), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema (`TeamGetVectorIndexStatsSchema`).
 
@@ -781,7 +781,9 @@ Get statistics about the team vector index including entry counts, model informa
   "itemCount": 42,
   "modelName": "Xenova/all-MiniLM-L6-v2",
   "dimensions": 384,
+  "isReady": true,
   "formatVersionStale": false,
+  "rebuildInProgress": false,
   "success": true
 }
 ```
@@ -790,7 +792,7 @@ Get statistics about the team vector index including entry counts, model informa
 
 Rebuild the team's semantic search vector index from all entries (`requiresAdminScope: true`).
 
-**Parameters:** Optional `workspace_id` (`string`, max 255; scopes rebuild unless `'*'`), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema.
+**Parameters:** Optional `workspace_id` (`string`, max 255; scopes rebuild unless `'*'`), `project_number` (positive integer), `session_id` (`string`, max 255), and `background` (`boolean`, optional). Enforces strict schema. When `background: true`, runs a single-flight async host rebuild, fails closed on `MAINTENANCE_MODE`, and returns `{ success: true, started, alreadyRunning, totalEntries, entriesIndexed, rebuildInProgress: true, rebuildProgress? }` immediately (monitor via `team_get_vector_index_stats` or `memory://health`).
 
 **Response:**
 
@@ -1175,8 +1177,8 @@ Team data is surfaced in several existing resources:
 
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
-| `memory://briefing` | Includes `Team: N` count and previews inside the `Journal` row (and `team: no (TEAM_DB_PATH unset)` inside `Config` when team briefing is enabled without `TEAM_DB_PATH`) |
-| `memory://health`   | Includes `teamDatabase` block with `{ configured: true, database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup } }` (or `{ configured: false }` when `TEAM_DB_PATH` is unset) |
+| `memory://briefing` | Includes `Team: N` count and previews inside the `Journal` row (`team: no (TEAM_DB_PATH unset)` inside `Config` when team briefing is enabled without `TEAM_DB_PATH`), plus a transient one-line `Vector Maintenance` alert while the team index has `formatVersionStale && itemCount > 0 && !rebuildInProgress` (gated by Team RBAC + tool filter, disappearing once upgraded) |
+| `memory://health`   | Includes `teamDatabase` block with `{ configured: true, database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup }, vectorIndex: { available, itemCount, modelName, isReady, formatVersionStale, rebuildInProgress, rebuildProgress? } \| null }` (or `{ configured: false }` when `TEAM_DB_PATH` is unset) |
 
 ## 🎨 Use Cases
 

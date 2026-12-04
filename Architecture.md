@@ -175,7 +175,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 028-add-briefing-signal-indexes.ts
+│   │   ├── 001-init.ts ... 030-optimize-fts-trigram-detail-none.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -221,7 +221,7 @@ src/ (TypeScript modules)
 │           ├── fuzzy-matcher.ts         # Levenshtein / token-overlap duplicate matching
 │           ├── mirror-origins.ts        # Team entry `origin_personal_id` lookup helper
 │           ├── revisions.ts             # Entry revision history
-│           ├── search/                  # FTS5, fuzzy, date-range, facet & entity lookup modules (`index.ts`, `query.ts`, `fts-and-hybrid.ts`, `fts-query-builder.ts`, `fts-sanitizer.ts`, `date-and-pagination.ts`, `date-range-filters.ts`, `entity-lookups.ts`, `facets.ts`, `cursor.ts`)
+│           ├── search/                  # FTS5, trigram, fuzzy, date-range, facet & entity lookup modules (`index.ts`, `query.ts`, `filter-clauses.ts`, `fts-and-hybrid.ts`, `fts-query-builder.ts`, `fts-sanitizer.ts`, `date-and-pagination.ts`, `date-range-filters.ts`, `entity-lookups.ts`, `facets.ts`, `cursor.ts`)
 │           ├── statistics.ts            # Analytics queries
 │           ├── importance.ts            # Significance scoring
 │           ├── importance-stats-helpers.ts # Batched relationship & anchor importance stats helpers
@@ -307,8 +307,10 @@ src/ (TypeScript modules)
 │   │   │   ├── hybrid-branch.ts         # Hybrid search execution branch
 │   │   │   ├── auto.ts                  # Auto search
 │   │   │   ├── cross-team.ts            # Cross-team search
+│   │   │   ├── cross-team-schemas.ts    # Cross-team search Zod input/output schemas
 │   │   │   ├── date-range-search.ts     # Date range search
 │   │   │   ├── misc-tools.ts            # Misc search tools
+│   │   │   ├── result-enrichment.ts     # Compact mode, universal highlights & 1-hop neighbor hydration
 │   │   │   ├── schemas.ts               # Search schemas
 │   │   │   ├── search-entries.ts        # Core search logic
 │   │   │   ├── semantic-search.ts       # Semantic search
@@ -503,6 +505,7 @@ src/ (TypeScript modules)
 │   │   ├── initialization-config.ts     # `ConfigManager`, startup auto-prune & I/O root validation
 │   │   ├── initialization-helpers.ts    # Tool filter resolution, auto-prune & initial digest seeding
 │   │   ├── server-lifecycle-helpers.ts  # Config hot-reload & graceful shutdown lifecycle helpers
+│   │   ├── vector-format-upgrade.ts     # Post-boot v1→v2 vector format upgrade scheduler
 │   │   ├── tool-registration.ts         # Tool registration barrel
 │   │   └── tool-registration/           # Modular tool registration & interceptors
 │   │       ├── index.ts                 # Registration orchestrator
@@ -598,11 +601,13 @@ src/ (TypeScript modules)
         ├── manager.ts                   # `VectorSearchManager` class
         ├── VectorSearchManagerProxy.ts  # Vector manager proxy wrapper
         ├── candidate-search.ts          # Candidate scoring, chunked embedding & hydration
+        ├── chunk-pooling.ts             # Overlapping chunk splitting & HEAD_CHUNK_WEIGHT=1.5 mean-pooling
         ├── embedding-cache.ts           # Shared query embedding LRU cache & in-flight dedup
         ├── lifecycle-helpers.ts         # Model load serialization & native ONNX disposal
         ├── live-entry-helpers.ts        # Live-entry existence checks, tombstone flushes & validation
         ├── model-cache.ts               # HuggingFace transformers module/cache helpers
         ├── rebuild.ts                   # Vector index rebuild logic
+        ├── rebuild-state.ts             # Single-flight background rebuild, progress & cancelable throttle state
         └── types.ts                     # Vector search TypeScript types
 ```
 
@@ -653,7 +658,7 @@ The system employs advanced preprocessing to construct the `memory://briefing` r
 - **Graph Hubs**: Analyzes relationships to identify top Context Hubs (nodes with the highest degree centrality).
 - **Briefing Importance Threshold**: Utilizes a `briefingImportanceThreshold` with batched importance scoring (`getEntriesByIdsWithImportance`) and sentence-boundary preview truncation (`cleanPreview`) to filter out low-signal entries and guarantee that only semantically critical information reaches the briefing prompt.
 - **Health Metrics**: With default graph pivots enabled, calculates the 14-day unlinked rate and recommends `relationships` on create or `link_entries` / `mj.relationships.linkEntries` when >30% of recent entries (≥5 samples) are unlinked; in legacy `--no-briefing-graph` mode, calculates `orphanRatio` and recommends the `optimize-journal` prompt when `orphanRatio > 0.2`.
-- **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`) and appends the `Context ingested. Await explicit user instruction before execution.` directive.
+- **Session Briefing Guardrails**: Surfaces active runtime deprecation warnings (`getDeprecationWarnings()`), a transient one-line `Vector Maintenance` alert while `formatVersionStale && itemCount > 0 && !rebuildInProgress` (Team RBAC + tool-filter aware, disappearing once upgraded to v2), and appends the `Context ingested. Await explicit user instruction before execution.` directive.
 
 ## Core Components
 
@@ -749,7 +754,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 028) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 030) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
@@ -836,13 +841,14 @@ return {
 **Responsibilities:**
 
 - Non-blocking background ML model warmup at startup (with on-demand `initialize()` guard)
-- Generate embeddings via @huggingface/transformers
+- Generate anchor-enriched, head-weighted (`HEAD_CHUNK_WEIGHT = 1.5`) chunk-pooled v2 embeddings via `@huggingface/transformers` (`embedding_format_version = '2'`, `formatVersionStale`)
+- Single-flight `background: true` rebuilds (`rebuildInProgress`/`rebuildProgress`, fail-closed on `MAINTENANCE_MODE`) and 15s post-boot v1→v2 auto-upgrades (`<= 1,000` entries automatic; opt-in throttled large-corpus upgrades via `--auto-upgrade-vectors` / `AUTO_UPGRADE_VECTORS` / `autoUpgradeVectors`)
 - sqlite-vec index management
 - Semantic similarity search
 
 **Lazy Loading Pattern:**
 
-`initialize()` loads `@huggingface/transformers` `pipeline` (`feature-extraction`) and keeps `initializationPromise` after success (it is cleared only if initialization fails). Embeddings use the detected model width (384 for the default MiniLM model). `searchVectors` initializes `k = Math.min(Math.max(1, limit * VECTOR_KNN_OVERFETCH), 4096)` (`VECTOR_KNN_OVERFETCH = 4`, `VECTOR_KNN_MAX_K = 4096`), filters out `deleted_at IS NOT NULL` alongside conditional `AND mj.workspace_id = ?` / `AND mj.project_number = ?` clauses when scoped before `LIMIT ?`, and if the initial probe under-fills `limit` (`rows.length < limit` and `k < 4096`), retries by doubling `k = Math.min(k * 2, effectiveMaxK)` up to `effectiveMaxK = Math.min(4096, totalVectors)` (up to `targetRows = Math.min(limit, scopedCount)`). Cosine similarity is `1 - (distance² / 2)` (clamped with `Math.max(-1, ...)`), then entries are hydrated with `getEntriesByIds`.
+`initialize()` loads `@huggingface/transformers` `pipeline` (`feature-extraction`) and keeps `initializationPromise` after success (it is cleared only if initialization fails). Embeddings use the detected model width (384 for the default MiniLM model). `searchVectors` initializes `k = Math.min(Math.max(1, limit * VECTOR_KNN_OVERFETCH), 4096)` (`VECTOR_KNN_OVERFETCH = 4`, `VECTOR_KNN_MAX_K = 4096`), filters out `deleted_at IS NOT NULL` alongside conditional `AND mj.workspace_id = ?` / `AND mj.project_number = ?` clauses when scoped before `LIMIT ?`, and if the initial probe under-fills `targetRows = Math.min(limit, scopedCount)` (`rows.length < targetRows` and `k < effectiveMaxK`), retries via proportional over-fetching `k = Math.min(effectiveMaxK, Math.max(k * 4, Math.ceil(targetRows * (totalVectors / Math.max(1, scopedCount)) * 1.5)))` up to `effectiveMaxK = Math.min(4096, totalVectors)`. Cosine similarity is `1 - (distance² / 2)` (clamped with `Math.max(-1, ...)`), then entries are hydrated with `getEntriesByIds`.
 
 ```typescript
 const { pipeline } = await import("@huggingface/transformers");
@@ -852,7 +858,7 @@ this.pipeline = await pipeline("feature-extraction", this.modelName, { dtype: "f
 // searchVectors: FROM vec_embeddings v CROSS JOIN memory_journal mj ON v.entry_id = mj.id
 //   WHERE v.embedding MATCH ? AND v.k = ? AND mj.deleted_at IS NULL [AND mj.workspace_id = ?] [AND mj.project_number = ?] LIMIT ?
 // Initial k = Math.min(Math.max(1, limit * VECTOR_KNN_OVERFETCH), 4096) (VECTOR_KNN_OVERFETCH = 4, VECTOR_KNN_MAX_K = 4096)
-// On under-fill, retry-doubling k = Math.min(k * 2, effectiveMaxK) up to Math.min(4096, totalVectors)
+// On under-fill, proportional k expansion: k = Math.min(effectiveMaxK, Math.max(k * 4, Math.ceil(targetRows * (totalVectors / Math.max(1, scopedCount)) * 1.5)))
 const similarity = Math.max(-1, 1 - (distance * distance) / 2);
 const entriesMap = this.db.getEntriesByIds(entryIds);
 ```
@@ -1171,7 +1177,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 - **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
 - **`author_aliases`**: Created on every database. Maps alternate author identities (`alias COLLATE NOCASE`, scoped by `workspace_id`) to a `canonical_author`. Only migrations `007` (`memory_journal.author`) and `020` (`memory_journal.origin_personal_id`) are team-conditional (`TEAM_ONLY_MIGRATION_VERSIONS = Set([7, 20])`).
 - **`schema_migrations`**: Tracks applied migration versions (`version`, `name`, `applied_at`) managed by `MigrationManager`.
-- **`vector_metadata`**: Key-value store (`key`, `value`) tracking vector index metadata and incremental rebuild state.
+- **`vector_metadata`**: Key-value store (`key`, `value`) storing `model_name`, `dimensions`, and `embedding_format_version` (`'2'`, driving `formatVersionStale`).
 
 **Full-text search (FTS5):**
 
@@ -1443,7 +1449,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–028; migrations 007 and 020 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–030; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!

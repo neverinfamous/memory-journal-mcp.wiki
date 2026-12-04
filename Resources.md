@@ -20,7 +20,7 @@ Resources act as the read-only eyes of your AI. They provide instant, token-effi
 
 **Session Initialization Context**
 
-A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health and Deprecation alerts, and the closing Directive footer.)
+A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and the closing Directive footer.)
 
 **Contains:**
 
@@ -31,7 +31,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row; controlled by `BRIEFING_INSIGHTS`; relationship density moves here when `BRIEFING_GRAPH=false`)
 - Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads (deduplicated against Latest/Summary), unresolved `Blocked:` edges, `Stale anchors:` count (high-signal entries only — `project_decision`, significant, or impact ≥ 0.7, excluding auto-anchored `commit-narrative` entries — decisions listed first), commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
 - Recent git commits (with commit→entry links) and commit velocity (`History-Impact` trailers when present, else conventional prefixes) (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
-- Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, and Closing Directive Footer
+- Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, transient one-line `Vector Maintenance` alerts (rendered only while `formatVersionStale && itemCount > 0 && !rebuildInProgress`, Team RBAC + tool-filter/read-only aware, recommending `rebuild_vector_index` / `team_rebuild_vector_index({ workspace_id: '*', background: true })` or CLI `admin rebuild-index [--team] --all-workspaces`, and disappearing permanently once upgraded or while rebuilding), and Closing Directive Footer
 - **Zero-Waste Guarantee:** Setting any briefing toggle to `0` or `false` skips both its rendered output and its underlying GitHub API, SQLite, or `git` calls; conditional signals (`Blocked:`, `Stale anchors:`, `Dirty touches:`) emit zero tokens and run zero dirty-anchor queries on empty/clean state.
 
 **Advanced Capabilities:**
@@ -42,7 +42,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, active threads, commit→entry links, and 14d linkage rate), optional Journal Health and Deprecation alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, active threads, commit→entry links, and 14d linkage rate), optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
@@ -319,11 +319,11 @@ Diagnostic information about the server instance.
 **Contains:**
 
 - Database size and location
-- Vector search index status
+- Vector search index status (`available`, `itemCount`, `modelName`, `isReady`, `formatVersionStale`, `rebuildInProgress`, and optional `rebuildProgress: { inProgress, processed, total, indexed, failed, startedAt }`)
 - Backup count and location
-- Vector index readiness (`isReady`), audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`), and top-level `_meta.tokenEstimate`
+- Audit logger health (`droppedCount`, `status: 'ok' | 'degraded' | 'unknown'`), metrics summary (`totalCalls`, `totalErrors`, `totalOutputTokens`, `upSince`), and top-level `_meta.tokenEstimate`
 - Tool filter configuration
-- `teamDatabase`: Team database status (`configured` boolean plus team DB health stats when configured)
+- `teamDatabase`: Team database status (`configured` boolean plus team DB health stats and `teamDatabase.vectorIndex` mirroring the personal `vectorIndex` health shape when configured)
 
 ---
 

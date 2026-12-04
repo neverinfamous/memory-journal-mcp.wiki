@@ -129,7 +129,7 @@ semantic_search({
 - **Size:** ~80–90MB on disk, ~100MB in memory (`dtype: 'fp32'`, self-contained local execution via `@huggingface/transformers` ONNX Runtime and `sqlite-vec`)
 - **Quality:** Excellent for semantic similarity, enhanced with anchor-enriched chunk-pooled embeddings (`embedding_format_version = '2'`)
 - **Chunk-Pooled Long-Entry Embeddings:** Entries `<= 850` chars embed in a single pass; longer entries are split into overlapping `700`-char chunks (`100`-char overlap, capped at `MAX_CHUNKS_PER_ENTRY = 6`, length-sorted and batched in `MAX_ONNX_CHUNK_BATCH = 32` ONNX micro-batches), head-weighted mean-pooled (`HEAD_CHUNK_WEIGHT = 1.5` on chunk 0 to prevent 6-chunk head dilution) and L2-normalized into a single 384D vector so both opening concepts and decisions late in long entries remain semantically searchable. Linked file/symbol `anchors` are batch-prefetched and prefixed as `[Anchors: ...]` alongside `[entryType]` and `[Tags: ...]`. Updating `anchors` via `update_entry` re-embeds automatically.
-- **Non-Destructive Format Versioning & Auto-Upgrade:** `get_vector_index_stats`, `team_get_vector_index_stats`, and `memory://health` expose `formatVersionStale: boolean`, `rebuildInProgress: boolean`, and active `rebuildProgress` when a legacy v1 index predates chunk-pooled anchor-enriched embeddings. Small corpora (`<= 1,000` active entries) automatically upgrade post-boot (15s after startup settles, without blocking transport readiness); large corpora (`> 1,000` entries) surface a transient one-line maintenance notice in `memory://briefing` (which disappears as soon as an upgrade starts or finishes) and can upgrade via `rebuild_vector_index({ workspace_id: '*', background: true })`, CLI `memory-journal-mcp admin rebuild-index --all-workspaces`, or opt-in throttled background upgrades via `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`).
+- **Non-Destructive Format Versioning & Auto-Upgrade:** `get_vector_index_stats`, `team_get_vector_index_stats`, and `memory://health` expose `formatVersionStale: boolean`, `rebuildInProgress: boolean`, and active `rebuildProgress` when a legacy v1 index predates chunk-pooled anchor-enriched embeddings. Small corpora (`<= 1,000` active entries) automatically upgrade post-boot (15s after startup settles, without blocking transport readiness); large corpora (`> 1,000` entries) surface a transient one-line maintenance notice in `memory://briefing` (which disappears as soon as an upgrade starts or finishes) and can upgrade via `rebuild_vector_index({ workspace_id: '*', background: true })` (or `team_rebuild_vector_index`), CLI `memory-journal-mcp admin rebuild-index [--team] --all-workspaces`, or opt-in throttled background upgrades via `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`, config key `"autoUpgradeVectors": true`). Passing `background: true` starts a single-flight async host rebuild, fails closed on `MAINTENANCE_MODE`, and immediately returns `{ success, started, alreadyRunning, totalEntries, entriesIndexed, rebuildInProgress, rebuildProgress }`.
 
 **Process:**
 
@@ -455,7 +455,7 @@ memory-journal-mcp --auto-rebuild-index
 - When `memory://health` shows `itemCount: 0` but `entryCount` has entries
 - After restoring from backup
 - When semantic search unexpectedly returns no results
-- Note: startup auto-rebuild passes `allowFormatUpgrade: false` (backfilling missing vectors only so startup stays fast). After startup settles (15s delay), small corpora (`<= 1,000` entries) auto-upgrade v1→v2 in the background, while large corpora (`> 1,000`) use `rebuild_vector_index({ workspace_id: '*', background: true })`, CLI `memory-journal-mcp admin rebuild-index --all-workspaces`, or `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`)
+- Note: startup auto-rebuild passes `allowFormatUpgrade: false` (backfilling missing vectors only so startup stays fast). After startup settles (15s delay), small corpora (`<= 1,000` entries) auto-upgrade v1→v2 in the background, while large corpora (`> 1,000`) use `rebuild_vector_index({ workspace_id: '*', background: true })`, CLI `memory-journal-mcp admin rebuild-index --all-workspaces`, or `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`, config key `"autoUpgradeVectors": true`)
 
 ---
 
@@ -465,7 +465,7 @@ Embeddings generated automatically when:
 
 1. Server startup warms the embedding model asynchronously in the background (use `rebuild_vector_index` or `--auto-rebuild-index` to backfill existing unindexed entries)
 2. Creating entries (if semantic search enabled)
-3. Updating entry content
+3. Updating entry content, tags/entry_type metadata, anchors, or workspace via `update_entry` (unless `auto_index: false` is passed on batch updates)
 
 ---
 

@@ -541,7 +541,7 @@ CREATE TABLE vector_metadata (
 
 | Column       | Type    | Nullable | Description                                  |
 | ------------ | ------- | -------- | -------------------------------------------- |
-| `key`        | TEXT    | No       | Primary key (e.g., 'last_indexed_entry_id')  |
+| `key`        | TEXT    | No       | Primary key (`'model_name'`, `'dimensions'`, `'embedding_format_version'`; `'2'` drives `formatVersionStale`) |
 | `value`      | TEXT    | No       | Stored value                                 |
 
 ---
@@ -592,7 +592,7 @@ LIMIT ?;
 - BM25 relevance ranking
 - Phrase search and prefix matching
 - Porter stemming via unicode61 tokenizer
-- `sanitizeFtsQuery` strips FTS control syntax and cascades `fts` → `trigram` (`fts_trigram` `detail=none`, `INDEX 32:L0` + `ESCAPE '\'` verification) → `fts_relaxed` (unless `exact_match: true`) → `like` (`degraded: true`) on empty sanitized input, `< 3`-char / punctuation zero-hit queries, or `MATCH` syntax errors.
+- `sanitizeFtsQuery` strips FTS control syntax and cascades `fts` → `trigram` (`fts_trigram` `detail=none`, `INDEX 32:L0` + `ESCAPE '\'` verification; because `detail=none` disables SQLite `snippet()`, trigram/like/hybrid/semantic `include_highlights` are hydrated in JS via `buildUniversalHighlights`) → `fts_relaxed` (unless `exact_match: true`) → `like` (`degraded: true`) on empty sanitized input, `< 3`-char / punctuation zero-hit queries, or `MATCH` syntax errors.
 
 ---
 
@@ -827,7 +827,7 @@ Planned schema changes:
 
 ### Importance Scoring Alignment
 
-Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%).
+Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%). `buildImportanceSqlExpression()` wraps the score in `ROUND(..., 2)` to match 2-decimal JS rounding and prevent `OFFSET` pagination duplicates or skips across merged personal/team stores.
 
 ### Dual-Schema Pattern (MCP Builder Standards)
 Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields with explicit `.optional()` modifiers (alongside `.strict()` on entry and search schemas), and `buildToolRegistrationOptions` (via `src/server/mcp-server/tool-registration/schema-relaxation.ts`) wraps every `ZodObject` `inputSchema` with Zod v4 `.partial().loose()` (and `outputSchema` with `.loose()`, or returning non-`ZodObject` schemas without `.loose()` unmodified) at SDK registration time so missing required fields (including `workspace_id` on `CreateEntrySchemaMcp`) and unknown keys pass through the MCP SDK boundary into `call-interceptor.ts` and the handler's strict Zod parser instead of throwing raw `-32602` InvalidParams errors. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.

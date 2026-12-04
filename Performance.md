@@ -79,6 +79,7 @@ public async initialize(): Promise<void> {
 
 - Server startup: `<1s` (non-blocking; `VectorSearchManager.initialize()` runs in background)
 - Background ONNX model warmup (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`): ~2–5s asynchronously
+- Post-boot v1→v2 vector format upgrade check (15s after startup settles, non-blocking): small corpora (`<= 1,000` entries) auto-upgrade in the background; large corpora opt into throttled (50ms/batch) upgrades via `--auto-upgrade-vectors` / `AUTO_UPGRADE_VECTORS` / `autoUpgradeVectors`
 - Semantic searches after warmup: <100ms end-to-end (~1.87ms `sqlite-vec` k-NN lookup + batch hydration across 1,000 entries)
 
 ---
@@ -720,7 +721,7 @@ For the full 17-metric Prometheus reference, MCP metric resources, and Prometheu
 
 ## Automated Maintenance
 
-Routine optimization, index parity checks, backups, and lifecycle pruning run via **[Nightly CMS Automations](Automations)** (`CMS-02` / `CMS-04`) or OS-level schedulers (`cron`, `systemd`, Kubernetes `CronJob`, Task Scheduler) invoking the one-shot `memory-journal-mcp admin` CLI commands (`backup`, `vacuum`, `prune`, `rebuild-index`). Note that `run_auto_prune` executes `PRAGMA optimize` automatically after live prune runs, `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database (which executes `PRAGMA wal_checkpoint(TRUNCATE)`), and clean server shutdown also runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Automations](Automations) and [CLI Reference](CLI#admin) for setup.
+Routine optimization, index parity checks, backups, and lifecycle pruning run via **[Nightly CMS Automations](Automations)** (`CMS-02` / `CMS-04`) or OS-level schedulers (`cron`, `systemd`, Kubernetes `CronJob`, Task Scheduler) invoking the one-shot `memory-journal-mcp admin` CLI commands (`backup`, `vacuum`, `prune`, `rebuild-index [--team] --all-workspaces`). For live MCP maintenance, `optimize_database` runs integrity/FK checks, dead-tag/stale-vector cleanup, FTS5 compaction, `PRAGMA optimize`, `PRAGMA wal_checkpoint(TRUNCATE)`, and conditional `VACUUM` followed by an automatic post-`VACUUM` `PRAGMA wal_checkpoint(TRUNCATE)` so `-wal` drops to `0` bytes in a single call, while `rebuild_vector_index` / `team_rebuild_vector_index({ workspace_id: '*', background: true })` runs single-flight async host upgrades for large corpora. Note that `run_auto_prune` executes `PRAGMA optimize` automatically after live prune runs, `memory-journal-mcp admin vacuum` runs `PRAGMA optimize` and then closes the database (which executes `PRAGMA wal_checkpoint(TRUNCATE)`), and clean server shutdown also runs `PRAGMA wal_checkpoint(TRUNCATE)` on connection close. Physically shrinking the database file after permanent deletions uses SQL `VACUUM`. See [Automations](Automations) and [CLI Reference](CLI#admin) for setup.
 
 ---
 

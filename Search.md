@@ -133,7 +133,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
   3. **`fts_relaxed`** — relaxed multi-term `OR` over multi-term non-quoted queries without explicit `OR`/`NOT` operators (`degraded: false`, weighted `0.5×` in hybrid RRF; plain 4+ word prose skips `trigram` first, single hyphenated slugs skip relaxed-OR, and `exact_match: true` disables it)
   4. **`like`** — substring `LIKE` fallback for punctuation-only or `< 3`-char zero-hit queries (`degraded: true`)
 - The resolved strategy is returned in `matchStrategy` and encoded in `next_cursor` so subsequent pages preserve the same retrieval tier.
-- Universal query term highlighting: when `include_highlights: true`, returns a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` across FTS (`snippet(...)`), trigram, hybrid, and semantic modes.
+- Universal query term highlighting: when `include_highlights: true`, returns a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` via FTS5 `snippet(...)` on `fts`/`fts_relaxed` and bounded JS term excerpts on `trigram`/`like`/`hybrid`/`semantic`.
 
 **How Multi-Keyword Matching Works:**
 
@@ -497,7 +497,7 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. Across both search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`) and single-entry inspection (`calculateImportance` in `get_entry_by_id`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`). When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, a fast inline SQL approximation is computed (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. Across both search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`) and single-entry inspection (`calculateImportance` in `get_entry_by_id`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`). When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, the canonical formula is computed inline in SQL and rounded with `ROUND(..., 2)` to match 2-decimal JS rounding so `ORDER BY importanceScore DESC, timestamp DESC, id DESC` pagination never duplicates or skips rows across pages (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 
@@ -597,7 +597,7 @@ semantic_search({ query: "optimization techniques" });
 ## Search Limitations
 
 > [!NOTE]
-> Full-text search uses FTS5 with BM25 relevance ranking. Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported. Queries with unsafe FTS5 characters fall back to LIKE matching.
+> Full-text search uses FTS5 with BM25 relevance ranking and a 4-stage cascade (`fts` → `trigram` `detail=none` for `>= 3`-char substrings with `degraded: false` → `fts_relaxed` unless `exact_match: true` → `like` with `degraded: true` only for punctuation-only or `< 3`-char zero-hit queries). Boolean operators (`AND`/`OR`/`NOT`, matched case-insensitively and normalized to uppercase), phrase search (`"exact phrase"`), and prefix matching (`optim*`) are supported.
 
 **Size limits:**
 
@@ -701,8 +701,8 @@ semantic_search({ query: "...", similarity_threshold: 0.2 });
 
 **Check:**
 
-- Check vector index status using `get_vector_index_stats` (or `team_get_vector_index_stats`)
-- Rebuild the index if `itemCount` is `0` using `rebuild_vector_index` (or `team_rebuild_vector_index`)
+- Check vector index status (`itemCount`, `formatVersionStale`, `rebuildInProgress`, and `rebuildProgress`) using `get_vector_index_stats` (or `team_get_vector_index_stats`) or `memory://health`
+- Rebuild the index if `itemCount` is `0` or `formatVersionStale` is `true` using `rebuild_vector_index` / `team_rebuild_vector_index` (pass `background: true` for large `> 1,000`-entry corpora inside Code Mode, or run CLI `memory-journal-mcp admin rebuild-index [--team] --all-workspaces`)
 - Lower `similarity_threshold` (default: `0.25`) if valid conceptual matches are being filtered out
 - Check server logs for model initialization or network errors during initial HuggingFace model download (`Xenova/all-MiniLM-L6-v2`)
 

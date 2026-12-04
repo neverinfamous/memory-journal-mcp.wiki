@@ -27,7 +27,8 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--tool-filter <filter>`     | (none)                | Tool filter string (e.g., "starter", "codemode", "core,search") (env: `MEMORY_JOURNAL_MCP_TOOL_FILTER` / config: `toolFilter`) |
 | `--default-project <number>` | (none)                | Default GitHub Project number (env: `DEFAULT_PROJECT_NUMBER`) |
 | `--embedding-model <id>`     | `Xenova/all-MiniLM-L6-v2` | HuggingFace feature extraction model for semantic search (env: `EMBEDDING_MODEL`) |
-| `--auto-rebuild-index`       | `false`               | Rebuild vector index on server startup (env: `AUTO_REBUILD_INDEX`) |
+| `--auto-rebuild-index`       | `false`               | Rebuild missing vectors on server startup without forcing full v1→v2 re-embeds (env: `AUTO_REBUILD_INDEX`) |
+| `--auto-upgrade-vectors`     | `false`               | Automatically upgrade stale v1 vectors to v2 in the background (throttled, 15s post-boot) even on large (>1,000 entry) databases; small corpora (<=1,000 entries) auto-upgrade 15s post-boot (env: `AUTO_UPGRADE_VECTORS` / config: `autoUpgradeVectors`) |
 | `--log-level <level>`        | `info`                | Log level: `debug`, `info`, `warning`, `error` (env: `LOG_LEVEL`) |
 | `--instruction-level <level>` | `detailed`           | Server instruction verbosity: `essential`, `detailed`, or `full` (env: `INSTRUCTION_LEVEL`) |
 | `--cors-origin <origins>`    | (blank)               | CORS allowed origins (comma-separated, exact-match only) (env: `CORS_ORIGIN` or `MCP_CORS_ORIGIN`) |
@@ -151,7 +152,8 @@ memory-journal-mcp admin prune [--dry-run] [--prune-dry-run] [--exclude-tags <ta
 memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit-reads] [--audit-log-max-size <bytes>] [--limit <number>] [--tool <string>] [--user <string>] [--category <string>] [--status <success|error>] [--config <path>] [--json] [--no-json]
 
 # Rebuild semantic search vector index (outputs JSON by default; pass --no-json for plain-text summary)
-memory-journal-mcp admin rebuild-index [--team] [--db <path>] [--config <path>] [--json] [--no-json]
+# Pass --all-workspaces (with --team for Team DB) for unscoped all-workspace / v1->v2 format upgrades; bare --workspace "*" without --all-workspaces and conflicting --all-workspaces + --workspace/--default-project are refused fail-closed.
+memory-journal-mcp admin rebuild-index [--team] [--workspace <id>] [--all-workspaces] [--db <path>] [--config <path>] [--json] [--no-json]
 
 # Render a live repository map (mirrors memory://repo-map/{+repo} with git recency, anchors, labels, and code-map discovery)
 memory-journal-mcp admin repo-map [--repo <name>] [--path <subpath>] [--depth <1-4>] [--max-entries <1-250>] [--git|--no-git] [--anchors|--no-anchors] [--workspace <id>] [--db <path>] [--config <path>] [--json]
