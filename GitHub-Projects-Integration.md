@@ -53,6 +53,7 @@ Filter journal entries by project:
 
 View and manage GitHub Projects v2 as Kanban boards:
 
+- **`create_github_project`** - Create a new GitHub Project v2 (Kanban board) from scratch or copy a template Board layout (`template_project_number`)
 - **`get_kanban_board`** - View project items grouped by Status columns
 - **`move_kanban_item`** - Move items between Status columns
 - **`add_kanban_item`** - Add a new item to the Kanban board
@@ -63,7 +64,7 @@ View and manage GitHub Projects v2 as Kanban boards:
 
 - **GitHub Actions Integration** - Workflow run tracking and CI status
 - **GraphQL API** - Native integration for all Projects v2 operations
-- **Auto-Healed Parameter Aliases** - `create_github_issue_with_entry`'s input schema normalizes `journal_content` -> `entry_content`, while the Code Mode / arg-interception pipeline (`applyGithubAndBackupInterceptions` & `convertKeysToSnakeCase`) converts camelCase keys to snake_case and normalizes `repo_name` -> `repo` (plus `owner/repo` slug splitting), `text` / `message` / `description` -> `body` (on `create_github_issue_with_entry`), `text` / `message` -> `title` (on milestone creates/updates), `text` / `message` -> `comment` and `description` -> `resolution_notes` (on `close_github_issue_with_entry`), `keep` -> `state` (on `get_github_issues`, `get_github_prs`, `get_github_milestones`), `keep` / `path` -> `project_number` (on `get_kanban_board`), `keep` -> `item_id` and `path` -> `target_status` (on `move_kanban_item`), `keep` -> `issue_number` (on `add_kanban_item`), `keep` -> `item_id` (on `delete_kanban_item`), `keep` -> `milestone_number` (on singular milestone tools), `issue` / `issue_id` -> `issue_number`, `pr` / `pr_id` / `pull_number` / `pull_request_id` -> `pr_number`, `milestone_id` -> `milestone_number`, and `mode: "summary"` -> `summary_only: true`
+- **Auto-Healed Parameter Aliases** - `create_github_issue_with_entry`'s input schema normalizes `journal_content` -> `entry_content`, while the Code Mode / arg-interception pipeline (`applyGithubAndBackupInterceptions` & `convertKeysToSnakeCase`) converts camelCase keys to snake_case and normalizes `repo_name` -> `repo` (plus `owner/repo` slug splitting), `text` / `message` / `description` -> `body` (on `create_github_issue_with_entry`), `name` / `text` / `message` -> `title`, `short_description` -> `description`, and `template_project` / `template` -> `template_project_number` (on `create_github_project`), `text` / `message` -> `title` (on milestone creates/updates), `text` / `message` -> `comment` and `description` -> `resolution_notes` (on `close_github_issue_with_entry`), `keep` -> `state` (on `get_github_issues`, `get_github_prs`, `get_github_milestones`), `keep` / `path` -> `project_number` (on `get_kanban_board`), `keep` -> `item_id` and `path` -> `target_status` (on `move_kanban_item`), `keep` -> `issue_number` (on `add_kanban_item`), `keep` -> `item_id` (on `delete_kanban_item`), `keep` -> `milestone_number` (on singular milestone tools), `issue` / `issue_id` -> `issue_number`, `pr` / `pr_id` / `pull_number` / `pull_request_id` -> `pr_number`, `milestone_id` -> `milestone_number`, and `mode: "summary"` -> `summary_only: true`
 
 ## Configuration
 
@@ -480,7 +481,7 @@ Don't rely on GitHub Projects features exclusively:
 Minimum required scopes for GitHub Projects integration:
 
 - `repo` - Repository access (read-only sufficient for status/issue queries; write access required for creating issues via `create_github_issue_with_entry`, closing issues via `close_github_issue_with_entry`, or managing milestones via `create_github_milestone`, `update_github_milestone`, and `delete_github_milestone`)
-- `read:project` / `project` - Project access (`read:project` is sufficient for viewing Kanban boards and project items; full `project` scope is required for mutating board items via `move_kanban_item`, `add_kanban_item`, and `delete_kanban_item`)
+- `read:project` / `project` - Project access (`read:project` is sufficient for viewing Kanban boards and project items; full `project` scope is required for creating projects via `create_github_project` or mutating board items via `move_kanban_item`, `add_kanban_item`, and `delete_kanban_item`)
 
 ### Network Security
 
@@ -492,6 +493,29 @@ Minimum required scopes for GitHub Projects integration:
 ## Kanban Board Usage
 
 GitHub Projects v2 can be accessed as Kanban boards using dedicated tools and resources.
+
+### Create a GitHub Project (Kanban Board)
+
+**Parameters (`create_github_project`):**
+
+- `title` (`string`, required): Title of the new GitHub Project v2
+- `description` (`string`, optional): Short project description (max 1000 chars)
+- `public` (`boolean`, optional, default `false`): Whether the project is publicly visible
+- `link_repo` (`boolean`, optional, default `true` when repository resolves): Link the new project to the resolved repository
+- `template_project_number` (`number`, optional): Existing GitHub Project number owned by the same owner to copy via `copyProjectV2` (preserves Board view layout and custom `Status` columns; omit to create a blank project with default `Todo` / `In Progress` / `Done` options)
+- `owner` / `repo` / `workspace_id` / `project_number` (optional): Target owner/repo scope selectors
+
+```javascript
+// Create a new repository-linked board by copying an existing template board
+create_github_project({
+  title: "v3.1 Release Board",
+  description: "Tracking v3.1 milestones and PRs",
+  template_project_number: 5,
+});
+
+// Chain with register_project using the returned projectNumber:
+// register_project({ name: "my-repo", absolute_path: "/path/to/repo", project_number: 12 })
+```
 
 ### View a Kanban Board
 

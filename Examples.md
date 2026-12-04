@@ -972,6 +972,15 @@ memory://actions/recent/memory-journal-mcp
 
 ## Kanban Board Workflow
 
+### Create a Project Board (Optional)
+
+```javascript
+create_github_project({
+  title: "Q3 Feature Board",
+  template_project_number: 5,
+});
+```
+
 ### View Your Project Board
 
 **Get board overview:**
