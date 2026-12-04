@@ -116,7 +116,7 @@ CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, t
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
-CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
 -- Team databases only (migration 020)
 CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_personal_id) WHERE origin_personal_id IS NOT NULL;
 ```
@@ -316,10 +316,8 @@ CREATE TABLE entry_anchors (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
-CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
-CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(anchor_path, entry_id);
 CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
 ```
 
@@ -555,7 +553,7 @@ CREATE TABLE vector_metadata (
 The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching.
 
 > [!NOTE]
-> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete. `sanitizeFtsQuery` strips FTS control syntax and runs `MATCH`. `LIKE` (`degraded: true`) is the fallback on empty sanitized input, page-1 zero-hit `MATCH` queries with `LIKE` substring matches, or `MATCH` syntax errors.
+> An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, and delete, alongside `fts_trigram` (`tokenize='trigram', detail=none`, 5 sync triggers) for the `fts` → `trigram` → `fts_relaxed` → `like` search cascade. `sanitizeFtsQuery` strips FTS control syntax and runs `MATCH`; `LIKE` (`degraded: true`) is the final fallback on empty sanitized input, `< 3`-char / punctuation zero-hit queries, or `MATCH` syntax errors.
 
 **Current implementation:**
 
@@ -570,6 +568,17 @@ CREATE VIRTUAL TABLE fts_content USING fts5(
 
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete, fts_content_restore
 
+-- FTS5 trigram virtual table (rebuilt with detail=none in Migration 030 for ~8.6x smaller index)
+CREATE VIRTUAL TABLE fts_trigram USING fts5(
+    content,
+    content=memory_journal,
+    content_rowid=id,
+    tokenize='trigram',
+    detail=none
+);
+
+-- Triggers: fts_trigram_ai, fts_trigram_au, fts_trigram_ad, fts_trigram_soft_delete, fts_trigram_restore
+
 -- Full-text search uses FTS5 MATCH with CROSS JOIN (forcing virtual table scan first) and BM25 ranking:
 SELECT e.* FROM fts_content fts
 CROSS JOIN memory_journal e ON e.id = fts.rowid
@@ -583,13 +592,13 @@ LIMIT ?;
 - BM25 relevance ranking
 - Phrase search and prefix matching
 - Porter stemming via unicode61 tokenizer
-- `sanitizeFtsQuery` strips FTS control syntax and runs `MATCH`; `LIKE` (`degraded: true`) is the fallback on empty sanitized input, page-1 zero-hit `MATCH` queries with `LIKE` substring matches, or `MATCH` syntax errors.
+- `sanitizeFtsQuery` strips FTS control syntax and cascades `fts` → `trigram` (`fts_trigram` `detail=none`, `INDEX 32:L0` + `ESCAPE '\'` verification) → `fts_relaxed` (unless `exact_match: true`) → `like` (`degraded: true`) on empty sanitized input, `< 3`-char / punctuation zero-hit queries, or `MATCH` syntax errors.
 
 ---
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`029` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **27** applied migrations.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`030` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **28** applied migrations.
 
 ### Migration Strategy
 

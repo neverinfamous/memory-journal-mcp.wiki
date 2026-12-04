@@ -42,13 +42,13 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
-- `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-insensitive, backslash-normalized)
-- `exclude_invalidated_anchors` (optional, `boolean`): Exclude entries whose linked anchors are all marked `invalidated`
-- `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score`
+- `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-sensitive BINARY prefix/exact match, backslash-normalized; supports `file#symbol`)
+- `exclude_invalidated_anchors` (optional, `boolean`): Exclude entries having any linked anchor marked `invalidated`
+- `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score` (unset defaults to `0.5`)
 - `validation_status` (optional, `'passed' | 'none' | 'failed'`): Filter entries by verification state
 - `session_id` (optional, `string`): Explicitly filter entries from a specific conversation/session UUID (Code Mode never auto-injects the active top-level `session_id` into `search_entries`, `team_search`, or `cross_team_search`)
-- `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `240` for dense result scanning
-- `max_content_chars` (optional, `integer`, `>= 32`): Surrogate-safe content truncation with `truncated: true` and `contentLength` metadata
+- `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `300` for dense result scanning
+- `max_content_chars` (optional, `integer`, `50–50000`): Surrogate-safe content truncation with `truncated: true` and `contentLength` metadata
 - `include_neighbors` (optional, `boolean`): Attach tenant-isolated 1-hop relationship summaries (`neighbors`, capped at 5 per entry and 100 unique peers total)
 - `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` across `fts`, `semantic`, `hybrid`, and `auto` modes in `search_entries` (querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and in `search_by_date_range`. When defaulted, team results are silently omitted if unauthorized or unscoped; explicit `include_team: true` enforces Team RBAC, OAuth `team` scope, and scoped `project_number`.
 - `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
@@ -130,7 +130,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - Content search via FTS5 `MATCH` with BM25 relevance ranking, cascading cleanly on page-1 zero-hit queries:
   1. **`fts`** (`fts_content`, Porter unicode61 tokenizer) — exact/stemmed terms, phrases, prefix (`auth*`), and boolean `AND`/`OR`/`NOT`
   2. **`trigram`** (`fts_trigram`, trigram tokenizer with `detail=none`) — indexed substring matching for `>= 3`-char non-wildcard tokens (`fts.content LIKE ?` via `INDEX 32:L0` + exact `ESCAPE '\'` verification across all tokens, `degraded: false`), ideal for error codes, mid-word identifiers, and file paths
-  3. **`fts_relaxed`** — relaxed multi-term `OR` over plain multi-word prose queries (`degraded: false`, weighted `0.5×` in hybrid RRF; disabled when `exact_match: true`)
+  3. **`fts_relaxed`** — relaxed multi-term `OR` over multi-term non-quoted queries without explicit `OR`/`NOT` operators (`degraded: false`, weighted `0.5×` in hybrid RRF; plain 4+ word prose skips `trigram` first, single hyphenated slugs skip relaxed-OR, and `exact_match: true` disables it)
   4. **`like`** — substring `LIKE` fallback for punctuation-only or `< 3`-char zero-hit queries (`degraded: true`)
 - The resolved strategy is returned in `matchStrategy` and encoded in `next_cursor` so subsequent pages preserve the same retrieval tier.
 - Universal query term highlighting: when `include_highlights: true`, returns a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` across FTS (`snippet(...)`), trigram, hybrid, and semantic modes.
@@ -421,6 +421,14 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `limit` (optional, integer): Max results (default: 20, max: 500)
 - `sort_by` (optional): `"timestamp"` (default) or `"importance"` (forwards `sortBy` to each federated team database and merges results by `importanceScore` descending with timestamp tie-breaking)
 - `include_archived` (optional, boolean): Include archived entries (default: `false`)
+- `anchor_path` (optional, string): Filter by relative code anchor file, directory prefix, or `file#symbol`
+- `exclude_invalidated_anchors` (optional, boolean): Exclude entries having any `invalidated` anchor (default: `false`)
+- `min_trust_score` (optional, number): Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`)
+- `validation_status` (optional, string): Filter by `validation_status` (`'passed'`, `'none'`, or `'failed'`)
+- `session_id` (optional, string): Filter by originating agent `session_id`
+- `compact` (optional, boolean): Strip nullable metadata fields and truncate content (default: `false`, defaults `max_content_chars` to `300`)
+- `max_content_chars` (optional, integer): Maximum content characters per entry (`50–50000`)
+- `include_neighbors` (optional, boolean): Attach up to 5 store-isolated 1-hop causal neighbors per entry (default: `false`)
 - `fuzzy_match` (optional, boolean): Enable typo-tolerant matching (default: `false`)
 
 **Output (`CrossTeamSearchOutputSchema`):**
@@ -442,9 +450,11 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
   ],
   "count": 1,
   "searched_dbs": ["platform-team", "core-team"],
+  "matchStrategy": "fts",
   "degraded": false
 }
 ```
+*(When `fuzzy_match` produces spelling corrections with no exact hits, `suggestions: string[]` is also returned.)*
 
 ---
 

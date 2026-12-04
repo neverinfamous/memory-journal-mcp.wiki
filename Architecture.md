@@ -1176,17 +1176,21 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 **Full-text search (FTS5):**
 
 > [!NOTE]
-> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. An FTS5 virtual table (`fts_content`) is maintained via triggers that sync with the `memory_journal` table on insert, update, delete, soft-delete, and restore.
+> The codebase uses SQLite FTS5 for full-text search with BM25 relevance ranking, phrase queries, and prefix matching. Two FTS5 virtual tables (`fts_content` with `porter unicode61` and `fts_trigram` with `tokenize='trigram', detail=none`) are maintained via 5 canonical triggers each that sync with `memory_journal` on insert, update, delete, soft-delete, and restore, powering the deterministic `fts` → `trigram` → `fts_relaxed` → `like` search cascade.
 
 ```sql
--- FTS5 virtual table (managed by schema migrations):
+-- FTS5 virtual tables (managed by schema migrations):
 CREATE VIRTUAL TABLE fts_content USING fts5(
   content, content=memory_journal, content_rowid=id, tokenize='porter unicode61'
 );
 -- Triggers: fts_content_ai, fts_content_au, fts_content_ad, fts_content_soft_delete, fts_content_restore
+
+CREATE VIRTUAL TABLE fts_trigram USING fts5(
+  content, content=memory_journal, content_rowid=id, tokenize='trigram', detail=none
+);
+-- Triggers: fts_trigram_ai, fts_trigram_au, fts_trigram_ad, fts_trigram_soft_delete, fts_trigram_restore
 --
--- sanitizeFtsQuery strips FTS control syntax and runs MATCH.
--- LIKE (degraded: true) is the fallback on empty sanitized input, page-1 zero-hit MATCH queries with LIKE substring matches, or MATCH syntax errors.
+-- sanitizeFtsQuery strips FTS control syntax and cascades fts -> trigram -> fts_relaxed -> like (degraded: true).
 ```
 
 ---
@@ -1217,7 +1221,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypte
 ### Indexes
 
 ```sql
--- Active entry, workspace, project & entity partial covering indexes (migrations 001–028)
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–030)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
@@ -1232,11 +1236,12 @@ CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, t
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
 
 -- Anchor, revision & analytics snapshot lookups
-CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
-CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(anchor_path, entry_id);
+CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
 CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapshot_type, created_at DESC, id DESC);
 

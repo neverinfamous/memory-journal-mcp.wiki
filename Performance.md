@@ -114,14 +114,14 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (applied when un
 **Indexes created:**
 
 ```sql
--- Entry lookups (core + active-partition partial covering indexes, migrations 001–029)
+-- Entry lookups (core + active-partition partial covering indexes, migrations 001–030)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
-CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
 
 -- Tag lookups
 CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
@@ -134,7 +134,7 @@ CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id D
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–029)
+-- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–030)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
@@ -147,15 +147,8 @@ CREATE INDEX idx_memory_journal_ws_proj_recent
 CREATE INDEX idx_memory_journal_workflow
   ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
-CREATE INDEX idx_memory_journal_ws_validation
-  ON memory_journal(workspace_id, validation_status, trust_score, timestamp DESC, id DESC)
-  WHERE deleted_at IS NULL;
 CREATE INDEX idx_entry_revisions_entry_id ON entry_revisions(entry_id, revision_number DESC);
-CREATE INDEX idx_entry_anchors_entry_id ON entry_anchors(entry_id);
-CREATE INDEX idx_entry_anchors_anchor_path ON entry_anchors(anchor_path);
-CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
-CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
-CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(LOWER(anchor_path), status, entry_id);
+CREATE INDEX idx_entry_anchors_path_entry ON entry_anchors(anchor_path, entry_id);
 CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, status, anchor_path);
 ```
 

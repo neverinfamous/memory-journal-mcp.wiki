@@ -195,9 +195,9 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                        | Description                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `team_search`               | Search team entries using FTS5 + trigram/relaxed cascade (`matchStrategy`) or structural filters (`anchor_path`, `exclude_invalidated_anchors`, `min_trust_score`, `validation_status`, `session_id`, `compact`, `max_content_chars`, `include_neighbors`). Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`, unless `workspace_id: 'default'` or `'*'` is passed). Supports `sort_by` (`timestamp`, `importance`, or `blended`), cursor pagination, `include_archived`, `fuzzy_match`, and `auto_correct`. |
-| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (`timestamp`, `importance`, or `blended`), and cursor pagination. Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`, unless `workspace_id: 'default'` or `'*'` is passed). |
-| `team_list_deleted_entries` | List recently soft-deleted team entries that can be restored. Requires TEAM_DB_PATH. |
+| `team_search`               | Search team entries using FTS5 + trigram/relaxed cascade (`matchStrategy`) or structural filters (`anchor_path`, `exclude_invalidated_anchors`, `min_trust_score`, `validation_status`, `session_id`, `compact`, `max_content_chars`, `include_neighbors`). Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`; passing explicit `workspace_id: 'default'` or `'*'` disables `DEFAULT_PROJECT_NUMBER` inheritance and requires an explicit `project_number`). Supports `sort_by` (`timestamp`, `importance`, or `blended`), cursor pagination, `include_archived`, `fuzzy_match`, and `auto_correct`. |
+| `team_search_by_date_range` | Search team entries within a date range with optional filters, `sort_by` (`timestamp`, `importance`, or `blended`), and cursor pagination. Requires `project_number` (auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`; passing explicit `workspace_id: 'default'` or `'*'` disables `DEFAULT_PROJECT_NUMBER` inheritance and requires an explicit `project_number`). |
+| `team_list_deleted_entries` | List recently soft-deleted team entries that can be restored. Requires `TEAM_DB_PATH` and a resolved `project_number` (`workspace_id: '*'` is rejected fail-closed). |
 
 ### Admin
 
@@ -246,7 +246,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                          | Description                                                                                               |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings (requires `TEAM_DB_PATH` and `project_number`, auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER` unless `workspace_id: 'default'` or `'*'` is passed). |
+| `team_semantic_search`        | Perform semantic/vector search on team entries using AI embeddings (requires `TEAM_DB_PATH` and `project_number`, auto-resolved from a registered `workspace_id` or `DEFAULT_PROJECT_NUMBER`; passing explicit `workspace_id: 'default'` or `'*'` disables `DEFAULT_PROJECT_NUMBER` inheritance and requires an explicit `project_number`). |
 | `team_get_vector_index_stats` | Get statistics about the team vector search index (`itemCount`, `modelName`, `dimensions`, `formatVersionStale`). Requires TEAM_DB_PATH. |
 | `team_rebuild_vector_index`   | Rebuild the team semantic search vector index from all existing team entries. Requires TEAM_DB_PATH. Admins only.      |
 | `team_add_to_vector_index`    | Add a specific team entry to the semantic search vector index. Requires TEAM_DB_PATH.                     |

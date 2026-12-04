@@ -455,6 +455,7 @@ memory-journal-mcp --auto-rebuild-index
 - When `memory://health` shows `itemCount: 0` but `entryCount` has entries
 - After restoring from backup
 - When semantic search unexpectedly returns no results
+- Note: startup auto-rebuild passes `allowFormatUpgrade: false` (backfilling missing vectors only while leaving `formatVersionStale: true` for explicit `rebuild_vector_index` or CLI `memory-journal-mcp admin rebuild-index` v1→v2 upgrades)
 
 ---
 
@@ -606,8 +607,8 @@ semantic_search({
 ```typescript
 async generateEmbedding(text: string): Promise<Float32Array> {
   await this.initialize();
-  // Entries are indexed with contextual prefixing (conditional [Tags: ...] when tags exist):
-  // `[${entryType}]${tags.length ? ` [Tags: ${tags.join(', ')}]` : ''} ${content}`
+  // Entries are indexed with contextual prefixing (conditional [Tags: ...] and up to 16 [Anchors: ...]):
+  // `[${entryType}]${tags.length ? ` [Tags: ${tags.join(', ')}]` : ''}${anchorPaths.length ? ` [Anchors: ${anchorPaths.slice(0, 16).join(', ')}]` : ''} ${content}`
   const output = await this.pipeline(text, {
     pooling: 'mean',
     normalize: true,

@@ -271,15 +271,23 @@ Search team entries by text, tags, or both.
 | `sort_by` | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
 | `project_number`| number | ✅*     | Filter by GitHub Project (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
+| `anchor_path` | string | ❌    | Filter by relative code anchor file, directory prefix, or `file#symbol` |
+| `exclude_invalidated_anchors` | boolean | ❌ | Exclude entries having any `invalidated` anchor (default: `false`) |
+| `min_trust_score` | number | ❌ | Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`) |
+| `validation_status` | string | ❌ | Filter by `validation_status` (`'passed'`, `'none'`, or `'failed'`) |
+| `session_id` | string | ❌     | Filter by originating agent `session_id` |
+| `compact` | boolean | ❌       | Strip null metadata fields and truncate content for token efficiency (default: `false`, defaults `max_content_chars` to `300`) |
+| `max_content_chars` | integer | ❌ | Maximum content characters per entry (`50–50000`) |
+| `include_neighbors` | boolean | ❌ | Attach up to 5 project-scoped 1-hop causal neighbors per entry (default: `false`) |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `exclude_tags` | string[] | ❌ | Exclude entries carrying any of these tags |
 | `entry_type`   | string   | ❌ | Filter results by entry type |
-| `cursor`  | string   | ❌       | Pagination cursor         |
+| `cursor`  | string   | ❌       | Pagination cursor (persists resolved `matchStrategy` across pages) |
 | `fuzzy_match` | boolean | ❌    | Enable typo tolerance     |
 | `auto_correct` | boolean | ❌   | Auto-correct query terms  |
 
 > [!NOTE]
-> `team_search` uses FTS5 full-text search (with optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
+> `team_search` uses FTS5 full-text search with automatic `fts` → `trigram` → `fts_relaxed` → `like` cascade (`matchStrategy` returned in responses; optional `fuzzy_match` and `auto_correct`). Unlike `search_entries`, `team_search` does not accept `mode`, `include_facets`, `include_highlights`, `fts_weight`, or `semantic_weight`; use `team_semantic_search` for vector similarity search on the team database.
 >
 > A resolved `project_number` (via `resolveTeamProjectNumber` from explicit `project_number`, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`) is required on `team_search` to prevent cross-tenant data leakage. If neither `query` nor `tags` is provided, `team_search` falls back to returning recent entries for the resolved `project_number`.
 
@@ -340,7 +348,7 @@ List all recently soft-deleted team entries that can be restored.
 | `project_number` | number | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `limit`          | number | ❌       | Max results (default: 50)                       |
 | `offset`         | number | ❌       | Pagination offset (default: 0)                  |
-| `workspace_id`   | string | ❌       | Filter by workspace ID                          |
+| `workspace_id`   | string | ❌       | Filter by workspace ID (`workspace_id: '*'` is rejected fail-closed) |
 
 ### Admin
 
@@ -761,9 +769,9 @@ team_semantic_search({
 
 #### team_get_vector_index_stats
 
-Get statistics about the team vector index including entry counts and model information.
+Get statistics about the team vector index including entry counts, model information, and `formatVersionStale` (plus `scopeNote` when any scope parameter is passed).
 
-**Parameters:** Optional `workspace_id` (`string`, max 255), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema (`TeamVectorStatsStrictSchema`).
+**Parameters:** Optional `workspace_id` (`string`, max 255), `project_number` (positive integer), and `session_id` (`string`, max 255). Enforces strict schema (`TeamGetVectorIndexStatsSchema`).
 
 **Response:**
 
@@ -773,6 +781,7 @@ Get statistics about the team vector index including entry counts and model info
   "itemCount": 42,
   "modelName": "Xenova/all-MiniLM-L6-v2",
   "dimensions": 384,
+  "formatVersionStale": false,
   "success": true
 }
 ```
