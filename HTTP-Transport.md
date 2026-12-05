@@ -344,7 +344,7 @@ src/transports/http/
 | `--briefing-summaries <n>`           | `BRIEFING_SUMMARY_COUNT`          | `1`                   | Session summaries in briefing                              |
 | `--briefing-include-team` / `--no-briefing-include-team` | `BRIEFING_INCLUDE_TEAM` | `false` | Include team DB entries in briefing |
 | `--briefing-issues <n>`              | `BRIEFING_ISSUE_COUNT`            | `0`                   | Issues to list in briefing (0 = hide)                      |
-| `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = hide)                         |
+| `--briefing-prs <n>` / `--briefing-pr-count <n>` | `BRIEFING_PR_COUNT`   | `0`                   | PRs to list in briefing (0 = hide unless `BRIEFING_PR_STATUS=true`; `--briefing-prs` wins when both are set) |
 | `--briefing-pr-status` / `--no-briefing-pr-status` | `BRIEFING_PR_STATUS` | `false` | Show PR status breakdown (open/merged/closed) |
 | `--briefing-milestones <n>`          | `BRIEFING_MILESTONE_COUNT`        | `3`                   | Milestones to list in briefing (0 = hide entirely)         |
 | `--briefing-importance-threshold <v>`| `BRIEFING_IMPORTANCE_THRESHOLD`   | `0.3`                 | Min importance to show in briefing                         |

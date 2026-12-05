@@ -567,7 +567,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_MILESTONE_COUNT` - Number of milestones to list in briefing; `0` = hide (default: `3`)
 - `BRIEFING_INCLUDE_TEAM` - Set to `true` to include team DB entries in briefing
 - `BRIEFING_ISSUE_COUNT` - Number of issues to list with titles in briefing; `0` = hide (default: `0`)
-- `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = hide (default: `0`)
+- `BRIEFING_PR_COUNT` - Number of PRs to list with titles in briefing; `0` = hide unless `BRIEFING_PR_STATUS=true` (default: `0`)
 - `BRIEFING_PR_STATUS` - Set to `true` to show PR status breakdown (open/merged/closed) in briefing
 - `RULES_FILE_PATH` - Path to user rules file served by `memory://rules` (CLI: `--rules-file`)
 - `SKILLS_DIR_PATH` - Path to user skills directory served by `memory://skills` (CLI: `--skills-dir`)
