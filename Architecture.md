@@ -128,8 +128,8 @@ src/ (TypeScript modules)
 │   ├── types.ts                         # Sandbox types & config
 │   ├── api-constants.ts                 # Method registry & aliases
 │   ├── constants/                       # Method aliases, examples & positional params (`examples-and-params.ts`, `method-aliases.ts`)
-│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
-│   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`)
+│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`analytics-interceptions.ts`, `batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
+│   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `registry-state.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`, `worker-api-proxy-core.ts`)
 │   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
 │   ├── auto-return.ts                   # Auto-return logic
 │   ├── method-tokens.ts                 # Method name tokenization & canonical lookup
@@ -200,6 +200,7 @@ src/ (TypeScript modules)
 │       ├── graph-pivots.ts              # 14-day active threads, degrees, linkage & commit-ref SQL queries
 │       ├── graph-pivots-anchors.ts      # Shared-anchor peer lookup & ISO recency helpers
 │       ├── graph-pivots-signals.ts      # Conditional briefing signal queries (blockers, stale anchors, dirty-file overlap)
+│       ├── neighbor-summaries.ts        # Tenant-isolated 1-hop neighbor summary hydration queries
 │       ├── aliases.ts                   # Author alias management
 │       ├── members.ts                   # Team member & RBAC operations
 │       ├── health-operations.ts         # Database health & statistics operations
@@ -222,7 +223,7 @@ src/ (TypeScript modules)
 │           ├── fuzzy-matcher.ts         # Levenshtein / token-overlap duplicate matching
 │           ├── mirror-origins.ts        # Team entry `origin_personal_id` lookup helper
 │           ├── revisions.ts             # Entry revision history
-│           ├── search/                  # FTS5, trigram, fuzzy, date-range, facet & entity lookup modules (`index.ts`, `query.ts`, `filter-clauses.ts`, `fts-and-hybrid.ts`, `fts-query-builder.ts`, `fts-sanitizer.ts`, `date-and-pagination.ts`, `date-range-filters.ts`, `entity-lookups.ts`, `facets.ts`, `cursor.ts`)
+│           ├── search/                  # FTS5, trigram, fuzzy, date-range, facet & entity lookup modules (`index.ts`, `query.ts`, `filter-clauses.ts`, `fts-and-hybrid.ts`, `fts-query-builder.ts`, `fts-sanitizer.ts`, `date-and-pagination.ts`, `date-range-filters.ts`, `entity-lookups.ts`, `facets.ts`, `facets-query-helpers.ts`, `cursor.ts`)
 │           ├── statistics.ts            # Analytics queries
 │           ├── importance.ts            # Significance scoring
 │           ├── importance-stats-helpers.ts # Batched relationship & anchor importance stats helpers
@@ -237,8 +238,11 @@ src/ (TypeScript modules)
 │   ├── types.ts
 │   ├── audit-logger.ts
 │   ├── audit-arg-scrubber.ts            # Bounded recursive secret & size scrubbing for audit entries
+│   ├── audit-batch-scope.ts             # Batch & Code Mode effective workspace/project scope attribution
+│   ├── audit-entry-serializer.ts        # JSONL audit record serialization helpers
 │   ├── audit-file-helpers.ts            # Symlink-safe file ops, backward-seek search & rotation helpers
 │   ├── audit-filter-helpers.ts          # Pre-compiled JSONL audit search filter matching
+│   ├── audit-line-parser.ts             # Safe JSONL audit line parsing helpers
 │   ├── audit-query-helpers.ts           # JSONL audit parsing & workspace/project scope extraction
 │   ├── audit-resource.ts                # `memory://audit` resource
 │   └── interceptor.ts
@@ -251,6 +255,7 @@ src/ (TypeScript modules)
 │   ├── import-file-reader.ts            # Bounded regular-file reading for Markdown imports
 │   ├── import-relationships.ts          # Relationship reconstruction on Markdown import
 │   ├── importer-author.ts               # Canonical author resolution for Markdown imports
+│   ├── importer-batch-helpers.ts        # Batched Markdown import transaction & anchor helpers
 │   └── importer-scope.ts                # Workspace/project scoping during Markdown import
 ├── observability/                       # Metrics & token tracking
 │   ├── index.ts
@@ -274,6 +279,9 @@ src/ (TypeScript modules)
 │       ├── issues.ts                    # Issue operations
 │       ├── pull-requests.ts             # PR operations
 │       ├── projects.ts                  # Projects v2 (GraphQL)
+│       ├── project-create.ts            # GitHub Projects v2 creation & field setup
+│       ├── project-create-queries.ts    # GraphQL mutations/queries for project creation
+│       ├── project-id-lookup.ts         # GitHub project node/number lookup helpers
 │       ├── kanban-columns.ts            # Kanban column mapping & status field helpers
 │       ├── milestones.ts                # Milestone CRUD
 │       ├── insights.ts                  # Repo traffic/insights
@@ -282,11 +290,12 @@ src/ (TypeScript modules)
 │   ├── tools/                           # Comprehensive MCP tools (modularized)
 │   │   ├── index.ts                     # Barrel: `getTools()`, `callTool()`
 │   │   ├── arg-interceptions.ts         # Pre-validation argument alias & coercion interceptors
+│   │   ├── arg-interceptions-icons.ts   # Tool icon & metadata interception helpers
 │   │   ├── batch-indexing.ts            # Shared vector batch indexing helpers
 │   │   ├── call-guards.ts               # Pre/post tool dispatch bounds, access & registry guards
 │   │   ├── dummy-filter-helpers.ts      # Tool-filter checks for autonomous fallback shims
 │   │   ├── schemas.ts                   # Shared Zod output schemas barrel
-│   │   ├── schemas/                     # Constants, hallucination healers & output schemas (`constants-and-primitives.ts`, `entry-constants.ts`, `hallucination-healer.ts`, `hallucination-healer-anchors.ts`, `hallucination-healer-fields.ts`, `hallucination-healer-scope.ts`, `hallucination-healer-search.ts`, `output-schemas.ts`)
+│   │   ├── schemas/                     # Constants, hallucination healers & output schemas (`constants-and-primitives.ts`, `entry-constants.ts`, `hallucination-healer.ts`, `hallucination-healer-anchors.ts`, `hallucination-healer-fast-path.ts`, `hallucination-healer-fields.ts`, `hallucination-healer-metadata.ts`, `hallucination-healer-scope.ts`, `hallucination-healer-search.ts`, `output-schemas.ts`)
 │   │   ├── error-fields-mixin.ts        # `ErrorFieldsMixin` stub (re-exports from `utils/errors/error-response-fields.ts`)
 │   │   ├── tool-cache-helpers.ts        # Cached tool-map dependency tracking
 │   │   ├── write-workspace.ts           # Canonical write workspace/project resolver
@@ -298,6 +307,7 @@ src/ (TypeScript modules)
 │   │   │   ├── diagnostic-tools.ts      # Health/test/progress diagnostic tools
 │   │   │   ├── entry-anchors.ts         # Pure Git commit anchor extraction helpers
 │   │   │   ├── link-suggestions.ts      # Auto-link candidate discovery & scoring
+│   │   │   ├── batch-auto-link-helpers.ts # Batched auto-link heuristic helpers
 │   │   │   ├── staleness-tools.ts       # `mark_anchors_stale` & anchor staleness tools
 │   │   │   ├── dummy-healing.ts         # Dummy-tool healing facade
 │   │   │   └── dummy-healing/           # Fallback handlers & ReDoS guards (`index.ts`, `alias-catalog.ts`, `cached-tool-lookup.ts`, `directory-search.ts`, `entry-fallbacks.ts`, `fs-fallbacks.ts`, `fs-view-helpers.ts`, `mcp-fallbacks.ts`, `mcp-prompt-fallbacks.ts`, `regex-safety.ts`)
@@ -320,10 +330,12 @@ src/ (TypeScript modules)
 │   │   │   ├── semantic-search-helpers.ts # Decomposed semantic search execution helpers
 │   │   │   ├── helpers.ts               # Search helpers
 │   │   │   ├── merge-cursors.ts         # Compound cursor merging for cross-DB searches
+│   │   │   ├── team-search-access.ts    # Team DB RBAC & scope access checks for search
 │   │   │   └── team-search-helpers.ts   # Team search & metadata filtering helpers
 │   │   ├── analytics.ts                 # Analytics tools
 │   │   ├── relationships.ts             # Relationship tools
 │   │   ├── relationship-linking.ts      # Relationship auto-linking & validation helpers
+│   │   ├── relationship-normalizers.ts  # Relationship alias & target normalization helpers
 │   │   ├── relationship-schemas.ts      # Relationship Zod input/output schemas
 │   │   ├── io/                          # IO tools (`index.ts`, `schemas.ts`, `tools.ts`, `import-tools.ts`, `io-shared.ts` — `export_entries`, `export_markdown`, `import_markdown`, `import_external`)
 │   │   ├── admin/                       # Admin tools (modularized)
@@ -361,6 +373,7 @@ src/ (TypeScript modules)
 │   │   │   ├── vector-tools.ts          # vector tools (`team_semantic_search`, `team_get_vector_index_stats`, `team_rebuild_vector_index`, `team_add_to_vector_index`)
 │   │   │   ├── vector-helpers.ts        # Decomposed team vector search & indexing helpers
 │   │   │   ├── member-tools.ts          # member mgmt tools (add, remove, update_role, list, get)
+│   │   │   ├── member-schemas.ts        # Team member Zod input/output schemas
 │   │   │   ├── alias-tools.ts           # author alias mgmt tools
 │   │   │   ├── alias-schemas.ts         # Author alias Zod input/output schemas
 │   │   │   ├── rbac.ts                  # Team Role-Based Access Control logic
@@ -419,6 +432,7 @@ src/ (TypeScript modules)
 │   │       ├── issue-entry-scope.ts     # `(repo, workspace_id, project_number)` mismatch detection
 │   │       ├── create-issue-tool.ts     # `create_github_issue_with_entry` handler
 │   │       ├── create-issue-project.ts  # Issue → project board attachment helper
+│   │       ├── create-project-helper.ts # `create_github_project` handler helper
 │   │       ├── close-issue-tool.ts      # `close_github_issue_with_entry` handler
 │   │       ├── close-issue-kanban.ts    # Issue close → Kanban sync helper
 │   │       ├── kanban-tools.ts          # Kanban tools
@@ -472,6 +486,7 @@ src/ (TypeScript modules)
 │   │   ├── repo-map/                    # Live repository map resource (`memory://repo-map/{+repo}`)
 │   │   │   ├── index.ts                 # Resource handler, target resolver, and 60s LRU scan cache
 │   │   │   ├── scanner.ts               # Bounded filesystem scanner, realpath containment, secret exclusion
+│   │   │   ├── async-scanner.ts         # Async bounded filesystem scanner for `memory://repo-map`
 │   │   │   ├── labels.ts                # `AGENT_README.md` tree labels + header fallback extractor
 │   │   │   ├── git-recency.ts           # Single-pass cached git log recency overlay
 │   │   │   ├── renderer.ts              # Compact single-fenced Markdown tree renderer
@@ -496,6 +511,7 @@ src/ (TypeScript modules)
 │       ├── adversarial-code-quality.ts  # `adversarial-audit-code-quality` prompt definition
 │       ├── adversarial-helpers.ts       # Adversarial prompt builders & rubrics
 │       ├── adversarial-performance.ts   # `adversarial-audit-performance` prompt definition
+│       ├── adversarial-plan-review.ts   # `adversarial-plan-review` prompt definition
 │       ├── adversarial-security.ts      # `adversarial-audit-security` prompt definition
 │       ├── optimizer.ts                 # `optimize-journal` prompt
 │       ├── optimizer-snippets.ts        # Reusable SQL/Code Mode snippets for `optimize-journal`
@@ -523,6 +539,8 @@ src/ (TypeScript modules)
 │   │       ├── call-interceptor.ts      # Tool execution interceptor & healing
 │   │       ├── call-interceptor-helpers.ts # Interceptor normalization & scope helpers
 │   │       ├── call-arg-normalizer.ts   # Pre-SDK argument normalization & alias coercion
+│   │       ├── call-arg-snake.ts        # Snake-case key normalization helpers for call args
+│   │       ├── call-unknown-fallback.ts # Unknown-tool fallback dispatch helpers
 │   │       ├── create-scope-interceptor.ts # Pre-SDK `create_entry` / `batch_create_entries` scope resolver
 │   │       ├── fallback-interceptors.ts # Dummy-healing fallback interceptors
 │   │       └── healed-args-marker.ts    # WeakSet markers preventing duplicate healing passes
@@ -585,6 +603,7 @@ src/ (TypeScript modules)
 │   ├── legacy-commit-narrative.ts       # Legacy commit-narrative detection & `entry_type` canonicalization
 │   ├── network-safety.ts                # SSRF / private-CIDR IP & URL safety checks
 │   ├── path-safety.ts                   # UNC, Win32 device & ADS path safety helpers
+│   ├── path-safety-async.ts             # Async symlink/containment path safety helpers
 │   ├── progress-utils.ts                # Progress notifications
 │   ├── resource-annotations.ts          # Resource annotation presets (`HIGH`/`MEDIUM`/`LOW_PRIORITY`, `ASSISTANT_FOCUSED`)
 │   ├── safe-positive-int.ts             # Strict canonical decimal positive-integer parser
@@ -593,6 +612,7 @@ src/ (TypeScript modules)
 │   ├── team-mirror.ts                   # Personal/team entry mirror indexing & deduplication
 │   ├── tool-input-bounds.ts             # Tool input element-count bounds helpers
 │   ├── type-guards.ts                   # Zero-dep runtime type guards & null-proto record builders
+│   ├── use-test-db-key.ts               # Underscore-padded `use_test_db` control-flag normalizer
 │   ├── vector-index-helpers.ts          # Vector index rebuild helpers
 │   └── errors/                          # Error-specific utilities
 │       ├── error-response-fields.ts     # Formatted error fields (`ErrorFieldsMixin`)
