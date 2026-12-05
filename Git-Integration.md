@@ -222,7 +222,7 @@ Memory Journal provides a **hybrid approach** to GitHub management, combining MC
 | **Merge/close PR**      | ❌                                                                               | ✅ `gh pr merge/close`           |
 | **Milestones**          | ✅ `get_github_milestones`, `get/create/update/delete_github_milestone`          | ✅ `gh api`                      |
 | **Releases**            | ❌                                                                               | ✅ `gh release create`           |
-| **Project management**  | ❌                                                                               | ✅ `gh project`                  |
+| **Project management**  | ✅ `create_github_project` (create & link v2 board)                              | ✅ `gh project` (edit/delete)   |
 
 #### Why This Design?
 
