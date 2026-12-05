@@ -284,10 +284,10 @@ Control how many journal entries appear in the briefing.
 
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
-| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score (`0.0`–`1.0`) for recent `Latest:` entries included in the briefing (`Summary:` `session-summary` fetches bypass this threshold up to `BRIEFING_SUMMARY_COUNT`) |
-| `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (granular actions) |
-| `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context |
-| `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
+| `BRIEFING_IMPORTANCE_THRESHOLD` | `--briefing-importance-threshold` | `0.3` | Min importance score (`0.0`–`1.0`; `0` = disable filtering) for recent `Latest:` entries included in the briefing (`Summary:` `session-summary` fetches bypass this threshold up to `BRIEFING_SUMMARY_COUNT`) |
+| `BRIEFING_ENTRY_COUNT` | `--briefing-entries` | `3` | Recent journal entries (`0` = hide) |
+| `BRIEFING_COMMIT_COUNT` | `--briefing-commits` | `3` | Number of commits to include in the briefing context (`0` = hide) |
+| `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (`0` = hide) |
 | `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` / `--no-briefing-include-team` | `false` | Include entries from the team database |
 | `BRIEFING_GRAPH` | `--briefing-graph` / `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
 | `BRIEFING_INSIGHTS` | `--briefing-insights` / `--no-briefing-insights` | `true` | Insights row and Graph `🔗 density` metric; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
@@ -301,7 +301,7 @@ Control how much GitHub state is surfaced in the briefing.
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = hide) |
-| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = hide unless `BRIEFING_PR_STATUS=true`) |
+| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` (alias `--briefing-pr-count <n>`) | `0` | PRs to list with titles (`0` = hide unless `BRIEFING_PR_STATUS=true`; `--briefing-prs` wins when both are set; in `update_configuration`, `briefing_pr_count` requires default agent healing and fails closed if `briefing_pr_count` and `briefingPrCount` disagree) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` / `--no-briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = hide) |

@@ -50,14 +50,14 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--oauth-jwks-uri <url>`     | (none)                | JWKS endpoint for token verification (env: `OAUTH_JWKS_URI`) |
 | `--oauth-clock-tolerance <s>` | `60`                 | Clock skew tolerance for JWT validation (seconds) (env: `OAUTH_CLOCK_TOLERANCE`) |
 | `--oauth-allow-plaintext-loopback` | `false`         | Allow plaintext loopback OAuth issuer (dev only) (env: `OAUTH_ALLOW_PLAINTEXT_LOOPBACK`) |
-| `--briefing-importance-threshold <threshold>` | `0.3` | Min importance score (0.0 to 1.0) for an entry to be included in briefing (env: `BRIEFING_IMPORTANCE_THRESHOLD`) |
-| `--briefing-entries <n>`     | `3`                   | Journal entries in briefing (env: `BRIEFING_ENTRY_COUNT`) |
-| `--briefing-commits <n>`     | `3`                   | Number of commits to include in the briefing context (env: `BRIEFING_COMMIT_COUNT`) |
-| `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing (env: `BRIEFING_SUMMARY_COUNT`) |
+| `--briefing-importance-threshold <threshold>` | `0.3` | Min importance score (0.0 to 1.0; `0` = disable filtering) for an entry to be included in briefing (env: `BRIEFING_IMPORTANCE_THRESHOLD`) |
+| `--briefing-entries <n>`     | `3`                   | Journal entries in briefing (`0` = hide) (env: `BRIEFING_ENTRY_COUNT`) |
+| `--briefing-commits <n>`     | `3`                   | Number of commits to include in the briefing context (`0` = hide) (env: `BRIEFING_COMMIT_COUNT`) |
+| `--briefing-summaries <n>`   | `1`                   | Session summaries in briefing (`0` = hide) (env: `BRIEFING_SUMMARY_COUNT`) |
 | `--briefing-include-team` / `--no-briefing-include-team`    | `false`               | Include (or force-exclude, overriding env/config) team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = hide) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide unless `BRIEFING_PR_STATUS=true`; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide unless `BRIEFING_PR_STATUS=true`; legacy alias: `--briefing-pr-count <n>`, `--briefing-prs` wins when both are set) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status` / `--no-briefing-pr-status`       | `false`               | Show (or force-hide) PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file served by `memory://rules` (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to user skills directory served by `memory://skills` (env: `SKILLS_DIR_PATH`) |
