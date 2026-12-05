@@ -22,12 +22,14 @@ Mid-session, prefer the much lighter `memory://agent-context/{+repo}` (scope + s
 | Row | Contents | Controlled by |
 | --- | --- | --- |
 | **GitHub** | Repo, branch with `(↑N ↓M)` sync, CI status, `Dirty (XM, YU)` working tree (with `· touches #id` when dirty files overlap anchored decisions), `Map:` / `Code map:` pointers | `briefingWorkflows`, `briefingWorkflowStatus` |
-| **Tracking** | Issues, PRs (or open/merged/closed breakdown), Copilot review summary, milestones | `briefingIssues`, `briefingPrs`, `briefingPrStatus`, `briefingMilestones`, `briefingCopilot` |
-| **Journal** | Entry count, workspace, `Latest:` entries (4-tier priority when commits are shown: `primary` → `maintenance` → overflow `session-summary` → `commit-narrative`) with link-degree badges `↔N` / `⚪`, `Summary:` | `briefingEntries`, `briefingSummaries`, `briefingImportanceThreshold`, `briefingIncludeTeam` |
+| **Tracking** | Issues, PRs (or open/merged/closed breakdown), active-branch `Current PR (#N): review · CI`, Copilot review summary, milestones | `briefingIssues`, `briefingPrs`, `briefingPrStatus`, `briefingMilestones`, `briefingCopilot` |
+| **Journal** | Entry count, workspace, `Latest:` entries (4-tier priority when commits are shown: `primary` → `maintenance` → overflow `session-summary` → `commit-narrative`) with link-degree badges `↔N` / `⚪`, `Summary:`, optional `Team:` previews | `briefingEntries`, `briefingSummaries`, `briefingImportanceThreshold`, `briefingIncludeTeam` |
 | **Config** | Only actionable state (`mode: readonly`, missing team/GitHub setup, `IO: N roots`) — omitted when empty | — |
-| **Insights** | Stars/forks/traffic and an analytics digest | `briefingInsights` |
+| **Insights** | Stars/forks/traffic and an analytics digest (also supplies the Graph row's `🔗 density` metric) | `briefingInsights` |
 | **Graph** | Relationship totals, 14-day pivots (below), causal counts, expand hints | `briefingGraph` |
-| **Git History** | Recent commits with `→#entryId` links and `History-Impact` velocity | `briefingCommits` |
+| **Git History** | Recent commits with `→#entryId` links (filtering automated badge-refresh chores) and `History-Impact` velocity | `briefingCommits` |
+
+When high-priority journal anomalies exist, a `⚠️ **Journal Health:**` banner renders above the table (and optional Deprecation / transient Vector Maintenance notices render below it).
 
 Setting any count to `0` or any toggle to `false` hides its row **and** skips the GitHub/SQLite/`git` work behind it. All 14 keys are documented in [Configuration](Configuration#session-briefing-customization) and can be hot-reloaded with `update_configuration`.
 

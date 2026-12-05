@@ -57,16 +57,16 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--briefing-include-team` / `--no-briefing-include-team`    | `false`               | Include (or force-exclude, overriding env/config) team DB entries in briefing (env: `BRIEFING_INCLUDE_TEAM`) |
 | `--briefing-milestones <n>`  | `3`                   | Milestones to list in briefing (0 = hide) (env: `BRIEFING_MILESTONE_COUNT`) |
 | `--briefing-issues <n>`      | `0`                   | Issues to list in briefing (0 = hide) (env: `BRIEFING_ISSUE_COUNT`) |
-| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
+| `--briefing-prs <n>`         | `0`                   | PRs to list in briefing (0 = hide unless `BRIEFING_PR_STATUS=true`; alias: `--briefing-pr-count <n>`) (env: `BRIEFING_PR_COUNT`) |
 | `--briefing-pr-status` / `--no-briefing-pr-status`       | `false`               | Show (or force-hide) PR status breakdown (open/merged/closed) (env: `BRIEFING_PR_STATUS`) |
 | `--rules-file <path>`        | (none)                | Path to user rules file served by `memory://rules` (env: `RULES_FILE_PATH`) |
 | `--skills-dir <path>`        | (none)                | Path to user skills directory served by `memory://skills` (env: `SKILLS_DIR_PATH`) |
 | `--workflow-summary <text>`  | (none)                | Workflow summary for `memory://workflows` resource (env: `MEMORY_JOURNAL_WORKFLOW_SUMMARY`) |
 | `--briefing-workflows <n>`   | `0`                   | Workflow runs to list in briefing (0 = hide) (env: `BRIEFING_WORKFLOW_COUNT`) |
 | `--briefing-workflow-status` / `--no-briefing-workflow-status` | `false`               | Show (or force-hide) workflow status breakdown in briefing (env: `BRIEFING_WORKFLOW_STATUS`) |
-| `--briefing-copilot` / `--no-briefing-copilot`         | `false`               | Aggregate (or force-hide) Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`, alias `BRIEFING_COPILOT`) |
+| `--briefing-copilot` / `--no-briefing-copilot`         | `false`               | Aggregate (or force-hide) Copilot review state across PRs (env: `BRIEFING_COPILOT_REVIEWS`, alias `BRIEFING_COPILOT`; `BRIEFING_COPILOT_REVIEWS` wins) |
 | `--briefing-graph` / `--no-briefing-graph` | `true`   | Enable or disable relationship graph pivots & 14-day linkage hints in briefing (env: `BRIEFING_GRAPH`) |
-| `--briefing-insights` / `--no-briefing-insights` | `true` | Enable or hide the briefing Insights row and its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS`) |
+| `--briefing-insights` / `--no-briefing-insights` | `true` | Enable or hide the briefing Insights row (and Graph `🔗 density` metric) and its GitHub repo stats/traffic calls and analytics digest (env: `BRIEFING_INSIGHTS`) |
 | `--archive-older-than-days <days>` | `0`               | Archive active entries older than N days with importance below threshold (env: `ARCHIVE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-older-than-days <days>` | `0`               | Soft-delete entries older than N days with importance below threshold on startup (env: `PRUNE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |

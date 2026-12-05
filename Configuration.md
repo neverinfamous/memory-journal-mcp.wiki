@@ -290,7 +290,7 @@ Control how many journal entries appear in the briefing.
 | `BRIEFING_SUMMARY_COUNT` | `--briefing-summaries` | `1` | Session summaries (strategic context) |
 | `BRIEFING_INCLUDE_TEAM` | `--briefing-include-team` / `--no-briefing-include-team` | `false` | Include entries from the team database |
 | `BRIEFING_GRAPH` | `--briefing-graph` / `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
-| `BRIEFING_INSIGHTS` | `--briefing-insights` / `--no-briefing-insights` | `true` | Insights row; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
+| `BRIEFING_INSIGHTS` | `--briefing-insights` / `--no-briefing-insights` | `true` | Insights row and Graph `🔗 density` metric; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
 
 > 💡 **Tip:** Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
 
@@ -301,12 +301,12 @@ Control how much GitHub state is surfaced in the briefing.
 | Variable | CLI Flag | Default | Description |
 |----------|----------|---------|-------------|
 | `BRIEFING_ISSUE_COUNT` | `--briefing-issues` | `0` | Issues to list with titles (`0` = hide) |
-| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = hide) |
+| `BRIEFING_PR_COUNT` | `--briefing-prs <n>` | `0` | PRs to list with titles (`0` = hide unless `BRIEFING_PR_STATUS=true`) |
 | `BRIEFING_PR_STATUS` | `--briefing-pr-status` / `--no-briefing-pr-status` | `false` | Show open/merged/closed breakdown |
 | `BRIEFING_MILESTONE_COUNT` | `--briefing-milestones` | `3` | Milestones to list (`0` = hide entirely) |
 | `BRIEFING_WORKFLOW_COUNT` | `--briefing-workflows` | `0` | CI workflow runs to list (`0` = hide) |
 | `BRIEFING_WORKFLOW_STATUS` | `--briefing-workflow-status` / `--no-briefing-workflow-status` | `false` | Show workflow status breakdown |
-| `BRIEFING_COPILOT_REVIEWS` (alias `BRIEFING_COPILOT`) | `--briefing-copilot` / `--no-briefing-copilot` | `false` | Aggregate Copilot review state |
+| `BRIEFING_COPILOT_REVIEWS` (alias `BRIEFING_COPILOT`) | `--briefing-copilot` / `--no-briefing-copilot` | `false` | Aggregate Copilot review state (`BRIEFING_COPILOT_REVIEWS` wins if both are set) |
 
 #### Config-File Keys
 
@@ -322,7 +322,7 @@ In `memory-journal.config.{json,yaml}`, briefing settings use flat camelCase key
 | `briefingPrs` | `0` | `briefingImportanceThreshold` | `0.3` |
 | `briefingGraph` | `true` | `briefingInsights` | `true` |
 
-> **Note:** `briefingPrCount` is a legacy alias for `briefingPrs`; when both are present, `briefingPrs` wins (at startup and on hot-reload).
+> **Note:** `briefingPrCount` is a legacy alias for `briefingPrs`; when both are present, `briefingPrs` wins (at startup and on hot-reload). All seven integer count settings enforce `0–100`, and `briefingImportanceThreshold` enforces `0.0–1.0`.
 
 
 ### Context Injections
@@ -574,9 +574,9 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_WORKFLOW_SUMMARY` - Free-text workflow summary served by `memory://workflows` (CLI: `--workflow-summary`)
 - `BRIEFING_WORKFLOW_COUNT` - Number of workflow runs to list in briefing; `0` = hide (default: `0`)
 - `BRIEFING_WORKFLOW_STATUS` - Set to `true` to show workflow status breakdown in briefing
-- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot` / `--no-briefing-copilot`, alias: `BRIEFING_COPILOT`)
+- `BRIEFING_COPILOT_REVIEWS` - Set to `true` to aggregate Copilot review state across recent PRs in briefing (CLI: `--briefing-copilot` / `--no-briefing-copilot`, alias: `BRIEFING_COPILOT`; `BRIEFING_COPILOT_REVIEWS` wins if both are set)
 - `BRIEFING_GRAPH` - Set to `false` to hide relationship graph pivots & 14-day linkage hints in briefing (default: `true`; CLI: `--briefing-graph` / `--no-briefing-graph`)
-- `BRIEFING_INSIGHTS` - Set to `false` to hide the briefing Insights row and skip its GitHub repo stats/traffic calls and analytics digest (default: `true`; CLI: `--briefing-insights` / `--no-briefing-insights`)
+- `BRIEFING_INSIGHTS` - Set to `false` to hide the briefing Insights row (and Graph `🔗 density` metric) and skip its GitHub repo stats/traffic calls and analytics digest (default: `true`; CLI: `--briefing-insights` / `--no-briefing-insights`)
 
 - `AUDIT_LOG_PATH` (or `MEMORY_JOURNAL_AUDIT_LOG` for CLI `admin audit`) - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
@@ -676,7 +676,7 @@ Instead of maintaining separate SQLite database files per project, Memory Journa
   6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` applied via `resolveOwnedConfigDefaultProject()` only when the resolved workspace owns it and no other registered workspace claims that project).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
-- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) dynamically updates and persists `tool_filter` (`toolFilter`), `workspace_id` (`defaultWorkspaceId`), `project_number` (`defaultProjectNumber`), and the 14 `briefingConfig` fields (`briefing_entries`, `briefing_summaries`, `briefing_include_team`, `briefing_issues`, `briefing_prs`, `briefing_pr_status`, `briefing_milestones`, `briefing_workflows`, `briefing_workflow_status`, `briefing_copilot`, `briefing_graph`, `briefing_insights`, `briefing_commits` (0-100), `briefing_importance_threshold` (0-1)) when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce, using file-baseline provenance tracking via `config-manager-provenance.ts` so CLI/env and `update_configuration` overrides are preserved across unrelated config-file reloads) dynamically reloads `toolFilter`, `defaultWorkspaceId`, `defaultProjectNumber`, `projectRegistry`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is config-file `fs.watch` hot-reloadable only (not writable via `update_configuration`) and is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime hot-reloads cannot escalate privileges to `true`.
+- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) dynamically updates and persists `tool_filter` (`toolFilter`), `workspace_id` (`defaultWorkspaceId`), `project_number` (`defaultProjectNumber`), and the 14 `briefingConfig` fields (seven integer counts `0–100`: `briefing_entries`, `briefing_summaries`, `briefing_issues`, `briefing_prs`, `briefing_milestones`, `briefing_workflows`, `briefing_commits`; `briefing_importance_threshold` `0–1`; and six booleans: `briefing_include_team`, `briefing_pr_status`, `briefing_workflow_status`, `briefing_copilot`, `briefing_graph`, `briefing_insights`) when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce, using file-baseline provenance tracking via `config-manager-provenance.ts` so CLI/env and `update_configuration` overrides are preserved across unrelated config-file reloads) dynamically reloads `toolFilter`, `defaultWorkspaceId`, `defaultProjectNumber`, `projectRegistry`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is config-file `fs.watch` hot-reloadable only (not writable via `update_configuration`) and is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime hot-reloads cannot escalate privileges to `true`.
 
 ### Multiple Databases
 
