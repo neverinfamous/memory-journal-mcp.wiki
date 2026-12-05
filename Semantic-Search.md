@@ -364,9 +364,20 @@ semantic_search({
 
 ### Combining Search Methods
 
-**Strategy: Start semantic, refine with full-text**
+**Strategy: Single-call Hybrid RRF or multi-step refinement**
 
 ```javascript
+// Preferred: single-call hybrid RRF with structural filters, compact output, highlights & 1-hop neighbors
+const hybrid_results = search_entries({
+  query: "performance optimization strategies",
+  mode: "hybrid",
+  exclude_tags: ["commit-narrative"],
+  compact: true,
+  include_highlights: true,
+  include_neighbors: true,
+});
+
+// Or step-by-step refinement:
 // 1. Semantic search for concepts
 const semantic_results = semantic_search({
   query: "performance optimization strategies",
@@ -455,7 +466,7 @@ memory-journal-mcp --auto-rebuild-index
 - When `memory://health` shows `itemCount: 0` but `entryCount` has entries
 - After restoring from backup
 - When semantic search unexpectedly returns no results
-- Note: startup auto-rebuild passes `allowFormatUpgrade: false` (backfilling missing vectors only so startup stays fast). After startup settles (15s delay), small corpora (`<= 1,000` entries) auto-upgrade v1→v2 in the background, while large corpora (`> 1,000`) use `rebuild_vector_index({ workspace_id: '*', background: true })`, CLI `memory-journal-mcp admin rebuild-index --all-workspaces`, or `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`, config key `"autoUpgradeVectors": true`)
+- Note: startup auto-rebuild passes `allowFormatUpgrade: false` (backfilling missing vectors only so startup stays fast). After startup settles (15s delay), small corpora (`<= 1,000` entries) auto-upgrade v1→v2 in the background, while large corpora (`> 1,000`) use `rebuild_vector_index({ workspace_id: '*', background: true })` / `team_rebuild_vector_index({ workspace_id: '*', background: true })`, CLI `memory-journal-mcp admin rebuild-index [--team] --all-workspaces`, or `--auto-upgrade-vectors` (`AUTO_UPGRADE_VECTORS=true`, config key `"autoUpgradeVectors": true`)
 
 ---
 
@@ -473,7 +484,7 @@ Embeddings generated automatically when:
 
 ### "Semantic search unavailable"
 
-**By default,** This error should not occur as semantic search is included by default.
+**By default,** this error should not occur as semantic search is included by default.
 
 **If you see this error:**
 
@@ -609,6 +620,8 @@ async generateEmbedding(text: string): Promise<Float32Array> {
   await this.initialize();
   // Entries are indexed with contextual prefixing (conditional [Tags: ...] and up to 16 [Anchors: ...]):
   // `[${entryType}]${tags.length ? ` [Tags: ${tags.join(', ')}]` : ''}${anchorPaths.length ? ` [Anchors: ${anchorPaths.slice(0, 16).join(', ')}]` : ''} ${content}`
+  // Long entries (> 850 chars) are split into up to 6 overlapping 700-char chunks (100-char overlap),
+  // micro-batched in ONNX, head-weighted mean-pooled (HEAD_CHUNK_WEIGHT = 1.5 on chunk 0), and L2-normalized.
   const output = await this.pipeline(text, {
     pooling: 'mean',
     normalize: true,
@@ -663,7 +676,7 @@ You can configure a custom embedding model at startup using the `--embedding-mod
 
 **Cons:**
 
-- 256 token limit
+- 256 token window per chunk (mitigated for long entries by v2 head-weighted chunk pooling across up to 6 overlapping 700-char chunks)
 - English-focused
 
 ---

@@ -38,7 +38,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `limit` (optional): Max results (default: 10)
 - `cursor` (optional): Cursor for pagination (persists the active FTS cascade `strategy` across pages)
 - `sort_by` (optional): `"timestamp"` (default), `"importance"`, or `"blended"`
-- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, and `cross_team_search`)
+- `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags (also supported on `search_by_date_range`, `semantic_search`, `team_search`, `team_search_by_date_range`, and `cross_team_search`)
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
@@ -106,6 +106,7 @@ search_entries({
   ],
   "count": 2,
   "searchMode": "fts (auto)",
+  "matchStrategy": "fts",
   "degraded": false
 }
 ```
@@ -141,6 +142,7 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - FTS5 MATCH operator provides BM25 relevance ranking
 - All terms must match for an entry to appear in results (implicit AND)
 - Phrase matching with quotes and prefix matching with `*` are supported
+- Compound tokens containing `.`, `/`, `:`, or `@` (e.g., `AGENTS.md`, `@scope/pkg`, `memory://agent-context`) are automatically quoted as exact FTS5 phrases; hyphenated tokens without those delimiters (e.g., `"CMS-04"`, `"memory-journal-mcp"`) split on `-` unless wrapped in double quotes (single hyphenated slugs also skip `fts_relaxed` OR fallback)
 - Matched terms are highlighted in result snippets when `include_highlights: true` is passed across all search modes (`fts`, `trigram`, `fts_relaxed`, `like`, `hybrid`, and `semantic`), returning bounded snippets in a top-level `highlights: [{ id, snippet, source }]` array using guillemets `«...»` (`snippet(fts_content, 0, '«', '»', '…', 64)` on FTS5 matches, with bounded term excerpts for trigram/hybrid/semantic hits)
 - Queries whose FTS5 expression fails after sanitization (such as punctuation-only queries like `()[]{}`) fall back to `LIKE` matching (`degraded: true`)
 
@@ -592,6 +594,26 @@ search_entries({ query: "performance" });
 semantic_search({ query: "optimization techniques" });
 ```
 
+### Strategy 4: Structural, Compact & Graph-Enriched Hybrid Recall
+
+```javascript
+// Single-call hybrid recall with structural filters, token-saving compact output,
+// universal highlights, and tenant-isolated 1-hop causal neighbors
+search_entries({
+  query: "vector index background rebuild",
+  mode: "hybrid",
+  exclude_tags: ["commit-narrative"],
+  anchor_path: "src/vector/",
+  exclude_invalidated_anchors: true,
+  min_trust_score: 0.7,
+  validation_status: "passed",
+  compact: true,
+  include_highlights: true,
+  include_neighbors: true,
+  limit: 10,
+});
+```
+
 ---
 
 ## Search Limitations
@@ -603,7 +625,8 @@ semantic_search({ query: "optimization techniques" });
 
 - `query`: max 250 characters (`cross_team_search` also requires min 1 character)
 - `cursor`: max 500 characters (`search_entries`, `search_by_date_range`)
-- `workspace_id`: max 255 characters
+- `workspace_id`: max 255 characters; `session_id`: max 255 characters; `anchor_path`: max 500 characters
+- `max_content_chars`: `50–50,000` characters (`compact: true` defaults to `300`)
 - `tags` / `exclude_tags`: max 100 items × 100 characters each on `search_entries`, `search_by_date_range`, and `cross_team_search` (`team_dbs`: max 50 items × 100 characters on `cross_team_search`)
 - `limit`: max 500 results per query (`MAX_QUERY_LIMIT`)
 - Entry `content`: max 50,000 characters (`MAX_CONTENT_LENGTH`); batch operations: max 50 items (`MAX_BATCH_SIZE`)
