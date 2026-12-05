@@ -42,7 +42,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
 - `is_personal`, `project_number`, `issue_number`, `pr_number`, `pr_status`, `workflow_run_id` (optional): Filtering
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
-- `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-sensitive BINARY prefix/exact match, backslash-normalized; supports `file#symbol`)
+- `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-sensitive BINARY prefix/exact match, backslash-normalized; supports `file#symbol`, or `file:line`/`file:Lstart-Lend`)
 - `exclude_invalidated_anchors` (optional, `boolean`): Exclude entries having any linked anchor marked `invalidated`
 - `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score` (unset defaults to `0.5`)
 - `validation_status` (optional, `'passed' | 'none' | 'failed'`): Filter entries by verification state

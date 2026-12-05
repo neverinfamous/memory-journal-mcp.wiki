@@ -61,7 +61,7 @@ A live, read-only, token-budgeted Markdown tree of any local or `PROJECT_REGISTR
 
 - Compact bounded directory tree with recursive non-ignored file counts (`(N files)`)
 - Single-pass cached Git recency (`sha MM-DD` per file, newest `YYYY-MM-DD` rolled up to parent directories; degrades cleanly on non-git directories)
-- Live SQLite `entry_anchors` overlay (`📌 count #id1, #id2` plus stale count) rolled up to ancestor directories, updated immediately on new journal writes even while the filesystem/git scan is cached (`60s` private LRU cache)
+- Live SQLite `entry_anchors` overlay (`📌 count #id1, #id2` plus stale count) rolled up to ancestor directories, project-scoped on shared workspaces and excluding `invalidated`/`unresolvable` anchors, updated immediately on new journal writes even while the filesystem/git scan is cached (`60s` private LRU cache)
 - Two-tier file descriptions: curated `# labels` hydrated from the repository's `AGENT_README.md` (`<!-- BEGIN: REPO_TREE -->`) or `REPO_MAP.md` when present, plus automatic deterministic fallback from file headers (`# H1` Markdown titles, `[INTENT]` / leading JSDoc summaries, and `package.json` `description`)
 - Automatic `code-map.md` discovery (`test-server/code-map.md`, `docs/code-map.md`, or `code-map.md`), surfacing `Last updated` and top `##` section headings right in the header (0 tokens when absent)
 
@@ -97,7 +97,7 @@ Full behavioral guidance for the AI agent, identical to the initial system promp
 
 **Recent Entries**
 
-Returns the 10 most recent journal entries in reverse chronological order.
+Returns the 10 most recent journal entries in reverse chronological order (isolated by active `resourceProjectNumber` when configured).
 
 **Contains:**
 
@@ -132,7 +132,7 @@ Returns a detailed breakdown of entry staleness across all projects, or for a sp
 
 **Significant Milestones**
 
-Returns entries marked with significance types (e.g., `breakthrough`, `milestone`, `release`), sorted by computed importance score (`entries` returns the top 20 entries ranked by importance score alongside `count` and `_meta.tokenEstimate`).
+Returns entries marked with significance types (e.g., `breakthrough`, `milestone`, `release`), sorted by computed importance score (`entries` returns the top 20 entries ranked by importance score alongside `count` and `_meta.tokenEstimate`, isolated by active `resourceProjectNumber` when configured).
 
 **Contains:**
 

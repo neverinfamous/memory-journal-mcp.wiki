@@ -271,7 +271,7 @@ Search team entries by text, tags, or both.
 | `sort_by` | string   | ❌       | `"timestamp"` (default), `"importance"`, or `"blended"` |
 | `project_number`| number | ✅*     | Filter by GitHub Project (resolved via `resolveTeamProjectNumber` from explicit value, registered `workspace_id`, or `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
-| `anchor_path` | string | ❌    | Filter by relative code anchor file, directory prefix, or `file#symbol` |
+| `anchor_path` | string | ❌    | Filter by relative code anchor file, directory prefix, `file#symbol`, or `file:line`/`file:Lstart-Lend` |
 | `exclude_invalidated_anchors` | boolean | ❌ | Exclude entries having any `invalidated` anchor (default: `false`) |
 | `min_trust_score` | number | ❌ | Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`) |
 | `validation_status` | string | ❌ | Filter by `validation_status` (`'passed'`, `'none'`, or `'failed'`) |
@@ -357,7 +357,7 @@ List all recently soft-deleted team entries that can be restored.
 Create multiple team journal entries at once (Max 50 per batch). Ideal for data imports or bulk processing.
 
 > [!NOTE]
-> Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, `author`, `session_id`, `relationships`, `auto_context`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are supported directly on each batch entry.
+> Each entry in the array requires `content` (and `workspace_id`, which auto-resolves from the active workspace or top-level `workspace_id`), while `project_number` (inherited from the top-level `project_number` if omitted per entry), `tags`, `entry_type`, `author`, `session_id`, `anchors`, `auto_link`, `relationships`, `auto_context`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub metadata (`project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`) are supported directly on each batch entry.
 
 **Parameters:**
 
@@ -373,7 +373,7 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
 > [!NOTE]
-> `project_number` resolves via `resolveTeamMutationProjectNumber` (explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or each entry's existing `projectNumber` when omitted). Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
+> `project_number` resolves via `resolveTeamMutationProjectNumber` (explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or each entry's existing `projectNumber` when omitted). Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `anchors` (replaces code anchors and triggers vector re-indexing), `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
 
 **Parameters:**
 
@@ -424,6 +424,7 @@ Update an existing team entry.
 | `content`          | string   | ❌       | New content (a `.refine()` guard rejects partial session-summary overwrites where content starts with `## Context for Next Session`, `## Unfinished / Blocked`, or `## Commits` unless `## Accomplished` is also present) |
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
+| `anchors`          | object[] | ❌       | Replace code anchors and trigger vector re-indexing  |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
 | `project_number`   | number   | ✅*      | GitHub Project ID to enforce cross-tenant isolation (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or the entry's existing `projectNumber` when omitted) |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |
