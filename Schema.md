@@ -102,7 +102,7 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–033)
+-- Composite covering & partial indexes (migrations 001–034)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -303,6 +303,7 @@ CREATE TABLE entry_anchors (
     anchor_type TEXT NOT NULL,
     status TEXT DEFAULT 'pending',
     last_checked_at TEXT,
+    reviewed_at TEXT,
     FOREIGN KEY (entry_id) REFERENCES memory_journal(id) ON DELETE CASCADE
 );
 ```
@@ -317,6 +318,7 @@ CREATE TABLE entry_anchors (
 | `anchor_type`      | TEXT    | No       | Type of anchor (file, component, etc.)       |
 | `status`           | TEXT    | Yes      | Current validation state (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) |
 | `last_checked_at`  | TEXT    | Yes      | Timestamp of last existence check            |
+| `reviewed_at`      | TEXT    | Yes      | ISO review baseline stamped when the anchor becomes `valid` (migration 034); `NULL` means the entry timestamp is the staleness baseline |
 
 **Indexes:**
 
@@ -603,7 +605,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`033` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **31** applied migrations.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`034` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **32** applied migrations.
 
 ### Migration Strategy
 
@@ -651,6 +653,7 @@ The database schema is updated incrementally across sequential stages:
 | **31** | `031-add-ws-deleted-and-autocontext-indexes` | Adds partial workspace-scoped soft-delete index (`idx_memory_journal_ws_deleted`) for `getDeletedEntries` and partial `auto_context` index (`idx_memory_journal_autocontext_id`) for unscoped `workspace_id = '*'` commit-SHA lookups. |
 | **32** | `032-add-validation-recent-index` | Adds partial covering index (`idx_memory_journal_validation_recent` with `WHERE deleted_at IS NULL AND validation_status != 'none'`) for unscoped `validation_status` queries. |
 | **33** | `033-add-unscoped-workflow-and-significant-indexes` | Adds partial unscoped covering recency indexes (`idx_memory_journal_workflow_recent`, `idx_memory_journal_significant_recent`) for `getWorkflowActionEntries` and `getSignificantEntries`. |
+| **34** | `034-add-anchor-reviewed-at` | Adds nullable `entry_anchors.reviewed_at` review baseline so `check_entry_staleness` counts semantic commits since `max(entry timestamp, reviewed_at)`; no backfill required. |
 
 ---
 

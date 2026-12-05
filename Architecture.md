@@ -175,7 +175,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 033-add-unscoped-workflow-and-significant-indexes.ts
+│   │   ├── 001-init.ts ... 034-add-anchor-reviewed-at.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -754,7 +754,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 033) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 034) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
@@ -1227,7 +1227,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypte
 ### Indexes
 
 ```sql
--- Active entry, workspace, project & entity partial covering indexes (migrations 001–033)
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–034)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
@@ -1449,7 +1449,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–033; migrations 007 and 020 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–034; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!
