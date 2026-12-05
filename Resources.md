@@ -701,10 +701,14 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | `memory://journal/recent` | `memory://recent` | Safe fallback for recent entries |
 | `memory://journal/briefing` | `memory://briefing` | Safe fallback for initial briefings |
 | `memory://journal/repo-map` | `memory://repo-map` | Safe fallback for live repository maps |
+| `memory://journal/graph` | `memory://graph` | Safe fallback for recent relationship neighborhoods |
+| `memory://journal/agent-id` | `memory://agent-context` | Safe fallback for active-scope agent context |
+| `memory://journal/agent-context` | `memory://agent-context` | Safe fallback for active-scope agent context |
 | `memory://entries/recent` | `memory://recent` | Safe fallback for recent entries |
 | `memory://status` | `memory://health` | Safe fallback for server health checks |
 | `memory://server` | `memory://health` | Safe fallback for server health checks |
 | `memory://tools` | `memory://help` | Safe fallback for tool group indexes |
 | `memory://agent-id` | `memory://agent-context` | Safe fallback for active-scope agent context (resolves via active session/server workspace without pinning `'default'`; avoid bare URI in multi-repo setups and prefer `memory://agent-context/{+repo}`) |
+| `memory://agent-id/{+repo}` | `memory://agent-context/{+repo}` | Dynamic repo-scoped fallback for `memory://agent-context/{+repo}` |
 | `memory://agent-context` | `memory://agent-context` | Lightweight active-scope agent context (use `memory://agent-context/default` only to explicitly pin `'default'` scope) |
 

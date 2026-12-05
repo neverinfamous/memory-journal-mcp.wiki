@@ -23,7 +23,7 @@ Mid-session, prefer the much lighter `memory://agent-context/{+repo}` (scope + s
 | --- | --- | --- |
 | **GitHub** | Repo, branch with `(↑N ↓M)` sync, CI status, `Dirty (XM, YU)` working tree (with `· touches #id` when dirty files overlap anchored decisions), `Map:` / `Code map:` pointers | `briefingWorkflows`, `briefingWorkflowStatus` |
 | **Tracking** | Issues, PRs (or open/merged/closed breakdown), Copilot review summary, milestones | `briefingIssues`, `briefingPrs`, `briefingPrStatus`, `briefingMilestones`, `briefingCopilot` |
-| **Journal** | Entry count, workspace, `Latest:` entries (non-`commit-narrative` first when commits are shown) with link-degree badges `↔N` / `⚪`, `Summary:` | `briefingEntries`, `briefingSummaries`, `briefingImportanceThreshold`, `briefingIncludeTeam` |
+| **Journal** | Entry count, workspace, `Latest:` entries (4-tier priority when commits are shown: `primary` → `maintenance` → overflow `session-summary` → `commit-narrative`) with link-degree badges `↔N` / `⚪`, `Summary:` | `briefingEntries`, `briefingSummaries`, `briefingImportanceThreshold`, `briefingIncludeTeam` |
 | **Config** | Only actionable state (`mode: readonly`, missing team/GitHub setup, `IO: N roots`) — omitted when empty | — |
 | **Insights** | Stars/forks/traffic and an analytics digest | `briefingInsights` |
 | **Graph** | Relationship totals, 14-day pivots (below), causal counts, expand hints | `briefingGraph` |
@@ -63,7 +63,7 @@ Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor statu
 ## ⚙️ Tuning & Budgets
 
 - Default tuning keeps the briefing small; raise `briefingEntries`/`briefingCommits` only when agents need more history.
-- `briefingImportanceThreshold` filters low-importance personal entries (`session-summary` entries always bypass it).
+- `briefingImportanceThreshold` filters low-importance personal entries in `Latest:` (falling back to sub-threshold entries only when zero `Latest:` candidates meet the threshold); `Summary:` fetches bypass `briefingImportanceThreshold` up to `briefingSummaries`, while any older overflow `session-summary` rows in `Latest:` still respect the threshold and rank after primary and `maintenance` entries.
 - Briefings are untrusted-content aware: remote text (commit subjects, issue titles, previews) is truncated and fenced in `<untrusted_remote_content>`.
 - Over HTTP transports (both stateful and stateless), ambient host-CWD fallback (`process.cwd()`) is suppressed so local git/CHANGELOG/code-map probes run **only** for explicitly registered `projectRegistry` repository paths (GitHub REST probes continue to run when `GITHUB_TOKEN` and repository metadata are configured).
 

@@ -128,7 +128,7 @@ src/ (TypeScript modules)
 │   ├── types.ts                         # Sandbox types & config
 │   ├── api-constants.ts                 # Method registry & aliases
 │   ├── constants/                       # Method aliases, examples & positional params (`examples-and-params.ts`, `method-aliases.ts`)
-│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`)
+│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
 │   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`)
 │   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
 │   ├── auto-return.ts                   # Auto-return logic
@@ -559,6 +559,7 @@ src/ (TypeScript modules)
 │   ├── config-manager-baselines.ts      # CLI/env/file provenance baseline tracking
 │   ├── config-manager-helpers.ts        # Briefing key map, bounds & reload diff helpers
 │   ├── config-manager-persist.ts        # Atomic `config.json` persistence & provenance sync
+│   ├── config-manager-provenance.ts     # Transactional file/CLI/env provenance snapshot & rollback helpers
 │   ├── config-manager-reload.ts         # Transactional config-file scope & registry hot-reload
 │   ├── config-file-safety.ts            # `O_NOFOLLOW` 5 MB regular-file config reader
 │   ├── config-resolver.ts               # 4-tier config & `.env`/`secrets.env` discovery

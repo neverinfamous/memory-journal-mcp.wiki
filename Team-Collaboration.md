@@ -219,7 +219,7 @@ team_get_recent({ project_number: 1, limit: 5 });
 
 #### team_get_entry_by_id
 
-Retrieve a specific team entry with relationships and importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`).
+Retrieve a specific team entry with relationships, importance scoring (`importance: { score, breakdown: { significance, relationships, causal, recency, trustModifier } }`), and persisted `anchors`.
 
 **Parameters:**
 
