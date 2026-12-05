@@ -237,7 +237,6 @@ labels:
       "namespace": "memory_journal_mcp",
       "metrics": [".*"],
       "max_returned_metrics": 10000,
-      "send_monotonic_counter": true,
       "timeout": 10,
       "min_collection_interval": 15,
       "headers": {
