@@ -190,13 +190,13 @@ Compute aggregate statistics over recent commit history, returning `{ success: t
 
 ### 6. `check_entry_staleness`
 
-Cross-reference a journal entry's timestamp and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show --name-only` for up to 25 unique file paths across up to 10 commit SHAs in `auto_context.commits`, and updated via `mark_anchors_stale`) against subsequent Git commits to evaluate and automatically persist anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`) in the database, returning `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
+Cross-reference a journal entry's review baseline (`max(entry timestamp, reviewed_at)` from Migration 034, where `reviewed_at` is stamped whenever an anchor transitions to `'valid'` including via `mark_anchors_stale`) and code anchors (`entry_anchors`, populated from explicit `anchors` or automatically extracted via `git show --name-only` for up to 25 unique file paths across up to 10 commit SHAs in `auto_context.commits`) against up to `500` subsequent Git commits (fail-closed `SEMANTIC_COMMIT_SCAN_CAP = 500` using `%cI` committer timestamps, ignoring non-semantic `docs`, `style`, and `chore(docs|badges)` commits and reverting `'stale'` back to `'valid'` when 0 semantic commits remain) to evaluate and persist anchor state transitions (`'pending'`, `'valid'`, `'stale'`, `'invalidated'`, `'unresolvable'`), returning `results: [{ anchorId, path, oldStatus, newStatus, commitsSince, isDeleted }]`.
 
 - **Parameters:**
-  - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, scans and evaluates the most recent active entries in the workspace)
-  - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation (Code Mode heals matching/unset `repo`/`repo_name` into `workspace_id`)
+  - `entry_id` / `entryId` (`number`, optional): Journal entry ID to evaluate (when omitted, scans anchored live non-archived entries in the workspace, prioritizing persisted `'stale'` and high-signal entries)
+  - `workspace_id` / `workspaceId` (`string`, optional): Workspace identifier for multi-tenant isolation (default `agentHealing` heals matching/unset `repo`/`repo_name`/`repoName`/`repository` names, registered paths, and `owner/repo` slugs into `workspace_id`)
   - `project_number` / `projectNumber` (`number`, optional): Project number for workspace ID resolution when querying entries
-  - `limit` (`number`, optional, `1`–`50`): Maximum recent entries to scan when `entry_id` is omitted (capped at `20` single-workspace / `8` multi-workspace)
+  - `limit` (`number`, optional, `1`–`50`): Maximum anchored entries to scan when `entry_id` is omitted (defaults to `20` single-workspace / `8` multi-workspace; capped at `20` per workspace on wildcard `'*'` scans)
   - `include_invalidated` (`boolean`, optional, default: `false`): Canonical MCP parameter to include anchors already marked `'invalidated'` when re-checking staleness (`includeInvalidated` is also accepted by `CheckEntryStalenessParseSchema` for Code Mode / internal callers)
   - `session_id` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID (must be passed explicitly; not auto-inherited from top-level `mj_execute_code` `session_id`)
 

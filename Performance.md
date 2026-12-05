@@ -115,7 +115,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (applied when un
 **Indexes created:**
 
 ```sql
--- Entry lookups (core + active-partition partial covering indexes, migrations 001–033)
+-- Entry lookups (core + active-partition partial covering indexes, migrations 001–034)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -140,7 +140,7 @@ CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id D
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–033)
+-- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–034)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;

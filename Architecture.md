@@ -198,6 +198,7 @@ src/ (TypeScript modules)
 │       ├── tags.ts                      # Tag CRUD & batch linking
 │       ├── relationships.ts             # Relationship queries
 │       ├── graph-pivots.ts              # 14-day active threads, degrees, linkage & commit-ref SQL queries
+│       ├── graph-pivots-anchors.ts      # Shared-anchor peer lookup & ISO recency helpers
 │       ├── graph-pivots-signals.ts      # Conditional briefing signal queries (blockers, stale anchors, dirty-file overlap)
 │       ├── aliases.ts                   # Author alias management
 │       ├── members.ts                   # Team member & RBAC operations
@@ -400,8 +401,10 @@ src/ (TypeScript modules)
 │   │   ├── git-commit-helpers.ts        # Git commit history streaming & formatting helpers
 │   │   ├── git-schemas.ts               # Git History Zod input/output schemas
 │   │   ├── git-staleness.ts             # Anchor staleness resolution & evaluation helpers
+│   │   ├── git-staleness-noise.ts       # Non-semantic commit classifier, fail-closed counter & review baseline
 │   │   ├── git-staleness-prefetch.ts    # Prefetched Git commit counter & response helpers
 │   │   ├── git-workdir.ts               # Git working directory resolution & sanitized env helpers
+│   │   ├── git-workdir-async.ts         # Async working-tree path containment & repository resolution helpers
 │   │   ├── github.ts                    # Barrel (re-exports from `github/`)
 │   │   └── github/                      # GitHub tools
 │   │       ├── schemas.ts               # GitHub output schemas
@@ -438,7 +441,7 @@ src/ (TypeScript modules)
 │   │   │   ├── metrics-resource.ts      # Metrics resource
 │   │   │   ├── utilities.ts             # Recent, significant, rules & workflows resources
 │   │   │   ├── utilities-skills.ts      # `memory://skills` resource (`O_NOFOLLOW`, symlink-escape & path redaction)
-│   │   │   └── briefing/                # Briefing resource (modularized — 15 files)
+│   │   │   └── briefing/                # Briefing resource (modularized — 17 files)
 │   │   │       ├── index.ts             # Briefing builder
 │   │   │       ├── scope-resolver.ts    # Workspace, project & repo scope resolution
 │   │   │       ├── context-section.ts   # Context section
@@ -453,7 +456,9 @@ src/ (TypeScript modules)
 │   │   │       ├── system-section.ts    # System section
 │   │   │       ├── system-section-helpers.ts # Git history log parsing & unreleased commit helpers
 │   │   │       ├── user-message.ts      # Briefing Markdown table formatter
-│   │   │       └── user-message-sections.ts # Sub-section formatters for user briefing message
+│   │   │       ├── user-message-sections.ts # Sub-section formatters for user briefing message
+│   │   │       ├── user-message-config-insights.ts # Actionable Config & Insights briefing row builders
+│   │   │       └── vector-notice.ts     # Stale v1 vector index upgrade notice & 60s probe cache
 │   │   ├── graph.ts                     # Graph resources
 │   │   ├── graph-neighborhood.ts        # 14-day graph neighborhood Markdown builder (`memory://graph/{+repo}`)
 │   │   ├── github.ts                    # GitHub resources
@@ -1171,7 +1176,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 
 **Additional Core & Team Tables:**
 
-- **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`) extracted from entries to detect stale code references.
+- **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`, `reviewed_at`) extracted from entries to detect stale code references.
 - **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
 - **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
 - **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
@@ -1243,6 +1248,11 @@ CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, 
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
+CREATE INDEX idx_memory_journal_validation_recent ON memory_journal(validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
+CREATE INDEX idx_memory_journal_workflow_recent ON memory_journal(deleted_at, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_significant_recent ON memory_journal(deleted_at, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND significance_type IS NOT NULL;
+CREATE INDEX idx_memory_journal_ws_deleted ON memory_journal(workspace_id, deleted_at DESC, id DESC) WHERE deleted_at IS NOT NULL;
+CREATE INDEX idx_memory_journal_autocontext_id ON memory_journal(deleted_at, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
 
 -- Anchor, revision & analytics snapshot lookups
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';

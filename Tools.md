@@ -32,14 +32,14 @@ Entry lifecycle — create, retrieve, tags, and test.
 | Tool                   | Description                                                                        |
 | ---------------------- | ---------------------------------------------------------------------------------- |
 | `create_entry`         | Create a new journal entry with context and tags (supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, `validation_status`, `anchors`, `relationships`, `auto_link: true` for deterministic same-session/shared-anchor linking, `suggested_links` when `relationships` is omitted, and `share_with_team`). |
-| `get_entry_by_id`      | Get a specific journal entry by ID with full details (`source: "team"` queries Team DB). |
+| `get_entry_by_id`      | Get a specific journal entry by ID with full details, relationships, and persisted `anchors` (`source: "team"` queries Team DB). |
 | `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
 | `test_simple`          | Simple test tool that just returns a message. Accepts optional `message` (or `msg`, default `"Hello"`). |
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
 | `list_tags`            | List all available tags.                                                           |
-| `mark_anchors_stale`   | Update the status of multiple code anchors (`updates: [{ id, status }]` where status is `pending`, `valid`, `stale`, `invalidated`, or `unresolvable`) based on validation rules or git history checks. |
+| `mark_anchors_stale`   | Update the status of multiple code anchors (`updates: [{ id, status }]` where status is `pending`, `valid`, `stale`, `invalidated`, or `unresolvable`; setting `status: "valid"` stamps `entry_anchors.reviewed_at` as the baseline for future staleness checks). |
 
 > [!NOTE]
 > **Agent-Healing Alias Tools (`core`):** The `core` group also includes built-in agent-healing alias tools (`read_resource`, `mj_read_resource`, `memory_read_resource`, `load-briefing`, and `mj_session_summary`) alongside dynamic dummy-healing alias interceptors that seamlessly intercept and fulfill common agent tool-vs-resource/prompt hallucinations.
@@ -162,7 +162,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
-| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes (ignores `docs`, `style`, and `chore(docs\|badges)` commits and reverts `stale` anchors back to `valid` when no semantic commits remain). Accepts optional `entry_id` (`entryId`), `workspace_id` (Code Mode heals matching/unset `repo`), `project_number`, `limit` (`1`–`50`, capped `20` single-workspace / `8` multi-workspace), `include_invalidated` (default `false`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
+| `check_entry_staleness`   | Check if journal entries might be stale based on git commits since `max(entry timestamp, reviewed_at)` (`500`-commit fail-closed `%cI` scan, ignoring `docs`, `style`, and `chore(docs\|badges)` commits and reverting `stale` anchors back to `valid` when no semantic commits remain). Accepts optional `entry_id` (`entryId`), `workspace_id` (heals matching/unset `repo` names, paths, and `owner/repo` slugs), `project_number`, `limit` (`1`–`50`, default `20` single-workspace / `8` multi-workspace, capped `20` on wildcard `'*'`), `include_invalidated` (default `false`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
 
 ---
 

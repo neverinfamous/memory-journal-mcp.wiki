@@ -38,10 +38,10 @@ Setting any count to `0` or any toggle to `false` hides its row **and** skips th
 With `briefingGraph: true` (default) the **Graph** row surfaces conditional signals that cost **zero tokens when empty**:
 
 - **Unlinked (14d)** — share of recent entries with no relationships; ⚠️ appears when ≥ 5 samples and > 30% are unlinked.
-- **Active threads (14d)** — recency-weighted hubs of fresh work. `commit-narrative` entries are excluded as hubs and peers, link weight decays quadratically over a ~3-day scale, and inbound/outbound contributions are capped so old or bulk-consolidated hubs cannot dominate. `(+N)` is the recent link count.
+- **Active threads (14d)** — recency-weighted hubs of fresh work. `commit-narrative` entries are excluded as hubs (while inbound links from `commit-narrative` entries onto non-narrative hubs carry a damped `0.35×` weight), `project_decision`/`bug_fix`/`feature_implementation`/`planning` hubs receive a `1.25×` boost while routine `maintenance` chains are weighted at `0.25×`, link weight decays quadratically over a ~3-day scale, and inbound/outbound contributions are capped so old or automated maintenance hubs cannot dominate. `(+N)` is the recent link count.
 - **Blocked** — `#A ← #B` for unresolved `blocked_by` edges.
-- **Stale anchors** — entries created in the **last 14 days** (high-signal only: `project_decision`, significant, or impact ≥ 0.7; `commit-narrative` excluded; decisions first) that still carry `stale` file anchors.
-- **Dirty touches** — uncommitted files that overlap anchored decisions.
+- **Stale anchors** — high-signal non-archived entries whose creation or `reviewed_at` baseline falls within the **last 14 days** (`project_decision`, significant, or impact ≥ 0.7; `commit-narrative` excluded; decisions first) that still carry `stale` file anchors.
+- **Dirty touches** *(rendered on the **GitHub** row as `Dirty (XM, YU) · touches #id` when `briefingGraph: true`)* — uncommitted files that overlap anchored decisions (`path`, `path#symbol`, and `path:line`).
 
 Setting `briefingGraph: false` removes the pivots and restores the legacy `Context Hubs` list.
 
@@ -53,7 +53,7 @@ An anchor is *stale* when its file received **real** commits after the entry's b
 
 1. **Non-semantic commits are ignored** — `docs`, `style`, and `chore(docs|badges)` commits never flip an anchor stale (and never keep one stale).
 2. **Review baseline** — `check_entry_staleness` counts commits since the **later** of the entry timestamp and the anchor's `reviewed_at` (Migration 034). `reviewed_at` is stamped whenever an anchor becomes `valid`, including when you acknowledge it with `mark_anchors_stale({ updates: [{ id, status: 'valid' }] })`.
-3. **Recency window** — the briefing counts only entries from the last 14 days. Older stale anchors remain in storage and in the `memory://repo-map` overlay.
+- **Recency window** — the briefing counts only active non-archived entries whose creation timestamp or `reviewed_at` review baseline falls within the last 14 days. Older stale anchors remain in storage and in the `memory://repo-map` overlay.
 4. **Self-healing** — a stale anchor reverts to `valid` automatically when no semantic commits remain since its baseline.
 
 Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor status), review the listed decisions, and acknowledge the ones that are still correct.
@@ -65,7 +65,7 @@ Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor statu
 - Default tuning keeps the briefing small; raise `briefingEntries`/`briefingCommits` only when agents need more history.
 - `briefingImportanceThreshold` filters low-importance personal entries (`session-summary` entries always bypass it).
 - Briefings are untrusted-content aware: remote text (commit subjects, issue titles, previews) is truncated and fenced in `<untrusted_remote_content>`.
-- Suppress network/system probes entirely over stateless HTTP; local git/CHANGELOG/code-map probes are skipped when no local repository root is resolved.
+- Over HTTP transports (both stateful and stateless), ambient host-CWD fallback (`process.cwd()`) is suppressed so local git/CHANGELOG/code-map probes run **only** for explicitly registered `projectRegistry` repository paths (GitHub REST probes continue to run when `GITHUB_TOKEN` and repository metadata are configured).
 
 ---
 

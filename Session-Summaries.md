@@ -16,7 +16,7 @@ Session briefings and structured retrospectives give the next session a written 
 When starting a new session, users can trigger the `load-briefing` prompt to have the agent read the **Memory Journal Briefing** via the `memory://briefing` (or `memory://briefing/{+repo}`) resource.
 
 > [!TIP]
-> **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` / `memory://agent-id/{+repo}` (or `memory://agent-context` / `memory://agent-context/{+repo}`) resource rather than reloading the full `memory://briefing`.
+> **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight repo-scoped `memory://agent-context/{+repo}` resource (append `?session_id=<conversation-id>` after context compaction to list link targets, or `?pin_session=false` to inspect another repo without pinning; avoid unscoped `memory://agent-id` in multi-repo setups) rather than reloading the full `memory://briefing`.
 
 The briefing assembles a live contextual snapshot. See [Session Briefings](Session-Briefings) for the full row-by-row reference, graph pivots, stale-anchor workflow, and tuning; the highlights are:
 
