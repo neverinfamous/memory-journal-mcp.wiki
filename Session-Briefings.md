@@ -53,7 +53,7 @@ An anchor is *stale* when its file received **real** commits after the entry's b
 
 1. **Non-semantic commits are ignored** — `docs`, `style`, and `chore(docs|badges)` commits never flip an anchor stale (and never keep one stale).
 2. **Review baseline** — `check_entry_staleness` counts commits since the **later** of the entry timestamp and the anchor's `reviewed_at` (Migration 034). `reviewed_at` is stamped whenever an anchor becomes `valid`, including when you acknowledge it with `mark_anchors_stale({ updates: [{ id, status: 'valid' }] })`.
-- **Recency window** — the briefing counts only active non-archived entries whose creation timestamp or `reviewed_at` review baseline falls within the last 14 days. Older stale anchors remain in storage and in the `memory://repo-map` overlay.
+3. **Recency window** — the briefing counts only active non-archived entries whose creation timestamp or `reviewed_at` review baseline falls within the last 14 days. Older stale anchors remain in storage and in the `memory://repo-map` overlay.
 4. **Self-healing** — a stale anchor reverts to `valid` automatically when no semantic commits remain since its baseline.
 
 Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor status), review the listed decisions, and acknowledge the ones that are still correct.
@@ -75,7 +75,7 @@ Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor statu
 | --- | --- |
 | Row missing | The data source is empty or the matching count is `0` / toggle is `false` (for example `Insights` when `briefingInsights: false`). |
 | `Stale anchors` count seems stuck | The entries are inside the 14-day window and their files have real commits — review and acknowledge, or let them age out. |
-| No GitHub rows | `GITHUB_TOKEN` unset (`Config` shows `github: no (token unset)`); REST calls are skipped entirely. |
+| No GitHub rows | `GITHUB_TOKEN` unset (`Config` shows `github: no (token unset)` when at least one GitHub REST briefing feature is enabled, and suppresses that notice when all GitHub briefing toggles are `0`/`false`); REST calls are skipped entirely. |
 | Briefing resolves the wrong repo | Pass `memory://briefing/{+repo}` and confirm the registry entry in `PROJECT_REGISTRY`. |
 | Tool descriptions or toggles look out of date after an upgrade | Refresh the MCP server in your client. Respawns can take a minute under load. |
 

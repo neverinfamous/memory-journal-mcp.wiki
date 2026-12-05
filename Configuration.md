@@ -88,7 +88,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
 {
   "dbPath": "/path/to/data/memory_journal.db",
   "teamDbPath": "/path/to/data/memory_journal_team.db",
-  "teamDefaultRole": "viewer",
+  "teamDefaultRole": "denied",
   "teamAdmin": "your_username",
   "projectRegistry": {
     "my-repo": {
@@ -268,7 +268,7 @@ When an agent reads `memory://briefing` (or `memory://briefing/{+repo}` for a sp
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is active) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row)
 - Actionable config indicators only: read-only mode (when active), missing team/GitHub warnings when needed, and I/O root count — omitted when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row, suppressed when `briefingInsights: false`; relationship density appears here only when `briefingGraph: false`)
-- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:` (entries from the last 14 days only), commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
+- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:` (entries created or reviewed via `reviewed_at` in the last 14 days), commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
 - Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts, transient one-line `Vector Maintenance` alerts (rendered only while `formatVersionStale && itemCount > 0 && !rebuildInProgress`, Team RBAC + tool-filter aware, disappearing once upgraded to v2), and closing Directive footer
 
 > [!TIP]

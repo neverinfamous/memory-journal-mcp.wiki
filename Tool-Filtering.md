@@ -30,7 +30,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 | --- | --- | --- |
 | **Environment Variable (Primary)** | `MEMORY_JOURNAL_MCP_TOOL_FILTER` | `MEMORY_JOURNAL_MCP_TOOL_FILTER="starter"` |
 | **CLI Flag** | `--tool-filter` | `memory-journal-mcp --tool-filter starter` |
-| **Config File** (`memory-journal.config.{yaml,yml,json}`, e.g., `~/.config/memory-journal-mcp/memory-journal.config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
+| **Config File** (`memory-journal.config.{yaml,yml,json}`, e.g., `./memory-journal.config.yaml` or `~/.memory-journal/config.json`) | `"toolFilter"` | `{ "toolFilter": "starter" }` |
 | **Runtime Tool** (`update_configuration`) | `tool_filter` | `update_configuration({ tool_filter: "full" })` |
 
 > [!NOTE]
@@ -38,7 +38,7 @@ To avoid any ambiguity across configuration surfaces, use the exact identifier c
 >
 > 1. **Environment Variable:** `MEMORY_JOURNAL_MCP_TOOL_FILTER` (in `.env`, Docker `-e`, and MCP JSON `"env"` blocks)
 > 2. **CLI Flag:** `--tool-filter <filter>` (passed in `"args"` or shell commands)
-> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.{yaml,yml,json}` (such as `~/.config/memory-journal-mcp/memory-journal.config.json`)
+> 3. **Config File:** `"toolFilter"` property in `memory-journal.config.{yaml,yml,json}` (auto-discovered from `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, or `~/.memory-journal/config.json`, or passed via `--config`)
 >
 > *Scope Note on `TOOL_FILTER`:* `TOOL_FILTER` is **not** read by the filter parser or `initialization-config.ts` (`server-options-builder.ts`, `initialization-config.ts`, and `getToolFilterFromEnv()` only evaluate `--tool-filter`, `MEMORY_JOURNAL_MCP_TOOL_FILTER`, and `"toolFilter"` in `memory-journal.config.{yaml,yml,json}`). Always use `MEMORY_JOURNAL_MCP_TOOL_FILTER` when configuring environment variables.
 

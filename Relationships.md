@@ -307,6 +307,17 @@ get_entry_by_id({
       "createdAt": "2025-10-04T16:45:30.000Z"
     }
   ],
+  "anchors": [
+    {
+      "id": 7,
+      "entryId": 42,
+      "anchorPath": "src/loader.ts",
+      "anchorType": "file",
+      "status": "valid",
+      "lastCheckedAt": null,
+      "reviewedAt": null
+    }
+  ],
   "importance": 0.72,
   "importanceBreakdown": {
     "significance": 0.24,

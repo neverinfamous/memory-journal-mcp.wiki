@@ -374,6 +374,7 @@ src/transports/http/
 | `--default-project <project>`        | `DEFAULT_PROJECT_NUMBER`          | —                     | Default project number for entries                         |
 | `--default-workspace-id <id>`        | `DEFAULT_WORKSPACE_ID`            | — (unset; CWD/registry resolved, runtime fallback 'default') | Default workspace ID for isolating journal entries         |
 | `--auto-rebuild-index`               | `AUTO_REBUILD_INDEX`              | `false`               | Auto-rebuild vector index on startup                       |
+| `--auto-upgrade-vectors`             | `AUTO_UPGRADE_VECTORS`            | `false`               | Opt large corpora (`> 1,000` entries) into background v1→v2 vector format upgrade on startup |
 | `--embedding-model <model>`          | `EMBEDDING_MODEL`                 | `Xenova/all-MiniLM-L6-v2` | HuggingFace embedding model ID                         |
 | `--metrics-export <format>`          | `METRICS_EXPORT`                  | —                     | Enable Prometheus metrics export                           |
 | `--persist-metrics`                  | `PERSIST_METRICS`                 | `false`               | Persist metrics across restarts                            |
