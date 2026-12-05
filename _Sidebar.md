@@ -53,6 +53,7 @@
 - [Prompts Guide](Prompts)
 - [Agent Skills](Skills)
 - [Automations](Automations)
+- [Session Briefings](Session-Briefings)
 - [Session Summaries](Session-Summaries)
 - [Examples & Tutorials](Examples)
 

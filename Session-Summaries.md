@@ -18,7 +18,7 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 > [!TIP]
 > **Mid-Session Context Recovery:** If an agent loses track of the active `project_number` or `workspace_id` mid-session, query the lightweight `memory://agent-id` / `memory://agent-id/{+repo}` (or `memory://agent-context` / `memory://agent-context/{+repo}`) resource rather than reloading the full `memory://briefing`.
 
-The briefing assembles a live contextual snapshot, including:
+The briefing assembles a live contextual snapshot. See [Session Briefings](Session-Briefings) for the full row-by-row reference, graph pivots, stale-anchor workflow, and tuning; the highlights are:
 
 - **Journal Health & Guardrails**: `memory://briefing` surfaces 14-day unlinked-entry alerts (recommending `relationships` / `link_entries`, or `optimize-journal` in legacy `--no-briefing-graph` mode) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.

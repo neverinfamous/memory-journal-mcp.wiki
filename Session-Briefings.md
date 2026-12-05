@@ -1,0 +1,90 @@
+# 📋 Session Briefings
+
+> [!TIP]
+> **Value Proposition:** `memory://briefing` is a compact, live snapshot of repository, journal, graph, and git state that an agent reads once at session start — roughly **1k–1.4k tokens** at typical settings — so it can resume work without re-reading code or history.
+
+---
+
+## ✨ What a Briefing Is
+
+The briefing is **assembled on every read** from live state (GitHub, SQLite, local `git`), not stored. Read it with:
+
+- `memory://briefing` — the active workspace (resolved from the registry, session scope, or cwd).
+- `memory://briefing/{+repo}` — an explicit registered repository (`?pin_session=false` previews a secondary repo without pinning the session).
+- The `load-briefing` prompt — asks the agent to read the briefing and ground itself.
+
+Mid-session, prefer the much lighter `memory://agent-context/{+repo}` (scope + session entries) or `memory://graph/{+repo}` (recent relationship neighborhood, ~600 tokens) instead of reloading the full briefing. See [Resources](Resources) for every URI.
+
+---
+
+## 🧱 Rows
+
+| Row | Contents | Controlled by |
+| --- | --- | --- |
+| **GitHub** | Repo, branch with `(↑N ↓M)` sync, CI status, `Dirty (XM, YU)` working tree (with `· touches #id` when dirty files overlap anchored decisions), `Map:` / `Code map:` pointers | `briefingWorkflows`, `briefingWorkflowStatus` |
+| **Tracking** | Issues, PRs (or open/merged/closed breakdown), Copilot review summary, milestones | `briefingIssues`, `briefingPrs`, `briefingPrStatus`, `briefingMilestones`, `briefingCopilot` |
+| **Journal** | Entry count, workspace, `Latest:` entries (non-`commit-narrative` first when commits are shown) with link-degree badges `↔N` / `⚪`, `Summary:` | `briefingEntries`, `briefingSummaries`, `briefingImportanceThreshold`, `briefingIncludeTeam` |
+| **Config** | Only actionable state (`mode: readonly`, missing team/GitHub setup, `IO: N roots`) — omitted when empty | — |
+| **Insights** | Stars/forks/traffic and an analytics digest | `briefingInsights` |
+| **Graph** | Relationship totals, 14-day pivots (below), causal counts, expand hints | `briefingGraph` |
+| **Git History** | Recent commits with `→#entryId` links and `History-Impact` velocity | `briefingCommits` |
+
+Setting any count to `0` or any toggle to `false` hides its row **and** skips the GitHub/SQLite/`git` work behind it. All 14 keys are documented in [Configuration](Configuration#session-briefing-customization) and can be hot-reloaded with `update_configuration`.
+
+---
+
+## 🧭 Graph Pivots & Signals
+
+With `briefingGraph: true` (default) the **Graph** row surfaces conditional signals that cost **zero tokens when empty**:
+
+- **Unlinked (14d)** — share of recent entries with no relationships; ⚠️ appears when ≥ 5 samples and > 30% are unlinked.
+- **Active threads (14d)** — recency-weighted hubs of fresh work. `commit-narrative` entries are excluded as hubs and peers, link weight decays quadratically over a ~3-day scale, and inbound/outbound contributions are capped so old or bulk-consolidated hubs cannot dominate. `(+N)` is the recent link count.
+- **Blocked** — `#A ← #B` for unresolved `blocked_by` edges.
+- **Stale anchors** — entries created in the **last 14 days** (high-signal only: `project_decision`, significant, or impact ≥ 0.7; `commit-narrative` excluded; decisions first) that still carry `stale` file anchors.
+- **Dirty touches** — uncommitted files that overlap anchored decisions.
+
+Setting `briefingGraph: false` removes the pivots and restores the legacy `Context Hubs` list.
+
+---
+
+## 🧹 Keeping `Stale anchors` Actionable
+
+An anchor is *stale* when its file received **real** commits after the entry's baseline. To keep the signal meaningful:
+
+1. **Non-semantic commits are ignored** — `docs`, `style`, and `chore(docs|badges)` commits never flip an anchor stale (and never keep one stale).
+2. **Review baseline** — `check_entry_staleness` counts commits since the **later** of the entry timestamp and the anchor's `reviewed_at` (Migration 034). `reviewed_at` is stamped whenever an anchor becomes `valid`, including when you acknowledge it with `mark_anchors_stale({ updates: [{ id, status: 'valid' }] })`.
+3. **Recency window** — the briefing counts only entries from the last 14 days. Older stale anchors remain in storage and in the `memory://repo-map` overlay.
+4. **Self-healing** — a stale anchor reverts to `valid` automatically when no semantic commits remain since its baseline.
+
+Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor status), review the listed decisions, and acknowledge the ones that are still correct.
+
+---
+
+## ⚙️ Tuning & Budgets
+
+- Default tuning keeps the briefing small; raise `briefingEntries`/`briefingCommits` only when agents need more history.
+- `briefingImportanceThreshold` filters low-importance personal entries (`session-summary` entries always bypass it).
+- Briefings are untrusted-content aware: remote text (commit subjects, issue titles, previews) is truncated and fenced in `<untrusted_remote_content>`.
+- Suppress network/system probes entirely over stateless HTTP; local git/CHANGELOG/code-map probes are skipped when no local repository root is resolved.
+
+---
+
+## 🛠️ Troubleshooting
+
+| Symptom | Cause / Fix |
+| --- | --- |
+| Row missing | The data source is empty or the matching count is `0` / toggle is `false` (for example `Insights` when `briefingInsights: false`). |
+| `Stale anchors` count seems stuck | The entries are inside the 14-day window and their files have real commits — review and acknowledge, or let them age out. |
+| No GitHub rows | `GITHUB_TOKEN` unset (`Config` shows `github: no (token unset)`); REST calls are skipped entirely. |
+| Briefing resolves the wrong repo | Pass `memory://briefing/{+repo}` and confirm the registry entry in `PROJECT_REGISTRY`. |
+| Tool descriptions or toggles look out of date after an upgrade | Refresh the MCP server in your client. Respawns can take a minute under load. |
+
+---
+
+## 🔗 Related
+
+- [Session Summaries](Session-Summaries) — the structured retrospectives the briefing surfaces
+- [Resources](Resources) — `memory://briefing`, `memory://graph`, `memory://agent-context`, `memory://repo-map`
+- [Configuration](Configuration#session-briefing-customization) — all briefing keys, env vars, and CLI flags
+- [Relationships](Relationships) — how links feed degree badges and active threads
+- [Schema](Schema) — `entry_anchors.reviewed_at` and supporting indexes
