@@ -25,7 +25,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 **Contains:**
 
 - Repository name, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, local Git dirty indicator with anchored-decision overlap (`Dirty (XM, YU) · touches #id`), and live navigation pointers (`Map: memory://repo-map/<repo>` when a local repo root is resolved, plus conditional `Code map: <path>` when `test-server/code-map.md`, `docs/code-map.md`, or `code-map.md` exists — 0 tokens when absent) (`GitHub` row)
-- Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row)
+- Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row; controlled by `BRIEFING_ISSUE_COUNT`, `BRIEFING_PR_COUNT`, `BRIEFING_PR_STATUS`, `BRIEFING_MILESTONE_COUNT`, `BRIEFING_WORKFLOW_COUNT`, `BRIEFING_WORKFLOW_STATUS`, `BRIEFING_COPILOT` / `BRIEFING_COPILOT_REVIEWS`)
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is enabled) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
 - Actionable config indicators only: read-only mode (when active), unset team/GitHub warnings when needed, and I/O root count — omitted completely when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row; controlled by `BRIEFING_INSIGHTS`; relationship density moves here when `BRIEFING_GRAPH=false`)

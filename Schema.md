@@ -102,21 +102,26 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–029)
+-- Composite covering & partial indexes (migrations 001–033)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
+CREATE INDEX idx_memory_journal_ws_deleted ON memory_journal(workspace_id, deleted_at DESC, id DESC) WHERE deleted_at IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_proj_recent ON memory_journal(workspace_id, project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_project_recent ON memory_journal(project_number, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND project_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
 CREATE INDEX idx_memory_journal_session ON memory_journal(session_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND session_id IS NOT NULL;
 CREATE INDEX idx_memory_journal_workflow ON memory_journal(workflow_run_id, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_workflow_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
+CREATE INDEX idx_memory_journal_workflow_recent ON memory_journal(deleted_at, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND workflow_run_id IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_significant ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND significance_type IS NOT NULL;
+CREATE INDEX idx_memory_journal_significant_recent ON memory_journal(deleted_at, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND significance_type IS NOT NULL;
 CREATE INDEX idx_memory_journal_issue_ws_recent ON memory_journal(issue_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND issue_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_pr_ws_recent ON memory_journal(pr_number, workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND pr_number IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_autocontext ON memory_journal(workspace_id, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
+CREATE INDEX idx_memory_journal_autocontext_id ON memory_journal(deleted_at, id) WHERE deleted_at IS NULL AND auto_context IS NOT NULL;
 CREATE INDEX idx_memory_journal_ws_validation ON memory_journal(workspace_id, validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
+CREATE INDEX idx_memory_journal_validation_recent ON memory_journal(validation_status, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND validation_status != 'none';
 -- Team databases only (migration 020)
 CREATE INDEX idx_memory_journal_origin_personal ON memory_journal(origin_personal_id) WHERE origin_personal_id IS NOT NULL;
 ```
@@ -598,7 +603,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`030` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **28** applied migrations.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`033` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **31** applied migrations.
 
 ### Migration Strategy
 
@@ -643,6 +648,9 @@ The database schema is updated incrementally across sequential stages:
 | **28** | `028-add-briefing-signal-indexes` | Adds partial covering indexes for conditional briefing pivot signals (`idx_relationships_blocked_by` and `idx_entry_anchors_stale`). |
 | **29** | `029-add-fts-trigram-and-search-indexes` | Adds content-sync `fts_trigram` (`tokenize='trigram'`) virtual table with 5 canonical sync triggers populated atomically inside an `.immediate()` transaction, plus structural search indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, and function-free partial `idx_memory_journal_ws_validation`). |
 | **30** | `030-optimize-fts-trigram-detail-none` | Rebuilds `fts_trigram` with `detail=none` (~8.6× smaller trigram index) and recreates all 5 pure canonical sync triggers + atomic live-row population inside `.immediate()` tx, preserving native BM25 ranking (`INDEX 32:L0` via unescaped `fts.content LIKE ?` + exact `ESCAPE '\'` verification). |
+| **31** | `031-add-ws-deleted-and-autocontext-indexes` | Adds partial workspace-scoped soft-delete index (`idx_memory_journal_ws_deleted`) for `getDeletedEntries` and partial `auto_context` index (`idx_memory_journal_autocontext_id`) for unscoped `workspace_id = '*'` commit-SHA lookups. |
+| **32** | `032-add-validation-recent-index` | Adds partial covering index (`idx_memory_journal_validation_recent` with `WHERE deleted_at IS NULL AND validation_status != 'none'`) for unscoped `validation_status` queries. |
+| **33** | `033-add-unscoped-workflow-and-significant-indexes` | Adds partial unscoped covering recency indexes (`idx_memory_journal_workflow_recent`, `idx_memory_journal_significant_recent`) for `getWorkflowActionEntries` and `getSignificantEntries`. |
 
 ---
 

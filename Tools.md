@@ -162,7 +162,7 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
-| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes. Accepts optional `entry_id` (`entryId`), `workspace_id` (Code Mode heals matching/unset `repo`), `project_number`, `limit` (`1`–`50`, capped `20` single-workspace / `8` multi-workspace), `include_invalidated` (default `false`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
+| `check_entry_staleness`   | Check if journal entries might be stale based on recent codebase changes (ignores `docs`, `style`, and `chore(docs\|badges)` commits and reverts `stale` anchors back to `valid` when no semantic commits remain). Accepts optional `entry_id` (`entryId`), `workspace_id` (Code Mode heals matching/unset `repo`), `project_number`, `limit` (`1`–`50`, capped `20` single-workspace / `8` multi-workspace), `include_invalidated` (default `false`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
 
 ---
 
