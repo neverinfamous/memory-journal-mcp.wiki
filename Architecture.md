@@ -342,6 +342,7 @@ src/ (TypeScript modules)
 │   │   │   ├── lifecycle-tools.ts       # Auto-prune & lifecycle management
 │   │   │   ├── project-tools.ts         # Project registry management tools
 │   │   │   ├── project-read-tools.ts    # `list_projects`, `get_project` & registry defaults helpers
+│   │   │   ├── update-configuration-preprocess.ts # Per-layer `config` unwrap & alias normalization
 │   │   │   └── update_configuration.ts  # Runtime `update_configuration`
 │   │   ├── backup.ts                    # Backup tools
 │   │   ├── team/                        # Team tools

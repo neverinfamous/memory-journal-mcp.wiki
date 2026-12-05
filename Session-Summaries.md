@@ -95,7 +95,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `relationships`: An array of links to previous entries (e.g., `[{"targetId": 123, "relationType": "resolved"}]`; note that `create_entry` also auto-heals `target_id`/`relation_type`). Always link to the previous session summary to maintain the causal chain.
 
 > [!TIP]
-> `create_entry` (personal journal) populates `entry_anchors` via `resolveEntryAnchors` from explicit `anchors` or modified files automatically extracted from `auto_context.commits` (up to 10 commits and 25 files), and validates the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
+> Both `create_entry` (personal journal) and `team_create_entry` (team journal) populate `entry_anchors` via `resolveEntryAnchors` from explicit `anchors` or modified files automatically extracted from `auto_context.commits` (up to 10 commits and 25 files), and validate the 4 required Markdown headers (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`) whenever the `"session-summary"` tag is present.
 
 ### Option 3: MCP Prompt (`/session-summary` or `/team-session-summary`)
 You can also invoke the `/session-summary` or `/team-session-summary` MCP prompt to guide the agent through generating a structured retrospective. Remember that `CreateEntrySchema` and `TeamCreateEntrySchema` require all 4 headers (including `## Commits`) in `content`; `share_with_team: true` mirrors `auto_context`, `session_id`, and `anchors`, while `mj.team.teamCreateEntry` (`team_create_entry`) is needed to persist team-DB `relationships` or `auto_link` edges directly.
