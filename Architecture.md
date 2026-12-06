@@ -456,12 +456,14 @@ src/ (TypeScript modules)
 │   │   │   ├── metrics-resource.ts      # Metrics resource
 │   │   │   ├── utilities.ts             # Recent, significant, rules & workflows resources
 │   │   │   ├── utilities-skills.ts      # `memory://skills` resource (`O_NOFOLLOW`, symlink-escape & path redaction)
-│   │   │   └── briefing/                # Briefing resource (modularized — 17 files)
+│   │   │   └── briefing/                # Briefing resource (modularized — 19 files)
 │   │   │       ├── index.ts             # Briefing builder
+│   │   │       ├── fan-out.ts           # Bounded cold-cache async fan-out gate & section settlement
 │   │   │       ├── scope-resolver.ts    # Workspace, project & repo scope resolution
 │   │   │       ├── context-section.ts   # Context section
 │   │   │       ├── team-and-graph-context.ts # Team context & narrow graph summary builders
 │   │   │       ├── preview-helpers.ts   # Entry preview extraction & path redaction helpers
+│   │   │       ├── preview-markdown-helpers.ts # Backtick-safe inline Markdown link/bold & frontmatter helpers
 │   │   │       ├── graph-pivots-section.ts # Cross-source graph pivots & mixed-preset tool hints
 │   │   │       ├── graph-lines.ts       # Graph row formatter (hubs, active threads, 14d linkage)
 │   │   │       ├── github-section.ts    # GitHub section
@@ -469,7 +471,7 @@ src/ (TypeScript modules)
 │   │   │       ├── github-repo-and-kanban.ts # Repo & Kanban board briefing section builders
 │   │   │       ├── insights-section.ts  # Insights section
 │   │   │       ├── system-section.ts    # System section
-│   │   │       ├── system-section-helpers.ts # Git history log parsing & unreleased commit helpers
+│   │   │       ├── system-section-helpers.ts # Git history log parsing, badge-noise filtering & repo indicator probes
 │   │   │       ├── user-message.ts      # Briefing Markdown table formatter
 │   │   │       ├── user-message-sections.ts # Sub-section formatters for user briefing message
 │   │   │       ├── user-message-config-insights.ts # Actionable Config & Insights briefing row builders
