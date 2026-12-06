@@ -335,6 +335,16 @@ Surface additional agent context as companion resources alongside the briefing:
 | `SKILLS_DIR_PATH` | `--skills-dir` | `"skillsDir"` | `memory://skills` | Skills directory index with names and excerpts |
 | `MEMORY_JOURNAL_WORKFLOW_SUMMARY` | `--workflow-summary` | `"workflowSummary"` | `memory://workflows` | Free-text workflow/skill summary |
 
+#### Recommended AGENTS.md / GEMINI.md Rules
+
+While MCP server instructions and the bundled `memory-journal-mcp` skill document these shapes at session start, pinning a short block in your client's `AGENTS.md` / `GEMINI.md` prevents schema-lookup friction after long-session context compaction:
+
+```markdown
+- **Code Mode (`mj_execute_code`):** Pass explicit `workspace_id` + `project_number` (auto-inherited by inner `mj.*` calls), pass multi-line Markdown via `context: { content }`, and use `readonly: true` for audits.
+- **Journal Writes (`mj.core.createEntry`):** Provide `session_id`, canonical `entry_type`, `significance_type` (`'architecture' | 'decision' | 'milestone' | 'breakthrough' | 'lesson_learned' | 'blocker_resolved' | 'release' | 'security'`), `impact_score`, `trust_score`, `validation_status`, snake_case `anchors: [{ anchor_path, anchor_type: 'file' | 'symbol' }]`, and camelCase `relationships: [{ targetId, relationType }]` (`resolved` / `caused` / `blocked_by` / `evolves_from` / `implements` / `clarifies` / `references` / `response_to`). Omit `share_with_team` to keep routine entries in the Personal DB.
+- **Session Summaries:** Use `entry_type: "retrospective"`, tag `"session-summary"`, and include all 4 H2 headings (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`, plus `auto_context: { commits: ["<sha>"] }` when commits occurred).
+```
+
 ### Repo-Scoped Briefings
 
 In multi-repo setups using dynamic project registration, agents can request a briefing scoped to a specific repository:
