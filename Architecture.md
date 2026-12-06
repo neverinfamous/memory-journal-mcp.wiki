@@ -611,7 +611,7 @@ src/ (TypeScript modules)
 │   ├── path-safety.ts                   # UNC, Win32 device & ADS path safety helpers
 │   ├── path-safety-async.ts             # Async symlink/containment path safety helpers
 │   ├── progress-utils.ts                # Progress notifications
-│   ├── resource-annotations.ts          # Resource annotation presets (`HIGH`/`MEDIUM`/`LOW_PRIORITY`, `ASSISTANT_FOCUSED`)
+│   ├── resource-annotations.ts          # Resource annotation presets (`HIGH`/`MEDIUM`/`LOW_PRIORITY`, `ASSISTANT_FOCUSED`) & helpers (`withPriority`, `withAutoRead`, `withSessionInit`, `withCacheHints`)
 │   ├── safe-positive-int.ts             # Strict canonical decimal positive-integer parser
 │   ├── sanitize-value-helpers.ts        # Cross-realm Error/Date inspection & safe `toJSON()` helpers
 │   ├── security-utils.ts                # Input validation & sanitization

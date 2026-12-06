@@ -129,8 +129,8 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "metricsPort": 9465,
   "persistMetrics": false,
   "archiveOlderThanDays": 0,
-  "pruneOlderThanDays": 30,
-  "hardDeleteOlderThanDays": 5,
+  "pruneOlderThanDays": 0,
+  "hardDeleteOlderThanDays": 0,
   "pruneImportanceThreshold": 0.15,
   "pruneExcludeTags": [
     "architecture",
@@ -142,7 +142,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
 }
 ```
 
-> **Important:** Audit settings in `memory-journal.config.{json,yaml}` use flat camelCase keys (`"auditLog"`, `"auditRedact"`, `"auditReads"`, `"auditLogMaxSize"`), matching the CLI flags (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`).
+> **Important:** Audit settings in `memory-journal.config.{json,yaml}` use flat camelCase keys (`"auditLog"`, `"auditRedact"`, `"auditReads"`, `"auditLogMaxSize"`), matching the CLI flags (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`). Auto-prune defaults (`pruneOlderThanDays: 0`, `hardDeleteOlderThanDays: 0`) keep automatic pruning disabled until explicitly configured.
 
 ---
 
