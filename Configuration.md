@@ -588,7 +588,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `BRIEFING_GRAPH` - Set to `false` to hide relationship graph pivots & 14-day linkage hints in briefing (default: `true`; CLI: `--briefing-graph` / `--no-briefing-graph`)
 - `BRIEFING_INSIGHTS` - Set to `false` to hide the briefing Insights row (and Graph `🔗 density` metric) and skip its GitHub repo stats/traffic calls and analytics digest (default: `true`; CLI: `--briefing-insights` / `--no-briefing-insights`)
 
-- `AUDIT_LOG_PATH` (or `MEMORY_JOURNAL_AUDIT_LOG` for CLI `admin audit`) - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
+- `AUDIT_LOG_PATH` (fallback: `MEMORY_JOURNAL_AUDIT_LOG` for both the server and CLI `admin audit`) - Path for the JSONL audit log of write/admin tool calls. Rotates at 10 MB (keeps 5 archives). Omit to disable audit logging.
 - `AUDIT_REDACT` - Set to `false` to include tool arguments in telemetry log entries (default: `true`)
 - `AUDIT_READS` - Log read-scoped tool calls in addition to write/admin (CLI: `--audit-reads`; default: `false`)
 - `AUDIT_LOG_MAX_SIZE` - Maximum audit log file size in bytes before rotation (CLI: `--audit-log-max-size`; default: `10485760`)
@@ -624,6 +624,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_WORKSPACE_ID` - Environment fallback for `workspace_id` when both `workspace_id` and `project_number` are omitted (explicit `workspace_id: 'default'` is preserved)
 - `DEBUG` - When `true`, appends `details.internal_message` to structured `formatHandlerError()` payloads (use `LOG_LEVEL=debug` for verbose logging)
 - `DISABLE_ISSUE_LOGGING` - Set to `true` to disable writing autonomous healing telemetry to `logs/agent-issues.jsonl`
+- `DISABLE_BUNDLED_SKILLS` - Process/OS env flag (not loaded from `.env`): set to `true` to skip loading bundled SEP-2640 skills on startup
+- `VECTOR_EAGER_INIT` - Process/OS env flag (not loaded from `.env`): set to `false` to disable non-blocking background vector model warmup on startup
 - `TEST_DB_PATH` - Test database path override used by E2E and test suites
 - `TEST_TEAM_DB_PATH` - Test team database path override used by E2E and test suites
 

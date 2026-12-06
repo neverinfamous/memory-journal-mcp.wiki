@@ -10,7 +10,7 @@ Complete guide to all MCP resources available in Memory Journal.
 Resources act as the read-only eyes of your AI. They provide instant, token-efficient snapshots of your project's health, statistics, and Git state, allowing agents to ingest the holistic state of your workspace instantly.
 
 > [!NOTE]
-> **Resource Annotations**: Resources support MCP 2025-11-25 annotations (e.g., `lastModified`, `priority`, `autoRead`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
+> **Resource Annotations**: Resources support MCP 2025-11-25 annotations (`audience`, `priority`, `lastModified`, `autoRead`, `sessionInit`) and SEP-2549 cacheability hints (`ttlMs`, `cacheScope: 'session' | 'global' | 'none'`). However, not all MCP clients expose these annotations in their responses. Check your client's documentation for annotation support.
 
 ---
 
@@ -518,7 +518,9 @@ Lists all registered tool groups with descriptions and tool counts.
 - `totalTools`: Total number of tools across exposed groups
 - `totalGroups`: Number of exposed tool groups
 - `groups[]`: Array of `{ name, description, toolCount, readOnly, tools, helpUri }` objects
+- `staticTopics`: Supported static help topic slugs (`['gotchas', 'templates']`)
 - `hint`: Usage hint for drilling into `memory://help/{group}`
+- `_meta.tokenEstimate`: Estimated token footprint of the payload
 
 **Usage:**
 

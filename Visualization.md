@@ -440,6 +440,7 @@ memory-journal-mcp visualize --team --out ./team-graph.md
 ### Related Resources & Graph Hub Metrics
 
 - **`memory://briefing` (`memory://briefing/{+repo}`):** Includes 14-day graph pivot metrics (or legacy orphan ratio alerts recommending `optimize-journal` when `--no-briefing-graph` is set and >20% of active entries have 0 relationships (orphans)).
+- **`memory://graph` (`memory://graph/{+repo}`):** Compact relationship neighborhood graph resource (`?days=1-90&limit=1-100`) linked directly from `memory://briefing`.
 - **`memory://actions/recent` (`memory://actions/recent/{+repo}`):** Provides recent GitHub Actions workflow runs and linked CI failure entries.
 - **`memory://kanban/{project_number}` (`memory://kanban/{+repo}/{project_number}`):** Provides structured JSON board state for GitHub Projects v2 Kanban boards.
 

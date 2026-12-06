@@ -103,7 +103,7 @@ sequenceDiagram
    - Proactively implements any deterministic bug fixes, workflow/prompt/tool/schema/instruction optimizations, or automation/doc improvements noticed during the run (in addition to logged telemetry issues), formulating adaptations across the **6 Architectural Healing Layers**:
      1. *Schema & Instruction Hardening* (`.describe()` hints, `src/constants/instructions/markdown/*.md` compiled via `pnpm run generate:instructions`)
      2. *Dispatcher Healing* (`param-normalizer.ts`, `hallucination-healer.ts`)
-     3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`, `namespace-shims.ts`)
+     3. *Sandbox Proxy Interceptors* (`worker-api-proxy.ts`, `worker-result-proxy.ts`, `worker/namespace-shims.ts`)
      4. *Alias Management* (`METHOD_ALIASES` in `src/codemode/constants/method-aliases.ts`, re-exported via `src/codemode/api-constants.ts`)
      5. *CLI Guardrails & Help Injection*
      6. *Environment & Workflow Guardrails* (client `AGENTS.md`, `hooks.json`, shipped skills)

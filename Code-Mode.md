@@ -159,7 +159,7 @@ mj.backup.list();             // mj.backup.listBackups()
 mj.backup.restore("backup.db", true); // mj.backup.restoreBackup()
 mj.backup.cleanup(5);         // mj.backup.cleanupBackups()
 
-// Export (Legacy Alias)
+
 // IO & Export
 mj.io.dump("json");           // mj.io.exportEntries()
 mj.io.md("/path/to/export");  // mj.io.exportMarkdown()
@@ -399,7 +399,7 @@ Code Mode replaces multiple sequential tool calls with a single execution:
 ### Client Instruction Delivery
 
 > [!NOTE]
-> **AntiGravity Users:** Server instructions are automatically sent to MCP clients during initialization. If your MCP client does not surface server instructions automatically (such as AntiGravity), agents can read the `memory://instructions` or `memory://help` resources at runtime, or you can manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) in your prompt or user rules.
+> **Antigravity Users:** Server instructions are automatically sent to MCP clients during initialization. If your MCP client does not surface server instructions automatically (such as Antigravity), agents can read the `memory://instructions` or `memory://help` resources at runtime, or you can manually provide the contents of [`server-instructions.ts`](https://github.com/neverinfamous/memory-journal-mcp/blob/main/src/constants/server-instructions.ts) in your prompt or user rules.
 
 ---
 

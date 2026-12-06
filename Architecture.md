@@ -92,6 +92,7 @@ src/ (TypeScript modules)
 ├── cli/                                 # CLI implementation
 │   ├── index.ts                         # CLI entry point
 │   ├── program.ts                       # CLI program definition & Zod validation wrapper
+│   ├── program-argv-helpers.ts          # CLI argv normalization, short-flag cluster scanning & help flag helpers
 │   ├── option-groups.ts                 # CLI flags and option groups
 │   ├── schemas.ts                       # Zod validation schemas for CLI command options
 │   ├── default-paths.ts                 # Default DB and team DB path constants
@@ -1628,7 +1629,7 @@ All tool handlers catch domain and validation errors (`MemoryJournalMcpError` su
 
 **Limits:**
 
-- `DOCKER_README.md` must not exceed 25,000 characters.
+- `DOCKER_README.md` must not exceed 25,000 UTF-8 bytes.
 - `server.json` must use `:latest` for identifier.
 
 ---

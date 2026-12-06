@@ -120,11 +120,10 @@ The `search_entries` tool supports a `mode` parameter with four strategies:
 - `fts` - Standard FTS5 keyword matching with BM25 (automatically merges `TEAM_DB_PATH` results when `include_team: true`).
 - `semantic` - Vector similarity search (default `0.25` similarity threshold; merges `teamVectorManager` hits with FTS fallback when `TEAM_DB_PATH` is configured and `include_team: true`; use `team_semantic_search` to query only the team index).
 - `hybrid` - Executes both FTS and Semantic searches concurrently (using a broader `0.15` vector similarity threshold to maximize candidate recall) across the personal store and (when `TEAM_DB_PATH` is configured and `include_team: true`) the team store (`teamDb` + `teamVectorManager`), merging results with Reciprocal Rank Fusion (RRF) and collapsing personal/team mirror pairs. Both the FTS and vector legs honor `include_archived`.
-- `auto` (Default) - Uses a deterministic 4-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
-  1. **Quoted phrases** (`"..."`) -> `fts`
+- `auto` (Default) - Uses a deterministic 3-rule classifier (`classifyQuery` in `src/handlers/tools/search/auto.ts`) to analyze your query (with automatic fallback to `fts` if `vectorManager` is unavailable):
+  1. **Empty/whitespace or quoted phrases** (`"..."`) -> `fts`
   2. **Short keyword queries** (1–2 words) -> `fts`
-  3. **Questions** (3+ words starting with question/action words like `how`, `what`, `why`, `explain`, `find`, or ending with `?`) -> `hybrid`
-  4. **Multi-word conceptual queries** (3+ words, unquoted, non-question) -> `hybrid`
+  3. **Multi-word queries** (3+ words, unquoted) -> `hybrid`
 
 **SQLite FTS5 Search & Strategy Cascade (`matchStrategy`):**
 

@@ -11,7 +11,7 @@ Complete reference for Memory Journal's SQLite database schema - the persistent 
 
 ## Overview
 
-Memory Journal uses SQLite via better-sqlite3 (native):
+Memory Journal uses SQLite via `better-sqlite3-multiple-ciphers` (aliased as `better-sqlite3`):
 
 - Native file-based database with WAL mode
 - FTS5 full-text search with BM25 ranking
@@ -609,7 +609,7 @@ Memory Journal implements a robust, version-controlled schema migrations framewo
 
 ### Migration Strategy
 
-1. **Transactional Safety**: Migrations run sequentially in a strict database transaction (`db.transaction()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
+1. **Transactional Safety**: Migrations run sequentially in a strict immediate database transaction (`db.transaction(...).immediate()`) to guarantee atomicity. If any migration step fails, the entire run rolls back instantly.
 2. **Self-Healing Legacy Retrofitting**: When connecting to a pre-existing legacy database created before the migration framework was introduced, `MigrationManager` dynamically inspects the database's schema elements (e.g., columns on `memory_journal`, presence of `entry_revisions` table). It automatically backfills the `schema_migrations` tracking table with the corresponding applied version records to ensure seamless backward compatibility.
 3. **Idempotency**: All migrations check against `schema_migrations` and only execute pending steps. Running migrations multiple times is a safe, fast no-op.
 4. **Conditional Team Schema**: Only migrations `007-add-team-author` (`memory_journal.author`) and `020-add-team-origin-personal-id` (`memory_journal.origin_personal_id`) are team-conditional (`TEAM_ONLY_MIGRATION_VERSIONS = Set([7, 20])`), applied when running in team mode or when `applyTeamSchema()` (`MigrationManager.applyTeamMigrations`) is explicitly invoked. `team_members` and `author_aliases` are created on every database.
@@ -815,7 +815,7 @@ cleanup_backups({ keep_count: 5 });
 ```
 
 > [!NOTE]
-> better-sqlite3 uses a native file-based database with WAL mode. Use the MCP backup tools for managed backup and restore operations.
+> `better-sqlite3-multiple-ciphers` (aliased as `better-sqlite3`) uses a native file-based database with WAL mode. Use the MCP backup tools for managed backup and restore operations.
 
 ---
 
@@ -851,7 +851,7 @@ Tool responses and JSON resources both inject `_meta.tokenEstimate` via `injectT
 
 ### Distribution Limits
 
-- `DOCKER_README.md` must remain under Docker Hub's 25,000 character hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.
+- `DOCKER_README.md` must remain under Docker Hub's 25,000 UTF-8 byte hard limit. Use `latest` tags contextually when referencing standard usage unless version-pinning is required.
 - `server.json` must use `:latest` for the identifier.
 
 ---

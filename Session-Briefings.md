@@ -29,7 +29,7 @@ Mid-session, prefer the much lighter `memory://agent-context/{+repo}` (scope + s
 | **Graph** | Relationship totals, 14-day pivots (below), causal counts, expand hints | `briefingGraph` |
 | **Git History** | Recent commits with `→#entryId` links (filtering automated badge-refresh chores) and `History-Impact` velocity | `briefingCommits` |
 
-When high-priority journal anomalies exist, a `⚠️ **Journal Health:**` banner renders above the table (and optional Deprecation / transient Vector Maintenance notices render below it).
+When high-priority journal anomalies exist, a `⚠️ **Journal Health:**` banner renders above the table (with optional Deprecation and transient Vector Maintenance notices rendering directly below that banner, still above the table).
 
 Setting any count to `0` or any toggle to `false` hides its row **and** skips the GitHub/SQLite/`git` work behind it. All 14 keys are documented in [Configuration](Configuration#session-briefing-customization) and can be hot-reloaded with `update_configuration`.
 

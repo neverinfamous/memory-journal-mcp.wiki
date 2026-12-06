@@ -18,7 +18,7 @@ Pushing to `main` runs the five quality gates. Pushing a `v*` tag triggers `dock
 1. **Docker Scout CVE Scan** (builds local image and fails on critical/high CVEs with fixes)
 2. **Functional Smoke Test** (`--help` CLI verification and `/health` HTTP endpoint readiness check)
 3. **Multi-Arch Native Build (`linux/amd64` + `linux/arm64`) & SBOM/Provenance Attestation**
-4. **Manifest Merge & Docker Hub README Sync** (`DOCKER_README.md` < 25,000 chars)
+4. **Manifest Merge & Docker Hub README Sync** (`DOCKER_README.md` < 25,000 UTF-8 bytes)
 5. **npm Publish Handoff** (`publish-npm.yml` via `workflow_call` to build, verify, and publish `memory-journal-mcp` to npm with provenance)
 
 ## Deployment Architecture Constraints
@@ -69,7 +69,7 @@ Per the release process memory:
 
 ## Docker Hub Limitations
 
-**Important:** The `DOCKER_README.md` file must be strictly < 25,000 characters to successfully sync with Docker Hub. If it exceeds this limit, the Docker Hub sync step will fail. Keep the Docker-specific README concise and link out to the full wiki for detailed information.
+**Important:** The `DOCKER_README.md` file must be strictly < 25,000 UTF-8 bytes to successfully sync with Docker Hub. If it exceeds this limit, the Docker Hub sync step will fail. Keep the Docker-specific README concise and link out to the full wiki for detailed information.
 
 ## Docker Scout gate
 

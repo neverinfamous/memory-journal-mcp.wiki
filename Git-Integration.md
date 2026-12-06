@@ -151,7 +151,7 @@ Retrieve structured commit history with Conventional Commit parsing and trailer 
   - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
   - `summary` (`boolean`, optional): Return compact summaries without commit bodies
   - `uncommitted` (`boolean`, optional): Include uncommitted working-tree status and diffstats (staged, unstaged, untracked) in `uncommitted`; omits commit history (`commits: []`) only when no history filters (`ref`, `maxCount`/`max_count`/`limit`, `since`, `sortBy`, `scope`, `techDebtAudit: true`) are provided
-  - `repo` / `repo_name` / `workspace_id` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
+  - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 2. `search_commits`
 
@@ -164,7 +164,7 @@ Search commit messages and metadata across repository history.
   - `scope` (`string`, optional): Filter by Conventional Commit scope
   - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
   - `summary` (`boolean`, optional): Skip per-file diffstat computation for fast commit search queries
-  - `repo` / `repo_name` / `workspace_id` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
+  - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
 ### 3. `get_release_info`
 
@@ -716,7 +716,8 @@ If GitHub authentication is unavailable, issue and PR lists degrade gracefully w
 | `git rev-parse` (branch) | 5-10ms       |
 | `git log -1` (commit)    | 10-20ms      |
 | GitHub API / `gh` calls  | 100-500ms    |
-| **Total (uncached)**     | **50-100ms** |
+| **Total local git (uncached)** | **20-40ms** |
+| **Total with GitHub API (uncached)** | **120-540ms** |
 
 **Impact on entry creation:**
 

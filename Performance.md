@@ -554,7 +554,7 @@ visualize_relationships({
 
 ## Benchmarks
 
-Memory Journal is designed for extremely low overhead during AI task execution. We include a sequential `vitest bench --run --no-file-parallelism` suite (31 benchmarks across core SQLite, MCP server dispatch, Code Mode sandbox, and 1,000-entry vector search suites, running with zero Vitest module export-getter warnings; multi-iteration micro-benchmarks report normalized per-operation rates):
+Memory Journal is designed for extremely low overhead during AI task execution. We include a sequential `vitest bench --run --no-file-parallelism` suite (32 benchmarks across core SQLite, MCP server dispatch, Code Mode sandbox, and 1,000-entry vector search suites, running with zero Vitest module export-getter warnings; multi-iteration micro-benchmarks report normalized per-operation rates):
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
@@ -576,6 +576,7 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 | `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,486 Hz** | **0.78 ms** | Full MCP dispatch with coalesced progress + registry ALS context (`0.76 ms` p75) |
 | `mcp-server.bench.ts` | `callTool create_entry` | **~1,508 Hz** | **1.41 ms** | Full MCP dispatch + validation + SQLite transaction (`0.86 ms` p75) |
 | `mcp-server.bench.ts` | `callTool batch_create_entries (5 entries)` | **~230 Hz** | **6.07 ms** | Batched 5-entry MCP write + anchor/session prefetching (`6.08 ms` p75) |
+| `mcp-server.bench.ts` | `callTool concurrent burst (10x read)` | **~118 Hz** | **9.53 ms** | 10-way concurrent `get_recent_entries` MCP dispatch (`10.92 ms` p75) |
 | `mcp-server.bench.ts` | `callTool search_entries` | **~459 Hz** | **2.62 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload (`2.86 ms` p75) |
 | `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~3.46M Hz** | **0.0004 ms** | `WeakMap`-cached Code Mode API bundle |
 | `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~475,370 Hz** | **0.0023 ms** | Fast-path syntax check for clean scripts |
@@ -638,7 +639,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch, Code Mode Isolation, Async I/O & Schema Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~12.45M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap` paired with `SDK_PREPROCESSED_ARGS` / `ALREADY_HEALED_ARGS` identity fast paths, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.46M ops/sec), `dist/worker-script.js` stays isolated from host normalizers (~386.5 KB bundle), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), markdown import/export, `repo-map`, and `auto-prune` run non-blocking `fs/promises` I/O, and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~12.45M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap` paired with `SDK_PREPROCESSED_ARGS` / `ALREADY_HEALED_ARGS` identity fast paths, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.46M ops/sec), `dist/worker-script.js` stays isolated from host normalizers (~399 KB bundle), `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), markdown import/export, `repo-map`, and `auto-prune` run non-blocking `fs/promises` I/O, and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 

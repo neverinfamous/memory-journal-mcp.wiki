@@ -982,7 +982,7 @@ Create a timestamped backup of the team database (`requiresAdminScope: true`).
 
 List all available team database backup files.
 
-**Parameters:** Optional `project_number` (positive integer) and `workspace_id` (`string`, max 255). Enforces strict schema (`TeamListBackupsStrictSchema`).
+**Parameters:** Optional `project_number` (positive integer) and `workspace_id` (`string`, max 255). Enforces strict schema (`TeamListBackupsSchema`).
 
 **Response:**
 
