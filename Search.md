@@ -197,6 +197,8 @@ Filter entries by date with additional criteria.
 - `exclude_tags` (optional, `string[]`): Exclude entries carrying any of these tags
 - `limit` (optional): Max results (default: 500, max: 500)
 - `cursor` (optional): Pagination cursor
+- `compact` (optional, `boolean`): Strip null/empty metadata fields and cap returned entry `content`
+- `max_content_chars` (optional, `number`, `50–50000`): Truncate returned entry `content` to a custom character budget
 - `include_team` (optional, default `true`): Merge `TEAM_DB_PATH` results
 - `include_archived` (optional): Include archived entries
 

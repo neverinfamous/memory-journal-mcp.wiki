@@ -172,7 +172,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ## Adversarial Review & Audit Workflows
 
 ### `adversarial-plan-review`
-**PRIMARY USE:** Bootstrap an adversarial planning workflow with structured review dimensions, scoring rubric, and prior plan context.
+**PRIMARY USE:** Bootstrap an adversarial planning workflow with Shift-Left Design Gates (schema, SQLite, security, watch-list boundaries), scoring rubric, and prior plan context.
 **Arguments:**
 
 - `topic` (optional): The feature, change, or system being planned
@@ -182,7 +182,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `project_number` (optional): Target GitHub project number for prior review context
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation) and enforce a HITL verification gate before any changes are applied. `adversarial-audit-code-quality`, `adversarial-audit-security`, and `adversarial-audit-performance` orchestrate parallel read-only subagents for deep decomposition (partitioned by subsystem, trust boundary, or architectural domain) and enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate. Meanwhile, `adversarial-audit-seo`, `adversarial-audit-skill`, and `adversarial-audit-workflow` spawn read-only subagents for large targets or research phases, and `adversarial-build-skill` runs a single independent read-only subagent review via `adversarial-audit-skill`.
+> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation), apply **Shift-Left Audit-to-Prevention Graduation** (`AP*`/`SP*` and ESLint/hook/test graduation) with repo-neutral JS/TS portability, and enforce a HITL verification gate before any changes are applied. `adversarial-audit-code-quality`, `adversarial-audit-security`, and `adversarial-audit-performance` orchestrate parallel read-only subagents for deep decomposition (partitioned by subsystem, trust boundary, or architectural domain) and enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate. Meanwhile, `adversarial-audit-seo`, `adversarial-audit-skill`, and `adversarial-audit-workflow` spawn read-only subagents for large targets or research phases, and `adversarial-build-skill` runs a single independent read-only subagent review via `adversarial-audit-skill`.
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).
