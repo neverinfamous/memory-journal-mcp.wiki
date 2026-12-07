@@ -49,7 +49,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `session_id` (optional, `string`): Explicitly filter entries from a specific conversation/session UUID (Code Mode never auto-injects the active top-level `session_id` into `search_entries`, `team_search`, or `cross_team_search`)
 - `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `300` for dense result scanning
 - `max_content_chars` (optional, `integer`, `50–50000`): Surrogate-safe content truncation with `truncated: true` and `contentLength` metadata
-- `include_neighbors` (optional, `boolean`): Attach tenant-isolated 1-hop relationship summaries (`neighbors`, capped at 5 per entry and 100 unique peers total)
+- `include_neighbors` (optional, `boolean`): Attach tenant-isolated 1-hop relationship summaries (`neighbors`, capped at 5 per entry and 100 unique peers total, ordered by signal priority `blocked_by > caused > resolved > implements > evolves_from > other`, preferring non-`commit-narrative` peers before `rel_id DESC` tie-breaking, with post-`LIMIT` 512-byte preview hydration)
 - `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` across `fts`, `semantic`, `hybrid`, and `auto` modes in `search_entries` (querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and in `search_by_date_range`. When defaulted, team results are silently omitted if unauthorized or unscoped; explicit `include_team: true` enforces Team RBAC, OAuth `team` scope, and scoped `project_number`.
 - `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
 - `include_facets` (optional): Include facet distributions (tags, entry types) for the search results
@@ -431,7 +431,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `session_id` (optional, string): Filter by originating agent `session_id`
 - `compact` (optional, boolean): Strip nullable metadata fields and truncate content (default: `false`, defaults `max_content_chars` to `300`)
 - `max_content_chars` (optional, integer): Maximum content characters per entry (`50–50000`)
-- `include_neighbors` (optional, boolean): Attach up to 5 store-isolated 1-hop causal neighbors per entry (default: `false`)
+- `include_neighbors` (optional, boolean): Attach up to 5 store-isolated 1-hop relationship neighbors per entry, ranked `blocked_by > caused > resolved > implements > evolves_from > other` with non-`commit-narrative` peer tie-breaking (default: `false`)
 - `fuzzy_match` (optional, boolean): Enable typo-tolerant matching (default: `false`)
 
 **Output (`CrossTeamSearchOutputSchema`):**

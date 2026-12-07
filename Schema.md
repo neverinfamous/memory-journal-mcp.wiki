@@ -102,7 +102,7 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–034)
+-- Composite covering & partial indexes (migrations 001–035)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -268,9 +268,9 @@ CREATE TABLE relationships (
 **Indexes:**
 
 ```sql
-CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
-CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
-CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+CREATE UNIQUE INDEX idx_relationships_from_to_type ON relationships(from_entry_id, to_entry_id, relationship_type);
+CREATE INDEX idx_relationships_to_from_type ON relationships(to_entry_id, from_entry_id, relationship_type);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 ```
 
@@ -605,7 +605,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`034` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **32** applied migrations.
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`035` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **33** applied migrations (and a fresh team database records **35**).
 
 ### Migration Strategy
 
@@ -654,6 +654,7 @@ The database schema is updated incrementally across sequential stages:
 | **32** | `032-add-validation-recent-index` | Adds partial covering index (`idx_memory_journal_validation_recent` with `WHERE deleted_at IS NULL AND validation_status != 'none'`) for unscoped `validation_status` queries. |
 | **33** | `033-add-unscoped-workflow-and-significant-indexes` | Adds partial unscoped covering recency indexes (`idx_memory_journal_workflow_recent`, `idx_memory_journal_significant_recent`) for `getWorkflowActionEntries` and `getSignificantEntries`. |
 | **34** | `034-add-anchor-reviewed-at` | Adds nullable `entry_anchors.reviewed_at` review baseline so `check_entry_staleness` counts semantic commits since `max(entry timestamp, reviewed_at)`; no backfill required. |
+| **35** | `035-canonicalize-relationships-and-covering-indexes` | Deletes legacy self-loops, canonicalizes 9 legacy relationship aliases (`relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`, `resolves` → `resolved`), deduplicates colliding `(from_entry_id, to_entry_id, relationship_type)` rows via `ROW_NUMBER()` (preferring non-null `description`, then lowest `id`), replaces single-column `idx_relationships_from`/`idx_relationships_to` with `UNIQUE INDEX idx_relationships_from_to_type` and covering `idx_relationships_to_from_type`, rebuilds 5-column covering `idx_relationships_created_at(..., relationship_type)`, and runs `PRAGMA optimize`. |
 
 ---
 
@@ -717,7 +718,10 @@ ORDER BY rank, e.timestamp DESC, e.id DESC
 LIMIT ?;
 ```
 
-### Entry Relationships (Recursive)
+### Entry Relationships (Graph Traversal)
+
+> [!NOTE]
+> Production `visualize_relationships` traversal (`src/database/sqlite-adapter/insights/connected-graph-bfs.ts`) uses an $O(V + E)$ single-visit batched frontier BFS (`UNION` over covering `idx_relationships_from_to_type` and `idx_relationships_to_from_type`) rather than an `OR`-joined recursive CTE so SQLite never degrades to full index scans on multi-hop hubs. For ad-hoc manual SQL inspection:
 
 ```sql
 WITH RECURSIVE related_entries(entry_id, depth) AS (

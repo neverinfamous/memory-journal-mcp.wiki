@@ -67,14 +67,14 @@ Inside Code Mode, every tool is accessible through the `mj` API using the patter
 | `mj.core`          | `createEntry`, `getEntryById`, `getRecentEntries`, `getEntryHistory`, `listTags`, `testSimple`, `testErrorHandling`, `triggerProgress`, `markAnchorsStale`, `readResource`*, `memoryReadResource`* (*anti-hallucination fallback interceptors*; `mj.loadBriefing` is available as a top-level shim) | `mj.core.createEntry({ content: "..." })`                   |
 | `mj.search`        | `searchEntries`, `searchByDateRange`, `semanticSearch`, `getVectorIndexStats`, `listDeletedEntries`, `crossTeamSearch` | `mj.search.searchEntries({ query: "performance" })`         |
 | `mj.analytics`     | `getStatistics`, `getCrossProjectInsights`                                                     | `mj.analytics.getStatistics()`                              |
-| `mj.relationships` | `linkEntries`, `visualizeRelationships`                                                        | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
+| `mj.relationships` | `linkEntries`, `unlinkEntries`, `visualizeRelationships`                                       | `mj.relationships.linkEntries({ from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" })` |
 | `mj.io`            | `exportEntries`, `exportMarkdown`, `importMarkdown`, `importExternal`                                                    | `mj.io.exportEntries({ format: "json" })`               |
 | `mj.export`        | Object group namespace alias for `mj.io.*` (`mj.export.exportEntries(...)`; calling `mj.export(...)` directly fails with `VALIDATION_ERROR`). Use `mj.exportEntries(...)` / `exportEntries(...)` as the callable top-level alias for `mj.io.exportEntries()` | `mj.export.exportEntries({ format: "json" })` |
 | `mj.admin`         | `updateConfiguration`† (*requires `--codemode-internal-full-access`*), `updateEntry`, `deleteEntry`, `restoreEntry`, `rebuildVectorIndex`, `addToVectorIndex`, `mergeTags`, `batchCreateEntries`, `batchUpdateEntries`, `batchDeleteEntries`, `searchAuditLog`, `runAutoPrune`, `optimizeDatabase`, `registerProject`, `updateProject`, `deleteProject`, `getProject`, `listProjects` | `mj.admin.updateEntry({ entry_id: 1, content: "..." })`    |
 | `mj.github`        | `getGithubIssues`, `getGithubPrs`, `getGithubIssue`, `getGithubPr`, `getGithubContext`, `getKanbanBoard`, `moveKanbanItem`, `addKanbanItem`, `deleteKanbanItem`, `createGithubProject`, `getGithubMilestones`, `getGithubMilestone`, `createGithubMilestone`, `updateGithubMilestone`, `deleteGithubMilestone`, `getRepoInsights`, `createGithubIssueWithEntry`, `closeGithubIssueWithEntry`, `getCopilotReviews` | `mj.github.getGithubIssues({ state: "open" })` |
 | `mj.git`           | `getCommitHistory`, `searchCommits`, `getReleaseInfo`, `getUnreleasedCommits`, `analyzeCommitPatterns`, `checkEntryStaleness` | `mj.git.getCommitHistory()`                                |
 | `mj.backup`        | `backupJournal`, `listBackups`, `restoreBackup`, `cleanupBackups`                              | `mj.backup.listBackups()`                                   |
-| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
+| `mj.team`          | `teamCreateEntry`, `teamGetRecent`, `teamSearch`, `teamGetEntryById`, `teamListTags`, `teamSearchByDateRange`, `teamUpdateEntry`, `teamDeleteEntry`, `teamRestoreEntry`, `teamListDeletedEntries`, `teamMergeTags`, `teamBatchCreateEntries`, `teamBatchUpdateEntries`, `teamBatchDeleteEntries`, `teamGetStatistics`, `teamLinkEntries`, `teamUnlinkEntries`, `teamVisualizeRelationships`, `teamExportEntries`, `teamExportMarkdown`, `teamImportMarkdown`, `teamImportExternal`, `teamBackup`, `teamListBackups`, `teamSemanticSearch`, `teamGetVectorIndexStats`, `teamRebuildVectorIndex`, `teamAddToVectorIndex`, `teamGetCrossProjectInsights`, `teamGetCollaborationMatrix`, `teamAddMember`, `teamRemoveMember`, `teamUpdateMemberRole`, `teamListMembers`, `teamGetMember`, `teamAddAuthorAlias`, `teamRemoveAuthorAlias`, `teamListAuthorAliases`, `teamResolveAuthor`, `teamConsolidateAuthors` | `mj.team.teamCreateEntry({ content: "Update" })`           |
 
 **Virtual Helper Namespaces:** In addition to the primary tool groups above, the sandbox exposes four categories of helper namespaces: tool-routing namespaces (`mj.entries` → `mj.core.*`, `mj.search.*`, and `mj.admin.*` entry operations; `mj.projects` → `mj.admin.*_project` plus `.insights()` via `mj.analytics.getCrossProjectInsights`; `mj.tags` → `mj.core.listTags` and `mj.admin.mergeTags`), root self-aliases (`mj.journal` and `mj.memory` → `mj`), local schema/diagnostic shims (`mj.schema` for local table/schema help; `mj.system` for local `ping`/`version` diagnostics and `mj.analytics.getStatistics` stats; `mj.adapters` for a static registered adapter list), and the read-only `mj.context` payload accessor (exposing the `context` input passed to `mj_execute_code`, `session_id`, `workspace_id`, and `project_number`).
 
@@ -114,7 +114,8 @@ mj.analytics.insights();      // mj.analytics.getCrossProjectInsights()
 
 // Relationships
 mj.relationships.link(1, 2, "implements"); // mj.relationships.linkEntries()
-mj.relationships.graph(1);    // mj.relationships.visualizeRelationships()
+mj.relationships.unlink(1, 2, "implements"); // mj.relationships.unlinkEntries() (Also: removeLink, deleteLink; top-level unlinkEntries/unlink_entries; blocked in readonly: true)
+mj.relationships.graph(1);    // mj.relationships.visualizeRelationships() (auto-routes missing personal IDs to Team DB, forwarding relationship_type/include_content/format)
 
 // Admin
 mj.admin.update(1, { content: "new content" }); // mj.admin.updateEntry()
@@ -184,6 +185,7 @@ mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdate
 mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries() (Also: bulkDelete, deleteEntries)
 mj.team.stats();              // mj.team.teamGetStatistics()
 mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
+mj.team.unlink(1, 2, "references"); // mj.team.teamUnlinkEntries() (Also: teamUnlink, removeTeamLink, deleteTeamLink; blocked in readonly: true)
 mj.team.graph(1);             // mj.team.teamVisualizeRelationships()
 mj.team.export("json");       // mj.team.teamExportEntries()
 mj.team.backup();             // mj.team.teamBackup()
@@ -236,6 +238,9 @@ mj.search.searchByDateRange("2026-03-01", "2026-03-11");
 // → { start_date: "2026-03-01", end_date: "2026-03-11" }
 
 mj.relationships.linkEntries(1, 2, "implements");
+// → { from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" }
+
+mj.relationships.unlinkEntries(1, 2, "implements"); // or unlinkEntries(1, 2) to remove all directed edges 1 -> 2
 // → { from_entry_id: 1, to_entry_id: 2, relationship_type: "implements" }
 ```
 

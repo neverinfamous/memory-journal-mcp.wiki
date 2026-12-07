@@ -279,13 +279,13 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `-p, --project, --project-number <number>`: Project number (accepted on `entry create` and `entry update`). `--metadata` and YAML frontmatter still apply when the flag is omitted.
 - `-w, --workspace, --workspace-id <id>`: Workspace ID (`entry create` and `entry update`)
 - `--target-workspace <id>`: Explicit destination workspace ID when reassigning an existing entry (`entry update`)
-- `--auto-link` / `--no-auto-link` / `--dry-run-links`: Enable/disable heuristic linking or preview candidates (`entry create`)
+- `--auto-link` / `--no-auto-link` / `--dry-run-links`: Enable/disable heuristic linking or preview candidates (`entry create`, supported identically across personal and `--team` runs and prioritizing non-`commit-narrative` shared-anchor peers)
 - `--session, --session-id <id>`: Session ID
 - `--trust, --trust-score <number>` (alias: `--confidence`): Trust score (0.0 to 1.0)
 - `--impact, --impact-score <number>`: Impact score (0.0 to 1.0)
 - `--validation-status <status>` (alias: `--validation`): Validation status (`passed|none|failed`)
 - `--related-to <ids>`: Comma-separated entry IDs to relate to
-- `--rel, --relationships <json>`: JSON string of relationships
+- `--rel, --relationships <json>`: JSON string of relationships (normalizing all 9 legacy relationship aliases — `relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`, `resolves` → `resolved` — identically across `--rel`, `--rel-file`, `--metadata`, and YAML frontmatter)
 - `--auto-context <json>`: JSON string for auto context
 - `--metadata <path>`: Load unified metadata JSON from a file (overrides YAML frontmatter; explicit CLI flags take precedence over `--metadata`, including `--rel-file` and `--rel`)
 - `--rel-file <path>`: Load relationships JSON from a file

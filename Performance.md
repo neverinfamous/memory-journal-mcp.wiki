@@ -115,7 +115,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (applied when un
 **Indexes created:**
 
 ```sql
--- Entry lookups (core + active-partition partial covering indexes, migrations 001–034)
+-- Entry lookups (core + active-partition partial covering indexes, migrations 001–035)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_type_timestamp ON memory_journal(entry_type, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -133,14 +133,14 @@ CREATE INDEX idx_memory_journal_autocontext_id ON memory_journal(deleted_at, id)
 CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
 CREATE INDEX idx_entry_tags_tag_entry ON entry_tags(tag_id, entry_id);
 
--- Relationship & anchor signal lookups (including Migration 028 partial covering indexes)
-CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
-CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
-CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+-- Relationship & anchor signal lookups (including Migration 028 + Migration 035 covering indexes)
+CREATE UNIQUE INDEX idx_relationships_from_to_type ON relationships(from_entry_id, to_entry_id, relationship_type);
+CREATE INDEX idx_relationships_to_from_type ON relationships(to_entry_id, from_entry_id, relationship_type);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 CREATE INDEX idx_entry_anchors_stale ON entry_anchors(entry_id DESC) WHERE status = 'stale';
 
--- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–034)
+-- Composite & partial indexes for active workspace, project, workflow, validation, revision, and code anchor queries (migrations 005–035)
 CREATE INDEX idx_memory_journal_ws_active_recent
   ON memory_journal(workspace_id, timestamp DESC, id DESC)
   WHERE deleted_at IS NULL AND is_archived = 0;
@@ -349,7 +349,7 @@ semantic_search({
 
 - Entry-centric (depth 2): <100ms
 - Tag-based (20 entries): <50ms
-- Recursive CTE: efficient graph traversal
+- Single-visit batched frontier BFS (`connected-graph-bfs.ts`): $O(V + E)$ traversal over covering relationship indexes (replacing exponential `OR`-joined recursive CTEs)
 
 **Best practices:**
 
@@ -626,7 +626,7 @@ Tool payloads pass through `wrapWithMetrics`, `createAuditInterceptor`, and `inj
 
 ### Batch Tag, Anchor Auto-Link & Relationship Fetching
 
-Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searchByDateRange`) use `batchGetTagsForEntries()` + `rowsToEntries()` to fetch all tags in a single `IN (...)` query, and `createEntries` / batch auto-linking prefetch shared-anchor peers via `getEntriesSharingAnchorsBatch()` and forward resolved `(workspace_id, project_number)` targets into `linkRequestedRelationships()` so O(N) auto-linking avoids per-entry queries.
+Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searchByDateRange`) use `batchGetTagsForEntries()` + `rowsToEntries()` to fetch all tags in a single `IN (...)` query, and `createEntries` / batch auto-linking prefetch shared-anchor peers via `getEntriesSharingAnchorsBatch()` and forward resolved `(workspace_id, project_number)` targets into `linkRequestedRelationships()` so O(N) auto-linking avoids per-entry queries. Relationship graph hot paths (`idx_relationships_from_to_type`, `idx_relationships_to_from_type`, and 5-column `idx_relationships_created_at`) resolve strictly `USING COVERING INDEX`: `queryConnectedGraphEntries` traverses hubs via an $O(V + E)$ single-visit batched frontier BFS (with hop-boundary early-exit when `tags` is unset and post-BFS `tagSubquery` filtering so tagged 2-hop nodes behind untagged bridges survive), `memory://graph` drives `recent_rels` from a workspace-scoped `UNION` so busy sibling workspaces never starve quieter workspaces, and 1-hop neighbor / shared-anchor ranking materializes a scalar `cn_tag` CTE once to probe the `entry_tags(entry_id, tag_id)` composite primary key instead of scanning correlated tag joins per edge.
 
 | Operation                    | Before     | After     |
 | ---------------------------- | ---------- | --------- |

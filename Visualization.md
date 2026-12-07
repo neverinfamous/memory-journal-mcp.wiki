@@ -110,8 +110,8 @@ visualize_relationships({
 **How It Works:**
 
 - Starts at the specified entry (validating workspace ownership of the root `entry_id` when `workspace_id` or `project_number` is supplied)
-- Traverses relationships up to `depth` hops
-- Includes entries `depth` connections away
+- Traverses relationships up to `depth` hops using an $O(V + E)$ single-visit batched frontier BFS (`src/database/sqlite-adapter/insights/connected-graph-bfs.ts`) over covering `idx_relationships_from_to_type` and `idx_relationships_to_from_type` indexes
+- Applies optional `tags` filtering post-BFS so 2-hop tagged entries remain reachable across untagged 1-hop bridge nodes (and exits early at hop boundaries once `visited.size >= limit` when `tags` is omitted)
 - Shows all relationships between included entries
 
 **Depth Examples:**
@@ -121,7 +121,7 @@ visualize_relationships({
 - `depth: 3` - Extended network (3 hops out)
 
 > [!TIP]
-> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `depth` (`1`–`5`, default: `2`), `limit` (`1`–`500`, values `> 500` clamp to `500`), `workspace_id`, and `project_number` (required for cross-tenant isolation—pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved). With `entry_id`, it walks that many hops. It does not color nodes, and returns a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and uniform `-->|<type>|` edges in `{ success, mermaid, nodeCount, edgeCount, nodes, edges }` (where each node is `{ id, label }`). For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
+> **Team Relationship Visualization (`team_visualize_relationships`):** For shared team databases, `team_visualize_relationships` accepts `entry_id`, `tag` (single tag string), `relationship_type` (pre-hop & edge filter, supporting all 9 legacy value aliases), `depth` (`1`–`5`, default: `2`), `limit` (`1`–`500`, values `> 500` clamp to `500`, defaulting to `20` on `entry_id`, `50` on `tag`, and `20` recent), `include_content` (default: `false`), `format` (`'mermaid' | 'edges' | 'both'`, default: `'both'`), `workspace_id` (`'*'` rejected), and `project_number` (required for cross-tenant isolation—pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved). It does not color nodes, and returns a raw `graph LR` Mermaid string (without markdown code fences), lowercase `e<id>["#<id>: <content preview>"]` nodes, and typed relationship arrows (`==>`, `-.->`, `--x`, `<-->`, `-->` via `TEAM_MERMAID_REL_SYMBOLS`) in `{ success, mermaid?, nodeCount, edgeCount, nodes?, edges? }`. For terminal workflows, you can also run `memory-journal-mcp visualize [--out <path>] [--team]` from the CLI.
 
 ---
 
@@ -430,7 +430,7 @@ See [Schema](Schema) for all size and length constraints.
 
 ### CLI Graph Export (`memory-journal-mcp visualize`)
 
-You can generate and export a fenced Mermaid relationship diagram (`depth: 3`, `limit: 200`, printed to `stdout` when `--out` is omitted) directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`. Unlike the MCP `team_visualize_relationships` tool (which returns a raw `graph LR` string without markdown code fences, lowercase `e<id>` nodes, and uniform `-->|<type>|` edges), the CLI `memory-journal-mcp visualize --team` command runs the full `db.visualizeRelationships({ depth: 3, limit: 200 })` (`graph TD`) engine against the team database:
+You can generate and export a fenced Mermaid relationship diagram (`depth: 3`, `limit: 200`, printed to `stdout` when `--out` is omitted) directly from the command line using `memory-journal-mcp visualize [--out <path>] [--team]`. Unlike the MCP `team_visualize_relationships` tool (which returns a raw `graph LR` string without markdown code fences and lowercase `e<id>` nodes with typed relationship arrows), the CLI `memory-journal-mcp visualize --team` command runs the full `db.visualizeRelationships({ depth: 3, limit: 200 })` (`graph TD`, entry-type color styling) engine against the team database:
 
 ```bash
 memory-journal-mcp visualize --out ./graph.md
@@ -530,7 +530,7 @@ visualize_relationships({
 **Solution:**
 
 - Create entries first
-- Link entries using the `relationships` array when creating them or via the `link_entries` (`mj.relationships.linkEntries`) tool
+- Link entries using the `relationships` array when creating them or via the `link_entries` (`mj.relationships.linkEntries`) tool (and prune erroneous edges via `unlink_entries` / `mj.relationships.unlinkEntries`)
 - Check entries aren't deleted
 
 ### Too Many Nodes

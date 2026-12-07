@@ -42,17 +42,22 @@ create_entry({
 
 ### Linking Existing Entries via `link_entries`
 
-To link entries that already exist, use the `link_entries` tool (which also supports an optional `description`):
+To link entries that already exist, use the `link_entries` tool (which also supports an optional `description`). Writes execute inside an `.immediate()` transaction via `INSERT OR IGNORE` against `UNIQUE INDEX idx_relationships_from_to_type`: duplicate links return `{ success: true, duplicate: true, relationship, message: "Relationship already exists" }` atomically without redundant disk flushes or team subscription broadcasts.
 
 **Parameters:**
 
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
-  - Note on alias normalization: Relationship type **value** aliases (`'relates_to'` → `'references'`, `'resolves'` → `'resolved'`, `'depends_on'` → `'blocked_by'`, and `'builds_on'` → `'evolves_from'`) apply across `link_entries`, `team_link_entries`, and `create_entry`/`team_create_entry`'s `relationships` arrays. `'continues'` and `'evolves'` → `'evolves_from'` apply to personal `link_entries` (and inline `relationships` items via `preprocessRelationshipItem`), whereas `team_link_entries` normalizes only `'relates_to'`, `'resolves'`, `'depends_on'`, and `'builds_on'`. Both `create_entry` and `team_create_entry` (as well as batch creation tools) normalize inline `relationships` item keys (`target_id`, `to_entry_id`, `toEntryId`, `id` → `targetId` and `relation_type`, `relationship_type`, `relationshipType`, `type` → `relationType`). Additionally, `link_entries` and `team_link_entries` normalize parameter **key** aliases: `source` / `from` / `from_id` / `source_id` → `from_entry_id`, `target` / `to` / `to_id` / `target_id` / `dest` → `to_entry_id`, `type` / `rel` → `relationship_type`, and `notes` / `message` / `text` → `description`. `source`, `target`, `dest`, and `notes` work on both MCP calls (via `applyArgInterceptions` when `agentHealing` is enabled) and Code Mode, whereas `from`, `from_id`, `source_id`, `to`, `to_id`, `target_id`, `type`, `rel`, `message`, and `text` are also declared directly on `*SchemaMcp`. By contrast, `visualize_relationships` normalizes both parameter **key** aliases (`type` and `rel` → `relationship_type`) and the same 6 relationship type **value** aliases (`resolves`, `relates_to`, `depends_on`, `builds_on`, `continues`, `evolves`) before validating against the 8 canonical relationship types (`references`, `implements`, `clarifies`, `evolves_from`, `response_to`, `blocked_by`, `resolved`, `caused`). Both `link_entries`/`team_link_entries` and `visualize_relationships`/`team_visualize_relationships` accept an optional `workspace_id` (`string`, workspace isolation identifier).
+  - **Unified 9-Alias Normalization:** All 9 legacy relationship type **value** aliases normalize identically across `link_entries`, `unlink_entries`, `team_link_entries`, `team_unlink_entries`, `visualize_relationships`, `team_visualize_relationships`, `create_entry` / `team_create_entry` / batch `relationships` arrays (plus top-level relationship healing), and CLI `entry create`:
+    - `'relates_to'`, `'related_to'`, `'duplicates'` → `'references'`
+    - `'depends_on'` → `'blocked_by'`
+    - `'builds_on'`, `'continues'`, `'evolves'`, `'supersedes'` → `'evolves_from'`
+    - `'resolves'` → `'resolved'`
+  - **Parameter Key Aliases:** Both `create_entry` and `team_create_entry` (and batch creation tools) normalize inline `relationships` item keys (`target_id`, `to_entry_id`, `toEntryId`, `id` → `targetId` and `relation_type`, `relationship_type`, `relationshipType`, `type` → `relationType`). Additionally, `link_entries`, `unlink_entries`, `team_link_entries`, and `team_unlink_entries` normalize parameter **key** aliases: `source` / `from` / `from_id` / `source_id` → `from_entry_id`, `target` / `to` / `to_id` / `target_id` / `dest` → `to_entry_id`, `type` / `rel` → `relationship_type`, and (on link tools) `notes` / `message` / `text` → `description`. Both link and unlink tools require a concrete `workspace_id` or `project_number` and reject wildcard `workspace_id: '*'` fail-closed.
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
-- `workspace_id` (`string`, optional): Workspace identifier for multi-tenant isolation
+- `workspace_id` (`string`, optional): Concrete workspace identifier for multi-tenant isolation (`'*'` rejected)
 
 ```javascript
 link_entries({
@@ -60,6 +65,35 @@ link_entries({
   to_entry_id: 42,
   relationship_type: "clarifies",
   description: "Adds detailed documentation for the lazy loading implementation"
+});
+```
+
+### Removing Relationships via `unlink_entries` & `team_unlink_entries`
+
+To remove erroneous or superseded edges without deleting the underlying journal entries, use `unlink_entries` (personal DB, OAuth `write` scope) or `team_unlink_entries` (Team DB, OAuth `team` scope):
+
+- `from_entry_id` (required): Source entry ID (`source`, `from`, `from_id`, `source_id` aliases accepted; self-loops where `from_entry_id === to_entry_id` fail with `VALIDATION_ERROR`)
+- `to_entry_id` (required): Target entry ID (`target`, `to`, `to_id`, `target_id`, `dest` aliases accepted)
+- `relationship_type` (optional): Specific canonical relationship type (or any of the 9 value aliases above) to delete; **omit `relationship_type` to delete all directed edges from `from_entry_id` to `to_entry_id`**
+- `workspace_id` / `project_number`: Concrete tenant scope (`workspace_id: '*'` is rejected; both endpoints must exist as active non-deleted entries in the resolved workspace/project)
+- **Idempotency & Team Ownership:** Returns `{ success: true, deleted: boolean, deleted_count: number, from_entry_id, to_entry_id, relationship_type?, message }` — calling unlink on an already-removed edge succeeds idempotently with `deleted: false, deleted_count: 0` (and suppresses team subscription notifications when `deleted_count === 0`). On `team_unlink_entries`, `'viewer'` callers fail with `AUTHORIZATION_FAILED`, `'member'` callers may unlink directed edges originating from entries they authored (`from_entry_id`, returning `PERMISSION_DENIED` on another member's entry), and `'admin'` callers may unlink any edge in the workspace/project.
+
+```javascript
+// Remove a single typed edge
+unlink_entries({
+  from_entry_id: 43,
+  to_entry_id: 42,
+  relationship_type: "clarifies",
+  workspace_id: "my-repo",
+  project_number: 1
+});
+
+// Omit relationship_type to remove all directed edges 43 -> 42
+unlink_entries({
+  from_entry_id: 43,
+  to_entry_id: 42,
+  workspace_id: "my-repo",
+  project_number: 1
 });
 ```
 
@@ -352,12 +386,15 @@ Generate Mermaid diagrams showing relationships:
 
 - `entry_id` (optional): Center entry ID for subgraph traversal
 - `tag` (optional, singular `string`): Filter entries by a single tag
+- `relationship_type` (optional): Filter traversal hops and rendered edges to a specific canonical relationship type (aliases `type`, `rel`, plus all 9 legacy value aliases)
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)
-- `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: unbounded for `entry_id`, `50` for `tag`, `20` for recent entries)
+- `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: `20` for `entry_id`, `50` for `tag`, `20` for recent entries)
+- `include_content` (optional): Include full untruncated entry content in node labels/records when `true` (default: `false`, 50-char label previews)
+- `format` (optional): `'mermaid' | 'edges' | 'both'` (default: `'both'`; `'mermaid'` omits `nodes`/`edges`, `'edges'` omits `mermaid`)
 - `project_number` (required*): Numeric GitHub Project ID for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved)
-- `workspace_id` (optional): Optional workspace isolation identifier
+- `workspace_id` (optional): Concrete workspace isolation identifier (`'*'` rejected)
 
-*(Note: `team_visualize_relationships` does not accept `relationship_type`. When `limit` is omitted, `entry_id` traverses up to `depth` hops with no node cap, `tag` loads up to 50 matches, and default recent mode loads 20 team entries; passing `limit` caps all three modes up to 500. `team_link_entries` uses the MCP and Code Mode parameter aliases described above.)*
+*(Note: Personal `visualize_relationships` traverses `entry_id` subgraphs via a single-visit batched frontier BFS (`connected-graph-bfs.ts`), applying `tags` post-BFS so 2-hop tagged entries remain reachable across untagged 1-hop bridge nodes. On `team_visualize_relationships`, Mermaid diagrams render `graph LR` using typed relationship arrows (`==>` for `implements`/`resolved`, `-.->` for `clarifies`/`caused`, `--x` for `blocked_by`, `<-->` for `response_to`, `-->` for `references`/`evolves_from`). In `get_statistics` / `team_get_statistics`, `relationshipComplexity.avgPerEntry` measures average edges per active entry (`totalRelationships / totalEntries`), whereas `relationshipComplexity.density` (`[0, 1]`) measures the share of active entries participating in at least one relationship.)*
 
 ```javascript
 visualize_relationships({
@@ -719,9 +756,9 @@ CREATE TABLE relationships (
 
 **Indexes:**
 
-- `idx_relationships_from` on `from_entry_id`
-- `idx_relationships_to` on `to_entry_id`
-- `idx_relationships_created_at` on `(created_at DESC, id DESC, from_entry_id, to_entry_id)`
+- `idx_relationships_from_to_type` (`UNIQUE` covering index) on `(from_entry_id, to_entry_id, relationship_type)`
+- `idx_relationships_to_from_type` (covering index) on `(to_entry_id, from_entry_id, relationship_type)`
+- `idx_relationships_created_at` (5-column covering index) on `(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type)`
 - `idx_relationships_blocked_by` (partial covering index) on `(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by'`
 
 **Cascading deletes:**

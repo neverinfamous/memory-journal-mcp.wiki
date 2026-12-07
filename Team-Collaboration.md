@@ -72,8 +72,8 @@ volumes:
 Memory Journal implements RBAC for team databases to enforce secure collaboration:
 
 - **Admin**: Full access (`requiresAdminScope: true`). Can create/update/delete any member's entries, manage team members and roles (`team_add_member`, `team_remove_member`, `team_update_member_role`), manage author alias tools (`team_add_author_alias`, `team_remove_author_alias`, `team_list_author_aliases`, `team_resolve_author`, `team_consolidate_authors`), and perform administrative operations (`team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, `team_export_markdown`).
-- **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), index entries (`team_add_to_vector_index`), import Markdown/external records (`team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, `team_export_markdown`, or the `team_*_author*` alias tools).
-- **Viewer**: Read-only access (`readOnlyHint: true`, including `team_export_entries` and `team_list_deleted_entries`). Cannot create, update, or delete entries.
+- **Member**: Can create entries (`team_create_entry`, `team_batch_create_entries`), update (`team_update_entry`, `team_batch_update_entries`) or soft-delete (`team_delete_entry`, `team_batch_delete_entries`) their own entries, restore (`team_restore_entry`) soft-deleted entries, link entries (`team_link_entries`), unlink directed edges originating from entries they authored (`team_unlink_entries` via `checkSingleTeamOwnership` on `from_entry_id`; returns `PERMISSION_DENIED` on another member's `from_entry_id`), index entries (`team_add_to_vector_index`), import Markdown/external records (`team_import_markdown`, `team_import_external`), and read all entries. Cannot delete or update other members' entries, unlink edges originating from other members' entries, permanently delete entries, or run admin-only tools (`team_add_member`, `team_remove_member`, `team_update_member_role`, `team_merge_tags`, `team_backup`, `team_rebuild_vector_index`, `team_export_markdown`, or the `team_*_author*` alias tools).
+- **Viewer**: Read-only access (`readOnlyHint: true`, including `team_export_entries` and `team_list_deleted_entries`). Cannot create, update, link/unlink (`AUTHORIZATION_FAILED`), or delete entries.
 
 **Bootstrapping Admins**: Use the `TEAM_ADMIN` environment variable to define the initial administrator. For example, `TEAM_ADMIN="Alice"`.
 
@@ -83,7 +83,7 @@ Memory Journal implements RBAC for team databases to enforce secure collaboratio
 
 Memory Journal supports real-time updates for its team resources via the standard MCP `resources/subscribe` and `resources/unsubscribe` endpoints.
 
-Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` and the MCP tool registration wrapper (`register-tools.ts`) whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries`, `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`, `team_add_author_alias`, `team_remove_author_alias`, `team_consolidate_authors`, `team_backup`, `team_rebuild_vector_index`, `team_add_to_vector_index`) update the following resources:
+Clients that support subscriptions (like Cursor and Claude Desktop) will automatically receive notifications via `triggerTeamNotifications` and the MCP tool registration wrapper (`register-tools.ts`) whenever team mutations (`team_create_entry`, `team_update_entry`, `team_delete_entry`, `team_batch_create_entries`, `team_batch_update_entries`, `team_batch_delete_entries`, `team_restore_entry`, `team_merge_tags`, `team_link_entries` [when `!duplicate`], `team_unlink_entries` [when `deleted_count > 0`], `team_import_markdown`, `team_import_external`, `team_add_member`, `team_remove_member`, `team_update_member_role`, `team_add_author_alias`, `team_remove_author_alias`, `team_consolidate_authors`, `team_backup`, `team_rebuild_vector_index`, `team_add_to_vector_index`) update the following resources:
 
 - `memory://team/recent`
 - `memory://team/statistics`
@@ -129,9 +129,9 @@ Create an entry in the team database with author attribution and automatic vecto
 | `validation_status` | string   | ❌       | Code verification state (passed, none, failed)     |
 | `impact_score`      | number   | ❌       | Blast radius multiplier (0.0–1.0)                |
 | `session_id`        | string   | ❌       | Current conversational context Session ID        |
-| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with relationship type aliases `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`, and `builds_on` -> `evolves_from`; do not manually call `team_link_entries`) |
+| `relationships`     | object[] | ❌       | Array of `{targetId, relationType}` (snake_case `target_id`/`relation_type` is also auto-healed, along with all 9 legacy relationship type aliases: `relates_to`/`related_to`/`duplicates` -> `references`, `depends_on` -> `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` -> `evolves_from`, and `resolves` -> `resolved`; do not manually call `team_link_entries`) |
 | `anchors`           | object[] | ❌       | Optional array of file/symbol anchors (`{ anchor_path, anchor_type, status? }`) attached to the created entry |
-| `auto_link`         | boolean  | ❌       | Automatically create up to 2 deterministic same-session/shared-anchor links when `true` (default: `false`) |
+| `auto_link`         | boolean  | ❌       | Automatically create up to 2 deterministic same-session/shared-anchor links (prioritizing non-`commit-narrative` shared-anchor peers; also supported on CLI `entry create --team --auto-link`) when `true` (default: `false`) |
 
 **Author Resolution (`resolveAuthenticatedAuthor()` / `getCallerIdentity()` & `resolveAuthor()`):**
 
@@ -837,10 +837,24 @@ Create a typed relationship between two team entries. Duplicate links are handle
 | ------------------- | ------ | -------- | --------------------------------------------------- |
 | `from_entry_id`     | number | ✅       | Source entry ID (MCP wire aliases: `from`, `from_id`, `source_id`) |
 | `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
-| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; value aliases auto-healed: `resolves` -> `resolved`, `relates_to` -> `references`, `depends_on` -> `blocked_by`, `builds_on` -> `evolves_from`) |
+| `relationship_type` | string | ❌       | Type: `evolves_from`, `references`, `implements`, `clarifies`, `response_to`, `blocked_by`, `resolved`, `caused` (default: `references`; MCP wire aliases: `type`, `rel`; 9 value aliases auto-healed: `relates_to`/`related_to`/`duplicates` -> `references`, `depends_on` -> `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` -> `evolves_from`, `resolves` -> `resolved`) |
 | `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
 | `project_number`    | number | ✅*      | Required GitHub Project number for cross-tenant isolation (resolved via explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or `fromEntry.projectNumber`; fails closed with `VALIDATION_ERROR` if unresolved and rejects cross-project links even when omitted) |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
+
+#### team_unlink_entries
+
+Remove one typed directed relationship (or all directed edges when `relationship_type` is omitted) between two team entries. Requires at least `'member'` RBAC (`'viewer'` fails with `AUTHORIZATION_FAILED`), enforces directed-edge author ownership (`checkSingleTeamOwnership` on `from_entry_id`: `'member'` can unlink edges originating from entries they authored, returning `PERMISSION_DENIED` on another member's entry; `'admin'` can unlink any edge in the workspace/project), and returns idempotent `{ success: true, deleted: false, deleted_count: 0, ... }` when no matching edge exists.
+
+**Parameters:**
+
+| Parameter           | Type   | Required | Description                                         |
+| ------------------- | ------ | -------- | --------------------------------------------------- |
+| `from_entry_id`     | number | ✅       | Source entry ID (aliases: `source`, `from`, `from_id`, `source_id`; self-loops rejected) |
+| `to_entry_id`       | number | ✅       | Target entry ID (aliases: `target`, `to`, `to_id`, `target_id`, `dest`) |
+| `relationship_type` | string | ❌       | Specific canonical relationship type (or any of the 9 value aliases above) to remove; omit to remove all directed edges `from_entry_id -> to_entry_id` |
+| `project_number`    | number | ✅*      | Required GitHub Project number verified against both active endpoints |
+| `workspace_id`      | string | ❌       | Concrete workspace ID (`'*'` rejected) |
 
 #### team_visualize_relationships
 
@@ -852,8 +866,11 @@ Generate a Mermaid diagram of team entry relationships.
 | -------------- | ------ | -------- | -------------------------------- |
 | `entry_id`     | number | ❌       | Root entry for visualization     |
 | `tag`          | string | ❌       | Filter entries by a single tag   |
+| `relationship_type` | string | ❌  | Filter traversal hops and rendered edges to a specific canonical relationship type (aliases `type`, `rel`, plus all 9 legacy value aliases) |
 | `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
-| `limit`          | number | ❌       | Max entries to include (1–500; values `> 500` clamp to 500; omitted defaults: unbounded for `entry_id`, 50 for `tag`, 20 recent) |
+| `limit`          | number | ❌       | Max entries to include (1–500; values `> 500` clamp to 500; omitted defaults: `20` for `entry_id`, 50 for `tag`, 20 recent) |
+| `include_content` | boolean | ❌     | Include full untruncated entry content in node labels/records when `true` (default: `false`, 50-char label previews) |
+| `format`         | string | ❌       | `'mermaid' \| 'edges' \| 'both'` (default: `'both'`; `'mermaid'` omits `nodes`/`edges`, `'edges'` omits `mermaid`) |
 | `project_number` | number | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                                                                                                        |
 
@@ -862,7 +879,7 @@ Generate a Mermaid diagram of team entry relationships.
 ```json
 {
   "success": true,
-  "mermaid": "graph LR\n  e15[\"#15: Decision: Switched to event-driven...\"]\n  e12[\"#12: Spec: Order processing...\"]\n  e15 -->|implements| e12\n",
+  "mermaid": "graph LR\n  e15[\"#15: Decision: Switched to event-driven...\"]\n  e12[\"#12: Spec: Order processing...\"]\n  e15 ==>|implements| e12\n",
   "nodeCount": 2,
   "edgeCount": 1,
   "nodes": [

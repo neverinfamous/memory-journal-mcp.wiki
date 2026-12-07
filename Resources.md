@@ -29,7 +29,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is enabled) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
 - Actionable config indicators only: read-only mode (when active), unset team/GitHub warnings when needed, and I/O root count — omitted completely when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row; controlled by `BRIEFING_INSIGHTS`; relationship density moves here when `BRIEFING_GRAPH=false`)
-- Knowledge graph summary and 14-day pivots: node degrees, density (requires `BRIEFING_INSIGHTS=true`), recency-weighted active threads (deduplicated against Latest/Summary), unresolved `Blocked:` edges, `Stale anchors:` count (high-signal entries created or reviewed via `reviewed_at` in the last 14 days — `project_decision`, significant, or impact ≥ 0.7, excluding `maintenance`, `session-summary`, and auto-anchored `commit-narrative` entries — decisions listed first, preferring IDs not already in `Latest:`, `Summary:`, or `Active threads`; older stale anchors stay in storage and `memory://repo-map`), commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
+- Knowledge graph summary and 14-day pivots: node degrees, density (requires `BRIEFING_INSIGHTS=true`), recency-weighted active threads (with `0.35×` `evolves_from`/`resolved` supersession damping and unfenced `Latest:`/`Summary:` cross-section preview deduplication), unresolved `Blocked:` edges, `Stale anchors:` count (high-signal entries created or reviewed via `reviewed_at` in the last 14 days — `project_decision`, significant, or impact ≥ 0.7, excluding `maintenance`, `session-summary`, and auto-anchored `commit-narrative` entries — decisions listed first, preferring IDs not already in `Latest:`, `Summary:`, or `Active threads`; older stale anchors stay in storage and `memory://repo-map`), commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
 - Recent git commits (with commit→entry links) and commit velocity (`History-Impact` trailers when present, else conventional prefixes) (`Git History` row; controlled by `BRIEFING_COMMIT_COUNT`)
 - Optional Journal Health alerts (recommending `relationships` / `link_entries` with default graph pivots, or `optimize-journal` in legacy `--no-briefing-graph` mode), Deprecation Alerts, transient one-line `Vector Maintenance` alerts (rendered only while `formatVersionStale && itemCount > 0 && !rebuildInProgress`, Team RBAC + tool-filter/read-only aware, recommending `rebuild_vector_index` / `team_rebuild_vector_index({ workspace_id: '*', background: true })` or CLI `admin rebuild-index [--team] --all-workspaces`, and disappearing permanently once upgraded or while rebuilding), and Closing Directive Footer
 - **Zero-Waste Guarantee:** Setting any briefing toggle to `0` or `false` skips both its rendered output and its underlying GitHub API, SQLite, or `git` calls; conditional signals (`Blocked:`, `Stale anchors:`, `Dirty touches:`) emit zero tokens and run zero dirty-anchor queries on empty/clean state.
@@ -458,7 +458,7 @@ Provides team database statistics including author breakdown.
 - `configured`: Whether team DB is active
 - `totalEntries`: Total team entry count
 - `entriesByType`: Breakdown by entry type
-- `entriesByPeriod`, `decisionDensity`, `relationshipComplexity`, `activityTrend`, `causalMetrics`, `authors` (`{ author, count }[]`), `source: 'team'`, and `_meta.tokenEstimate` (matching `getStatistics('week')`)
+- `entriesByPeriod`, `decisionDensity`, `relationshipComplexity` (`totalRelationships`, `avgPerEntry` average edges per active entry, and `[0, 1]` linkage `density` share of active entries with ≥ 1 relationship), `activityTrend`, `causalMetrics`, `authors` (`{ author, count }[]`), `source: 'team'`, and `_meta.tokenEstimate` (matching `getStatistics('week')`)
 
 **Usage:**
 
@@ -515,7 +515,7 @@ Lists all registered tool groups with descriptions and tool counts.
 
 **Contains:**
 
-- `totalTools`: Total number of tools across exposed groups
+- `totalTools`: Total number of tools across exposed groups (`112` across `11` groups under `full`)
 - `totalGroups`: Number of exposed tool groups
 - `groups[]`: Array of `{ name, description, toolCount, readOnly, tools, helpUri }` objects
 - `staticTopics`: Supported static help topic slugs (`['gotchas', 'templates']`)
@@ -592,7 +592,7 @@ These resources require parameters in the URI.
 
 **14-Day Graph Neighborhood**
 
-- Compact `text/markdown` snapshot of the repository's recent knowledge graph (defaults `?days=14&limit=15`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label; previews fenced once as a block), `## Edges` (`#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
+- Compact `text/markdown` snapshot of the repository's recent knowledge graph (defaults `?days=14&limit=15`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label; previews fenced once as a block), `## Edges` (rendered with header summary `N edges (prioritized, newest first)`, driven by a workspace-scoped `UNION` over covering `idx_relationships_from_to_type` / `idx_relationships_to_from_type` so busy sibling workspaces never starve quieter workspaces, and ranked **Tier 0** causal `blocked_by`/`caused`/`resolved` → **Tier 1** non-narrative structural → **Tier 2** `commit-narrative`, then newest first as `#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
 - Example: `memory://graph/my-repo?days=14&limit=40`
 
 **Usage:**

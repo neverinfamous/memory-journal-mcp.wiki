@@ -177,7 +177,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 034-add-anchor-reviewed-at.ts
+│   │   ├── 001-init.ts ... 035-canonicalize-relationships-and-covering-indexes.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -198,7 +198,8 @@ src/ (TypeScript modules)
 │       ├── backup-ddl-validators.ts     # Strict SQLite DDL allowlist validators for backup restore
 │       ├── restore-lock.ts              # Maintenance lock coordination during DB restore
 │       ├── tags.ts                      # Tag CRUD & batch linking
-│       ├── relationships.ts             # Relationship queries
+│       ├── relationships.ts             # Relationship queries & graph facade
+│       ├── relationship-mutations.ts    # Atomic idempotent `INSERT OR IGNORE` link & unlink mutations
 │       ├── graph-pivots.ts              # 14-day active threads, degrees, linkage & commit-ref SQL queries
 │       ├── graph-pivots-anchors.ts      # Shared-anchor peer lookup & ISO recency helpers
 │       ├── graph-pivots-signals.ts      # Conditional briefing signal queries (blockers, stale anchors, dirty-file overlap)
@@ -210,7 +211,7 @@ src/ (TypeScript modules)
 │       ├── lifecycle-query-builders.ts  # Lifecycle CTE & importance filter SQL builders
 │       ├── maintenance-operations.ts    # Physical SQLite maintenance (integrity/FK, dead tags, FTS5, WAL, VACUUM)
 │       ├── insights-operations.ts       # Cross-project & collaboration insights
-│       ├── insights/                    # Modular insight query helpers (`cross-project.ts`, `cross-project-graph.ts`, `entry-digest-queries.ts`, `team-collaboration.ts`)
+│       ├── insights/                    # Modular insight query helpers (`connected-graph-bfs.ts`, `cross-project.ts`, `cross-project-graph.ts`, `entry-digest-queries.ts`, `team-collaboration.ts`)
 │       ├── vector-operations.ts         # `sqlite-vec` vector table operations
 │       ├── repo-map-anchors.ts          # Indexed `entry_anchors` aggregation for `memory://repo-map`
 │       └── entries/                     # Entry operations
@@ -335,10 +336,12 @@ src/ (TypeScript modules)
 │   │   │   ├── team-search-access.ts    # Team DB RBAC & scope access checks for search
 │   │   │   └── team-search-helpers.ts   # Team search & metadata filtering helpers
 │   │   ├── analytics.ts                 # Analytics tools
-│   │   ├── relationships.ts             # Relationship tools
+│   │   ├── relationships.ts             # Relationship tools (`link_entries`, `unlink_entries`, `visualize_relationships`)
 │   │   ├── relationship-linking.ts      # Relationship auto-linking & validation helpers
 │   │   ├── relationship-normalizers.ts  # Relationship alias & target normalization helpers
 │   │   ├── relationship-schemas.ts      # Relationship Zod input/output schemas
+│   │   ├── relationship-unlink.ts       # `unlink_entries` handler & live endpoint scope guards
+│   │   ├── relationship-unlink-schemas.ts # `unlink_entries` Zod input/output schemas
 │   │   ├── io/                          # IO tools (`index.ts`, `schemas.ts`, `tools.ts`, `import-tools.ts`, `io-shared.ts` — `export_entries`, `export_markdown`, `import_markdown`, `import_external`)
 │   │   ├── admin/                       # Admin tools (modularized)
 │   │   │   ├── index.ts                 # Admin tools barrel
@@ -362,12 +365,14 @@ src/ (TypeScript modules)
 │   │   ├── team/                        # Team tools
 │   │   │   ├── index.ts                 # Barrel: `getTeamTools()`
 │   │   │   ├── schemas.ts               # Team Zod schemas barrel (input + output)
-│   │   │   ├── schemas/                 # Modular team input/output schemas (`admin-batch-schemas.ts`, `analytics-vector-schemas.ts`, `collaboration-schemas.ts`, `core-search-output-schemas.ts`, `core-search-schemas.ts`, `io-backup-schemas.ts`, `search-preprocessors.ts`)
+│   │   │   ├── schemas/                 # Modular team input/output schemas (`admin-batch-schemas.ts`, `analytics-vector-schemas.ts`, `collaboration-schemas.ts`, `core-search-output-schemas.ts`, `core-search-schemas.ts`, `io-backup-schemas.ts`, `relationship-schemas.ts`, `search-preprocessors.ts`)
 │   │   │   ├── core-tools.ts            # core tools (`team_create_entry`, `team_get_entry_by_id`, `team_get_recent`, `team_list_tags`)
 │   │   │   ├── search-tools.ts          # search tools (`team_search`, `team_search_by_date_range`, `team_list_deleted_entries`)
 │   │   │   ├── admin-tools/             # Team CRUD, batch & ownership/scope helpers (`index.ts`, `crud.ts`, `batch.ts`, `batch-create-helpers.ts`, `batch-create-hydration.ts`, `batch-delete-helpers.ts`, `batch-prefetch-helpers.ts`, `batch-update-validation.ts`, `create-author-helper.ts`, `merge-tags-tool.ts`, `ownership-helper.ts`, `team-pk-scope-helpers.ts`)
 │   │   │   ├── analytics-tools.ts       # analytics tools (`team_get_statistics`, `team_get_cross_project_insights`, `team_get_collaboration_matrix`)
-│   │   │   ├── relationship-tools.ts    # relationship tools (`team_link_entries`, `team_visualize_relationships`)
+│   │   │   ├── relationship-tools.ts    # relationship tools (`team_link_entries`, `team_unlink_entries`, `team_visualize_relationships`)
+│   │   │   ├── relationship-unlink-tools.ts # `team_unlink_entries` handler & directed-edge author ownership guard
+│   │   │   ├── relationship-visualize-helpers.ts # `team_visualize_relationships` filtering & typed Mermaid helpers
 │   │   │   ├── export-tools.ts          # export tools (`team_export_entries`)
 │   │   │   ├── io-tools.ts              # IO tools (`team_export_markdown`, `team_import_markdown`, `team_import_external`)
 │   │   │   ├── io-scope-helpers.ts      # Team IO workspace/project scoping & import helpers
@@ -787,7 +792,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 034) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 035) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
@@ -1260,7 +1265,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypte
 ### Indexes
 
 ```sql
--- Active entry, workspace, project & entity partial covering indexes (migrations 001–034)
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–035)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
@@ -1293,10 +1298,10 @@ CREATE INDEX idx_analytics_snapshots_type_created ON analytics_snapshots(snapsho
 CREATE INDEX idx_tags_lower_name ON tags(LOWER(name), id);
 CREATE INDEX idx_entry_tags_tag_entry ON entry_tags(tag_id, entry_id);
 
--- Relationship lookups
-CREATE INDEX idx_relationships_from ON relationships(from_entry_id);
-CREATE INDEX idx_relationships_to ON relationships(to_entry_id);
-CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id);
+-- Relationship lookups (Migration 028 + Migration 035 covering & uniqueness indexes)
+CREATE UNIQUE INDEX idx_relationships_from_to_type ON relationships(from_entry_id, to_entry_id, relationship_type);
+CREATE INDEX idx_relationships_to_from_type ON relationships(to_entry_id, from_entry_id, relationship_type);
+CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 
 -- Team RBAC, mirror & author alias lookups (team_members and author_aliases exist on every database)
@@ -1487,7 +1492,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–034; migrations 007 and 020 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–035; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!

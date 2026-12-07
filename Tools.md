@@ -11,7 +11,7 @@ Explore the definitive reference for the Memory Journal toolkit. Systematically 
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
-> **Validation Note:** All schemas strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
+> **Validation Note:** All `112` tools across `11` groups (`111` tools with structured `outputSchema` plus dynamic-return `mj_execute_code`) strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
 
 ---
 
@@ -74,11 +74,12 @@ Statistics, cross-project insights, and analytics.
 
 ## relationships
 
-Link entries and visualize knowledge graphs.
+Link/unlink entries and visualize knowledge graphs (`3` tools).
 
 | Tool                      | Description                                                      |
 | ------------------------- | ---------------------------------------------------------------- |
-| `link_entries`            | Create a relationship between two journal entries.               |
+| `link_entries`            | Create an idempotent typed relationship between two journal entries (`write` scope; rejects `workspace_id: '*'`). |
+| `unlink_entries`          | Remove a specific typed relationship (or all directed edges when `relationship_type` is omitted) between two journal entries (`write` scope; idempotent `deleted: false, deleted_count: 0`, excluded under `readonly` / `-write`, rejects `workspace_id: '*'`). |
 | `visualize_relationships` | Generate a Mermaid/edges visualization of entry relationships (`include_content: false` default, `format`, `source: "team"`). |
 
 ---
@@ -224,8 +225,9 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                           | Description                                                            |
 | ------------------------------ | ---------------------------------------------------------------------- |
-| `team_link_entries`            | Create a relationship between two team entries.                        |
-| `team_visualize_relationships` | Generate a Mermaid diagram showing relationships between team entries. |
+| `team_link_entries`            | Create an idempotent typed relationship between two team entries (`team` scope; rejects `workspace_id: '*'`). |
+| `team_unlink_entries`          | Remove a specific typed relationship (or all directed edges when `relationship_type` is omitted) between two team entries (`team` scope; directed-edge author RBAC on `from_entry_id`, idempotent `0`-match return, excluded under `readonly` / `-write`). |
+| `team_visualize_relationships` | Generate a Mermaid (`graph LR` with typed arrows) and/or edges diagram of team entry relationships (`relationship_type`, `include_content`, `format`, default `limit: 20` on `entry_id`). |
 
 ### IO
 

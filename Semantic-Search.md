@@ -367,7 +367,9 @@ semantic_search({
 **Strategy: Single-call Hybrid RRF or multi-step refinement**
 
 ```javascript
-// Preferred: single-call hybrid RRF with structural filters, compact output, highlights & 1-hop neighbors
+// Preferred: single-call hybrid RRF with structural filters, compact output, highlights & signal-ranked 1-hop neighbors
+// (include_neighbors orders peers blocked_by > caused > resolved > implements > evolves_from > other, preferring non-commit-narrative peers;
+// create_entry / team_create_entry auto_link & suggested_links likewise prioritize non-commit-narrative shared-anchor peers ahead of semantic candidates)
 const hybrid_results = search_entries({
   query: "performance optimization strategies",
   mode: "hybrid",
