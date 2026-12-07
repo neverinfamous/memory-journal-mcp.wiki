@@ -72,7 +72,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--hard-delete-older-than-days <days>` | `0`               | Permanently delete soft-deleted entries that have been dead for N days (env: `HARD_DELETE_OLDER_THAN_DAYS`, 0 = disabled) |
 | `--prune-importance-threshold <n>` | `0.15`          | Importance score threshold (0.0–1.0) — entries below this are pruned (env: `PRUNE_IMPORTANCE_THRESHOLD`) |
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
-| `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`) |
+| `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`; recommended: `architecture,important,keep,never-prune,reference,agent-friction,agent-friction-deferred` so open/deferred friction survives short retention windows) |
 | `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`) (env: `CODEMODE_INTERNAL_FULL_ACCESS`) |
 | `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
 | `--audit-redact` / `--no-audit-redact` | `redact=true` | Enable or disable redaction of tool arguments in audit entries (env: `AUDIT_REDACT`) |
@@ -211,7 +211,7 @@ memory-journal-mcp commit \
 ```
 
 > [!NOTE]
-> `--msg` (or first positional argument), `--impact`, `--confidence`, and `--validation` (`passed` | `none` | `failed`) are **required** (no defaults). Pass `--no-history` on trivial commits or `--history` / `--history-file` for a narrative. When `--journal` is set, `workspace_id` and `project_number` auto-resolve in precedence order (`PROJECT_REGISTRY`, `MEMORY_JOURNAL_CONFIG`, `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, `~/.memory-journal/config.json`). Run `memory-journal-mcp commit --help` for the full option list.
+> `--msg` (or first positional argument), `--impact`, `--confidence`, and `--validation` (`passed` | `none` | `failed`) are **required** (no defaults). Pass `--no-history` on trivial commits or `--history` / `--history-file` for a narrative. When `--journal` is set, `workspace_id` and `project_number` auto-resolve in precedence order (`PROJECT_REGISTRY`, `MEMORY_JOURNAL_CONFIG`, `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, `~/.memory-journal/config.json`). Tag recurring tooling/CLI/hook/skill/rule/MCP friction via `--journal --tags agent-friction` (or `entry create --tags agent-friction`) to feed optional daily `CMS-11` triage. Link same-workspace fixes via `--journal --relate <id>:resolved`; for cross-workspace or host-config fixes (since `linkEntries` requires same-workspace/same-project endpoints), log a brief resolution note in the friction entry's own `(workspace_id, project_number)`. Run `memory-journal-mcp commit --help` for the full option list.
 
 ### Visualize
 

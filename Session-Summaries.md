@@ -20,7 +20,7 @@ When starting a new session, users can trigger the `load-briefing` prompt to hav
 
 The briefing assembles a live contextual snapshot. See [Session Briefings](Session-Briefings) for the full row-by-row reference, graph pivots, stale-anchor workflow, and tuning; the highlights are:
 
-- **Journal Health & Guardrails**: `memory://briefing` surfaces 14-day unlinked-entry alerts (recommending `relationships` / `link_entries`, or `optimize-journal` in legacy `--no-briefing-graph` mode) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`).
+- **Journal Health & Guardrails**: `memory://briefing` surfaces 14-day unlinked-entry alerts (recommending `relationships` / `link_entries`, or `optimize-journal` in legacy `--no-briefing-graph` mode) and deprecation warnings, while built-in issue logging (`logs/agent-issues.jsonl`) and `session-summary` `## Unfinished / Blocked` capture server friction for `CMS-04` (`cms-rem-supervisor`). Tagging recurring tooling, CLI, hook, skill, rule, or MCP friction with `agent-friction` (on a `session-summary`, `technical_note`, or `commit --journal --tags agent-friction`) feeds optional daily cross-repo `CMS-11` triage (see [Automations](Automations)).
 - **GitHub State**: Active PRs, CI monitor status, and issue counts.
 - **Recent Journal Context**: In `memory://briefing`, surfaces the latest `session-summary` entry ID, type, link degree badge (when graph pivots are enabled), and headline preview so the agent can inspect `#id` for `## Unfinished / Blocked` and `## Context for Next Session`.
 - **Git History & Velocity**: Recent Git commits are displayed with aggregate velocity (`Velocity (N): X high · Y low`) and commit→entry links (`→#<id>`), while `briefingImportanceThreshold` filters low-importance personal journal entries in the briefing (only the `Summary:` fetch up to `briefingSummaries` unconditionally bypasses `briefingImportanceThreshold`; overflow `session-summary` entries considered for `Latest:` still pass through `filterImportant`).
@@ -85,7 +85,7 @@ memory-journal-mcp entry create --team \
 To ensure high-fidelity context retrieval, every session summary MUST define the following fields accurately:
 
 - `type`: Must be exactly `"retrospective"`.
-- `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`).
+- `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`). Include `"agent-friction"` when the session hit recurring tooling or workflow friction so it stays protected from auto-prune (when configured) and is picked up by optional daily `CMS-11` triage.
 - `project`: Positive integer GitHub Project number (e.g., `5` or `p5`; optional, auto-resolved from the active workspace; repository names go in `workspace` / `workspace_id`).
 - `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
 - `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).

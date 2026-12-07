@@ -1032,7 +1032,7 @@ Use the `load-briefing` MCP prompt (or read `memory://briefing/{+repo}`).
 Then share with AI for better context.
 
 **4. Link entries to commits:**
-Include commit hashes in entry content when relevant.
+Include commit hashes in entry content when relevant. For `agent-friction` entries, link same-workspace fixes directly via `memory-journal-mcp commit --journal --relate <id>:resolved`; for cross-workspace or host-config fixes (since `linkEntries` enforces same-workspace and same-project endpoints), log a brief resolution note in the friction entry's own `(workspace_id, project_number)` (see [CLI](CLI#commit) and [Automations](Automations)).
 
 ---
 

@@ -133,6 +133,8 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "hardDeleteOlderThanDays": 0,
   "pruneImportanceThreshold": 0.15,
   "pruneExcludeTags": [
+    "agent-friction",
+    "agent-friction-deferred",
     "architecture",
     "important",
     "keep",
@@ -343,6 +345,7 @@ While MCP server instructions and the bundled `memory-journal-mcp` skill documen
 - **Code Mode (`mj_execute_code`):** Pass explicit `workspace_id` + `project_number` (auto-inherited by inner `mj.*` calls), pass multi-line Markdown via `context: { content }`, and use `readonly: true` for audits.
 - **Journal Writes (`mj.core.createEntry`):** Provide `session_id`, canonical `entry_type`, `significance_type` (`'architecture' | 'decision' | 'milestone' | 'breakthrough' | 'lesson_learned' | 'blocker_resolved' | 'release' | 'security'`), `impact_score`, `trust_score`, `validation_status`, snake_case `anchors: [{ anchor_path, anchor_type: 'file' | 'symbol' }]`, and camelCase `relationships: [{ targetId, relationType }]` (`resolved` / `caused` / `blocked_by` / `evolves_from` / `implements` / `clarifies` / `references` / `response_to`). Omit `share_with_team` to keep routine entries in the Personal DB.
 - **Session Summaries:** Use `entry_type: "retrospective"`, tag `"session-summary"`, and include all 4 H2 headings (`## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, `## Commits`, plus `auto_context: { commits: ["<sha>"] }` when commits occurred).
+- **Agent Friction Capture:** Tag recurring tooling, CLI, hook, skill, rule, or MCP friction with `"agent-friction"` via `memory-journal-mcp commit --journal --tags agent-friction` or `mj.core.createEntry` (`technical_note` / `session-summary`) to feed optional daily `CMS-11` triage.
 ```
 
 ### Repo-Scoped Briefings
@@ -612,7 +615,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
-- `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`)
+- `PRUNE_EXCLUDE_TAGS` - Comma-separated list of tags to exclude from auto-prune (CLI: `--prune-exclude-tags`; recommended: `architecture,important,keep,never-prune,reference,agent-friction,agent-friction-deferred` so open/deferred friction survives short retention windows)
 - `CODEMODE_INTERNAL_FULL_ACCESS` - Bypass tool filter constraints within the Code Mode sandbox (CLI: `--codemode-internal-full-access`, config: `"codemodeInternalFullAccess"`; default: `false`).
 - `MCP_AGENT_HEALING` - Set to `false` to disable autonomous MCP tool and parameter healing/interception (CLI: `--no-agent-healing`; default: `true`)
 - `MAX_TOOL_INPUT_ELEMENTS` - Maximum number of array/object elements allowed in tool input arguments before Zod validation (`0` or `Infinity` = disabled; CLI: `--max-tool-input-elements`; default: `25000`)
@@ -779,7 +782,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | `HARD_DELETE_OLDER_THAN_DAYS` | `--hard-delete-older-than-days` | `0` (disabled) | Permanently delete soft-deleted entries that have been dead for N days |
 | `PRUNE_IMPORTANCE_THRESHOLD` | `--prune-importance-threshold` | `0.15` | Entries scoring below this are pruned |
 | `PRUNE_DRY_RUN` | `--prune-dry-run` | `false` | Log auto-prune candidates without actual deletion |
-| `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning |
+| `PRUNE_EXCLUDE_TAGS` | `--prune-exclude-tags <tags>` | (none) | Comma-separated tags to exclude from auto-pruning (recommended: `architecture,important,keep,never-prune,reference,agent-friction,agent-friction-deferred`) |
 
 **Tuning presets:**
 
