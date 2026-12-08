@@ -278,6 +278,7 @@ Search team entries by text, tags, or both.
 | `session_id` | string | ❌     | Filter by originating agent `session_id` |
 | `compact` | boolean | ❌       | Strip null metadata fields and truncate content for token efficiency (default: `false`, defaults `max_content_chars` to `300`) |
 | `max_content_chars` | integer | ❌ | Maximum content characters per entry (`50–50000`) |
+| `max_content_bytes` | integer | ❌ | Code-point-safe maximum UTF-8 content bytes per entry (`50–150000`, alias `maxContentBytes`) |
 | `include_neighbors` | boolean | ❌ | Attach up to 5 project-scoped 1-hop causal neighbors per entry (default: `false`) |
 | `include_archived` | boolean | ❌ | Include archived entries (default: `false`) |
 | `exclude_tags` | string[] | ❌ | Exclude entries carrying any of these tags |
@@ -1078,7 +1079,7 @@ Get details about a specific team member by their author name.
 
 ### memory://team/recent
 
-Returns the 10 most recent team entries, enriched with sanitized author information and `<untrusted_remote_content>` prompt-injection delimiters around `content`.
+Returns the 10 most recent team entries, enriched with sanitized author information and per-response 128-bit nonce `<untrusted_remote_content_<32-hex>>` prompt-injection delimiters around `content` (with static `<untrusted_remote_content>` fallback outside an MCP request context).
 
 **Response:**
 
@@ -1188,6 +1189,7 @@ cross_team_search({
   session_id: "session-uuid",        // Optional session UUID filter
   compact: true,                     // Optional compact payload mode
   max_content_chars: 400,            // Optional content truncation cap
+  max_content_bytes: 1024,           // Optional code-point-safe UTF-8 byte cap (50-150000)
   include_neighbors: true,           // Optional 1-hop neighbor summaries
   limit: 20,                         // Default: 20, max: 500
   project_number: 1,                 // Required (positive integer, fail-closed if unresolved)

@@ -202,6 +202,7 @@ src/ (TypeScript modules)
 │       ├── relationship-mutations.ts    # Atomic idempotent `INSERT OR IGNORE` link & unlink mutations
 │       ├── graph-pivots.ts              # 14-day active threads, degrees, linkage & commit-ref SQL queries
 │       ├── graph-pivots-anchors.ts      # Shared-anchor peer lookup & ISO recency helpers
+│       ├── graph-pivots-conflicts.ts    # 14-day `project_decision` conflict & 1-hop anchor downstream-impact queries
 │       ├── graph-pivots-signals.ts      # Conditional briefing signal queries (blockers, stale anchors, dirty-file overlap)
 │       ├── neighbor-summaries.ts        # Tenant-isolated 1-hop neighbor summary hydration queries
 │       ├── aliases.ts                   # Author alias management
@@ -365,7 +366,7 @@ src/ (TypeScript modules)
 │   │   ├── team/                        # Team tools
 │   │   │   ├── index.ts                 # Barrel: `getTeamTools()`
 │   │   │   ├── schemas.ts               # Team Zod schemas barrel (input + output)
-│   │   │   ├── schemas/                 # Modular team input/output schemas (`admin-batch-schemas.ts`, `analytics-vector-schemas.ts`, `collaboration-schemas.ts`, `core-search-output-schemas.ts`, `core-search-schemas.ts`, `io-backup-schemas.ts`, `relationship-schemas.ts`, `search-preprocessors.ts`)
+│   │   │   ├── schemas/                 # Modular team input/output schemas (`admin-batch-schemas.ts`, `analytics-vector-schemas.ts`, `collaboration-schemas.ts`, `core-search-output-schemas.ts`, `core-search-schemas.ts`, `io-backup-schemas.ts`, `relationship-schemas.ts`, `search-preprocessors.ts`, `team-search-query-schemas.ts`)
 │   │   │   ├── core-tools.ts            # core tools (`team_create_entry`, `team_get_entry_by_id`, `team_get_recent`, `team_list_tags`)
 │   │   │   ├── search-tools.ts          # search tools (`team_search`, `team_search_by_date_range`, `team_list_deleted_entries`)
 │   │   │   ├── admin-tools/             # Team CRUD, batch & ownership/scope helpers (`index.ts`, `crud.ts`, `batch.ts`, `batch-create-helpers.ts`, `batch-create-hydration.ts`, `batch-delete-helpers.ts`, `batch-prefetch-helpers.ts`, `batch-update-validation.ts`, `create-author-helper.ts`, `merge-tags-tool.ts`, `ownership-helper.ts`, `team-pk-scope-helpers.ts`)
@@ -422,6 +423,7 @@ src/ (TypeScript modules)
 │   │   ├── git.ts                       # Git tools
 │   │   ├── git-commit-helpers.ts        # Git commit history streaming & formatting helpers
 │   │   ├── git-schemas.ts               # Git History Zod input/output schemas
+│   │   ├── git-staleness-schemas.ts     # `check_entry_staleness` dual schemas & alias conflict guard
 │   │   ├── git-staleness.ts             # Anchor staleness resolution & evaluation helpers
 │   │   ├── git-staleness-noise.ts       # Non-semantic commit classifier, fail-closed counter & review baseline
 │   │   ├── git-staleness-prefetch.ts    # Prefetched Git commit counter & response helpers
@@ -464,8 +466,9 @@ src/ (TypeScript modules)
 │   │   │   ├── metrics-resource.ts      # Metrics resource
 │   │   │   ├── utilities.ts             # Recent, significant, rules & workflows resources
 │   │   │   ├── utilities-skills.ts      # `memory://skills` resource (`O_NOFOLLOW`, symlink-escape & path redaction)
-│   │   │   └── briefing/                # Briefing resource (modularized — 19 files)
+│   │   │   └── briefing/                # Briefing resource (modularized — 20 files)
 │   │   │       ├── index.ts             # Briefing builder
+│   │   │       ├── active-thread-selection.ts # Active-thread cross-section dedup, provenance stripping & tier selection
 │   │   │       ├── fan-out.ts           # Bounded cold-cache async fan-out gate & section settlement
 │   │   │       ├── scope-resolver.ts    # Workspace, project & repo scope resolution
 │   │   │       ├── context-section.ts   # Context section
@@ -620,7 +623,9 @@ src/ (TypeScript modules)
 │   ├── resource-annotations.ts          # Resource annotation presets (`HIGH`/`MEDIUM`/`LOW_PRIORITY`, `ASSISTANT_FOCUSED`) & helpers (`withPriority`, `withAutoRead`, `withSessionInit`, `withCacheHints`)
 │   ├── safe-positive-int.ts             # Strict canonical decimal positive-integer parser
 │   ├── sanitize-value-helpers.ts        # Cross-realm Error/Date inspection & safe `toJSON()` helpers
-│   ├── security-utils.ts                # Input validation & sanitization
+│   ├── security-utils.ts                # Input validation, redaction & fencing re-export barrel
+│   ├── untrusted-fencing.ts             # Per-response 128-bit nonce `<untrusted_remote_content_<32-hex>>` fencing helpers
+│   ├── utf8-budget.ts                   # Zero-allocation UTF-8 byte counting & code-point-safe byte truncation
 │   ├── team-mirror.ts                   # Personal/team entry mirror indexing & deduplication
 │   ├── tool-input-bounds.ts             # Tool input element-count bounds helpers
 │   ├── type-guards.ts                   # Zero-dep runtime type guards & null-proto record builders

@@ -49,6 +49,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `session_id` (optional, `string`): Explicitly filter entries from a specific conversation/session UUID (Code Mode never auto-injects the active top-level `session_id` into `search_entries`, `team_search`, or `cross_team_search`)
 - `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `300` for dense result scanning
 - `max_content_chars` (optional, `integer`, `50–50000`): Surrogate-safe content truncation with `truncated: true` and `contentLength` metadata
+- `max_content_bytes` (optional, `integer`, `50–150000`; alias `maxContentBytes`): Zero-allocation code-point-safe UTF-8 byte truncation reserving 3 bytes for `'…'` so returned `content` never exceeds `max_content_bytes` UTF-8 bytes while preserving original `contentLength` (when combined with `max_content_chars`, the tighter bound wins with a single `'…'`)
 - `include_neighbors` (optional, `boolean`): Attach tenant-isolated 1-hop relationship summaries (`neighbors`, capped at 5 per entry and 100 unique peers total, ordered by signal priority `blocked_by > caused > resolved > implements > evolves_from > other`, preferring non-`commit-narrative` peers before `rel_id DESC` tie-breaking, with post-`LIMIT` 512-byte preview hydration)
 - `include_team` (optional, default `true`): Merges `TEAM_DB_PATH` across `fts`, `semantic`, `hybrid`, and `auto` modes in `search_entries` (querying `teamVectorManager` with FTS fallback when team embeddings are unavailable) and in `search_by_date_range`. When defaulted, team results are silently omitted if unauthorized or unscoped; explicit `include_team: true` enforces Team RBAC, OAuth `team` scope, and scoped `project_number`.
 - `include_archived` (optional): Honored on FTS, hybrid, and semantic filtering
@@ -198,6 +199,7 @@ Filter entries by date with additional criteria.
 - `cursor` (optional): Pagination cursor
 - `compact` (optional, `boolean`): Strip null/empty metadata fields and cap returned entry `content`
 - `max_content_chars` (optional, `number`, `50–50000`): Truncate returned entry `content` to a custom character budget
+- `max_content_bytes` (optional, `integer`, `50–150000`; alias `maxContentBytes`): Code-point-safe UTF-8 byte truncation (`<= max_content_bytes` UTF-8 bytes including `'…'`) with `truncated: true` and original `contentLength`
 - `include_team` (optional, default `true`): Merge `TEAM_DB_PATH` results
 - `include_archived` (optional): Include archived entries
 
@@ -628,6 +630,7 @@ search_entries({
 - `cursor`: max 500 characters (`search_entries`, `search_by_date_range`)
 - `workspace_id`: max 255 characters; `session_id`: max 255 characters; `anchor_path`: max 500 characters
 - `max_content_chars`: `50–50,000` characters (`compact: true` defaults to `300`)
+- `max_content_bytes`: `50–150,000` UTF-8 bytes (`search_entries`, `search_by_date_range`, `team_search`, `cross_team_search`; alias `maxContentBytes`, fail-closed on conflicting snake/camel values)
 - `tags` / `exclude_tags`: max 100 items × 100 characters each on `search_entries`, `search_by_date_range`, and `cross_team_search` (`team_dbs`: max 50 items × 100 characters on `cross_team_search`)
 - `limit`: max 500 results per query (`MAX_QUERY_LIMIT`)
 - Entry `content`: max 50,000 characters (`MAX_CONTENT_LENGTH`); batch operations: max 50 items (`MAX_BATCH_SIZE`)
