@@ -414,7 +414,7 @@ See [Schema](Schema) for all size and length constraints.
 
 **Graph Generation Speed:**
 
-- Entry-centric: Fast (recursive CTE query)
+- Entry-centric: Fast ($O(V + E)$ single-visit batched frontier BFS over covering relationship indexes)
 - Tag-based: Fast (indexed tag lookup)
 - Recent: Fast (sorted by entry ID descending, `ORDER BY mj.id DESC`)
 

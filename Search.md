@@ -416,7 +416,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `query` (required): Search query string (1–250 characters)
 - `team_dbs` (optional, string[]): Specific team DB labels to search (omit to search all configured team DBs)
 - `workspace_id` (optional, string): Optional workspace isolation identifier
-- `project_number` (required\* when `workspace_id` is `"*"` or `PROJECT_REGISTRY` is active, integer): Explicit positive integer GitHub Project number bound to the workspace (fails closed with `ValidationError` if unresolved)
+- `project_number` (required, integer): Explicit positive integer GitHub Project number bound to the workspace (auto-resolved from registered `workspace_id` / `DEFAULT_PROJECT_NUMBER` when scope healing applies; fails closed with `ValidationError` if unresolved)
 - `tags` (optional, string[]): Filter by tags
 - `exclude_tags` (optional, string[]): Exclude entries carrying any of these tags
 - `entry_type` (optional, string): Filter by entry type

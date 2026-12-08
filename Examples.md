@@ -108,7 +108,7 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 > [!NOTE]
 > **Best Practices for `create_entry`:**
 >
-> - **Auto-Resolution:** The examples below assume `DEFAULT_PROJECT_NUMBER` (or `PROJECT_REGISTRY` / `MCP_WORKSPACE_ID`) is configured so `workspace_id` and `project_number` auto-resolve. If running without a default project configured, include `workspace_id` and `project_number` explicitly in `create_entry` calls.
+> - **Auto-Resolution:** The examples below assume `DEFAULT_PROJECT_NUMBER` (or `PROJECT_REGISTRY` / `DEFAULT_WORKSPACE_ID`) is configured so `workspace_id` and `project_number` auto-resolve. If running without a default project configured, include `workspace_id` and `project_number` explicitly in `create_entry` calls.
 > - **Heuristic Scoring:** Always include `impact_score` (`0.0–1.0`), `trust_score` (`0.0–1.0`), and `validation_status` (`"passed" | "none" | "failed"`) to ensure high-signal context ranking.
 > - **Session Summaries:** When tagging an entry with `"session-summary"`, `CreateEntrySchema` requires all 4 Markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`.
 
@@ -820,7 +820,7 @@ batch_create_entries({
       tags: ["typescript", "architecture"],
       is_personal: false,
       workspace_id: "memory-journal-mcp",
-  project_number: 1,
+      project_number: 1,
       impact_score: 0.5,
       trust_score: 1.0,
       validation_status: "passed",
@@ -832,7 +832,7 @@ batch_create_entries({
       tags: ["mcp", "tooling"],
       is_personal: false,
       workspace_id: "memory-journal-mcp",
-  project_number: 1,
+      project_number: 1,
       impact_score: 0.5,
       trust_score: 1.0,
       validation_status: "passed",

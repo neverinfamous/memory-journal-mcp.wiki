@@ -49,12 +49,13 @@ To link entries that already exist, use the `link_entries` tool (which also supp
 - `from_entry_id` (required): Source entry ID
 - `to_entry_id` (required): Target entry ID
 - `relationship_type` (optional, default: `'references'`): Type of relationship (`'references'`, `'implements'`, `'clarifies'`, `'evolves_from'`, `'response_to'`, `'blocked_by'`, `'resolved'`, `'caused'`).
-  - **Unified 9-Alias Normalization:** All 9 legacy relationship type **value** aliases normalize identically across `link_entries`, `unlink_entries`, `team_link_entries`, `team_unlink_entries`, `visualize_relationships`, `team_visualize_relationships`, `create_entry` / `team_create_entry` / batch `relationships` arrays (plus top-level relationship healing), and CLI `entry create`:
+  - **Alias Normalization:** All 9 core legacy relationship type **value** aliases normalize identically across `link_entries`, `unlink_entries`, `team_link_entries`, `team_unlink_entries`, `visualize_relationships`, `team_visualize_relationships`, `create_entry` / `team_create_entry` / batch `relationships` arrays (plus top-level relationship healing), and CLI `entry create`:
     - `'relates_to'`, `'related_to'`, `'duplicates'` → `'references'`
     - `'depends_on'` → `'blocked_by'`
     - `'builds_on'`, `'continues'`, `'evolves'`, `'supersedes'` → `'evolves_from'`
     - `'resolves'` → `'resolved'`
-  - **Parameter Key Aliases:** Both `create_entry` and `team_create_entry` (and batch creation tools) normalize inline `relationships` item keys (`target_id`, `to_entry_id`, `toEntryId`, `id` → `targetId` and `relation_type`, `relationship_type`, `relationshipType`, `type` → `relationType`). Additionally, `link_entries`, `unlink_entries`, `team_link_entries`, and `team_unlink_entries` normalize parameter **key** aliases: `source` / `from` / `from_id` / `source_id` → `from_entry_id`, `target` / `to` / `to_id` / `target_id` / `dest` → `to_entry_id`, `type` / `rel` → `relationship_type`, and (on link tools) `notes` / `message` / `text` → `description`. Both link and unlink tools require a concrete `workspace_id` or `project_number` and reject wildcard `workspace_id: '*'` fail-closed.
+    - Additionally, `create_entry`, `team_create_entry`, and batch `relationships` arrays normalize 4 extra synonyms: `'follows_up'` → `'evolves_from'` and `'documents'`, `'explains'`, `'summarizes'` → `'clarifies'`.
+  - **Parameter Key Aliases:** Both `create_entry` and `team_create_entry` (and batch creation tools) normalize inline `relationships` item keys (`target_id`, `to_entry_id`, `toEntryId`, `id` → `targetId` and `relation_type`, `relationship_type`, `relationshipType`, `type` → `relationType`). On `link_entries`, `unlink_entries`, `team_link_entries`, and `team_unlink_entries`, direct MCP tools normalize `from` / `from_id` / `source_id` → `from_entry_id`, `to` / `to_id` / `target_id` → `to_entry_id`, `type` / `rel` → `relationship_type`, and (on link tools) `message` / `text` → `description`; Code Mode (`mj.relationships.*` / `mj.team.*`) additionally normalizes `source` → `from_entry_id`, `target` / `dest` → `to_entry_id`, and `notes` → `description`. Both link and unlink tools require a concrete `workspace_id` or `project_number` and reject wildcard `workspace_id: '*'` fail-closed.
 - `description` (optional): Description explaining the relationship
 - `project_number` (`integer`, optional): Project number for cross-checking entry ownership
 - `workspace_id` (`string`, optional): Concrete workspace identifier for multi-tenant isolation (`'*'` rejected)
@@ -72,11 +73,11 @@ link_entries({
 
 To remove erroneous or superseded edges without deleting the underlying journal entries, use `unlink_entries` (personal DB, OAuth `write` scope) or `team_unlink_entries` (Team DB, OAuth `team` scope):
 
-- `from_entry_id` (required): Source entry ID (`source`, `from`, `from_id`, `source_id` aliases accepted; self-loops where `from_entry_id === to_entry_id` fail with `VALIDATION_ERROR`)
-- `to_entry_id` (required): Target entry ID (`target`, `to`, `to_id`, `target_id`, `dest` aliases accepted)
-- `relationship_type` (optional): Specific canonical relationship type (or any of the 9 value aliases above) to delete; **omit `relationship_type` to delete all directed edges from `from_entry_id` to `to_entry_id`**
+- `from_entry_id` (required): Source entry ID (`from`, `from_id`, `source_id` aliases accepted on direct MCP tools, plus `source` in Code Mode; self-loops where `from_entry_id === to_entry_id` fail with `VALIDATION_ERROR`)
+- `to_entry_id` (required): Target entry ID (`to`, `to_id`, `target_id` aliases accepted on direct MCP tools, plus `target` / `dest` in Code Mode)
+- `relationship_type` (optional): Specific canonical relationship type (or any of the 9 core value aliases above) to delete; **omit `relationship_type` to delete all directed edges from `from_entry_id` to `to_entry_id`**
 - `workspace_id` / `project_number`: Concrete tenant scope (`workspace_id: '*'` is rejected; both endpoints must exist as active non-deleted entries in the resolved workspace/project)
-- **Idempotency & Team Ownership:** Returns `{ success: true, deleted: boolean, deleted_count: number, from_entry_id, to_entry_id, relationship_type?, message }` — calling unlink on an already-removed edge succeeds idempotently with `deleted: false, deleted_count: 0` (and suppresses team subscription notifications when `deleted_count === 0`). On `team_unlink_entries`, `'viewer'` callers fail with `AUTHORIZATION_FAILED`, `'member'` callers may unlink directed edges originating from entries they authored (`from_entry_id`, returning `PERMISSION_DENIED` on another member's entry), and `'admin'` callers may unlink any edge in the workspace/project.
+- **Idempotency & Team Ownership:** Returns `{ success: true, deleted: boolean, deleted_count: number, message }` — calling unlink on an already-removed edge succeeds idempotently with `deleted: false, deleted_count: 0` (and suppresses team subscription notifications when `deleted_count === 0`). On `team_unlink_entries`, `'viewer'` callers fail with `AUTHORIZATION_FAILED`, `'member'` callers may unlink directed edges originating from entries they authored (`from_entry_id`, returning `PERMISSION_DENIED` on another member's entry), and `'admin'` callers may unlink any edge in the workspace/project.
 
 ```javascript
 // Remove a single typed edge
@@ -386,10 +387,10 @@ Generate Mermaid diagrams showing relationships:
 
 - `entry_id` (optional): Center entry ID for subgraph traversal
 - `tag` (optional, singular `string`): Filter entries by a single tag
-- `relationship_type` (optional): Filter traversal hops and rendered edges to a specific canonical relationship type (aliases `type`, `rel`, plus all 9 legacy value aliases)
+- `relationship_type` (optional): Filter traversal hops and rendered edges to a specific canonical relationship type (aliases `type`, `rel`, plus all 9 core legacy value aliases)
 - `depth` (optional): Traversal depth (`1`–`5`, default: `2`)
 - `limit` (optional): Maximum entries to include (`1`–`500`; values `> 500` are clamped to `500`. Defaults when omitted: `20` for `entry_id`, `50` for `tag`, `20` for recent entries)
-- `include_content` (optional): Include full untruncated entry content in node labels/records when `true` (default: `false`, 50-char label previews)
+- `include_content` (optional): Include a 40-character first-line content preview in node labels when `true` (default: `true`; pass `false` for compact `#<id>` labels)
 - `format` (optional): `'mermaid' | 'edges' | 'both'` (default: `'both'`; `'mermaid'` omits `nodes`/`edges`, `'edges'` omits `mermaid`)
 - `project_number` (required*): Numeric GitHub Project ID for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved)
 - `workspace_id` (optional): Concrete workspace isolation identifier (`'*'` rejected)

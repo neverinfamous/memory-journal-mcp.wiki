@@ -548,7 +548,7 @@ memory://actions/recent/memory-journal-mcp
 
 ### `memory://agent-context/{+repo}` (alias: `memory://agent-id` / `memory://agent-id/{+repo}`)
 
-**Returns:** Lightweight context for mid-thread agent reorientation as YAML.
+**Returns:** Lightweight context for mid-thread agent reorientation as YAML. Append `?session_id=<id>` after context compaction to list up to 10 recent session entries with link degrees, or `?pin_session=false` to inspect another repo without changing sticky session scope.
 
 **Why Use This?**
 During long threads, agents may lose their `project_number` or workspace details. Querying `memory://briefing` uses too many tokens. `memory://agent-context/{+repo}` is a low-token alternative that returns only the essential routing parameters.

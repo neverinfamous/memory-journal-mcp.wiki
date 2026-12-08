@@ -95,7 +95,7 @@ This provides:
 - Full behavioral guidance lives in `memory://instructions` and server/DB health lives in `memory://health`
 - Highly customizable via CLI flags, env vars, and `memory-journal.config.json` (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`, `--no-briefing-graph`, `--no-briefing-insights`)
 
-**Token-efficient**: ~350 tokens vs ~7K for full instructions.
+**Token-efficient**: ~1k–1.4k tokens at typical settings vs ~7K for full instructions.
 
 > **Mid-thread Context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{+repo}` instead of the briefing. This provides a hyper-efficient way to reorient yourself without consuming unnecessary tokens.
 

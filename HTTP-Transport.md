@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `POST /mcp`                                | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
 | `GET /mcp`                                 | SSE stream for server-to-client notifications     | Stateful |
 | `DELETE /mcp`                              | Session termination (`204 No Content` in stateful mode, stateless mode, and for unknown/expired session IDs; `400 Bad Request` `{"error":{"message":"Missing sessionId parameter"}}` if `mcp-session-id` is omitted in stateful mode) | Both |
-| `GET /sse`                                 | Legacy SSE connection (MCP 2024-11-05)            | Stateful |
+| `GET / POST /sse`                          | Legacy SSE connection (MCP 2024-11-05) & JSON-RPC POST dispatch | GET: Stateful / POST: Both |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
 | `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: requires the static Bearer token (`Authorization: Bearer <token>`), including per-user breakdown only when `audit` scope is granted. OAuth: requires a valid access token with `audit` scope (`requireScope('audit')`). Standalone `--metrics-port` (default `127.0.0.1:9465`) requires the Bearer token whenever `--auth-token` / `MCP_AUTH_TOKEN` is set, refuses to bind to non-loopback hosts without an auth token (fail-closed), and is skipped fail-closed when OAuth 2.1 is enabled without a static token (scrape OAuth-protected `GET /metrics` on the HTTP transport instead). | Both     |

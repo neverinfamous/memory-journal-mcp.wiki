@@ -407,7 +407,7 @@ Export journal entries as individual `.md` files with strict JSON frontmatter en
 
 **Parameters:**
 
-- `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions in 50-file chunks: `realpathSync.native` and `assertSafeDirectoryPath` are verified before and after each 50-file chunk, while each file write uses `lstat`, `O_CREAT | O_WRONLY | O_TRUNC | O_NOFOLLOW` (`0o600`), and `handle.stat().isFile()`.
+- `output_dir` (required, string): Directory path to write `.md` files into (requires `--allowed-io-roots` / `ALLOWED_IO_ROOTS`; `os.tmpdir()` is unconditionally refused). Files are written with `0o600` permissions in 50-file chunks: `fsPromises.realpath` and `assertSafeDirectoryPathAsync` are verified before and after each 50-file chunk, while each file write uses `lstat`, `O_CREAT | O_WRONLY | O_TRUNC | O_NOFOLLOW` (`0o600`), and `handle.stat().isFile()`.
 - `start_date` (optional, string): Start date filter (YYYY-MM-DD)
 - `end_date` (optional, string): End date filter (YYYY-MM-DD)
 - `tags` (optional, array): Filter by tags

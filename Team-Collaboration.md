@@ -1167,7 +1167,7 @@ Team entries are merged into results with `source: "team"` markers.
 
 ### cross_team_search
 
-When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` (registered in the `search` tool group and exposed in Code Mode as `mj.search.crossTeamSearch`; requires `query` of `1–250` characters, and requires `project_number` bound to the workspace — failing closed with `ValidationError` when unresolved — whenever `projectRegistry` is active or `workspace_id` is `'*'`) to run a federated search across all configured team databases simultaneously:
+When `ADDITIONAL_TEAM_DBS` (`--additional-team-dbs`) is configured alongside `TEAM_DB_PATH`, use `cross_team_search` (registered in the `search` tool group and exposed in Code Mode as `mj.search.crossTeamSearch`; requires `query` of `1–250` characters, and requires `project_number` bound to the workspace — failing closed with `ValidationError` when unresolved) to run a federated search across all configured team databases simultaneously:
 
 ```javascript
 cross_team_search({
@@ -1181,13 +1181,21 @@ cross_team_search({
   sort_by: "importance",             // "timestamp" (default) or "importance"
   include_archived: false,           // Default: false
   fuzzy_match: false,                // Optional (default: false)
+  anchor_path: "src/auth/",          // Optional file/dir/symbol/line anchor filter
+  exclude_invalidated_anchors: true, // Optional: exclude entries with invalidated anchors
+  min_trust_score: 0.7,              // Optional minimum trust_score (0.0-1.0)
+  validation_status: "passed",       // Optional: "passed" | "none" | "failed"
+  session_id: "session-uuid",        // Optional session UUID filter
+  compact: true,                     // Optional compact payload mode
+  max_content_chars: 400,            // Optional content truncation cap
+  include_neighbors: true,           // Optional 1-hop neighbor summaries
   limit: 20,                         // Default: 20, max: 500
-  project_number: 1,                 // Required (fail-closed) when projectRegistry is active or workspace_id is "*"
+  project_number: 1,                 // Required (positive integer, fail-closed if unresolved)
   workspace_id: "memory-journal-mcp"
 });
 ```
 
-Each returned entry includes a `team_db` field (`"primary"` for `TEAM_DB_PATH`, or the configured label from `ADDITIONAL_TEAM_DBS`), along with `count`, `searched_dbs`, `degraded`, and optional `errors` when a configured database could not be queried.
+Each returned entry includes a `team_db` field (`"primary"` for `TEAM_DB_PATH`, or the configured label from `ADDITIONAL_TEAM_DBS`), along with `count`, `searched_dbs`, `matchStrategy`, `degraded`, optional `suggestions` when results are sparse, and optional `errors` when a configured database could not be queried.
 
 ## 📊 Integration Points
 

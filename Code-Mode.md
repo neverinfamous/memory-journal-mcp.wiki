@@ -185,7 +185,7 @@ mj.team.batchUpdate([{ entry_id: 1, content: "B" }]); // mj.team.teamBatchUpdate
 mj.team.batchDelete([1]);     // mj.team.teamBatchDeleteEntries() (Also: bulkDelete, deleteEntries)
 mj.team.stats();              // mj.team.teamGetStatistics()
 mj.team.link(1, 2, "references"); // mj.team.teamLinkEntries()
-mj.team.unlink(1, 2, "references"); // mj.team.teamUnlinkEntries() (Also: teamUnlink, removeTeamLink, deleteTeamLink; blocked in readonly: true)
+mj.team.unlink(1, 2, "references"); // mj.team.teamUnlinkEntries() (Also: unlinkEntries, removeLink, deleteLink; blocked in readonly: true)
 mj.team.graph(1);             // mj.team.teamVisualizeRelationships()
 mj.team.export("json");       // mj.team.teamExportEntries()
 mj.team.backup();             // mj.team.teamBackup()
