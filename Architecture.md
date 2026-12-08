@@ -129,7 +129,7 @@ src/ (TypeScript modules)
 │   ├── types.ts                         # Sandbox types & config
 │   ├── api-constants.ts                 # Method registry & aliases
 │   ├── constants/                       # Method aliases, examples & positional params (`examples-and-params.ts`, `method-aliases.ts`)
-│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`analytics-interceptions.ts`, `backup-interceptions.ts`, `batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
+│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`analytics-interceptions.ts`, `backup-interceptions.ts`, `batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions-fastpath.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
 │   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `registry-state.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`, `worker-api-proxy-core.ts`)
 │   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
 │   ├── auto-return.ts                   # Auto-return logic
@@ -403,6 +403,7 @@ src/ (TypeScript modules)
 │   │   │   ├── json-entry-field-scanner.ts # JSON entry field scanning helpers
 │   │   │   ├── json-entry-scope.ts      # Nested control flags & scope recovery
 │   │   │   ├── json-entry-structured.ts # Structured JSON payload recovery
+│   │   │   ├── safe-json-js.ts          # Safe JS-object-literal to JSON parser for recovery
 │   │   │   ├── sql-recovery.ts          # SQL hallucination recovery
 │   │   │   ├── sql-prepared-recovery.ts # Prepared statement SQL recovery helpers
 │   │   │   ├── context-payload-recovery.ts # Context-field payload recovery helpers
