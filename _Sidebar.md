@@ -54,6 +54,7 @@
 - [Agent Skills](Skills)
 - [Automations](Automations)
 - [Session Briefings](Session-Briefings)
+- [Repo Maps](Repo-Maps)
 - [Session Summaries](Session-Summaries)
 - [Examples & Tutorials](Examples)
 

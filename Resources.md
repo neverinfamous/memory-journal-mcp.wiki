@@ -53,7 +53,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 ### `memory://repo-map` / `memory://repo-map/{+repo}`
 
-**Live Repository Map & Code-Map Discovery**
+**Live Repository Map & Code-Map Discovery** — see the dedicated **[Repo Maps](Repo-Maps)** guide for full architecture, caching, and security details.
 
 A live, read-only, token-budgeted Markdown tree of any local or `PROJECT_REGISTRY`-registered repository—requiring **zero external scripts** and **zero tracked-file edits**. Also available offline from the terminal via `memory-journal-mcp admin repo-map`.
 

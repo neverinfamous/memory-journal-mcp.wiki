@@ -72,6 +72,7 @@ npm install -g memory-journal-mcp
 - **[Agent Skills](Skills)** - Three bundled SEP-2640 skills (`memory-journal-mcp`, `opentelemetry`, and `datadog` with nested `dd-*` skills) and custom user skills
 - **[Automations](Automations)** - Nightly CMS consolidation (`CMS-02`), REM self-healing supervisor (`CMS-04`), optional host stages (including `CMS-11` friction triage), and cross-client scheduling
 - **[Session Briefings](Session-Briefings)** - Live session-start snapshot: rows, graph pivots, stale-anchor signals, and tuning
+- **[Repo Maps](Repo-Maps)** - Live file tree with git recency, SQLite entry anchors, curated/header labels, and code-map discovery
 - **[Session Summaries](Session-Summaries)** - The flagship feature for context continuity
 - **[Examples & Tutorials](Examples)** - Real-world usage patterns
 

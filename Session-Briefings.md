@@ -86,6 +86,7 @@ Workflow: after a refactor, run `check_entry_staleness` (it mutates anchor statu
 
 ## 🔗 Related
 
+- [Repo Maps](Repo-Maps) — live `memory://repo-map/{+repo}` file tree, git recency, SQLite anchors, and `code-map.md` discovery surfaced from the briefing's `GitHub` row
 - [Session Summaries](Session-Summaries) — the structured retrospectives the briefing surfaces
 - [Resources](Resources) — `memory://briefing`, `memory://graph`, `memory://agent-context`, `memory://repo-map`
 - [Configuration](Configuration#session-briefing-customization) — all briefing keys, env vars, and CLI flags

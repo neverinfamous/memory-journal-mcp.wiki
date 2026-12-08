@@ -155,9 +155,11 @@ memory-journal-mcp admin audit [--audit-log <path>] [--no-audit-redact] [--audit
 # Pass --all-workspaces (with --team for Team DB) for unscoped all-workspace / v1->v2 format upgrades; bare --workspace "*" without --all-workspaces and conflicting --all-workspaces + --workspace/--default-project are refused fail-closed.
 memory-journal-mcp admin rebuild-index [--team] [--workspace <id>] [--all-workspaces] [--db <path>] [--config <path>] [--json] [--no-json]
 
-# Render a live repository map (mirrors memory://repo-map/{+repo} with git recency, anchors, labels, and code-map discovery)
+# Render a live repository map (mirrors memory://repo-map/{+repo} with git recency, anchors, labels, and code-map discovery; see Repo Maps wiki)
 memory-journal-mcp admin repo-map [--repo <name>] [--path <subpath>] [--depth <1-4>] [--max-entries <1-250>] [--git|--no-git] [--anchors|--no-anchors] [--workspace <id>] [--db <path>] [--config <path>] [--json]
 ```
+
+> See the dedicated **[Repo Maps](Repo-Maps)** guide for query parameters, zero-script setup, curated `AGENT_README.md` labels, and security boundaries.
 
 ### Search
 
