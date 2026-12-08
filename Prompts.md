@@ -41,7 +41,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 - `projects` (optional): Optional comma-separated project names or registry project numbers
 
 ### `optimize-journal`
-**PRIMARY USE:** Guided database pruning, graph verification, episodic-to-semantic compaction (`CMS-02` NREM Consolidation), and multi-agent audit workflow. In `mode: "full"` / `autoRun: "true"` (`limit: 0`), executes unattended closed-loop, self-improving NREM maintenance across `workspace_id: "*"` (batches `<= 30` with `auto_index: false` for metadata/archive updates, `semantic-summary` >14d compaction, concrete-scope `linkEntries`, global `mergeTags`, per-project Team DB parity, and physical SQLite maintenance via `optimizeDatabase`).
+**PRIMARY USE:** Guided database pruning, graph verification, episodic-to-semantic compaction (`CMS-02` NREM Consolidation), and multi-agent audit workflow. In `mode: "full"` / `autoRun: "true"` (`limit: 0`), executes unattended closed-loop, self-improving NREM maintenance across `workspace_id: "*"` (batches `<= 30` with `auto_index: false` for metadata/archive updates, `semantic-summary` >14d compaction, concrete-scope `linkEntries`/`unlinkEntries`, global `mergeTags`, per-project Team DB parity (`teamLinkEntries`/`teamUnlinkEntries`), and physical SQLite maintenance via `optimizeDatabase`).
 **Arguments:**
 
 - `lookback` (optional): Number of recent entries to inspect for unverified status (`1`–`2000`, default: `10`)
