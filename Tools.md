@@ -33,7 +33,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 | ---------------------- | ---------------------------------------------------------------------------------- |
 | `create_entry`         | Create a new journal entry with context and tags (supports `workspace_id`, `trust_score`, `impact_score`, `session_id`, `validation_status`, `anchors`, `relationships`, `auto_link: true` for deterministic same-session/shared-anchor linking, `suggested_links` when `relationships` is omitted, and `share_with_team`). |
 | `get_entry_by_id`      | Get a specific journal entry by ID with full details, relationships, and persisted `anchors` (`source: "team"` queries Team DB; supports `compact` / `max_content_chars`). |
-| `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance) and cursor pagination.          |
+| `get_recent_entries`   | Get recent journal entries. Supports `sort_by` (timestamp or importance), `workspace_id`, `exclude_tags`, `compact`/`max_content_chars`/`max_content_bytes`, and cursor pagination. |
 | `get_entry_history`    | Get the revision history of a specific journal entry (capped at 10 revisions).     |
 | `test_simple`          | Simple test tool that just returns a message. Accepts optional `message` (or `msg`, default `"Hello"`). |
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |

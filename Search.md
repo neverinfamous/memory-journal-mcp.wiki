@@ -433,6 +433,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `session_id` (optional, string): Filter by originating agent `session_id`
 - `compact` (optional, boolean): Strip nullable metadata fields and truncate content (default: `false`, defaults `max_content_chars` to `300`)
 - `max_content_chars` (optional, integer): Maximum content characters per entry (`50–50000`)
+- `max_content_bytes` (optional, integer): Maximum UTF-8 content bytes per entry (`50–150000`, code-point-safe; tighter bound wins when paired with `max_content_chars`)
 - `include_neighbors` (optional, boolean): Attach up to 5 store-isolated 1-hop relationship neighbors per entry, ranked `blocked_by > caused > resolved > implements > evolves_from > other` with non-`commit-narrative` peer tie-breaking (default: `false`)
 - `fuzzy_match` (optional, boolean): Enable typo-tolerant matching (default: `false`)
 
@@ -630,7 +631,7 @@ search_entries({
 - `cursor`: max 500 characters (`search_entries`, `search_by_date_range`)
 - `workspace_id`: max 255 characters; `session_id`: max 255 characters; `anchor_path`: max 500 characters
 - `max_content_chars`: `50–50,000` characters (`compact: true` defaults to `300`)
-- `max_content_bytes`: `50–150,000` UTF-8 bytes (`search_entries`, `search_by_date_range`, `team_search`, `cross_team_search`; alias `maxContentBytes`, fail-closed on conflicting snake/camel values)
+- `max_content_bytes`: `50–150,000` UTF-8 bytes (`search_entries`, `search_by_date_range`, `get_recent_entries`, `team_search`, `cross_team_search`; alias `maxContentBytes`, fail-closed on conflicting snake/camel values)
 - `tags` / `exclude_tags`: max 100 items × 100 characters each on `search_entries`, `search_by_date_range`, and `cross_team_search` (`team_dbs`: max 50 items × 100 characters on `cross_team_search`)
 - `limit`: max 500 results per query (`MAX_QUERY_LIMIT`)
 - Entry `content`: max 50,000 characters (`MAX_CONTENT_LENGTH`); batch operations: max 50 items (`MAX_BATCH_SIZE`)
