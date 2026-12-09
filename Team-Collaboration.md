@@ -1088,7 +1088,7 @@ Returns the 10 most recent team entries, enriched with sanitized author informat
   "entries": [
     {
       "id": 15,
-      "content": "\n<untrusted_remote_content>\n...\n</untrusted_remote_content>\n",
+      "content": "\n<untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>\n...\n</untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>\n",
       "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],
