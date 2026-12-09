@@ -270,11 +270,11 @@ When an agent reads `memory://briefing` (or `memory://briefing/{+repo}` for a sp
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is active) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row)
 - Actionable config indicators only: read-only mode (when active), missing team/GitHub warnings when needed, and I/O root count — omitted when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row, suppressed when `briefingInsights: false`; relationship density appears here only when `briefingGraph: false`)
-- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, `Stale anchors:` (entries created or reviewed via `reviewed_at` in the last 14 days), commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
+- Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, 14-day `Decision conflicts:`, `Stale anchors:` (entries created or reviewed via `reviewed_at` in the last 14 days), commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
 - Recent git commits and `History-Impact` / prefix velocity summary (`Git History` row), plus optional health/deprecation alerts, transient one-line `Vector Maintenance` alerts (rendered only while `formatVersionStale && itemCount > 0 && !rebuildInProgress`, Team RBAC + tool-filter aware, disappearing once upgraded to v2), and closing Directive footer
 
 > [!TIP]
-> **Zero-Waste Suppression:** Every briefing option set to `0` or `false` skips **both** its rendered Markdown row and its underlying GitHub API, SQLite, or `git` calls (for example, `briefingGraph` uses a narrow SQLite summary query instead of full weekly statistics, `briefingInsights: false` skips repo stats/traffic and the analytics digest, and `Blocked:` / `Stale anchors:` / `Dirty touches:` emit zero tokens when empty or on clean trees).
+> **Zero-Waste Suppression:** Every briefing option set to `0` or `false` skips **both** its rendered Markdown row and its underlying GitHub API, SQLite, or `git` calls (for example, `briefingGraph` uses a narrow SQLite summary query instead of full weekly statistics, `briefingInsights: false` skips repo stats/traffic and the analytics digest, and `Blocked:` / `Decision conflicts:` / `Stale anchors:` / `Dirty touches:` emit zero tokens when empty or on clean trees).
 
 ### Customization Dimensions
 
