@@ -81,7 +81,7 @@ A live, read-only, token-budgeted Markdown tree of any local or `PROJECT_REGISTR
 - **Multi-repo setups:** Add your repository's local `path` (and optional `project_number`) to `PROJECT_REGISTRY` (via `memory-journal-mcp project create <name> --path /abs/path` or `memory-journal.config.json`) and read `memory://repo-map/<name>`.
 - **Optional curated labels & deep architecture map:** Add an `AGENT_README.md` with a `<!-- BEGIN: REPO_TREE -->` fenced tree for curated folder notes, and/or place a `code-map.md` (`test-server/code-map.md`, `docs/code-map.md`, or `code-map.md`) to surface its section index automatically in both `memory://briefing/{+repo}` and `memory://repo-map/{+repo}`.
 
-**Security:** Enforces `fs.promises.realpath()` containment, skips symlinks/junctions, excludes secret files (`.env*` except templates, `secrets.env`, `*.pem`/`*.key`/`*.tfvars`, SSH keys, `.git-credentials`, `.pgpass`, `terraform.tfstate`, `mcp_config*.json` [excluding `mcp_config.{example,sample,template}.json` / `mcp-config-example.json`], `memory-journal.config.json`) and credential directories (`.ssh`, `.aws`, `.gnupg`, `.kube`, `.docker`, `.azure`, `.terraform`), caps walks at `5,000` entries and header reads at `40` files (`1 KB` via `O_NOFOLLOW` + `handle.stat().isFile()`), and wraps the rendered tree in per-response `<untrusted_remote_content_<32-hex>>` fences. Does not mutate sticky session workspace scope. **HTTP/stateless transports:** the server's working directory is never scanned — only registry-configured `path` entries resolve (bare `memory://repo-map`, `default`, and unregistered names return "no local path"/"unresolved" guidance); stdio keeps the local-cwd fallback. Alias: `memory://journal/repo-map`.
+**Security:** Enforces `fs.promises.realpath()` containment, skips symlinks/junctions, excludes secret files (`.env*` except templates, `secrets.env`, `*.pem`/`*.key`/`*.tfvars`, SSH keys, `.git-credentials`, `.pgpass`, `terraform.tfstate`, `mcp_config*.json` [excluding `mcp_config.{example,sample,template}.json` / `mcp-config-example.json`], `memory-journal.config.json`) and credential directories (`.ssh`, `.aws`, `.gnupg`, `.kube`, `.docker`, `.azure`, `.terraform`), caps walks at `5,000` entries and header reads at `40` files (`1 KB` via `O_NOFOLLOW` + `handle.stat().isFile()`), and wraps the rendered tree in per-response `<untrusted_remote_content_<32-hex>>` fences. Does not mutate sticky session workspace scope (`?pin_session` is rejected — omit it). **HTTP/stateless transports:** the server's working directory is never scanned — only registry-configured `path` entries resolve (bare `memory://repo-map`, `default`, and unregistered names return "no local path"/"unresolved" guidance); stdio keeps the local-cwd fallback. Alias: `memory://journal/repo-map`.
 
 ---
 
@@ -519,12 +519,14 @@ Lists all registered tool groups with descriptions and tool counts.
 - `totalGroups`: Number of exposed tool groups
 - `groups[]`: Array of `{ name, description, toolCount, readOnly, tools, helpUri }` objects
 - `staticTopics`: Supported static help topic slugs (`['gotchas', 'templates']`)
-- `hint`: Usage hint for drilling into `memory://help/{group}`
+- `auditProfiles`: Supported concrete adversarial audit language slugs (`['typescript', 'python', 'powershell', 'go', 'rust']`)
+- `auditHelpUri`: Template URI for language-specific audit checklists (`'memory://help/audit/{lang}'`)
+- `hint`: Usage hint for drilling into `memory://help/{group}`, static topics (`gotchas`, `templates`), or `memory://help/audit/{lang}`
 - `_meta.tokenEstimate`: Estimated token footprint of the payload
 
 **Usage:**
 
-- Discover server capabilities without reading `tools/list`.
+- Discover server capabilities without reading `tools/list` (query parameters are rejected fail-closed across all `memory://help*` URIs).
 - Filtered by `--tool-filter` — when `codemodeInternalFullAccess` is `true` (via `--codemode-internal-full-access` / `CODEMODE_INTERNAL_FULL_ACCESS=true`), `memory://help` exposes all tool groups so agents can discover the full `mj.*` sandbox API.
 
 ---
@@ -533,18 +535,38 @@ Lists all registered tool groups with descriptions and tool counts.
 
 **Per-Group Tool Reference & Static Topics**
 
-Detailed reference for a specific tool group or static help topic (such as `memory://help/gotchas` or `memory://help/templates`).
+Detailed reference for a specific tool group, static help topic (`memory://help/gotchas`, `memory://help/templates`), or the multi-language audit overview (`memory://help/audit`).
 
 **Contains:**
 
-- **MIME Type:** `application/json` for tool groups (`{ group, description, toolCount, tools, helpContent?, _meta }`); `text/markdown` for static-only topics (`gotchas`, `templates`), which return the Markdown string as the resource body.
+- **MIME Type:** `application/json` for tool groups (`{ group, description, toolCount, tools, helpContent?, _meta }`) and `memory://help/audit` (`{ topic: 'audit', description, languages[], hint, _meta }`); `text/markdown` for static-only topics (`gotchas`, `templates`), which return the Markdown string as the resource body.
 - `description`, `toolCount`
 - `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
 
 **Usage:**
 
-- Deep-dive into a group's capabilities or read field-notes (`memory://help/gotchas`).
-- Examples: `memory://help/github`, `memory://help/codemode`, `memory://help/io`, `memory://help/git`, `memory://help/gotchas`, `memory://help/templates`
+- Deep-dive into a group's capabilities, read field-notes (`memory://help/gotchas`), or inspect available audit language profiles (`memory://help/audit`). Query parameters are rejected fail-closed.
+- Examples: `memory://help/github`, `memory://help/codemode`, `memory://help/io`, `memory://help/git`, `memory://help/gotchas`, `memory://help/templates`, `memory://help/audit`
+
+---
+
+### `memory://help/audit/{lang}`
+
+**Language-Specific Adversarial Audit Checklists**
+
+Returns a `text/markdown` checklist of `COMPLEXITY_OK`, Code Quality, Performance, Security, and Shift-Left graduation gates tailored to a specific programming language or shell runtime.
+
+**Supported Languages & Aliases:**
+
+- `typescript` (aliases: `ts`, `js`, `javascript`)
+- `python` (aliases: `py`)
+- `powershell` (aliases: `ps1`, `pwsh`)
+- `go` (aliases: `golang`)
+- `rust` (aliases: `rs`)
+
+**Usage:**
+
+- Read directly when auditing non-TypeScript or polyglot repositories alongside `adversarial-plan-review` / `adversarial-audit-{code-quality,security,performance}` (`language` parameter). Query parameters and unknown languages fail closed with `ProtocolError(InvalidParams)`.
 
 ---
 

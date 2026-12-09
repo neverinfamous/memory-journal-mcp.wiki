@@ -374,14 +374,14 @@ Create multiple team journal entries at once (Max 50 per batch). Ideal for data 
 Update multiple existing team journal entries in a single transaction (Max 50 per batch).
 
 > [!NOTE]
-> `project_number` resolves via `resolveTeamMutationProjectNumber` (explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or each entry's existing `projectNumber` when omitted). Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `anchors` (replaces code anchors and triggers vector re-indexing), `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
+> `project_number` resolves via `resolveTeamMutationProjectNumber` (explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or each entry's existing `projectNumber` when omitted). Pass `expected_version` for optimistic locking. Each update item supports `content`, `entry_type`, `tags`, `anchors` (replaces code anchors and triggers vector re-indexing), optional per-item `auto_index` override (default `true`; pass `false` to skip vector re-indexing), `significance_type`, `is_archived`, `auto_context`, `session_id`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), and GitHub/CI metadata.
 
 **Parameters:**
 
 | Parameter      | Type     | Required | Description                                             |
 | -------------- | -------- | -------- | ------------------------------------------------------- |
-| `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`)      |
-| `auto_index`   | boolean  | ❌       | Auto-index in vector search (default: `true`)           |
+| `updates`      | object[] | ✅       | Array of update objects (each requires `entry_id`; supports per-item `auto_index` override) |
+| `auto_index`   | boolean  | ❌       | Default auto-index in vector search for items without an explicit per-item `auto_index` (default: `true`) |
 | `workspace_id` | string   | ❌       | Filter by workspace ID                                  |
 | `project_number`| number  | ✅*      | GitHub Project number (resolved via `resolveTeamMutationProjectNumber` from explicit root/item value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 
@@ -426,6 +426,7 @@ Update an existing team entry.
 | `entry_type`       | string   | ❌       | New entry type                                       |
 | `tags`             | string[] | ❌       | Replace tags (not additive)                          |
 | `anchors`          | object[] | ❌       | Replace code anchors and trigger vector re-indexing  |
+| `auto_index`       | boolean  | ❌       | Auto-index in vector search (default: `true`; pass `false` to skip vector re-indexing on tag/metadata-only edits) |
 | `significance_type`| string   | ❌       | Update significance marker (nullable to clear)       |
 | `project_number`   | number   | ✅*      | GitHub Project ID to enforce cross-tenant isolation (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or the entry's existing `projectNumber` when omitted) |
 | `workspace_id`     | string   | ❌       | Workspace ID for data isolation                      |

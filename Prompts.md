@@ -177,18 +177,20 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 
 - `topic` (optional): The feature, change, or system being planned
 - `depth` (optional): `light | standard | deep` (default: standard)
+- `language` (optional): `auto | typescript | python | powershell | go | rust | polyglot` (aliases `ts`/`js`, `py`, `ps1`/`pwsh`, `golang`, `rs`; default `auto`) — injects language-specific audit gates matching `memory://help/audit/{lang}`
 - `copilot` (optional): `"true"` | `"false"` (default: `"false"`) — opt-in Phase 4 external GitHub Copilot CLI validation
 - `workspace_id` (optional): Target workspace ID for prior review context
 - `project_number` (optional): Target GitHub project number for prior review context
 
 > [!NOTE]
-> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation), apply **Shift-Left Audit-to-Prevention Graduation** (`AP*`/`SP*` and ESLint/hook/test graduation) with repo-neutral JS/TS portability, and enforce a HITL verification gate before any changes are applied. `adversarial-audit-code-quality`, `adversarial-audit-security`, and `adversarial-audit-performance` orchestrate parallel read-only subagents for deep decomposition (partitioned by subsystem, trust boundary, or architectural domain) and enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate. Meanwhile, `adversarial-audit-seo` and `adversarial-audit-skill` spawn read-only subagents for large targets or research phases, and `adversarial-build-skill` runs a single independent read-only subagent review via `adversarial-audit-skill`.
+> All `adversarial-*` audit prompts below accept `copilot` (`"true"` | `"false"`, default `"false"` — opt-in Copilot CLI external validation), apply **Shift-Left Audit-to-Prevention Graduation** (`AP*`/`SP*` and ESLint/hook/test graduation) across 5 concrete language profiles (`typescript`, `python`, `powershell`, `go`, `rust`) plus `auto`/`polyglot` paired with `memory://help/audit/{lang}`, and enforce a HITL verification gate before any changes are applied. `adversarial-audit-code-quality`, `adversarial-audit-security`, and `adversarial-audit-performance` orchestrate parallel read-only subagents for deep decomposition (partitioned by subsystem, trust boundary, or architectural domain) and enforce domain-specific **Mandatory Deep Gates** (Mandatory Deep-Quality Detectors, Mandatory Deep-Security Gates, and Mandatory Deep-Performance Gates) before the HITL approval gate. Meanwhile, `adversarial-audit-seo` and `adversarial-audit-skill` spawn read-only subagents for large targets or research phases, and `adversarial-build-skill` runs a single independent read-only subagent review via `adversarial-audit-skill`.
 
 ### `adversarial-audit-code-quality`
 **PRIMARY USE:** Multi-pass adversarial code quality audit (linting, technical debt, consistency).
 **Arguments:**
 
 - `target` (optional): File, folder, or component to audit
+- `language` (optional): `auto | typescript | python | powershell | go | rust | polyglot` (aliases `ts`/`js`, `py`, `ps1`/`pwsh`, `golang`, `rs`; default `auto`) — injects language-specific audit gates matching `memory://help/audit/{lang}`
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
 - `project_number` (optional): Target GitHub project number for prior audit context
@@ -198,6 +200,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 
 - `target` (optional): File, folder, or component to audit
+- `language` (optional): `auto | typescript | python | powershell | go | rust | polyglot` (aliases `ts`/`js`, `py`, `ps1`/`pwsh`, `golang`, `rs`; default `auto`) — injects language-specific audit gates matching `memory://help/audit/{lang}`
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
 - `project_number` (optional): Target GitHub project number for prior audit context
@@ -207,6 +210,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 **Arguments:**
 
 - `target` (optional): File, folder, or component to audit
+- `language` (optional): `auto | typescript | python | powershell | go | rust | polyglot` (aliases `ts`/`js`, `py`, `ps1`/`pwsh`, `golang`, `rs`; default `auto`) — injects language-specific audit gates matching `memory://help/audit/{lang}`
 - `copilot` (optional): Enable GitHub Copilot CLI secondary validation (`"true"` or `"false"`)
 - `workspace_id` (optional): Target workspace ID for prior audit context
 - `project_number` (optional): Target GitHub project number for prior audit context

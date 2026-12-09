@@ -13,7 +13,7 @@ When an agent starts a session, `memory://briefing/{+repo}` surfaces a compact p
 - `memory://repo-map/{+repo}` — an explicit registered repository (for example `memory://repo-map/my-repo?path=src&depth=2`). Alias: `memory://journal/repo-map`.
 - `memory-journal-mcp admin repo-map` — the offline CLI counterpart using the exact same rendering engine.
 
-Reading `memory://repo-map/{+repo}` is **strictly read-only** and never mutates sticky session workspace scope.
+Reading `memory://repo-map/{+repo}` is **strictly read-only** and never mutates sticky session workspace scope (`?pin_session` is rejected — omit it).
 
 ---
 
@@ -41,7 +41,7 @@ Every repo map combines five bounded signals into one compact Markdown response:
 | `include_git` | `true` | `true` \| `false` | Toggle single-pass git recency overlay |
 | `include_anchors` | `true` | `true` \| `false` | Toggle live SQLite `entry_anchors` overlay |
 
-Invalid bounds, blank `?path=`, wildcard `*`, or forbidden prototype keys (`__proto__`, `constructor`, `prototype`) fail closed with `ProtocolError(InvalidParams)`.
+Invalid bounds, blank `?path=`, `?pin_session`, wildcard `*`, or forbidden prototype keys (`__proto__`, `constructor`, `prototype`) fail closed with `ProtocolError(InvalidParams)`.
 
 ---
 

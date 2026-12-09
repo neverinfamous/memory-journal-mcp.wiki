@@ -133,6 +133,7 @@ src/ (TypeScript modules)
 │   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `registry-state.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`, `worker-api-proxy-core.ts`)
 │   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `key-normalizer-link-keys.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
 │   ├── auto-return.ts                   # Auto-return logic
+│   ├── context-wrapper-heuristics.ts    # Zero-dep unbraced JSON wrapper & container heuristics
 │   ├── method-tokens.ts                 # Method name tokenization & canonical lookup
 │   ├── package-version.ts               # Package version helper for sandbox metadata
 │   ├── param-normalizer.ts              # Global argument normalization & anti-hallucination
@@ -493,7 +494,7 @@ src/ (TypeScript modules)
 │   │   ├── github-milestones.ts         # GitHub milestone list & detail resource handlers
 │   │   ├── insights.ts                  # Insights resources
 │   │   ├── team.ts                      # Team resources
-│   │   ├── help.ts                      # Help resources (`memory://help`, `memory://help/{group}`)
+│   │   ├── help.ts                      # Help resources (`memory://help`, `memory://help/{group}`, `memory://help/audit/{lang}`)
 │   │   ├── help-schema-params.ts        # Zod schema parameter extraction for `memory://help/{group}`
 │   │   ├── tools-catalog.ts             # Tools catalog resource (`memory://tools/available`)
 │   │   ├── repo-map/                    # Live repository map resource (`memory://repo-map/{+repo}`)
@@ -527,7 +528,9 @@ src/ (TypeScript modules)
 │       ├── adversarial-helpers.ts       # Adversarial prompt builders & rubrics
 │       ├── adversarial-performance.ts   # `adversarial-audit-performance` prompt definition
 │       ├── adversarial-plan-review.ts   # `adversarial-plan-review` prompt definition
+│       ├── adversarial-scan-snippets.ts # Shared language-aware adversarial scan snippet builders
 │       ├── adversarial-security.ts      # `adversarial-audit-security` prompt definition
+│       ├── language-profiles/           # Multi-language adversarial audit profiles (`index.ts`, `types.ts`, `typescript.ts`, `python.ts`, `powershell.ts`, `go.ts`, `rust.ts`)
 │       ├── optimizer.ts                 # `optimize-journal` prompt
 │       ├── optimizer-snippets.ts        # Reusable SQL/Code Mode snippets for `optimize-journal`
 │       ├── cms-supervisor.ts            # `cms-rem-supervisor` (CMS-04) prompt
@@ -595,6 +598,7 @@ src/ (TypeScript modules)
 │   ├── config-manager-persist.ts        # Atomic `config.json` persistence & provenance sync
 │   ├── config-manager-provenance.ts     # Transactional file/CLI/env provenance snapshot & rollback helpers
 │   ├── config-manager-reload.ts         # Transactional config-file scope & registry hot-reload
+│   ├── config-manager-reload-codemode.ts # Transactional `codemodeInternalFullAccess` hot-reload & revocation helpers
 │   ├── config-file-safety.ts            # `O_NOFOLLOW` 5 MB regular-file config reader
 │   ├── config-resolver.ts               # 4-tier config & `.env`/`secrets.env` discovery
 │   ├── dotenv-allowlist.ts              # Fail-closed allowlist for `.env` / `secrets.env` keys
