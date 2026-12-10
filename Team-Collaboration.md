@@ -229,6 +229,7 @@ Retrieve a specific team entry with relationships, importance scoring (`importan
 | `include_relationships`  | boolean | ❌       | Include linked entries (default: `true`)     |
 | `project_number`         | number  | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id`           | string  | ❌       | Filter by Workspace ID                       |
+| `session_id`             | string  | ❌       | Session ID for silent team fallback parity   |
 
 **Example:**
 
@@ -574,6 +575,7 @@ Get team database statistics including entry counts, type breakdown, period/acti
 | `group_by`     | string | ❌       | Group by period: `day`, `week`, `month` (default: `week`) |
 | `workspace_id` | string | ❌       | Filter by workspace ID                                    |
 | `project_number` | number | ✅*     | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
+| `session_id`   | string | ❌       | Session ID for silent team fallback parity                |
 
 **Response:**
 
@@ -621,6 +623,7 @@ Analyze patterns across GitHub Projects tracked in the team database.
 | `limit`        | integer | ❌       | Max projects to return (default: 100, max: 500)           |
 | `workspace_id` | string  | ❌       | Filter by workspace ID                                    |
 | `project_number` | integer | ✅*    | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
+| `session_id`   | string  | ❌       | Session ID for silent team fallback parity                |
 
 **Example:**
 
@@ -678,6 +681,7 @@ Evaluate team health and interactions by generating a matrix of cross-author int
 | `limit`        | integer | ❌       | Max authors to include (default: 20, max: 100)                     |
 | `workspace_id` | string  | ❌       | Filter by workspace ID                                             |
 | `project_number` | integer | ✅*    | GitHub Project number (required when `projectRegistry` is active or `workspace_id` is `'*'`; fails closed if unresolved) |
+| `session_id`   | string  | ❌       | Session ID for silent team fallback parity                |
 
 **Example:**
 
@@ -735,6 +739,7 @@ Search team entries using ML-powered semantic similarity.
 | `pr_number`            | integer | ❌       | Filter results by GitHub PR number                |
 | `workflow_run_id`      | integer | ❌       | Filter results by GitHub Actions workflow run ID  |
 | `include_archived`     | boolean | ❌       | Include archived entries (default: `false`)       |
+| `session_id`           | string  | ❌       | Session ID for silent team fallback parity        |
 
 **Example:**
 
@@ -817,6 +822,7 @@ Add or re-index a specific team entry in the vector index (requires `member` or 
 | `entry_id`       | integer | ✅       | ID of team entry to index       |
 | `project_number` | integer | ✅*      | GitHub Project number (resolved via `resolveTeamMutationProjectNumber` from explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or existing `projectNumber` when omitted; fails closed if unresolved) |
 | `workspace_id`   | string  | ❌       | Filter by workspace ID          |
+| `session_id`     | string  | ❌       | Session ID for silent team fallback parity |
 
 **Response:**
 
@@ -843,6 +849,7 @@ Create a typed relationship between two team entries. Duplicate links are handle
 | `description`       | string | ❌       | Description of the relationship (MCP wire aliases: `message`, `text`) |
 | `project_number`    | number | ✅*      | Required GitHub Project number for cross-tenant isolation (resolved via explicit value, registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`, or `fromEntry.projectNumber`; fails closed with `VALIDATION_ERROR` if unresolved and rejects cross-project links even when omitted) |
 | `workspace_id`      | string | ❌       | Filter by workspace ID                              |
+| `session_id`        | string | ❌       | Session ID for silent team fallback parity          |
 
 #### team_unlink_entries
 
@@ -852,11 +859,12 @@ Remove one typed directed relationship (or all directed edges when `relationship
 
 | Parameter           | Type   | Required | Description                                         |
 | ------------------- | ------ | -------- | --------------------------------------------------- |
-| `from_entry_id`     | number | ✅       | Source entry ID (aliases: `source`, `from`, `from_id`, `source_id`; self-loops rejected) |
-| `to_entry_id`       | number | ✅       | Target entry ID (aliases: `target`, `to`, `to_id`, `target_id`, `dest`) |
+| `from_entry_id`     | number | ✅       | Source entry ID (MCP wire aliases: `from`, `from_id`, `source_id`; self-loops rejected) |
+| `to_entry_id`       | number | ✅       | Target entry ID (MCP wire aliases: `to`, `to_id`, `target_id`) |
 | `relationship_type` | string | ❌       | Specific canonical relationship type (or any of the 9 value aliases above) to remove; omit to remove all directed edges `from_entry_id -> to_entry_id` |
 | `project_number`    | number | ✅*      | Required GitHub Project number verified against both active endpoints |
 | `workspace_id`      | string | ❌       | Concrete workspace ID (`'*'` rejected) |
+| `session_id`        | string | ❌       | Session ID for silent team fallback parity |
 
 #### team_visualize_relationships
 
@@ -871,7 +879,7 @@ Generate a Mermaid diagram of team entry relationships.
 | `relationship_type` | string | ❌  | Filter traversal hops and rendered edges to a specific canonical relationship type (aliases `type`, `rel`, plus all 9 legacy value aliases) |
 | `depth`        | number | ❌       | Traversal depth 1–5 (default: 2) |
 | `limit`          | number | ❌       | Max entries to include (1–500; values `> 500` clamp to 500; omitted defaults: `20` for `entry_id`, 50 for `tag`, 20 recent) |
-| `include_content` | boolean | ❌     | Include full untruncated entry content in node labels/records when `true` (default: `false`, 50-char label previews) |
+| `include_content` | boolean | ❌     | Include 40-char first-line entry content previews in node labels (default: `true`; pass `false` for compact `#id` labels) |
 | `format`         | string | ❌       | `'mermaid' \| 'edges' \| 'both'` (default: `'both'`; `'mermaid'` omits `nodes`/`edges`, `'edges'` omits `mermaid`) |
 | `project_number` | number | ✅*      | Required GitHub Project number for cross-tenant isolation (pass explicitly or resolve via registered `workspace_id` / `DEFAULT_PROJECT_NUMBER`; fails closed with `VALIDATION_ERROR` if unresolved) |
 | `workspace_id`   | string | ❌       | Filter by workspace ID                                                                                                        |
@@ -1089,7 +1097,7 @@ Returns the 10 most recent team entries, enriched with sanitized author informat
   "entries": [
     {
       "id": 15,
-      "content": "\n<untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>\n...\n</untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>\n",
+      "content": "<untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>\n...\n</untrusted_remote_content_a1b2c3d4e5f60718293a4b5c6d7e8f90>",
       "entryType": "project_decision",
       "timestamp": "2026-03-05T19:00:00.000Z",
       "tags": ["architecture"],

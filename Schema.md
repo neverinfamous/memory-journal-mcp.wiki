@@ -628,7 +628,7 @@ The database schema is updated incrementally across sequential stages:
 | **6** | `006-add-analytics-snapshots` | Creates `analytics_snapshots` table and type/created indexes for digest persistence. |
 | **7** | `007-add-team-author` | Adds team `author` column to `memory_journal` (applied in team mode). |
 | **8** | `008-add-team-members` | Creates `team_members` on every database for RBAC roles. |
-| **9** | `add-entry-version` (`009-add-entry-version.ts`) | Adds optimistic concurrency version tracking column (`009-add-entry-version.ts`). |
+| **9** | `add-entry-version` (`009-add-entry-version.ts`) | Adds optimistic concurrency version tracking column. |
 | **10** | `010-add-author-aliases` | Creates `author_aliases` on every database for author identity consolidation. |
 | **11** | `011-add-workspace-id` | Adds `workspace_id` column to `memory_journal`, creates corresponding workspace index, and replaces `idx_memory_journal_active_recent` with `idx_memory_journal_ws_active_recent` for workspace-scoped routing. |
 | **12** | `012-add-trust-and-anchors` | Adds `trust_score`, `validation_status`, `impact_score` to `memory_journal` and creates `entry_anchors` table. |

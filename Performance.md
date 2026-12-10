@@ -80,7 +80,7 @@ public async initialize(): Promise<void> {
 - Server startup: `<1s` (non-blocking; `VectorSearchManager.initialize()` runs in background)
 - Background ONNX model warmup (`Xenova/all-MiniLM-L6-v2`, `dtype: 'fp32'`): ~2–5s asynchronously
 - Post-boot v1→v2 vector format upgrade check (15s after startup settles, non-blocking): small corpora (`<= 1,000` entries) auto-upgrade in the background; large corpora opt into throttled (50ms/batch) upgrades via `--auto-upgrade-vectors` / `AUTO_UPGRADE_VECTORS` / `autoUpgradeVectors`
-- Semantic searches after warmup: <100ms end-to-end (~1.87ms `sqlite-vec` k-NN lookup + batch hydration across 1,000 entries)
+- Semantic searches after warmup: <100ms end-to-end (~1.86ms `sqlite-vec` k-NN lookup + batch hydration across 1,000 entries)
 
 ---
 
@@ -315,9 +315,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec k-NN search    | ~1.87ms (1,000 rows + hydration) |
+| sqlite-vec k-NN search    | ~1.86ms (1,000 rows + hydration) |
 | Fetch entries & hydrate   | ~2-5ms       |
-| **Total (subsequent)**    | **~55-110ms** (or **~1.87ms** for pre-computed/entry-ID vector lookup) |
+| **Total (subsequent)**    | **~55-110ms** (or **~1.86ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 
@@ -609,16 +609,16 @@ In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.
 
 - **FTS5 Outer-Loop Driving & Materialized Seed CTEs**: `searchEntries` and `getSearchFacets` drive from materialized `fts_hits` (projecting the 5 importance scalar columns so `top_ids` avoids re-joining `memory_journal` pre-`LIMIT`) / `ws_entries` / `anchor_hits` / `excl_tags` seed CTEs (`CROSS JOIN memory_journal e ON e.id = ...`) with structural, tag, date, `excludeTags`, and `verifyTokens` pushed upfront before `rel_stats`/`anchor_stats` aggregation, paired with `top_ids AS MATERIALIZED` deferral so wide columns (`content`, `auto_context`) hydrate only post-`LIMIT`.
 - **Selective `tag_hits` & Combine-Capped Binds**: Non-FTS `sortBy: 'timestamp'` uses `tag_hits AS MATERIALIZED` only when summed tag `usage_count < 256` (preserving the early-`LIMIT` path for common tags), and combined `tags` + `excludeTags` binds cap inline `IN (...)` at `<= 180` before falling back to `json_each(?)`.
-- **Deferred Batch Importance Hydration**: When neither `'importance'` nor `'blended'` is passed for `sortBy` (default `timestamp` ordering), `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), keeping native FTS5 search at ~3.4ms.
+- **Deferred Batch Importance Hydration**: When neither `'importance'` nor `'blended'` is passed for `sortBy` (default `timestamp` ordering), `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), keeping native FTS5 search at ~4.35ms.
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against the active composite timestamp indexes (`idx_memory_journal_recent` / `idx_memory_journal_ws_recent`).
 
 ### LRU Prepared Statement Cache
 
-`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` (`installStatementCache`). Cache hits refresh recency (`delete` + `set`), the least-recently-used statement is evicted at capacity, and DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~3,976 ops/sec, ~0.27ms mean) and `updateEntry` (~2,149 ops/sec, ~0.71ms p75) avoid repetitive SQLite SQL compilation overhead.
+`NativeConnectionManager` installs a 256-entry LRU cache on `db.prepare()` (`installStatementCache`). Cache hits refresh recency (`delete` + `set`), the least-recently-used statement is evicted at capacity, and DDL (`CREATE`, `ALTER`, `DROP`) clears it. Hot-path queries such as `calculateImportance` (~3,718 ops/sec, ~0.30ms mean) and `updateEntry` (~2,074 ops/sec, ~0.66ms p75) avoid repetitive SQLite SQL compilation overhead.
 
 ### Batch Vector Search Hydration
 
-`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~2.01ms across 1,000 indexed entries.
+`VectorSearchManager.search()` and `searchByEntryId()` run the SQLite k-NN first. A higher `similarity_threshold` drops rows after k-NN (default 0.25) and does not shrink that k-NN. `limit` default is 10, maximum 500. Qualifying entries and their tags are then hydrated in a single `db.getEntriesByIds()` call (instead of 2N+1 per-candidate `getEntryById` queries), keeping k-NN search at ~1.86ms across 1,000 indexed entries.
 
 ### Single-Pass Token Estimation & Interceptor Caching
 
@@ -644,6 +644,8 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 ---
 
 ## Maintenance for Performance
+
+For automated database maintenance (integrity/FK checks, dead-tag/stale-vector cleanup, FTS5 compaction, WAL truncation, and conditional `VACUUM`), prefer the built-in `optimize_database` MCP tool (see [Maintenance & Optimization](Maintenance-and-Optimization)). Manual SQL equivalents:
 
 ### Monthly
 

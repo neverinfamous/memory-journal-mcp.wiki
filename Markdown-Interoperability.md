@@ -32,7 +32,7 @@ You execute the command by defining an `output_dir` (e.g., `../my-vault` or `/pa
 **Results:**
 The system renders a localized file named using the deterministic `{id}-{slug}.md` pattern derived from the entry ID and content slug. Example file generated: `813-session-summary-markdown-interoperability.md`.
 
-Inside the file, everything is structurally preserved as strict JSON frontmatter enclosed in `---` fences (personal `export_markdown` omits `author`, which is emitted only by `team_export_markdown`, while `workspace_id` and `project_number` are emitted before `source` when present):
+Inside the file, everything is structurally preserved as strict JSON frontmatter enclosed in `---` fences (personal `export_markdown` omits `author`, which is emitted only by `team_export_markdown`, while `workspace_id`, `project_number`, and `anchors` are emitted before `source` when present):
 
 ```markdown
 ---
@@ -181,7 +181,7 @@ If an agent hallucinates or maliciously attempts a path traversal attack to peek
 
 ## 🤝 Code Mode Namespace (`mj.io`)
 
-Like all systems in the Memory Journal environment, these tools have full implementations within Code Mode (`mj_execute_code`), and the team counterparts (`team_export_markdown`, `team_import_markdown`, `team_import_external`) are full team-scoped implementations of the underlying Markdown export and import engines. Both standard JSON mapping and File Markdown execution are housed under a localized `mj.io` namespace logic object.
+Like all systems in the Memory Journal environment, these tools have full implementations within Code Mode (`mj_execute_code`): personal Markdown and JSON tools live under the `mj.io.*` namespace, while the team counterparts (`team_export_markdown`, `team_import_markdown`, `team_import_external`) live under `mj.team.*`.
 
 ```javascript
 // Export directly inside the sandbox mapping

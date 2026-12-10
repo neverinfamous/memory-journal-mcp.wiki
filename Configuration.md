@@ -80,6 +80,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
 2. `~/.gemini/config/memory-journal.config.json` → `~/.gemini/config/memory-journal.config.yaml`
 3. `~/.memory-journal/config.json`
 
+> [!IMPORTANT]
 > **Secrets & Runtime Persistence:** Keep credentials (`MJ_DB_ENCRYPTION_KEY` / `DB_ENCRYPTION_KEY`, `GITHUB_TOKEN`, `MCP_AUTH_TOKEN`, and `TEAM_AUTHOR`) in environment variables or `secrets.env` rather than committing them to config files. CLI `memory-journal-mcp project create` writes `projectRegistry` to `memory-journal.config.json`, and the `update_configuration` MCP tool persists runtime changes (`toolFilter`, `defaultWorkspaceId`, `defaultProjectNumber`, and `briefing*` keys) atomically without writing CLI/env secrets back to disk (`codemodeInternalFullAccess` is hot-reloadable via `fs.watch` config-file edits only, ratcheted fail-closed).
 
 ### Example `memory-journal.config.json`
@@ -114,8 +115,8 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "briefingCommits": 5,
   "briefingSummaries": 1,
   "briefingImportanceThreshold": 0.3,
-  "briefingIncludeTeam": true,
-  "briefingMilestones": 1,
+  "briefingIncludeTeam": false,
+  "briefingMilestones": 3,
   "briefingGraph": true,
   "briefingInsights": true,
   "rulesFile": "/path/to/AGENTS.md",
@@ -144,7 +145,8 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
 }
 ```
 
-> **Important:** Audit settings in `memory-journal.config.{json,yaml}` use flat camelCase keys (`"auditLog"`, `"auditRedact"`, `"auditReads"`, `"auditLogMaxSize"`), matching the CLI flags (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`). Auto-prune defaults (`pruneOlderThanDays: 0`, `hardDeleteOlderThanDays: 0`) keep automatic pruning disabled until explicitly configured.
+> [!IMPORTANT]
+> Audit settings in `memory-journal.config.{json,yaml}` use flat camelCase keys (`"auditLog"`, `"auditRedact"`, `"auditReads"`, `"auditLogMaxSize"`), matching the CLI flags (`--audit-log`, `--no-audit-redact`, `--audit-reads`, `--audit-log-max-size`). Auto-prune defaults (`pruneOlderThanDays: 0`, `hardDeleteOlderThanDays: 0`) keep automatic pruning disabled until explicitly configured.
 
 ---
 
@@ -294,7 +296,8 @@ Control how many journal entries appear in the briefing.
 | `BRIEFING_GRAPH` | `--briefing-graph` / `--no-briefing-graph` | `true` | Relationship graph pivots & 14-day linkage hints |
 | `BRIEFING_INSIGHTS` | `--briefing-insights` / `--no-briefing-insights` | `true` | Insights row and Graph `🔗 density` metric; `false` also skips GitHub repo stats/traffic calls and the analytics digest |
 
-> 💡 **Tip:** Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
+> [!TIP]
+> Journal entries capture frequent, granular actions (bug fixes, implementation steps). Session summaries surface high-level retrospectives designed to pass strategic context across AI sessions. Tune both to keep the briefing focused.
 
 #### 2. GitHub Enrichment
 
@@ -324,7 +327,8 @@ In `memory-journal.config.{json,yaml}`, briefing settings use flat camelCase key
 | `briefingPrs` | `0` | `briefingImportanceThreshold` | `0.3` |
 | `briefingGraph` | `true` | `briefingInsights` | `true` |
 
-> **Note:** `briefingPrCount` is a legacy alias for `briefingPrs`; when both are present, `briefingPrs` wins (at startup and on hot-reload). All seven integer count settings enforce `0–100`, and `briefingImportanceThreshold` enforces `0.0–1.0`.
+> [!NOTE]
+> `briefingPrCount` is a legacy alias for `briefingPrs`; when both are present, `briefingPrs` wins (at startup and on hot-reload). All seven integer count settings enforce `0–100`, and `briefingImportanceThreshold` enforces `0.0–1.0`.
 
 
 ### Context Injections
@@ -358,6 +362,7 @@ memory://briefing/{+repo}
 
 This resolves the repository dynamically (registered via `memory-journal-mcp project create` or the Code Mode `mj.admin.registerProject` method), runs git commands against that project's path, and returns context specific to that repo (branch, status, GitHub state, etc.).
 
+> [!TIP]
 > **Context Reorientation**: If you lose track of your active project number or workspace path mid-thread, do NOT query the expensive `memory://briefing/{+repo}` again. Instead, use `read_resource` on `memory://agent-context/{+repo}` (alias: `memory://agent-id/{+repo}`; avoid bare `memory://agent-id` in multi-repo workspaces so repository resolution stays unambiguous) to retrieve a lightweight, token-efficient Key-Value payload containing your Project Number, Workspace ID, and current Session Instructions.
 
 ### Preset Recipes
@@ -542,7 +547,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `NODE_ENV` - Node environment (e.g. `production` or `development`)
 - `MEMORY_JOURNAL_CONFIG` - Path to configuration file (.yaml, .yml, .json). CLI flag `--config` takes precedence.
 - `DB_PATH` - Custom database path (default: `./memory_journal.db`, commonly overridden via Docker volume mounts to `/app/data/memory_journal.db` or config files)
-- `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (default: default)
+- `DEFAULT_WORKSPACE_ID` - Default workspace for multi-tenant data isolation (unset; CWD/registry resolved, runtime fallback `'default'`)
 - `MJ_DB_ENCRYPTION_KEY` (or `DB_ENCRYPTION_KEY`) - Encryption key for SQLCipher encrypted databases (at-rest encryption)
 - `TRANSPORT` - Transport type: `stdio` or `http` (CLI: `--transport`, `--stdio`, `--http`; default: `stdio`)
 - `PORT` - HTTP server port when running in HTTP transport mode (CLI: `--port`; default: `3000`)
@@ -561,11 +566,11 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MCP_AUTH_TOKEN` - Bearer token for HTTP transport authentication (simple token auth)
 - `TEAM_DB_PATH` - Path to team database file (enables team collaboration with dedicated tools and resources)
 - `ADDITIONAL_TEAM_DBS` - Additional team database mappings (label -> path) as JSON for cross-team discovery
-- `TEAM_AUTHOR` - Author name for team entries in non-OAuth environments (when OAuth is active, authenticated OAuth token claims take precedence over `TEAM_AUTHOR` for RBAC role resolution and `team_create_entry` author binding; otherwise `resolveAuthor()` falls back to `TEAM_AUTHOR` -> `authCtx.claims.sub` -> OS `USERNAME` / `USER` lowercased -> `'unknown'`)
+- `TEAM_AUTHOR` - Author name for team entries in non-OAuth environments (when OAuth is active, identity comes strictly from verified JWT claims and fails closed to `'unknown'` if absent; when unauthenticated, `resolveAuthor()` falls back to `TEAM_AUTHOR` -> OS `USERNAME` / `USER` lowercased -> `'unknown'`)
 - `TEAM_DEFAULT_ROLE` - Default role for unrecognized team authors (`admin`, `member`, `viewer`, `denied`; CLI: `--team-default-role`; default: `denied`)
 - `TEAM_ADMIN` - Bootstrap this author as admin if team_members table is empty
 - `EMBEDDING_MODEL` - HuggingFace Feature Extraction pipeline model used for semantic search embeddings (CLI: `--embedding-model`; default: `Xenova/all-MiniLM-L6-v2`)
-- `EMBEDDING_CACHE_DIR` - Custom directory for caching downloaded local embedding model weights
+- `EMBEDDING_CACHE_DIR` - Custom directory for caching downloaded local embedding model weights (default: `<dirname(DB_PATH)>/.cache/huggingface`)
 - `OAUTH_ENABLED` - Set to `true` to enable OAuth 2.1 authentication
 - `MCP_AUTH_SCOPES` - Comma-separated scopes granted to static Bearer token requests (CLI: `--auth-scopes`; default: `read`)
 - `OAUTH_ISSUER` - OAuth issuer URL for JWT validation
@@ -611,7 +616,8 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `STALENESS_RECENT_DAYS` - Days before an entry is no longer considered 'recent' (default: `7`)
 - `STALENESS_STALE_DAYS` - Days after which an entry is considered 'stale' (default: `30`)
 
-> **Note**: `STALENESS_ACTIVE_HOURS`, `STALENESS_RECENT_DAYS`, and `STALENESS_STALE_DAYS` do not currently have CLI flag mappings.
+> [!NOTE]
+> `STALENESS_ACTIVE_HOURS`, `STALENESS_RECENT_DAYS`, and `STALENESS_STALE_DAYS` do not currently have CLI flag mappings.
 
 - `PRUNE_IMPORTANCE_THRESHOLD` - Importance score threshold (0.0–1.0) — entries scoring below this are pruned (CLI: `--prune-importance-threshold`; default: `0.15`)
 - `PRUNE_DRY_RUN` - Log auto-prune candidates without actually deleting them (CLI: `--prune-dry-run`; default: `false`)
@@ -686,7 +692,7 @@ Instead of maintaining separate SQLite database files per project, Memory Journa
   1. Explicit `workspace_id` (any non-empty value other than `'*'`, including `'default'`, canonicalized against `PROJECT_REGISTRY` / config file `projectRegistry` aliases and returning `{ workspaceId, projectNumber: registryProject ?? input.project_number ?? undefined }` without CWD or `DEFAULT_PROJECT_NUMBER` fallback).
   2. Explicit `project_number` lookup against `PROJECT_REGISTRY` and the config file's `projectRegistry` (maps the project number to its registered workspace key before `process.cwd()` path matching).
   3. Unmapped explicit `project_number` fallback (retains the explicit `project_number` and resolves workspace from `registeredCwd ?? DEFAULT_WORKSPACE_ID ?? sessionCtx.workspaceId ?? 'default'`, falling back to `'default'` if that workspace owns a different registered project).
-  4. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` via `resolveOwnedConfigDefaultProject()` only when the matched unnumbered workspace matches the effective default owner `DEFAULT_WORKSPACE_ID ?? 'default'` and the project is not claimed by another workspace in `projectRegistry`).
+  4. Current working directory (`process.cwd()`) longest-path prefix matching against `PROJECT_REGISTRY` and the config file's `projectRegistry` (suppressed in HTTP/network transport mode; falling back to `DEFAULT_PROJECT_NUMBER` / `--default-project` via `resolveOwnedConfigDefaultProject()` only when the matched unnumbered workspace matches the effective default owner `DEFAULT_WORKSPACE_ID ?? 'default'` and the project is not claimed by another workspace in `projectRegistry`).
   5. Sticky session workspace/project (set by a repo-scoped `memory://briefing/{+repo}` or `memory://agent-context/{+repo}` read unless `?pin_session=false` was passed).
   6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` applied via `resolveOwnedConfigDefaultProject()` only when the resolved workspace owns it and no other registered workspace claims that project).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
@@ -792,7 +798,8 @@ The server can automatically soft-delete old, low-importance entries on startup.
 | Moderate | `30` | `0.15` | Default threshold, monthly cleanup |
 | Aggressive | `14` | `0.30` | Frequent cleanup, keeps only meaningful entries |
 
-> ⚠️ **Safety**: A backup is always created before pruning. Use `restore_entry` to restore individual soft-deleted entries or `restore_backup` for a full database rollback if needed. You can also manually trigger this process at any time using the `run_auto_prune` tool, which supports a `dry_run` mode to preview deletions.
+> [!WARNING]
+> **Safety**: A backup is always created before pruning. Use `restore_entry` to restore individual soft-deleted entries or `restore_backup` for a full database rollback if needed. You can also manually trigger this process at any time using the `run_auto_prune` tool, which supports a `dry_run` mode to preview deletions.
 
 ---
 

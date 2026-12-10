@@ -614,8 +614,8 @@ Use for performance reviews.
 | 100     | Markdown | <200ms |
 | 1,000   | JSON     | <500ms |
 | 1,000   | Markdown | <1s    |
-| 10,000  | JSON     | <2s    |
-| 10,000  | Markdown | <5s    |
+| 5,000 (max) | JSON   | <1.5s  |
+| 5,000 (max) | Markdown | <3s  |
 
 ---
 
@@ -789,7 +789,7 @@ batch_create_entries({
 });
 ```
 
-*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`, `share_with_team`, `auto_link`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`). Similarly, `batch_update_entries` (which also normalizes top-level `items` / `entries` -> `updates`, item-level `id` -> `entry_id`, and item-level `type` -> `entry_type`) accepts per-entry `entry_id`, `content`, `entry_type`, `tags`, `anchors`, `is_personal`, `significance_type`, `is_archived`, `auto_context`, `impact_score`, `trust_score`, `validation_status`, `session_id`, `workspace_id`, `target_workspace_id`, `expected_version`, and GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), plus top-level `workspace_id`, `project_number`, and `auto_index` (optional, boolean, default: `true`).*
+*Note: Batch operations are limited to 50 items per request to maintain performance. `batch_create_entries` accepts `workspace_id` and `project_number` both at the top level (propagated as defaults to all entries in the batch) and on individual entry objects, and persists the full `CreateEntrySchema` fields on each item: core entry fields (`content`, `entry_type`, `tags`, `is_personal`, `significance_type`, `share_with_team`, `auto_link`), GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), `auto_context`, `relationships`, `anchors`, quality telemetry (`impact_score`, `trust_score`, `validation_status`), `session_id`, `workspace_id`, and top-level `auto_index` (optional, boolean, default: `true`). Similarly, `batch_update_entries` (which also normalizes top-level `items` / `entries` -> `updates`, item-level `id` -> `entry_id`, and item-level `type` -> `entry_type`) accepts per-entry `entry_id`, `content`, `entry_type`, `tags`, `anchors`, `is_personal`, `significance_type`, `is_archived`, `auto_context`, `auto_index`, `impact_score`, `trust_score`, `validation_status`, `session_id`, `workspace_id`, `target_workspace_id`, `expected_version`, and GitHub/CI metadata (`project_number`, `project_owner`, `issue_number`, `issue_url`, `pr_number`, `pr_url`, `pr_status`, `workflow_run_id`, `workflow_name`, `workflow_status`), plus top-level `workspace_id`, `project_number`, and `auto_index` (optional, boolean, default: `true`).*
 
 ---
 

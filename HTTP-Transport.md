@@ -169,9 +169,13 @@ Default: `blank` (strict opt-in). Use specific origins to enable CORS access. Re
 > [!IMPORTANT]
 > **Wildcard CORS (`*`) Requires Authentication:** Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). Otherwise, the server refuses to start (fail-closed).
 
-### Body Size Limit & Malformed JSON Envelopes
+### Body Size Limit, Content-Type & Malformed JSON Envelopes
 
-Request bodies are limited to **1 MB** to prevent memory exhaustion. Body-size violations (`413 Payload Too Large`) and malformed JSON payloads (`400 Bad Request`) return standard JSON-RPC 2.0 error envelopes (`code: -32000` for `413` and `code: -32700` for `400`).
+Request bodies are limited to **1 MB** to prevent memory exhaustion. Non-`application/json` POST bodies (`415 Unsupported Media Type`, `code: -32000`), body-size violations (`413 Payload Too Large`, `code: -32000`), and malformed JSON payloads (`400 Bad Request`, `code: -32700`) return standard JSON-RPC 2.0 error envelopes.
+
+### Host CWD Suppression
+
+When running over HTTP/network transport (`runtime.networkTransport = options.transport === 'http' || options.statelessHttp === true`), the server suppresses all host `process.cwd()` fallbacks across workspace resolution, Git tools, GitHub tools, Code Mode session context/URL dispatch, `list_dir`, and resource handlers (`briefing`, `repo-map`, `rules`, `skills`, and URI templates). Remote callers must supply explicit `workspace_id`/`repo` parameters or rely on `projectRegistry` + `ALLOWED_IO_ROOTS`, preventing host working-directory leakage over the network.
 
 ### 404 Handler
 

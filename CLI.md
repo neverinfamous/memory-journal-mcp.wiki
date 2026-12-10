@@ -74,7 +74,7 @@ If no command is provided, it defaults to `serve` (starts the MCP server). Passi
 | `--prune-dry-run`            | `false`               | Log auto-prune candidates without actually deleting them (env: `PRUNE_DRY_RUN`) |
 | `--prune-exclude-tags <tags>` | (none)               | Comma-separated tags to exclude from auto-prune (env: `PRUNE_EXCLUDE_TAGS`; recommended: `architecture,important,keep,never-prune,reference,agent-friction,agent-friction-deferred` so open/deferred friction survives short retention windows) |
 | `--codemode-internal-full-access` | `false`          | Bypass tool filter inside Code Mode sandbox (all groups accessible via `mj.*`) (env: `CODEMODE_INTERNAL_FULL_ACCESS`) |
-| `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`) |
+| `--audit-log <path>`         | (none)                | JSONL audit log path, or `stderr` for containers (env: `AUDIT_LOG_PATH`, fallback: `MEMORY_JOURNAL_AUDIT_LOG`) |
 | `--audit-redact` / `--no-audit-redact` | `redact=true` | Enable or disable redaction of tool arguments in audit entries (env: `AUDIT_REDACT`) |
 | `--audit-reads`              | `false`               | Log read-scoped tool calls in addition to write/admin (env: `AUDIT_READS`) |
 | `--audit-log-max-size <bytes>` | `10485760`          | Max audit log file size in bytes before rotation (env: `AUDIT_LOG_MAX_SIZE`) |
@@ -274,6 +274,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `-f, --file, --content-file <path>`: Load markdown content from a file (recommended over `-c` for long content)
 - `-c, --content <string>` (aliases: `--body`, and `-d, --description` on `entry update` only): Raw markdown content string (or pass positional `[args...]` on `create` / `[content]` on `update` / pipe via `stdin`)
 - `--expected-version <number>`: **(Required for `update`)** Expected entry version for optimistic concurrency control
+- `--id <number>`: **(Required for `update`)** ID of the entry to update
 - `--title <title>` (aliases: `-s, --summary` on `entry create` only): Prepend an H1 to content
 - `-t, --type <type>` (alias: `--category`): Entry type
 - `--significance, --significance-type <type>`: Significance type (e.g. `decision`, `milestone`, `architecture`)

@@ -340,7 +340,7 @@ Code Mode enforces **pre-validation rate limiting, 50KB byte caps, a single-pass
 
 ### Rate Limiting
 
-- **60 executions/minute** per client & **32 concurrent in-flight RPC calls** / **5MB (depth-64) serialized RPC argument cap** (`serialized-byte-bounds.ts`)
+- **60 executions/minute** per client & **32 concurrent in-flight RPC calls** (chunk `Promise.all` batches to `<= 16` concurrent calls) / **5MB (depth-64) serialized RPC argument cap** (`serialized-byte-bounds.ts`)
 - Code validation enforced before execution
 - Result size limit (default: 100 KB / 102400 bytes) — configurable via `CODE_MODE_MAX_RESULT_SIZE` env var or `--codemode-max-result-size` (bytes) CLI flag. If your Code Mode scripts return large datasets, increase this limit.
 

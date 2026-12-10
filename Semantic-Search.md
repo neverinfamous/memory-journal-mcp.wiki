@@ -75,7 +75,8 @@ semantic_search({
       "content": "Implemented lazy loading for ML dependencies - startup time improved from 14s to 2-3s!",
       "timestamp": "2025-10-04 16:45:30",
       "isPersonal": false,
-      "similarity": 0.69
+      "similarity": 0.69,
+      "source": "personal"
     }
   ],
   "count": 1
@@ -478,7 +479,7 @@ Embeddings generated automatically when:
 
 1. Server startup warms the embedding model asynchronously in the background (use `rebuild_vector_index` or `--auto-rebuild-index` to backfill existing unindexed entries)
 2. Creating entries (if semantic search enabled)
-3. Updating entry content, tags/entry_type metadata, anchors, or workspace via `update_entry` (unless `auto_index: false` is passed on batch updates)
+3. Updating entry content, tags/entry_type metadata, anchors, or workspace via `update_entry` (unless `auto_index: false` is passed on `update_entry` / `team_update_entry` or batch/per-item updates)
 
 ---
 

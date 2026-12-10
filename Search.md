@@ -338,7 +338,8 @@ semantic_search({
       "content": "Implemented lazy loading for ML dependencies...",
       "timestamp": "2025-10-04T16:45:30.000Z",
       "isPersonal": false,
-      "similarity": 0.69
+      "similarity": 0.69,
+      "source": "personal"
     },
     {
       "id": 38,
@@ -346,7 +347,8 @@ semantic_search({
       "content": "Researching lazy initialization patterns...",
       "timestamp": "2025-10-03T14:20:15.000Z",
       "isPersonal": false,
-      "similarity": 0.52
+      "similarity": 0.52,
+      "source": "personal"
     }
   ],
   "count": 2

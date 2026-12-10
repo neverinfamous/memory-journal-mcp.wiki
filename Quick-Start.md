@@ -97,6 +97,7 @@ This provides:
 
 **Token-efficient**: ~1k–1.4k tokens at typical settings vs ~7K for full instructions.
 
+> [!TIP]
 > **Mid-thread Context**: If you lose track of your workspace or project number during a long session, read `memory://agent-context/{+repo}` instead of the briefing. This provides a hyper-efficient way to reorient yourself without consuming unnecessary tokens.
 
 ### Step 5: Capture Your First Milestone Entry (1 minute)

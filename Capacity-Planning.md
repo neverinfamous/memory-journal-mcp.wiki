@@ -29,7 +29,7 @@ The size of your journal database depends primarily on the length of your entrie
 | **100,000** | ~300 MB              | ~200 MB           | **~500 MB**              |
 
 > [!NOTE]
-> Database sizes are rough estimates. Your mileage will vary depending on how verbose your AI agents are when generating journal entries. You can run a `VACUUM` command to reclaim unused space.
+> Database sizes are rough estimates. Your mileage will vary depending on how verbose your AI agents are when generating journal entries. You can run `optimize_database` (`vacuum: 'auto' | 'always'`) or a `VACUUM` command to reclaim unused space.
 
 ---
 
@@ -76,7 +76,7 @@ You can soft-delete or archive old or low-importance entries to exclude them fro
 
 - Set `is_archived: true` via `update_entry` or `batch_update_entries` (or use `run_auto_prune`) to hide historical entries from default queries.
 - Utilize the **Auto-Pruning** feature (see [Configuration](Configuration)) to automatically prune entries older than X days that fall below a certain significance threshold. Setting `--archive-older-than-days`, `--prune-older-than-days`, or `--hard-delete-older-than-days` (`> 0`) triggers auto-pruning on server startup in both `stdio` and `http` modes, while nightly **[CMS-02 Automations](Automations)** or OS `cron` invoking `memory-journal-mcp admin prune` handle recurring maintenance.
-- Use `memory-journal-mcp admin vacuum` (to run `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close), `run_auto_prune` (which also runs `PRAGMA optimize` on live runs), clean server shutdown (`PRAGMA wal_checkpoint(TRUNCATE)`), or a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
+- Use `optimize_database` (`vacuum: 'auto' | 'always'`), `memory-journal-mcp admin vacuum` (to run `PRAGMA optimize` + `PRAGMA wal_checkpoint(TRUNCATE)` on connection close), `run_auto_prune` (which also runs `PRAGMA optimize` on live runs), clean server shutdown (`PRAGMA wal_checkpoint(TRUNCATE)`), or a manual SQLite `VACUUM` command to physically reclaim disk space from permanently deleted entries.
 
 ### Strategy 2: Sharding (Project Splitting)
 If a journal gets excessively large, it might be holding data for too many distinct projects.

@@ -321,7 +321,7 @@ gh auth login
 
 **Captured data (`get_github_context`):**
 
-- `repoName`, `branch`, `commit`, and `remoteUrl`
+- `repoName`, `branch`, `commit`, and `remoteUrl` (`remoteUrl` is inline-fenced, and non-canonical `repoName`/`branch`/`commit` values are fenced via `fenceNonCanonicalRefOrKey`)
 - `issues`: flat array of up to 10 `{ number, title, url, state, milestone: { number, title } | null }` objects (with remote `title` and `milestone.title` wrapped in per-response 128-bit nonce `<untrusted_remote_content_<32-hex>>` tags, falling back to `<untrusted_remote_content>` outside an MCP request context)
 - `pullRequests`: flat array of up to 10 `{ number, title, url, state, headRef? }` objects (with remote `title` and `headRef` wrapped in per-response 128-bit nonce `<untrusted_remote_content_<32-hex>>` tags, falling back to `<untrusted_remote_content>` outside an MCP request context)
 - `issueCount` and `prCount` (returns empty arrays and `0` counts if GitHub API inspection is unavailable)
