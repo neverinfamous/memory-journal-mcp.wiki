@@ -204,7 +204,7 @@ scrape_configs:
 
 ### Grafana
 
-`examples/observability/docker-compose.monitoring.yml` launches Grafana (`grafana/grafana:13.3.2`, `mem_limit: 512m`) on `http://localhost:3001` with Prometheus (`v3.16.0` on `:9090`) and Loki (`3.7.11` on `:3100`; distroless image with `healthcheck: disable: true` and external readiness probe at `http://localhost:3100/ready`) datasources and **three auto-provisioned dashboards**:
+`examples/observability/docker-compose.monitoring.yml` launches Grafana (`grafana/grafana:13.4.0`, `mem_limit: 512m`) on `http://localhost:3001` with Prometheus (`v3.16.0` on `:9090`) and Loki (`3.7.11` on `:3100`; distroless image with `healthcheck: disable: true` and external readiness probe at `http://localhost:3100/ready`) datasources and **three auto-provisioned dashboards**:
 
 - **Memory-Journal-MCP Token & Tool Metrics** (`grafana-dashboard.json`)
 - **Memory-Journal-MCP AI Efficiency** (`grafana-ai-dashboard.json`)
