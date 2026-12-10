@@ -129,9 +129,9 @@ src/ (TypeScript modules)
 │   ├── types.ts                         # Sandbox types & config
 │   ├── api-constants.ts                 # Method registry & aliases
 │   ├── constants/                       # Method aliases, examples & positional params (`examples-and-params.ts`, `method-aliases.ts`)
-│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`analytics-interceptions.ts`, `backup-interceptions.ts`, `batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-aliases.ts`, `generic-interceptions-fastpath.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `relaxed-json.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
-│   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `registry-state.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`, `worker-api-proxy-core.ts`)
-│   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `key-normalizer-link-keys.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
+│   ├── normalizers/                     # Parameter normalizers & domain interceptions (`analytics-interceptions.ts`, `backup-interceptions.ts`, `batch-mutation-interceptions.ts`, `domain-tool-interceptions.ts`, `domain-tool-method-sets.ts`, `entry-and-search-interceptions.ts`, `entry-mutation-synthesis.ts`, `execute-code-aliases.ts`, `generic-field-alias-tables.ts`, `generic-field-aliases.ts`, `generic-interceptions-fastpath.ts`, `generic-interceptions.ts`, `github-and-backup-interceptions.ts`, `project-alias-helpers.ts`, `relaxed-json.ts`, `shared-utils.ts`, `staleness-repo-interceptions.ts`)
+│   ├── worker/                          # Isolate RPC bridge, prototype hardening, shims & result compactor (`api-proxy-trap.ts`, `execution-rpc-bridge.ts`, `mj-shim-db-domains.ts`, `mj-shim-domains.ts`, `mj-shim-proxy.ts`, `namespace-shims.ts`, `nested-exec-flags.ts`, `nested-exec-payload.ts`, `nested-exec-runner.ts`, `nested-exec-scope.ts`, `nested-exec-snapshot-helpers.ts`, `nested-exec-validation.ts`, `node-shims.ts`, `prewarmed-context.ts`, `prototype-hardening.ts`, `registry-state.ts`, `result-compactor.ts`, `result-proxy-aliases.ts`, `rpc-bridge-intrinsics.ts`, `sandbox-globals.ts`, `sandbox-process-shims.ts`, `script-and-metadata-cache.ts`, `sql-statement-shim.ts`, `worker-api-proxy-core.ts`)
+│   ├── api/                             # Unified `mj.*` API bridge factory (`cross-group-aliases.ts`, `git-api.ts`, `group-factory.ts`, `index.ts`, `journal-api-aliases.ts`, `journal-api.ts`, `journal-auto-route-helpers.ts`, `key-normalizer-link-keys.ts`, `key-normalizer-postprocess.ts`, `key-normalizer.ts`, `param-normalizer.ts`, `project-registry-ops.ts`, `sandbox-bindings.ts`, `schema-help.ts`, `types.ts`)
 │   ├── auto-return.ts                   # Auto-return logic
 │   ├── context-wrapper-heuristics.ts    # Zero-dep unbraced JSON wrapper & container heuristics
 │   ├── method-tokens.ts                 # Method name tokenization & canonical lookup
@@ -203,6 +203,7 @@ src/ (TypeScript modules)
 │       ├── relationship-mutations.ts    # Atomic idempotent `INSERT OR IGNORE` link & unlink mutations
 │       ├── graph-pivots.ts              # 14-day active threads, degrees, linkage & commit-ref SQL queries
 │       ├── graph-pivots-anchors.ts      # Shared-anchor peer lookup & ISO recency helpers
+│       ├── graph-pivots-commits.ts      # Commit SHA to entry ID correlation queries
 │       ├── graph-pivots-conflicts.ts    # 14-day `project_decision` conflict & 1-hop anchor downstream-impact queries
 │       ├── graph-pivots-signals.ts      # Conditional briefing signal queries (blockers, stale anchors, dirty-file overlap)
 │       ├── neighbor-summaries.ts        # Tenant-isolated 1-hop neighbor summary hydration queries
@@ -233,6 +234,7 @@ src/ (TypeScript modules)
 │           ├── importance.ts            # Significance scoring
 │           ├── importance-stats-helpers.ts # Batched relationship & anchor importance stats helpers
 │           ├── digest.ts                # Digest generation
+│           ├── digest-schema.ts         # Digest snapshot Zod validation schema
 │           └── shared.ts                # Shared query helpers
 ├── filtering/                           # Tool management
 │   ├── readonly-filter-cache.ts         # Memoized readonly / post-readonly filter state cache
@@ -396,6 +398,7 @@ src/ (TypeScript modules)
 │   │   │   ├── invocation-store.ts      # AsyncLocalStorage Code Mode invocation state
 │   │   │   ├── sandbox-user-context.ts  # Per-execution user/workspace context extraction
 │   │   │   ├── session-context.ts       # Code Mode session state tracking
+│   │   │   ├── session-context-cwd.ts   # CWD-based session context & project resolution helpers
 │   │   │   ├── session-alias-conflicts.ts # Method/scope alias & mutating-tool conflict checks
 │   │   │   ├── code-healer.ts           # Autonomous healing suggestions for Code Mode
 │   │   │   ├── code-healer-rewrites.ts  # String-guarded module/context rewrite helpers
@@ -467,12 +470,13 @@ src/ (TypeScript modules)
 │   │   │   ├── metrics-resource.ts      # Metrics resource
 │   │   │   ├── utilities.ts             # Recent, significant, rules & workflows resources
 │   │   │   ├── utilities-skills.ts      # `memory://skills` resource (`O_NOFOLLOW`, symlink-escape & path redaction)
-│   │   │   └── briefing/                # Briefing resource (modularized — 20 files)
+│   │   │   └── briefing/                # Briefing resource (modularized — 21 files)
 │   │   │       ├── index.ts             # Briefing builder
 │   │   │       ├── active-thread-selection.ts # Active-thread cross-section dedup, provenance stripping & tier selection
 │   │   │       ├── fan-out.ts           # Bounded cold-cache async fan-out gate & section settlement
 │   │   │       ├── scope-resolver.ts    # Workspace, project & repo scope resolution
 │   │   │       ├── context-section.ts   # Context section
+│   │   │       ├── summary-helpers.ts   # Summary formatting, mirror candidate collection & preview dedup
 │   │   │       ├── team-and-graph-context.ts # Team context & narrow graph summary builders
 │   │   │       ├── preview-helpers.ts   # Entry preview extraction & path redaction helpers
 │   │   │       ├── preview-markdown-helpers.ts # Backtick-safe inline Markdown link/bold & frontmatter helpers
@@ -561,6 +565,7 @@ src/ (TypeScript modules)
 │   │       ├── call-unknown-fallback.ts # Unknown-tool fallback dispatch helpers
 │   │       ├── create-scope-interceptor.ts # Pre-SDK `create_entry` / `batch_create_entries` scope resolver
 │   │       ├── fallback-interceptors.ts # Dummy-healing fallback interceptors
+│   │       ├── resource-read-errors.ts  # Shared resource read & subscribe JSON-RPC error mapping
 │   │       └── healed-args-marker.ts    # WeakSet markers preventing duplicate healing passes
 │   ├── definition-parsers.ts            # Tool/resource/prompt definition normalization helpers
 │   ├── resource-query-registration.ts   # Query-parameterized resource registration helpers
@@ -621,6 +626,7 @@ src/ (TypeScript modules)
 │   ├── github-helpers.ts                # GitHub utility functions
 │   ├── legacy-commit-narrative.ts       # Legacy commit-narrative detection & `entry_type` canonicalization
 │   ├── network-safety.ts                # SSRF / private-CIDR IP & URL safety checks
+│   ├── operator-path-safety.ts          # Leaf regular-file & directory containment helpers
 │   ├── path-safety.ts                   # UNC, Win32 device & ADS path safety helpers
 │   ├── path-safety-async.ts             # Async symlink/containment path safety helpers
 │   ├── progress-utils.ts                # Progress notifications
