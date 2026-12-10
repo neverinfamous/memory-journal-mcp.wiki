@@ -14,10 +14,10 @@ Optimization strategies and best practices for Memory Journal MCP Server.
 Memory Journal achieves:
 
 - **`<1s` server startup readiness** (non-blocking background embedding model warmup)
-- **~0.7–1.4ms entry creation** (~1,168 ops/sec native `createEntry` [`1.32ms` mean], **~1,508 ops/sec** [`0.86ms` p75, `1.41ms` mean] through full MCP tool pipeline)
-- **~2.6–3.4ms full-text search** (~303 ops/sec native FTS5 BM25 + batch importance hydration; ~2.62ms / ~459 ops/sec via MCP rotating-term dispatch)
-- **~2.0ms vector k-NN search** across 1,000 indexed entries (~520 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
-- **~2.8–5.5ms warm Code Mode worker dispatch** (**~411 ops/sec** end-to-end scalar execution, **~230 ops/sec** / `5.45ms` RPC dispatch, **~99 ops/sec** 4x concurrent burst; **~3.46M ops/sec** warm bundle cache)
+- **~1.0–1.8ms entry creation** (~1,003 ops/sec native `createEntry` [`1.76ms` mean], **~1,316 ops/sec** [`1.02ms` p75, `1.75ms` mean] through full MCP tool pipeline)
+- **~2.6–4.4ms full-text search** (~236 ops/sec native FTS5 BM25 + batch importance hydration; ~2.60ms / ~447 ops/sec via MCP rotating-term dispatch)
+- **~1.86ms vector k-NN search** across 1,000 indexed entries (~578 ops/sec after one-time model load; <100ms end-to-end with embedding generation)
+- **~2.4–3.4ms warm Code Mode worker dispatch** (**~475 ops/sec** end-to-end scalar execution, **~327 ops/sec** / `3.42ms` RPC dispatch, **~123 ops/sec** 4x concurrent burst; **~3.13M ops/sec** warm bundle cache)
 - **Engineered for consistent asynchronous performance and stable execution latency.**
 
 ---
@@ -558,38 +558,38 @@ Memory Journal is designed for extremely low overhead during AI task execution. 
 
 | Suite | Benchmark | Throughput (ops/sec) | Mean Latency | Notes |
 | --- | --- | ---: | ---: | --- |
-| `sqlite-adapter.bench.ts` | `calculateImportance` | **~3,976 Hz** | **0.27 ms** | 256-entry LRU prepared statement cache + scoped stats hydration (`0.29 ms` p75) |
-| `sqlite-adapter.bench.ts` | `updateEntry` | **~2,149 Hz** | **0.83 ms** | Narrow pre-update existence & version check + `inTransaction` guard (`0.71 ms` p75) |
-| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~1,916 Hz** | **0.60 ms** | Composite index + batch tag hydration (post-seed `ANALYZE`) |
-| `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~1,971 Hz** | **0.59 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
-| `sqlite-adapter.bench.ts` | `getEntriesByIds (batch 50)` | **~2,265 Hz** | **0.47 ms** | Chunked `IN (...)` batch hydration |
-| `sqlite-adapter.bench.ts` | `createEntry` | **~1,168 Hz** | **1.32 ms** | `inTransaction` guard + static `INSERT` SQL + vectorized `json_each(?)` tags |
-| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~303 Hz** | **3.42 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
-| `sqlite-adapter.bench.ts` | `searchEntries (fts_trigram substring)` | **~107 Hz** | **9.78 ms** | Compact `detail=none` trigram `LIKE` probe + exact `ESCAPE '\'` verification |
-| `sqlite-adapter.bench.ts` | `searchEntries (fts_trigram multi-token substring)` | **~103 Hz** | **10.20 ms** | Multi-token `fts_trigram` `LIKE` conjunction + `ESCAPE '\'` verification |
-| `sqlite-adapter.bench.ts` | `searchEntries (fts_relaxed + blended)` | **~74 Hz** | **14.01 ms** | Multi-term OR fallback (`fts_relaxed`) with materialized `fts_hits` + blended importance |
-| `sqlite-adapter.bench.ts` | `searchEntries (filter-only anchor_path + excludeInvalidated)` | **~1,088 Hz** | **0.95 ms** | Materialized `anchor_hits` seed CTE + `idx_entry_anchors_path_entry` |
-| `sqlite-adapter.bench.ts` | `getNeighborSummariesForEntries (batch 20)` | **~996 Hz** | **1.03 ms** | Batched 1-hop relationship neighbor hydration across 20 seed entries |
-| `mcp-server.bench.ts` | `getTools` | **~20.06M Hz** | **0.0001 ms** | Cached O(1) tool definition list |
-| `mcp-server.bench.ts` | `getTools (filtered -team,-github)` | **~12.45M Hz** | **0.0001 ms** | `WeakMap`-cached filtered tool view |
-| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,478 Hz** | **0.80 ms** | Full MCP dispatch + `WeakMap` token estimate cache (`0.85 ms` p75) |
-| `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,486 Hz** | **0.78 ms** | Full MCP dispatch with coalesced progress + registry ALS context (`0.76 ms` p75) |
-| `mcp-server.bench.ts` | `callTool create_entry` | **~1,508 Hz** | **1.41 ms** | Full MCP dispatch + validation + SQLite transaction (`0.86 ms` p75) |
-| `mcp-server.bench.ts` | `callTool batch_create_entries (5 entries)` | **~230 Hz** | **6.07 ms** | Batched 5-entry MCP write + anchor/session prefetching (`6.08 ms` p75) |
-| `mcp-server.bench.ts` | `callTool concurrent burst (10x read)` | **~118 Hz** | **9.53 ms** | 10-way concurrent `get_recent_entries` MCP dispatch (`10.92 ms` p75) |
-| `mcp-server.bench.ts` | `callTool search_entries` | **~459 Hz** | **2.62 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload (`2.86 ms` p75) |
-| `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~3.46M Hz** | **0.0004 ms** | `WeakMap`-cached Code Mode API bundle |
-| `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~475,370 Hz** | **0.0023 ms** | Fast-path syntax check for clean scripts |
-| `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~75,814 Hz** | **0.0154 ms** | Guarded lexical comment/string scan + import rewrite |
-| `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~112,142 Hz** | **0.0100 ms** | Combined blocked-keyword fast-path + single-pass stripper |
-| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~411 Hz** | **2.84 ms** | End-to-end warm `worker_threads` scalar dispatch + lazy `_topLevel` |
-| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker RPC)` | **~230 Hz** | **5.45 ms** | End-to-end warm `worker_threads` RPC dispatch (`mj.core.*`, per-iter auth `sub`) |
-| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (4x concurrent burst)` | **~99 Hz** | **11.41 ms** | 4-way parallel `mj_execute_code` worker-pool burst |
-| `vector-search.bench.ts` | `addEntry` | **~3,621 Hz** | **0.40 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table, `0.37 ms` p75) |
-| `vector-search.bench.ts` | `search` | **~520 Hz** | **2.01 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
-| `vector-search.bench.ts` | `search (scoped workspace + project)` | **~219 Hz** | **5.13 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
-| `vector-search.bench.ts` | `search (2% selectivity small-ws proportional KNN jump)` | **~255 Hz** | **4.18 ms** | Adaptive k-NN widening for sparse 2%-selectivity workspaces |
-| `vector-search.bench.ts` | `splitIntoEmbeddingChunks + meanPoolAndNormalize` | **~89,944 Hz** | **0.0123 ms** | Head-weighted multi-chunk text splitting + normalized pooling |
+| `sqlite-adapter.bench.ts` | `calculateImportance` | **~3,718 Hz** | **0.30 ms** | 256-entry LRU prepared statement cache + scoped stats hydration (`0.34 ms` p75) |
+| `sqlite-adapter.bench.ts` | `updateEntry` | **~2,074 Hz** | **0.93 ms** | Narrow pre-update existence & version check + `inTransaction` guard (`0.66 ms` p75) |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (limit 50)` | **~1,838 Hz** | **0.58 ms** | Composite index + materialized `excl_tags` CTE + batch tag hydration (post-seed `ANALYZE`) |
+| `sqlite-adapter.bench.ts` | `getRecentEntries (scoped workspace + project)` | **~1,907 Hz** | **0.55 ms** | Covering `idx_memory_journal_ws_proj_recent` index |
+| `sqlite-adapter.bench.ts` | `getEntriesByIds (batch 50)` | **~1,834 Hz** | **0.58 ms** | Chunked `IN (...)` batch hydration |
+| `sqlite-adapter.bench.ts` | `createEntry` | **~1,003 Hz** | **1.76 ms** | `inTransaction` guard + static `INSERT` SQL + vectorized `json_each(?)` tags |
+| `sqlite-adapter.bench.ts` | `searchEntries (content match)` | **~236 Hz** | **4.35 ms** | FTS5 `CROSS JOIN` outer loop + post-`LIMIT` importance hydration |
+| `sqlite-adapter.bench.ts` | `searchEntries (fts_trigram substring)` | **~81 Hz** | **13.68 ms** | Compact `detail=none` trigram `LIKE` probe + exact `ESCAPE '\'` verification |
+| `sqlite-adapter.bench.ts` | `searchEntries (fts_trigram multi-token substring)` | **~81 Hz** | **13.04 ms** | Multi-token `fts_trigram` `LIKE` conjunction + `ESCAPE '\'` verification |
+| `sqlite-adapter.bench.ts` | `searchEntries (fts_relaxed + blended)` | **~60 Hz** | **18.38 ms** | Multi-term OR fallback (`fts_relaxed`) with 5-scalar `fts_hits` projection + blended importance |
+| `sqlite-adapter.bench.ts` | `searchEntries (filter-only anchor_path + excludeInvalidated)` | **~877 Hz** | **1.27 ms** | Materialized `anchor_hits` seed CTE + `idx_entry_anchors_path_entry` |
+| `sqlite-adapter.bench.ts` | `getNeighborSummariesForEntries (batch 20)` | **~838 Hz** | **1.26 ms** | Materialized `valid_anchors` CTE + batched 1-hop neighbor hydration across 20 seed entries |
+| `mcp-server.bench.ts` | `getTools` | **~19.65M Hz** | **0.0001 ms** | Cached O(1) tool definition list |
+| `mcp-server.bench.ts` | `getTools (filtered -team,-github)` | **~10.14M Hz** | **0.0001 ms** | `WeakMap`-cached filtered tool view |
+| `mcp-server.bench.ts` | `callTool get_recent_entries` | **~1,073 Hz** | **1.04 ms** | Full MCP dispatch + lazy `WeakSet` bounds + `WeakMap` token estimate cache (`1.17 ms` p75) |
+| `mcp-server.bench.ts` | `callTool get_recent_entries (with progressToken)` | **~1,118 Hz** | **1.06 ms** | Full MCP dispatch with coalesced progress + registry ALS context (`1.28 ms` p75) |
+| `mcp-server.bench.ts` | `callTool create_entry` | **~1,316 Hz** | **1.75 ms** | Full MCP dispatch + validation + SQLite transaction (`1.02 ms` p75) |
+| `mcp-server.bench.ts` | `callTool batch_create_entries (5 entries)` | **~190 Hz** | **7.14 ms** | Batched 5-entry MCP write + anchor/session prefetching (`7.24 ms` p75) |
+| `mcp-server.bench.ts` | `callTool concurrent burst (10x read)` | **~173 Hz** | **6.46 ms** | 10-way concurrent `get_recent_entries` MCP dispatch (`7.11 ms` p75) |
+| `mcp-server.bench.ts` | `callTool search_entries` | **~447 Hz** | **2.60 ms** | Full MCP dispatch + rotating 8-term FTS5 cache-miss workload (`2.88 ms` p75) |
+| `codemode-sandbox.bench.ts` | `getOrCreateCodemodeBundle (warm cache hit)` | **~3.13M Hz** | **0.0004 ms** | `WeakMap`-cached Code Mode API bundle |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (fast-path no-op)` | **~361,614 Hz** | **0.0030 ms** | Literal pre-screened fast-path syntax check for clean scripts |
+| `codemode-sandbox.bench.ts` | `healCodeModeScript (import rewrite)` | **~71,988 Hz** | **0.0155 ms** | Guarded lexical comment/string scan + import rewrite |
+| `codemode-sandbox.bench.ts` | `validateSandboxCode (valid script)` | **~112,384 Hz** | **0.0095 ms** | Zero-alloc cursor stripper + ASCII digit check + blocked-keyword fast-path |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker scalar)` | **~475 Hz** | **2.42 ms** | End-to-end warm `worker_threads` scalar dispatch + direct sandbox globals |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (warm worker RPC)` | **~327 Hz** | **3.42 ms** | End-to-end warm `worker_threads` RPC dispatch (`mj.core.*`, per-iter auth `sub`) |
+| `codemode-sandbox.bench.ts` | `callTool mj_execute_code (4x concurrent burst)` | **~123 Hz** | **8.98 ms** | 4-way parallel `mj_execute_code` worker-pool burst |
+| `vector-search.bench.ts` | `addEntry` | **~2,960 Hz** | **0.43 ms** | Transactional `vec0` upsert (`chunk_size=256`, 1,000-row table, `0.43 ms` p75) |
+| `vector-search.bench.ts` | `search` | **~578 Hz** | **1.86 ms** | `sqlite-vec` k-NN across 1,000 rows + batch `getEntriesByIds` hydration |
+| `vector-search.bench.ts` | `search (scoped workspace + project)` | **~233 Hz** | **4.50 ms** | Scoped k-NN across 1,000 rows + workspace/project filtering |
+| `vector-search.bench.ts` | `search (2% selectivity small-ws proportional KNN jump)` | **~247 Hz** | **4.32 ms** | Adaptive k-NN widening for sparse 2%-selectivity workspaces |
+| `vector-search.bench.ts` | `splitIntoEmbeddingChunks + meanPoolAndNormalize` | **~76,922 Hz** | **0.0146 ms** | Head-weighted multi-chunk text splitting + normalized pooling |
 
 To run the benchmarking suite locally:
 
@@ -607,7 +607,7 @@ Performance improvements implemented in the server internals. These are transpar
 
 In SQLite, joining `FROM memory_journal e JOIN fts_content fts ON fts.rowid = e.id` when filtering by `workspace_id` can cause the query planner to scan `idx_memory_journal_workspace` as the outer loop and probe the FTS5 virtual table (`0:=M1`) per row. Furthermore, materializing full-database `rel_stats` and `anchor_stats` CTEs on every search query adds tens of milliseconds of overhead even when sorting by timestamp or BM25 rank.
 
-- **FTS5 Outer-Loop Driving & Materialized Seed CTEs**: `searchEntries` and `getSearchFacets` drive from materialized `fts_hits` / `ws_entries` / `anchor_hits` seed CTEs (`CROSS JOIN memory_journal e ON e.id = ...`) with structural, tag, date, `excludeTags`, and `verifyTokens` pushed upfront before `rel_stats`/`anchor_stats` aggregation, paired with `top_ids AS MATERIALIZED` deferral so wide columns (`content`, `auto_context`) hydrate only post-`LIMIT`.
+- **FTS5 Outer-Loop Driving & Materialized Seed CTEs**: `searchEntries` and `getSearchFacets` drive from materialized `fts_hits` (projecting the 5 importance scalar columns so `top_ids` avoids re-joining `memory_journal` pre-`LIMIT`) / `ws_entries` / `anchor_hits` / `excl_tags` seed CTEs (`CROSS JOIN memory_journal e ON e.id = ...`) with structural, tag, date, `excludeTags`, and `verifyTokens` pushed upfront before `rel_stats`/`anchor_stats` aggregation, paired with `top_ids AS MATERIALIZED` deferral so wide columns (`content`, `auto_context`) hydrate only post-`LIMIT`.
 - **Selective `tag_hits` & Combine-Capped Binds**: Non-FTS `sortBy: 'timestamp'` uses `tag_hits AS MATERIALIZED` only when summed tag `usage_count < 256` (preserving the early-`LIMIT` path for common tags), and combined `tags` + `excludeTags` binds cap inline `IN (...)` at `<= 180` before falling back to `json_each(?)`.
 - **Deferred Batch Importance Hydration**: When neither `'importance'` nor `'blended'` is passed for `sortBy` (default `timestamp` ordering), `searchEntries` skips the global CTEs entirely and batch-hydrates `importanceScore` on the post-`LIMIT` result set in 2 targeted `WHERE id IN (...)` queries (`attachImportanceScoresToEntries`), keeping native FTS5 search at ~3.4ms.
 - **SARGable Tag & Date Filters**: Tag filtering in `searchEntries` and `searchByDateRange` uses `EXISTS (SELECT 1 FROM entry_tags ...)` instead of `JOIN` + wide-row `SELECT DISTINCT` temporary B-trees, and timestamp range filters compare canonical UTC ISO strings directly against the active composite timestamp indexes (`idx_memory_journal_recent` / `idx_memory_journal_ws_recent`).
@@ -626,7 +626,7 @@ Tool payloads pass through `wrapWithMetrics`, `createAuditInterceptor`, and `inj
 
 ### Batch Tag, Anchor Auto-Link & Relationship Fetching
 
-Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searchByDateRange`) use `batchGetTagsForEntries()` + `rowsToEntries()` to fetch all tags in a single `IN (...)` query, and `createEntries` / batch auto-linking prefetch shared-anchor peers via `getEntriesSharingAnchorsBatch()` and forward resolved `(workspace_id, project_number)` targets into `linkRequestedRelationships()` so O(N) auto-linking avoids per-entry queries. Relationship graph hot paths (`idx_relationships_from_to_type`, `idx_relationships_to_from_type`, and 5-column `idx_relationships_created_at`) resolve strictly `USING COVERING INDEX`: `queryConnectedGraphEntries` traverses hubs via an $O(V + E)$ single-visit batched frontier BFS (with hop-boundary early-exit when `tags` is unset and post-BFS `tagSubquery` filtering so tagged 2-hop nodes behind untagged bridges survive), `memory://graph` drives `recent_rels` from a workspace-scoped `UNION` so busy sibling workspaces never starve quieter workspaces, and 1-hop neighbor / shared-anchor ranking materializes a scalar `cn_tag` CTE once to probe the `entry_tags(entry_id, tag_id)` composite primary key instead of scanning correlated tag joins per edge.
+Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searchByDateRange`) use `batchGetTagsForEntries()` + `rowsToEntries()` to fetch all tags in a single `IN (...)` query, and `createEntries` / batch auto-linking prefetch shared-anchor peers via `getEntriesSharingAnchorsBatch()` and forward resolved `(workspace_id, project_number)` targets into `linkRequestedRelationships()` so O(N) auto-linking avoids per-entry queries. Relationship graph hot paths (`idx_relationships_from_to_type`, `idx_relationships_to_from_type`, and 5-column `idx_relationships_created_at`) resolve strictly `USING COVERING INDEX`: `queryConnectedGraphEntries` traverses hubs via an $O(V + E)$ single-visit batched frontier BFS (with hop-boundary early-exit when `tags` is unset and post-BFS `tagSubquery` filtering so tagged 2-hop nodes behind untagged bridges survive), `memory://graph` drives `recent_rels` from a workspace-scoped `UNION` so busy sibling workspaces never starve quieter workspaces, `queryEntryIdsByCommitShas` pairs a 7-char `prefix7` covering join before SHA prefix matching, and `queryNeighborSummariesForEntries` materializes `valid_anchors` + `cn_tag` once to probe `relationships` and `entry_tags(entry_id, tag_id)` without re-probing anchor rows per edge.
 
 | Operation                    | Before     | After     |
 | ---------------------------- | ---------- | --------- |
@@ -639,7 +639,7 @@ Multi-row methods (`getRecentEntries`, `getEntriesPage`, `searchEntries`, `searc
 
 ### Tool Dispatch, Code Mode Isolation, Async I/O & Schema Caches
 
-`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~12.45M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap` paired with `SDK_PREPROCESSED_ARGS` / `ALREADY_HEALED_ARGS` identity fast paths, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.46M ops/sec), `dist/worker-script.js` stays isolated from host normalizers as a standalone bundle, `security-stripper.ts` and `code-healer-rewrites.ts` pre-guard per-character comment scans (`'/'`, `'<'`, `'-'`), markdown import/export, `repo-map`, and `auto-prune` run non-blocking `fs/promises` I/O, and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
+`callTool()` caches instrumented tool definitions in a `Map` for O(1) lookup, `getTools()` caches filtered tool subsets in a `WeakMap` (~10.14M ops/sec), `schema-relaxation.ts` caches Zod v4 `.partial().loose()` / `.loose()` relaxed schemas in a `WeakMap` paired with `SDK_PREPROCESSED_ARGS` / `ALREADY_HEALED_ARGS` identity fast paths, `getOrCreateCodemodeBundle()` caches warm Code Mode bundles (~3.13M ops/sec), `dist/worker-script.js` stays isolated from host normalizers as a standalone bundle, `security-stripper.ts` and `code-healer*.ts` use zero-alloc cursor state, literal pre-guards, and `utf8ByteLengthFast`, `tool-input-bounds.ts` lazily allocates `WeakSet` cycle tracking only for nested objects, `config-file-safety.ts` and `metrics-persistence.ts` gate pre-open `lstat` on `O_NOFOLLOW === undefined`, markdown import/export, `repo-map`, and `auto-prune` run non-blocking `fs/promises` I/O, and `getLatestEntryPerProject()` resolves project staleness in a single `ROW_NUMBER()` covering-index query (`idx_memory_journal_ws_proj_recent`).
 
 ---
 
