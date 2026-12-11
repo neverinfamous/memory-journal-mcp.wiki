@@ -133,6 +133,9 @@ Multi-repository workspaces can pair `CMS-02` and `CMS-04` with a daily mid-morn
 
 Because both automations are backed by **first-class MCP prompts** built directly into `memory-journal-mcp` ([`optimize-journal`](Prompts#optimize-journal) and [`cms-rem-supervisor`](Prompts#cms-rem-supervisor)), they require **little to no adjustment** to run in **Cursor**, **Claude Code**, **Windsurf**, **Cline**, or **Google Antigravity**.
 
+> [!TIP]
+> **Daytime Agent Rules (`AGENTS.md` / `GEMINI.md`):** Pair these nightly automations and hooks with the copy-pasteable daytime Memory Journal ruleset in **[Recommended AGENTS.md / GEMINI.md Rules](Configuration#recommended-agentsmd--geminimd-rules)** (covering Orientation & Recovery, Hybrid Recall, Code Mode, 7-Dim Writes, Update Hygiene, Session Summaries, and `agent-friction` capture).
+
 ### Option A: One-Command Native MCP Prompt Invocation (Cursor, Claude Desktop, Windsurf, Antigravity)
 
 In any MCP client that supports slash prompts, you can trigger the exact same autonomous workflows on demand or from a lightweight scheduled wrapper without copying long prompt strings:
