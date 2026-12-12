@@ -334,6 +334,37 @@ CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, stat
 
 ---
 
+### `audit_runs`
+
+Audit execution ledger (`STRICT` table added in Migration `036`) powering Git-anchored dynamic trust (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly.
+
+```sql
+CREATE TABLE audit_runs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    workspace_id TEXT NOT NULL CHECK(workspace_id != '' AND workspace_id != '*'),
+    project_number INTEGER CHECK(project_number IS NULL OR project_number > 0),
+    audit_kind TEXT NOT NULL CHECK(audit_kind != ''),
+    tier TEXT NOT NULL CHECK(tier IN ('core', 'supplementary', 'domain')),
+    scope_paths TEXT NOT NULL DEFAULT '["*"]' CHECK(scope_paths != ''),
+    head_sha TEXT NOT NULL CHECK(head_sha != ''),
+    pass_count INTEGER NOT NULL DEFAULT 1 CHECK(pass_count >= 1),
+    outcome TEXT NOT NULL CHECK(outcome IN ('converged', 'passed', 'findings_open')),
+    open_critical INTEGER NOT NULL DEFAULT 0 CHECK(open_critical >= 0),
+    open_high INTEGER NOT NULL DEFAULT 0 CHECK(open_high >= 0),
+    open_moderate INTEGER NOT NULL DEFAULT 0 CHECK(open_moderate >= 0),
+    open_low INTEGER NOT NULL DEFAULT 0 CHECK(open_low >= 0),
+    fixed_counts TEXT,
+    entry_id INTEGER REFERENCES memory_journal(id) ON DELETE SET NULL,
+    audited_at TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX idx_audit_runs_ws_kind_at ON audit_runs(workspace_id, audit_kind, audited_at DESC, id DESC);
+CREATE INDEX idx_audit_runs_ws_at ON audit_runs(workspace_id, audited_at DESC, id DESC);
+CREATE INDEX idx_audit_runs_entry_id ON audit_runs(entry_id) WHERE entry_id IS NOT NULL;
+```
+
+---
+
 ### `entry_revisions`
 
 Entry revisions for history tracking. Updates to entries automatically save content snapshots (capped at 10 revisions per entry) in this table.
@@ -605,7 +636,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`035` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **33** applied migrations (and a fresh team database records **35**).
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`036` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **34** applied migrations (and a fresh team database records **36**).
 
 ### Migration Strategy
 
@@ -655,6 +686,7 @@ The database schema is updated incrementally across sequential stages:
 | **33** | `033-add-unscoped-workflow-and-significant-indexes` | Adds partial unscoped covering recency indexes (`idx_memory_journal_workflow_recent`, `idx_memory_journal_significant_recent`) for `getWorkflowActionEntries` and `getSignificantEntries`. |
 | **34** | `034-add-anchor-reviewed-at` | Adds nullable `entry_anchors.reviewed_at` review baseline so `check_entry_staleness` counts semantic commits since `max(entry timestamp, reviewed_at)`; no backfill required. |
 | **35** | `035-canonicalize-relationships-and-covering-indexes` | Deletes legacy self-loops, canonicalizes 9 legacy relationship aliases (`relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`, `resolves` → `resolved`), deduplicates colliding `(from_entry_id, to_entry_id, relationship_type)` rows via `ROW_NUMBER()` (preferring non-null `description`, then lowest `id`), replaces single-column `idx_relationships_from`/`idx_relationships_to` with `UNIQUE INDEX idx_relationships_from_to_type` and covering `idx_relationships_to_from_type`, rebuilds 5-column covering `idx_relationships_created_at(..., relationship_type)`, and runs `PRAGMA optimize`. |
+| **36** | `036-add-audit-runs` | Creates `STRICT` `audit_runs` table (function-free `CHECK` constraints for `backup-ddl-validators` compatibility, `ON DELETE SET NULL` `entry_id` FK) and covering indexes (`idx_audit_runs_ws_kind_at`, `idx_audit_runs_ws_at`, partial `idx_audit_runs_entry_id`) for Git-anchored audit-driven trust scoring. |
 
 ---
 
@@ -842,7 +874,7 @@ Planned schema changes:
 
 ### Importance Scoring Alignment
 
-Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%). `buildImportanceSqlExpression()` wraps the score in `ROUND(..., 2)` to match 2-decimal JS rounding and prevent `OFFSET` pagination duplicates or skips across merged personal/team stores.
+Both single-entry (`calculateImportance` in `get_entry_by_id`) and SQL/batch importance queries (`buildImportanceSqlExpression`, `attachImportanceScoresToEntries`, `getEntriesByIdsWithImportance`) uniformly use `SIGNIFICANCE_TYPE_BASELINE = 0.5` (`max(impact_score, significance_type ? 0.5 : 0.0)`) when `significance_type` is set without a higher `impact_score` (weighted at 30%), and apply the calibrated SQL+JS lockstep `trustMultiplier = MAX(0.1, 0.65 + 1.15 * COALESCE(trust_score, 0.25) + (validation_status === 'failed' ? -0.55 : 0.0))` (`0.9375x` at the `0.25` unaudited baseline so normal architectural decisions remain above `briefingImportanceThreshold = 0.30`, scaling up to `1.80x` at `trust_score = 1.0`). `buildImportanceSqlExpression()` wraps the score in `ROUND(..., 2)` to match 2-decimal JS rounding and prevent `OFFSET` pagination duplicates or skips across merged personal/team stores.
 
 ### Dual-Schema Pattern (MCP Builder Standards)
 Most MCP `inputSchema` definitions (SDK-facing `*SchemaMcp` schemas) mark fields with explicit `.optional()` modifiers (alongside `.strict()` on entry and search schemas), and `buildToolRegistrationOptions` (via `src/server/mcp-server/tool-registration/schema-relaxation.ts`) wraps every `ZodObject` `inputSchema` with Zod v4 `.partial().loose()` (and `outputSchema` with `.loose()`, or returning non-`ZodObject` schemas without `.loose()` unmodified) at SDK registration time so missing required fields (including `workspace_id` on `CreateEntrySchemaMcp`) and unknown keys pass through the MCP SDK boundary into `call-interceptor.ts` and the handler's strict Zod parser instead of throwing raw `-32602` InvalidParams errors. Full domain validation using standard Zod validators (e.g., `z.string().min(1)`, `z.object(...).strict()`, limit coercion, opaque cursor pagination, idempotent create flags, optimistic concurrency controls) is paired with handler-level Zod safe parsing and `formatHandlerError()`. YAML text payloads are preferred for optimization. No `argsSchema` should be provided for empty or zero-argument prompts.

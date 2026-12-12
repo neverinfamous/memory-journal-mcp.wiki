@@ -105,7 +105,7 @@ src/ (TypeScript modules)
 │   ├── server-options-groups.ts         # Grouped briefing, auth & team option resolvers
 │   ├── server-options-parsers.ts        # Project registry, team DB & IO root parsers
 │   ├── server-options-scope.ts          # Startup workspace/project, CORS & JWKS scope resolvers
-│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
+│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `audit-trust.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
 ├── index.ts                             # Module exports
 ├── version.ts                           # Current package version
 ├── auth/                                # OAuth 2.1 authentication
@@ -175,10 +175,11 @@ src/ (TypeScript modules)
 │   ├── workspace-scope.ts               # Workspace scoping & date-range normalization helpers
 │   ├── core/                            # Core database interfaces
 │   │   ├── DatabaseAdapterProxy.ts      # Adapter scoping & test-DB routing proxy
+│   │   ├── audit-runs-interfaces.ts     # `audit_runs` record, query & adapter delegate contracts
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 035-canonicalize-relationships-and-covering-indexes.ts
+│   │   ├── 001-init.ts ... 036-add-audit-runs.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -186,8 +187,9 @@ src/ (TypeScript modules)
 │   └── sqlite-adapter/                  # Native SQLite implementation
 │       ├── index.ts                     # `DatabaseAdapter` barrel re-export
 │       ├── database-adapter.ts          # `DatabaseAdapter` class
-│       ├── adapter-base-delegates.ts    # Base delegate layer (connection, managers, operations)
+│       ├── adapter-base-delegates.ts    # Base delegate layer (connection, managers, operations, `audit_runs`)
 │       ├── adapter-delegates.ts         # Extended delegate layer (entries, relationships, analytics, insights, search)
+│       ├── audit-runs.ts                # `STRICT` `audit_runs` ledger CRUD, partitioned top-N per-kind lookup & same-workspace `entry_id` guard
 │       ├── native-connection.ts         # `better-sqlite3` connection management
 │       ├── connection-pragmas.ts        # SQLite PRAGMA, extension loading & FTS rebuild detection
 │       ├── sqlcipher-key.ts             # SQLCipher key resolution & pragma application
@@ -424,7 +426,13 @@ src/ (TypeScript modules)
 │   │   │   ├── dispatch-rpc-bounds.ts   # Monotonic nested RPC override scope-bound validation
 │   │   │   ├── dispatch-rpc-bounds-helpers.ts # Nested RPC scope-bound helper utilities
 │   │   │   └── dispatch-schema-introspection.ts # Zod/JSON Schema introspection for dispatch
-│   │   ├── git.ts                       # Git tools
+│   │   ├── git.ts                       # Git tools (`get_commit_history` .. `record_audit_run`, `get_audit_trust`, `list_audit_runs`)
+│   │   ├── audit-trust.ts               # `record_audit_run`, `get_audit_trust` & `list_audit_runs` MCP tool handlers
+│   │   ├── audit-trust-git.ts           # Single-pass `501`-commit SHA-ancestry scanner, rename tracker & `git ls-tree` new-file guard
+│   │   ├── audit-trust-paths.ts         # Big Four / domain audit constants, monotonic outcome guards & POSIX path validators
+│   │   ├── audit-trust-schemas.ts       # Audit-trust dual Zod input/output schemas & alias normalizers
+│   │   ├── audit-trust-scoring.ts       # Git-anchored & DB-only audit trust scoring engine (`0.25` baseline + `0.55` Big Four + `0.20` `audit_profile`)
+│   │   ├── audit-trust-summary.ts       # Per-kind audit freshness & coverage summary builders
 │   │   ├── git-commit-helpers.ts        # Git commit history streaming & formatting helpers
 │   │   ├── git-schemas.ts               # Git History Zod input/output schemas
 │   │   ├── git-staleness-schemas.ts     # `check_entry_staleness` dual schemas & alias conflict guard
@@ -470,9 +478,10 @@ src/ (TypeScript modules)
 │   │   │   ├── metrics-resource.ts      # Metrics resource
 │   │   │   ├── utilities.ts             # Recent, significant, rules & workflows resources
 │   │   │   ├── utilities-skills.ts      # `memory://skills` resource (`O_NOFOLLOW`, symlink-escape & path redaction)
-│   │   │   └── briefing/                # Briefing resource (modularized — 21 files)
+│   │   │   └── briefing/                # Briefing resource (modularized — 22 files)
 │   │   │       ├── index.ts             # Briefing builder
 │   │   │       ├── active-thread-selection.ts # Active-thread cross-section dedup, provenance stripping & tier selection
+│   │   │       ├── audit-section.ts     # Briefing `Assurance` row (`0`-run SQLite fast-path + 60s LRU cache)
 │   │   │       ├── fan-out.ts           # Bounded cold-cache async fan-out gate & section settlement
 │   │   │       ├── scope-resolver.ts    # Workspace, project & repo scope resolution
 │   │   │       ├── context-section.ts   # Context section

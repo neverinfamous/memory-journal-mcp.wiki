@@ -148,7 +148,7 @@ Retrieve structured commit history with Conventional Commit parsing and trailer 
   - `since` (`string`, optional): Return commits after a specific date (`YYYY-MM-DD` or ISO timestamp)
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort chronologically or by parsed `Impact` trailer score
   - `scope` (`string`, optional): Filter by Conventional Commit scope (e.g., `"auth"`, `"db"`)
-  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
+  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low confidence/trust (`meta.trust ?? meta.confidence < 0.8`) or `validation === 'failed'`
   - `summary` (`boolean`, optional): Return compact summaries without commit bodies
   - `uncommitted` (`boolean`, optional): Include uncommitted working-tree status and diffstats (staged, unstaged, untracked) in `uncommitted`; omits commit history (`commits: []`) only when no history filters (`ref`, `maxCount`/`max_count`/`limit`, `since`, `sortBy`, `scope`, `techDebtAudit: true`) are provided
   - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
@@ -162,7 +162,7 @@ Search commit messages and metadata across repository history.
   - `maxCount` (`number`, optional, default: `50`): Maximum number of matching commits
   - `sortBy` (`'date' | 'impact'`, optional, default: `'date'`): Sort order
   - `scope` (`string`, optional): Filter by Conventional Commit scope
-  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low trust (< 0.8) or validation === 'none'
+  - `techDebtAudit` (`boolean`, optional): Filter for high-impact commits (>= 0.5) with low confidence/trust (`meta.trust ?? meta.confidence < 0.8`) or `validation === 'failed'`
   - `summary` (`boolean`, optional): Skip per-file diffstat computation for fast commit search queries
   - `repo` / `repo_name` / `workspace_id` / `workspaceId` / `project_number` / `cwd` (optional): Target a registered repository or explicit working directory
 
@@ -200,6 +200,35 @@ Cross-reference a journal entry's review baseline (`max(entry timestamp, reviewe
   - `include_invalidated` (`boolean`, optional, default: `false`): Canonical MCP parameter to include anchors already marked `'invalidated'` when re-checking staleness (`includeInvalidated` is also accepted by `CheckEntryStalenessParseSchema` for Code Mode / internal callers)
   - `include_downstream_impact` (`boolean`, optional, default: `false`): When `true` (`includeDownstreamImpact` alias also accepted; conflicting boolean values fail closed with `VALIDATION_ERROR`), attaches up to `10` active 1-hop downstream dependents (`impacted_entries: [{ entry_id, relationship_type, source_entry_id }]`) for entries carrying `stale`, `invalidated`, or `unresolvable` anchors
   - `session_id` (`string`, optional): Restrict staleness checks to entries recorded under a specific conversation session ID (must be passed explicitly; not auto-inherited from top-level `mj_execute_code` `session_id`)
+
+### 7. `record_audit_run`
+
+Persist a verified audit run in `audit_runs` (`write` OAuth scope; excluded under `readonly` / `-write` via `MUTATING_NON_EXEMPT_TOOLS`).
+
+- **Parameters:**
+  - `workspace_id` / `workspaceId` (`string`, required): Explicit registered workspace key in `projectRegistry` (rejects blank, `'*'`, or `'default'`)
+  - `project_number` / `projectNumber` (`number`, required): Positive integer matching the registered project number
+  - `audit_kind` / `auditKind` / `kind` (`string`, required): Canonical slug (`/^[a-z][a-z0-9-]{1,63}$/`, e.g. `'code-quality'`, `'comments'`, `'performance'`, `'security'`, `'doc-audit'`)
+  - `tier` (`'core' | 'supplementary' | 'domain'`, optional): Auto-inferred when omitted (`'core'` for the Big Four; `'supplementary'` or `'domain'` otherwise)
+  - `scope_paths` / `scopePaths` / `scope` (`string[]`, optional, default: `['*']`): Repo-relative POSIX paths covered by the run (up to `250` paths; rejects `..`, leading `/`, backslashes, drive letters, UNC prefixes, ADS colons, and control chars)
+  - `head_sha` / `headSha` / `sha` / `commit` (`string`, required): `7`–`40` hex Git commit SHA audited by the run (verified and canonicalized to 40-char SHA via `git rev-parse --verify <sha>^{commit}` when a local repo path exists)
+  - `pass_count` / `passCount` / `passes` (`number`, required, `1`–`100`): Completed sequential audit passes
+  - `outcome` (`'converged' | 'passed' | 'findings_open'`, required): Monotonic outcome (`converged` requires `pass_count >= 2` and `0` open findings; `passed` requires `pass_count >= 1` and `0` open findings; `findings_open` requires `>= 1` open finding)
+  - `open_counts` / `openCounts` & `fixed_counts` / `fixedCounts` (`{ critical?, high?, moderate?, low? }`, optional): Finding counts (`fixed_counts` is telemetry-only and never penalized)
+  - `entry_id` / `entryId` (`number`, optional): Active same-workspace journal entry ID (verified inside the `.immediate()` write transaction)
+  - `audited_at` / `auditedAt` (`string`, optional): ISO-8601 UTC timestamp (defaults to current time)
+
+### 8. `get_audit_trust`
+
+Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.00–1.00`): `0.25` baseline + `0.55` Big Four (`0.1375` each across `code-quality`, `comments`, `performance`, `security`) + `0.20` supplementary/domain `audit_profile` (default `['doc-audit']`), with `0.00` hard cap on any open Critical finding. Uses a single-pass `501`-commit SHA-ancestry scan (`100% → 75% → 50% → 25% → 0%` across `0..4+` semantic commits since `head_sha`), backwards rename tracking, `git ls-tree -r -z <head_sha>` brand-new file guards, top-16 per-kind covering-run layering (so scoped runs never erase full-repo `['*']` baselines), and domain-path decay isolation (e.g., `doc-audit` decays only on Markdown/wiki edits). Falls back to `mode: 'db_only'` when no local Git working directory is available or over `networkTransport`.
+
+- **Parameters:** Optional `{ workspace_id, workspaceId, repo, repo_name, project_number, projectNumber, paths }` (`workspace_id: '*'` is rejected fail-closed; `paths` accepts `1`–`500` repo-relative POSIX paths and enables `file_scores`).
+
+### 9. `list_audit_runs`
+
+List recorded `audit_runs` rows in reverse chronological order (`audited_at DESC, id DESC`) with total count and pagination.
+
+- **Parameters:** Optional `{ workspace_id, workspaceId, repo, repo_name, project_number, projectNumber, audit_kind, auditKind, kind, tier, outcome, limit, offset }` (`workspace_id: '*'` lists runs across all workspaces; `limit` `1`–`500`, default `50`; `offset >= 0`, default `0`).
 
 ---
 

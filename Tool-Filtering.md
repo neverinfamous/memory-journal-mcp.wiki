@@ -161,7 +161,7 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `io`            | Export/import journal data in JSON and Markdown formats.                                                |
 | `admin`         | Entry mutations, vector index management, pruning, and global configuration.                            |
 | `github`        | GitHub integration (Issues, PRs, milestones, Kanban boards).                                            |
-| `git`           | Git integration (commit history, release info, advanced mining).                                        |
+| `git`           | Git integration (commit history, release info, staleness checks, audit-driven trust).                   |
 | `backup`        | Database backup and restoration.                                                                        |
 | `team`          | Shared collaborative team database functions.                                                           |
 
@@ -227,7 +227,7 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="-admin"
 Users can still create new entries and link entries. `-admin` does not remove team write tools.
 
 > [!TIP]
-> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode` (leaving out `admin`, `github`, `backup`, and `team`), then drops tools whose `readOnlyHint` is not `true` from registration, `tools/list`, and `tools/call`. Passing `-write` activates the same read-only visibility gate (without omitting read-only tools from other groups, unless excluded), and a subsequent `+write` (or `write` / `-readonly`) clears the gate. `update_configuration` and `mj_execute_code` stay available under every filter. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`.
+> The `readonly` preset enables `core`, `search`, `analytics`, `relationships`, `io`, `git`, and `codemode` (leaving out `admin`, `github`, `backup`, and `team`), then drops tools whose `readOnlyHint` is not `true` (including `MUTATING_NON_EXEMPT_TOOLS` such as `create_entry`, `mark_anchors_stale`, `link_entries`, `unlink_entries`, `check_entry_staleness`, `record_audit_run`, `export_markdown`, `import_markdown`, and `import_external`) from registration, `tools/list`, and `tools/call` (`26` active tools). Passing `-write` activates the same read-only visibility gate (without omitting read-only tools from other groups, unless excluded), and a subsequent `+write` (or `write` / `-readonly`) clears the gate. `update_configuration` and `mj_execute_code` stay available under every filter. Code Mode also limits `mj.*` dispatch to `readOnlyHint: true`.
 
 ### Core Only (Minimal Footprint)
 

@@ -109,7 +109,7 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 > **Best Practices for `create_entry`:**
 >
 > - **Auto-Resolution:** The examples below assume `DEFAULT_PROJECT_NUMBER` (or `PROJECT_REGISTRY` / `DEFAULT_WORKSPACE_ID`) is configured so `workspace_id` and `project_number` auto-resolve. If running without a default project configured, include `workspace_id` and `project_number` explicitly in `create_entry` calls.
-> - **Heuristic Scoring:** Always include `impact_score` (`0.0–1.0`), `trust_score` (`0.0–1.0`), and `validation_status` (`"passed" | "none" | "failed"`) to ensure high-signal context ranking.
+> - **Heuristic & Audit-Driven Scoring:** Always include `impact_score` (`0.0–1.0`), `trust_score` (`0.0–1.0`; `0.25` unaudited baseline, scaling toward `1.0` as Big Four + `audit_profile` runs converge via `record_audit_run` / `get_audit_trust`, or `0.0` on failed validation / open Critical findings), and `validation_status` (`"passed" | "none" | "failed"`) to ensure high-signal context ranking.
 > - **Session Summaries:** When tagging an entry with `"session-summary"`, `CreateEntrySchema` requires all 4 Markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`.
 
 ```javascript

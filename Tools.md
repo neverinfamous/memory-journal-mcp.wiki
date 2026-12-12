@@ -11,7 +11,7 @@ Explore the definitive reference for the Memory Journal toolkit. Systematically 
 >
 > Use [Tool Filtering](#-tool-filtering) to select the groups you need. See [Code Mode](#-recommended-code-mode-maximum-token-savings) for the `mj.*` API that exposes every tool below through sandboxed JavaScript.
 >
-> **Validation Note:** All `112` tools across `11` groups (`111` tools with structured `outputSchema` plus dynamic-return `mj_execute_code`) strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
+> **Validation Note:** All `115` tools across `11` groups (`114` tools with structured `outputSchema` plus dynamic-return `mj_execute_code`) strictly enforce standard **Zod validation** for safe parsing using a dual-schema validation pattern separating relaxed SDK-facing `inputSchema` definitions from strict handler-internal input validation. FTS config validations, limit coercion, opaque cursor pagination, and optimistic concurrency controls are used globally. All tools also accept an optional `use_test_db` boolean parameter for isolated test database routing. All tool handlers catch errors and return structured `{ success: false, error, code, category, suggestion, recoverable }` payloads via `formatHandlerError()`—never throwing raw MCP protocol exceptions.
 
 ---
 
@@ -154,7 +154,7 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ## git
 
-Git integration — Commit history, search, release tracking, and advanced git mining.
+Git integration — Commit history, search, release tracking, anchor staleness, and audit-driven dynamic trust (`9` tools).
 
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |
@@ -163,6 +163,9 @@ Git integration — Commit history, search, release tracking, and advanced git m
 | `get_release_info`        | Get information about the latest release and changes since then.            |
 | `get_unreleased_commits`  | List all commits since the last tagged release.                             |
 | `analyze_commit_patterns` | Analyze commit history to find frequently modified files and authors.       |
+| `record_audit_run`        | Record a verified audit execution (`audit_runs`) for an explicit registered `(workspace_id, project_number)` pair (`write` scope; blocked in `readonly`/`-write`), enforcing monotonic outcome/finding rules, SHA verification, repo-relative POSIX `scope_paths`, and active same-workspace `entry_id` ownership inside an `.immediate()` transaction. |
+| `get_audit_trust`         | Compute workspace or file-scoped (`paths`) audit-driven trust (`0.00–1.00`: `0.25` baseline + `0.55` Big Four `code-quality`/`comments`/`performance`/`security` + `0.20` `audit_profile`; open Critical forces `0.00`) with `501`-commit SHA-ancestry decay, backwards rename tracking, `git ls-tree` brand-new file guards, domain-path decay isolation, and `mode: "db_only"` fallback. |
+| `list_audit_runs`         | List recorded audit runs for a workspace (or `workspace_id: '*'` across all workspaces) with optional `project_number`, `audit_kind`, `tier` (`'core' \| 'supplementary' \| 'domain'`), `outcome`, `limit` (`1`–`500`, default `50`), and `offset` filtering. |
 | `check_entry_staleness`   | Check if journal entries might be stale based on git commits since `max(entry timestamp, reviewed_at)` (`500`-commit fail-closed `%cI` scan, ignoring `docs`, `style`, and `chore(docs\|badges)` commits and reverting `stale` anchors back to `valid` when no semantic commits remain). Accepts optional `entry_id` (`entryId`), `workspace_id` (heals matching/unset `repo` names, paths, and `owner/repo` slugs), `project_number`, `limit` (`1`–`50`, default `20` single-workspace / `8` multi-workspace, capped `20` on wildcard `'*'`), `include_invalidated` (default `false`), `include_downstream_impact` (`includeDownstreamImpact`, default `false`, returning up to 10 active 1-hop `impacted_entries`), and explicit `session_id` (not auto-inherited from top-level `mj_execute_code`). |
 
 ---

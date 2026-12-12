@@ -203,8 +203,8 @@ Stage explicit paths, enforce scratch/sensitive/conflict safety guards and `Hist
 memory-journal-mcp commit \
   --msg "type(scope): summary" \
   --impact <0.0-1.0> \
-  --confidence <0.0-1.0> \
-  --validation <passed|none|failed> \
+  [--confidence <0.0-1.0>] \
+  [--validation <passed|none|failed>] \
   --add <path> [--add <path2>] \
   [--no-history | --history "<summary>" | --history-file <path>] \
   [--journal] [--journal-project <number>] [--session-id <id>] \
@@ -213,7 +213,7 @@ memory-journal-mcp commit \
 ```
 
 > [!NOTE]
-> `--msg` (or first positional argument), `--impact`, `--confidence`, and `--validation` (`passed` | `none` | `failed`) are **required** (no defaults). Pass `--no-history` on trivial commits or `--history` / `--history-file` for a narrative. When `--journal` is set, `workspace_id` and `project_number` auto-resolve in precedence order (`PROJECT_REGISTRY`, `MEMORY_JOURNAL_CONFIG`, `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, `~/.memory-journal/config.json`). Tag recurring tooling/CLI/hook/skill/rule/MCP friction via `--journal --tags agent-friction` (or `entry create --tags agent-friction`) to feed optional daily `CMS-11` triage. Link same-workspace fixes via `--journal --relate <id>:resolved`; for cross-workspace or host-config fixes (since `linkEntries` requires same-workspace/same-project endpoints), log a brief resolution note in the friction entry's own `(workspace_id, project_number)`. Run `memory-journal-mcp commit --help` for the full option list.
+> `--msg` (or first positional argument) and `--impact` are **required**. `--validation` (`passed` | `none` | `failed`) defaults to `passed`, and `--confidence` (`0.0–1.0`) is optional: when omitted, `commit` auto-computes audit-driven dynamic trust across staged files pre-trailer (in-process on Node.js or via bounded `node dist/cli/commands/audit-trust.js --stdin-json` subprocess under Bun, applying `+1` pending semantic edit decay on modified files, `0.25` baseline/new-file fallback, and `0.00` when `--validation failed`) so `History-Confidence:` and `--journal` `trust:` match identically. Pass `--no-history` on trivial commits or `--history` / `--history-file` for a narrative. When `--journal` is set, `workspace_id` and `project_number` auto-resolve in precedence order (`PROJECT_REGISTRY`, `MEMORY_JOURNAL_CONFIG`, `./memory-journal.config.{yaml,yml,json}`, `~/.gemini/config/memory-journal.config.{json,yaml}`, `~/.memory-journal/config.json`). Tag recurring tooling/CLI/hook/skill/rule/MCP friction via `--journal --tags agent-friction` (or `entry create --tags agent-friction`) to feed optional daily `CMS-11` triage. Link same-workspace fixes via `--journal --relate <id>:resolved`; for cross-workspace or host-config fixes (since `linkEntries` requires same-workspace/same-project endpoints), log a brief resolution note in the friction entry's own `(workspace_id, project_number)`. Run `memory-journal-mcp commit --help` for the full option list.
 
 ### Visualize
 
@@ -295,4 +295,8 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--auto-context-file <path>`: Load auto context JSON from a file
 - `--team`: Route to team database
 - `--json`: Format output as structured JSON
+
+### Standalone Audit-Trust Probe (`dist/cli/commands/audit-trust.js`)
+
+For low-latency pre-trailer trust evaluation from non-Node runtimes (such as Bun `commit.ts`, which cannot load native `better-sqlite3-multiple-ciphers` bindings directly), `memory-journal-mcp` compiles a lightweight standalone entrypoint (`dist/cli/commands/audit-trust.js`, isolated from ONNX/Commander/MCP SDK startup overhead). It exposes both `resolveStagedAuditTrustInProcess(...)` for Node `import()` callers and a `--stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --stdin-json`) returning `{ trust_score, critical_blocker, mode }` over `stdout`.
 

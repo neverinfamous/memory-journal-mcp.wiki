@@ -94,7 +94,10 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "projectRegistry": {
     "my-repo": {
       "path": "/path/to/projects/my-repo",
-      "project_number": 1
+      "project_number": 1,
+      "audit_profile": [
+        "doc-audit"
+      ]
     },
     "other-repo": {
       "path": "/path/to/projects/other-repo",
@@ -270,6 +273,7 @@ When an agent reads `memory://briefing` (or `memory://briefing/{+repo}` for a sp
 - GitHub repository, active branch (with ahead/behind sync indicators when non-zero), CI workflow status, and local Git dirty summary with anchored-decision overlap (`GitHub` row)
 - Tracking summary for open issues, pull requests, active branch PR, Copilot reviews, and milestones (`Tracking` row)
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is active) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row)
+- Audit-driven dynamic trust (`0.25` unaudited baseline up to `1.00`, or `0.00` on open Critical findings), Big Four coverage (`N/4 Big4` across `code-quality`, `comments`, `performance`, `security`), supplementary `audit_profile` freshness, and drifted-file count (`Assurance` row, backed by an `O(1)` synchronous SQLite `0`-run fast-path and 60s LRU cache; omitted on `workspace_id = 'default'`)
 - Actionable config indicators only: read-only mode (when active), missing team/GitHub warnings when needed, and I/O root count — omitted when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row, suppressed when `briefingInsights: false`; relationship density appears here only when `briefingGraph: false`)
 - Knowledge graph summary and 14-day pivots: node degrees, density, recency-weighted active threads, unresolved `Blocked:` edges, 14-day `Decision conflicts:`, `Stale anchors:` (entries created or reviewed via `reviewed_at` in the last 14 days), commit→entry links, and linkage rate (`Graph` row; setting `briefingGraph: false` disables 14-day pivots and falls back to legacy `Context Hubs`)
@@ -780,7 +784,7 @@ The server can automatically soft-delete old, low-importance entries on startup.
 4. Soft-deletes matching entries (recoverable individually via `restore_entry` or via full database rollback with `restore_backup`)
 5. Cleans up associated vector index data
 
-**Importance scores** (0.0–2.0) are computed from weighted components—`significance` (`0.30`), `relationships` (`0.35`), `causal` (`0.20`), and `recency` (`0.15`) (tags are not a factor)—multiplied by `anchorMultiplier * trustMultiplier` up to `2.0`. Higher scores indicate structurally important entries.
+**Importance scores** (0.0–2.0) are computed from weighted components—`significance` (`0.30`), `relationships` (`0.35`), `causal` (`0.20`), and `recency` (`0.15`) (tags are not a factor)—multiplied by `anchorMultiplier * trustMultiplier` (where `trustMultiplier = MAX(0.1, 0.65 + 1.15 * COALESCE(trust_score, 0.25) + (validation_status === 'failed' ? -0.55 : 0.0))`) up to `2.0`. Higher scores indicate structurally important entries.
 
 **Configuration:**
 
