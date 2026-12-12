@@ -38,7 +38,7 @@ Entry lifecycle — create, retrieve, tags, and test.
 | `test_simple`          | Simple test tool that just returns a message. Accepts optional `message` (or `msg`, default `"Hello"`). |
 | `test_error_handling`  | Test tool for validating error handler responses.                                  |
 | `trigger_progress`     | Test tool to trigger an MCP progress notification sequence.                        |
-| `list_tags`            | List all available tags.                                                           |
+| `list_tags`            | List all available tags (optional `limit` 1–5000, `workspace_id`, `project_number`). |
 | `mark_anchors_stale`   | Update the status of multiple code anchors (`updates: [{ id, status }]` where status is `pending`, `valid`, `stale`, `invalidated`, or `unresolvable`; setting `status: "valid"` stamps `entry_anchors.reviewed_at` as the baseline for future staleness checks, and actual `status: "invalidated"` transitions return up to 10 active 1-hop `impacted_entries: [{ entry_id, relationship_type, source_entry_id }]`). |
 
 > [!NOTE]
@@ -191,7 +191,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 | `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `author`, `significance_type`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, `validation_status`, and GitHub/CI linkage fields). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including persisted code/file `anchors`, relationships, importance score, and optional `session_id` (silent team fallback parity). |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (`timestamp`, `importance`, or `blended`), `exclude_tags`, and cursor pagination.        |
-| `team_list_tags`       | List all tags used in the team database with usage counts.                                      |
+| `team_list_tags`       | List all tags used in the team database with usage counts (optional `limit` 1–5000, `workspace_id`, `project_number`). |
 
 ### Search
 

@@ -254,6 +254,7 @@ To gracefully handle common parameter hallucinations without failing the executi
 - `keep_count` ← `keep`
 - `target_user` ← `user`, `assignee`
 - `workspace_id` ← `workspace`, `workspaceId`, `repo_name` (plus `repo` / `repository` on entry/search schemas; `team`, `shareWithTeam`, and `share_team` map to `share_with_team` across both Code Mode and direct MCP entry creation, `repo_name` maps to `repo` on Git/GitHub tools, and `project` maps to `project_number` when numeric or resolves registered project names to `workspace_id` and `project_number`)
+- `include_relationships` ← `include_relations`, `includeRelations`, `includeRelationships`
 
 ### Discovery & Introspection
 

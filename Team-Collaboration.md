@@ -241,7 +241,7 @@ team_get_entry_by_id({ entry_id: 15, project_number: 1 });
 
 List all tags used in the team database with usage counts.
 
-**Parameters:** Optional `project_number` (`number`, positive integer; required when `projectRegistry` is active or `workspace_id` is `'*'`) and `workspace_id` (`string`, max 255 chars). Enforces strict schema (`z.object({ project_number, workspace_id }).strict()`).
+**Parameters:** Optional `project_number` (`number`, positive integer; required when `projectRegistry` is active or `workspace_id` is `'*'`), `workspace_id` (`string`, max 255 chars), and `limit` (`number`, integer `1`–`5000`, ordered by usage count descending). Enforces strict schema (`z.object({ project_number, workspace_id, limit }).strict()`).
 
 **Response:**
 
