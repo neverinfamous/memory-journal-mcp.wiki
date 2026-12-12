@@ -14,7 +14,7 @@ Entries in the journal are assigned heuristic scores by agents to determine thei
 | Metric | Range | Description |
 | :--- | :---: | :--- |
 | `impact_score` | `0.0 - 1.0` | **Blast Radius.** Measures the systemic impact of an entry. For example, `0.1` represents a minor typo fix or simple documentation update, while `0.9` represents a core architectural shift or critical security patch. |
-| `trust_score` | `0.0 - 1.0` | **Confidence.** Measures how rigorously an entry has been verified. Unverified drafts or assumed implementations sit at a baseline of `0.3 - 0.5`. Fully verified code (e.g. passing test suites, peer review) scores `0.8 - 1.0`. Failed validations or hallucinations drop to `0.0 - 0.2`. |
+| `trust_score` | `0.0 - 1.0` | **Confidence.** Measures how rigorously an entry has been verified. Unaudited entries sit at a baseline of `0.25`, scaling up to `1.0` as audit runs converge (`record_audit_run` / `get_audit_trust`), while failed validations or open Critical findings drop to `0.0`. |
 
 ### Status Markers
 In addition to decimal scores, entries carry explicit categorical statuses:
@@ -39,7 +39,7 @@ The SQLite adapter (`src/database/sqlite-adapter/entries/importance.ts`) dynamic
 The sum of these four weighted components (`baseScore`) is then multiplied by `anchorMultiplier * trustMultiplier`:
 
 - **`anchorMultiplier`**: `0.1` if any linked code anchor is `invalidated`, `0.8` if `stale`, or `1.0` otherwise.
-- **`trustMultiplier`**: `0.5 + trust_score + validationMultiplier` (where `validation_status: "passed"` adds `+0.5` and `"failed"` subtracts `-0.4`).
+- **`trustMultiplier`**: `Math.max(0.1, 0.65 + 1.15 * (trust_score ?? 0.25) + validationPenalty)` (where `validation_status: "failed"` subtracts `-0.55`, while `"passed"` and `"none"` add `0.0` because audit-driven `trust_score` already reflects verification convergence).
 
 ### Automated Garbage Collection
 The `run_auto_prune` administrative tool scans the database for entries that have decayed beneath acceptable importance thresholds.

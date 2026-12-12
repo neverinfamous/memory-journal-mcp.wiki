@@ -229,7 +229,7 @@ get_entry_by_id({
     "relationships": 0,
     "causal": 0,
     "recency": 0.15,
-    "trustModifier": 1.85
+    "trustModifier": 1.8
   }
 }
 ```
@@ -489,6 +489,7 @@ Minimum required scopes for GitHub Projects integration:
 - Timeout protection prevents hanging connections
 - No sensitive data in API requests
 - Error messages sanitized
+- Over HTTP transports (`networkTransport === true`), ambient `process.cwd()` fallback is suppressed across GitHub helpers (`skipLocalGit: true`, `detectedOwner: null`) so local Git remote/branch discovery never leaks the server host working directory
 
 ## Kanban Board Usage
 
@@ -569,9 +570,10 @@ move_kanban_item({
 
 ### Token Scope Requirements
 
-Kanban tools require the `project` scope:
+Kanban tools use the `read:project` or `project` scope (matching [Token Scopes](#token-scopes)):
 
-- `project` - Required for reading and modifying Projects v2
+- `read:project` - Sufficient for viewing Kanban boards and project items
+- `project` - Required for creating projects via `create_github_project` or mutating board items via `move_kanban_item`, `add_kanban_item`, and `delete_kanban_item`
 
 ### Multi-Level Project Discovery
 

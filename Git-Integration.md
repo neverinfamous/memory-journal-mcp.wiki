@@ -135,7 +135,7 @@ When a commit contains these references, the `memory://commits/{project_number}/
 
 ## Git Tools Reference (`-G git`)
 
-Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts`) with deterministic Git history and commit intelligence tools:
+Memory Journal includes a dedicated `git` tool group (`src/handlers/tools/git.ts` and `src/handlers/tools/audit-trust.ts`) with deterministic Git history, commit intelligence, and audit-trust tools:
 
 ### 1. `get_commit_history`
 
@@ -205,14 +205,14 @@ Cross-reference a journal entry's review baseline (`max(entry timestamp, reviewe
 
 Persist a verified audit run in `audit_runs` (`write` OAuth scope; excluded under `readonly` / `-write` via `MUTATING_NON_EXEMPT_TOOLS`).
 
-- **Parameters:**
+- **Parameters:** *(Direct MCP `.strict()` schemas require canonical `snake_case` or `camelCase` keys; short aliases `kind`, `scope`, `sha`, `commit`, and `passes` are Code Mode / internal normalizer aliases only.)*
   - `workspace_id` / `workspaceId` (`string`, required): Explicit registered workspace key in `projectRegistry` (rejects blank, `'*'`, or `'default'`)
   - `project_number` / `projectNumber` (`number`, required): Positive integer matching the registered project number
-  - `audit_kind` / `auditKind` / `kind` (`string`, required): Canonical slug (`/^[a-z][a-z0-9-]{1,63}$/`, e.g. `'code-quality'`, `'comments'`, `'performance'`, `'security'`, `'doc-audit'`)
+  - `audit_kind` / `auditKind` (`string`, required; Code Mode/internal alias: `kind`): Canonical slug (`/^[a-z][a-z0-9-]{1,63}$/`, e.g. `'code-quality'`, `'comments'`, `'performance'`, `'security'`, `'doc-audit'`)
   - `tier` (`'core' | 'supplementary' | 'domain'`, optional): Auto-inferred when omitted (`'core'` for the Big Four; `'supplementary'` or `'domain'` otherwise)
-  - `scope_paths` / `scopePaths` / `scope` (`string[]`, optional, default: `['*']`): Repo-relative POSIX paths covered by the run (up to `250` paths; rejects `..`, leading `/`, backslashes, drive letters, UNC prefixes, ADS colons, and control chars)
-  - `head_sha` / `headSha` / `sha` / `commit` (`string`, required): `7`–`40` hex Git commit SHA audited by the run (verified and canonicalized to 40-char SHA via `git rev-parse --verify <sha>^{commit}` when a local repo path exists)
-  - `pass_count` / `passCount` / `passes` (`number`, required, `1`–`100`): Completed sequential audit passes
+  - `scope_paths` / `scopePaths` (`string[]`, optional, default: `['*']`; Code Mode/internal alias: `scope`): Repo-relative POSIX paths covered by the run (up to `250` paths; rejects `..`, leading `/`, backslashes, drive letters, UNC prefixes, ADS colons, and control chars)
+  - `head_sha` / `headSha` (`string`, required; Code Mode/internal aliases: `sha`, `commit`): `7`–`40` hex Git commit SHA audited by the run (verified and canonicalized to 40-char SHA via `git rev-parse --verify <sha>^{commit}` when a local repo path exists)
+  - `pass_count` / `passCount` (`number`, required, `1`–`100`; Code Mode/internal alias: `passes`): Completed sequential audit passes
   - `outcome` (`'converged' | 'passed' | 'findings_open'`, required): Monotonic outcome (`converged` requires `pass_count >= 2` and `0` open findings; `passed` requires `pass_count >= 1` and `0` open findings; `findings_open` requires `>= 1` open finding)
   - `open_counts` / `openCounts` & `fixed_counts` / `fixedCounts` (`{ critical?, high?, moderate?, low? }`, optional): Finding counts (`fixed_counts` is telemetry-only and never penalized)
   - `entry_id` / `entryId` (`number`, optional): Active same-workspace journal entry ID (verified inside the `.immediate()` write transaction)
@@ -220,15 +220,15 @@ Persist a verified audit run in `audit_runs` (`write` OAuth scope; excluded unde
 
 ### 8. `get_audit_trust`
 
-Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.00–1.00`): `0.25` baseline + `0.55` Big Four (`0.1375` each across `code-quality`, `comments`, `performance`, `security`) + `0.20` supplementary/domain `audit_profile` (default `['doc-audit']`), with `0.00` hard cap on any open Critical finding. Uses a single-pass `501`-commit SHA-ancestry scan (`100% → 75% → 50% → 25% → 0%` across `0..4+` semantic commits since `head_sha`), backwards rename tracking, `git ls-tree -r -z <head_sha>` brand-new file guards, top-16 per-kind covering-run layering (so scoped runs never erase full-repo `['*']` baselines), and domain-path decay isolation (e.g., `doc-audit` decays only on Markdown/wiki edits). Falls back to `mode: 'db_only'` when no local Git working directory is available or over `networkTransport`.
+Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.00–1.00`): `0.25` baseline + `0.55` Big Four (`0.1375` each across `code-quality`, `comments`, `performance`, `security`) + `0.20` supplementary/domain `audit_profile` (default `['doc-audit']`), with `0.00` hard cap on any open Critical finding. Uses a single-pass `501`-commit SHA-ancestry scan (`100% → 75% → 50% → 25% → 0%` across `0..4+` semantic commits since `head_sha`), backwards rename tracking, `git --no-optional-locks ls-tree -r --name-only -z <head_sha>` brand-new file guards, top-16 per-kind covering-run layering (so scoped runs never erase full-repo `['*']` baselines), and domain-path decay isolation (e.g., `doc-audit` decays only on Markdown/wiki edits). Falls back to `mode: 'db_only'` when no local Git working directory is available or over `networkTransport`.
 
-- **Parameters:** Optional `{ workspace_id, workspaceId, repo, repo_name, project_number, projectNumber, paths }` (`workspace_id: '*'` is rejected fail-closed; `paths` accepts `1`–`500` repo-relative POSIX paths and enables `file_scores`).
+- **Parameters:** Optional `{ workspace_id, workspaceId, project_number, projectNumber, paths }` (Code Mode/internal aliases: `repo`, `repo_name`; direct MCP `.strict()` schemas reject those short aliases; `workspace_id: '*'` is rejected fail-closed; `paths` accepts `1`–`500` repo-relative POSIX paths and enables `file_scores`).
 
 ### 9. `list_audit_runs`
 
 List recorded `audit_runs` rows in reverse chronological order (`audited_at DESC, id DESC`) with total count and pagination.
 
-- **Parameters:** Optional `{ workspace_id, workspaceId, repo, repo_name, project_number, projectNumber, audit_kind, auditKind, kind, tier, outcome, limit, offset }` (`workspace_id: '*'` lists runs across all workspaces; `limit` `1`–`500`, default `50`; `offset >= 0`, default `0`).
+- **Parameters:** Optional `{ workspace_id, workspaceId, project_number, projectNumber, audit_kind, auditKind, tier, outcome, limit, offset }` (Code Mode/internal aliases: `repo`, `repo_name`, `kind`; direct MCP `.strict()` schemas reject those short aliases; `workspace_id: '*'` lists runs across all workspaces; `limit` `1`–`500`, default `50`; `offset >= 0`, default `0`).
 
 ---
 
@@ -985,6 +985,11 @@ auto_context TEXT  -- JSON string in memory_journal table
 ```
 
 **No external transmission:** Everything stays on your machine.
+
+### Transport & Lock Safety
+
+- **HTTP `networkTransport` CWD suppression:** Over HTTP transports (`networkTransport === true`), ambient `process.cwd()` fallback is suppressed across Git helpers; local Git probes run only for explicitly registered `projectRegistry` repository paths (and `get_audit_trust` falls back to `mode: 'db_only'` when no registered path exists).
+- **Read-only `--no-optional-locks` probes:** Read-only briefing, repo-map, and audit-trust Git commands pass `--no-optional-locks` before the subcommand so concurrent inspection never contends on `.git/index.lock`.
 
 ---
 

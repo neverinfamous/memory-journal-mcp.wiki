@@ -113,7 +113,7 @@ AI can reference: Why you chose JWT, what you considered, implementation status
 > - **Session Summaries:** When tagging an entry with `"session-summary"`, `CreateEntrySchema` requires all 4 Markdown headers: `## Accomplished`, `## Unfinished / Blocked`, `## Context for Next Session`, and `## Commits`.
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Architecture Decision: Using PostgreSQL for primary datastore instead of MongoDB. Reasoning: Need ACID guarantees for financial transactions, strong typing helps prevent bugs. Considered MongoDB for flexibility but transaction support is immature. Performance testing shows PostgreSQL handles our 10k TPS requirement with room to grow.",
   entry_type: "project_decision",
   tags: ["architecture", "database", "decision", "postgresql"],
@@ -133,7 +133,7 @@ create_entry({content:
 **Log implementation progress:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Implemented PostgreSQL connection pooling with pgBouncer. Configuration: pool_size=20, max_overflow=10, timeout=30s. Load testing shows linear scaling to 50k connections.",
   entry_type: "technical_achievement",
   tags: ["postgresql", "implementation", "performance"],
@@ -150,7 +150,7 @@ create_entry({content:
 **Capture what didn't work (prevents AI from suggesting failed approaches):**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Attempted MongoDB with multi-document transactions but hit performance issues at scale. Transaction overhead added 200ms latency - unacceptable for our use case. Rolled back to PostgreSQL approach.",
   entry_type: "learning",
   tags: ["mongodb", "failed-approach", "performance"],
@@ -171,7 +171,7 @@ create_entry({content:
 **Quick reflection:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Productive day focusing on performance. Learned that import timing matters more than I thought. Will apply this pattern to other modules.",
   entry_type: "personal_reflection",
   tags: ["reflection", "learning", "performance"],
@@ -223,7 +223,7 @@ create_entry({
 **Day 1-3: Initial work:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Started implementing relationship visualization. Researched Mermaid diagram syntax and tested with sample data.",
   entry_type: "research",
   tags: ["sprint-15", "visualization", "research"],
@@ -240,7 +240,7 @@ create_entry({content:
 **Mid-sprint: Link related work:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Implemented visualize_relationships tool with depth control and tag filtering. Generates Mermaid diagrams successfully.",
   entry_type: "technical_achievement",
   tags: ["sprint-15", "visualization", "complete"],
@@ -305,7 +305,7 @@ search_by_date_range({
 ### 1. Feature Request/Planning
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Feature Request: Add visual relationship mapping to help users understand how their entries connect. Should support different relationship types and depth control.",
   entry_type: "planning",
   tags: ["feature-request", "visualization", "planning"],
@@ -323,7 +323,7 @@ create_entry({content:
 ### 2. Research & Investigation
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Researched Mermaid diagram syntax. Supports multiple graph types (flowchart, sequence, etc.). Flowchart with TD (top-down) orientation looks best for our use case.",
   entry_type: "research",
   tags: ["visualization", "research", "mermaid"],
@@ -344,7 +344,7 @@ create_entry({content:
 ### 3. Implementation
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Implemented visualize_relationships tool. Supports entry-centric, tag-based, and recent activity modes. Uses recursive CTE for depth traversal.",
   entry_type: "technical_achievement",
   tags: ["visualization", "implementation", "sql"],
@@ -366,7 +366,7 @@ create_entry({content:
 ### 4. Testing & Refinement
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Tested visualization with complex graphs (50+ entries). Works well but needs optimization for large datasets. Added limit parameter.",
   entry_type: "research",
   tags: ["visualization", "testing", "optimization"],
@@ -387,7 +387,7 @@ create_entry({content:
 ### 5. Documentation
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Created comprehensive visualization guide in wiki. Includes examples, relationship types, and troubleshooting. Added Mermaid diagram samples.",
   entry_type: "other",
   tags: ["visualization", "documentation", "wiki"],
@@ -425,7 +425,7 @@ visualize_relationships({
 **Capture learning:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Learned that module imports execute code at import time. This explains why heavy ML imports slow startup. Solution: lazy imports with dynamic import().",
   entry_type: "personal_reflection",
   tags: ["learning", "typescript", "imports", "performance"],
@@ -441,7 +441,7 @@ create_entry({content:
 **Document patterns:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Pattern: Lazy Loading with Dynamic Import\n\n1. Check module availability without importing\n2. Import only on first use\n3. Cache imported module globally\n4. Handle import errors gracefully",
   entry_type: "learning",
   tags: ["pattern", "typescript", "performance", "best-practice"],
@@ -573,7 +573,7 @@ visualize_relationships({
 **Document changes:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "PR #123: Implemented lazy loading for ML dependencies. Key changes: (1) Deferred imports, (2) Lazy init on first use, (3) Error handling. Performance: 10x improvement.",
   entry_type: "code_review",
   tags: ["pr-123", "performance", "code-review"],
@@ -599,7 +599,7 @@ create_entry({content:
 **1. Log the bug:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Bug: Database locking errors during concurrent tag updates. Users report intermittent 'database is locked' errors.",
   entry_type: "bug_fix",
   tags: ["bug", "database", "concurrency"],
@@ -617,7 +617,7 @@ create_entry({content:
 **2. Investigation notes:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Investigation: Found nested database connections in update_entry. auto_create_tags opens new connection while one is already open. Concurrent access causes locking errors.",
   entry_type: "research",
   tags: ["bug", "database", "investigation"],
@@ -638,7 +638,7 @@ create_entry({content:
 **3. Solution:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Fix: Modified update_entry to create tags inline using same connection. Removed nested connection. Tested with concurrent updates - no more locks!",
   entry_type: "bug_fix",
   tags: ["bug", "database", "fix", "concurrency"],
@@ -676,7 +676,7 @@ visualize_relationships({
 **Document learning:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Started learning about SQLite concurrency. Discovered that managing database connections is critical for avoiding locking issues!",
   entry_type: "personal_reflection",
   tags: ["learning", "database", "sqlite", "concurrency"],
@@ -692,7 +692,7 @@ create_entry({content:
 **Track progress:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Milestone: Successfully diagnosed and fixed complex concurrency bug. Learned about connection management, transaction isolation, and thread safety.",
   entry_type: "technical_achievement",
   tags: ["learning", "achievement", "database"],
@@ -730,7 +730,7 @@ get_statistics({
 
 ```javascript
 // 1. Specification
-create_entry({content: "Spec: Lazy loading system...",
+create_entry({ content: "Spec: Lazy loading system...",
   entry_type: "planning",
   tags: ["spec"],
   workspace_id: "memory-journal-mcp",
@@ -743,7 +743,7 @@ create_entry({content: "Spec: Lazy loading system...",
 // Entry #100
 
 // 2. Implementation
-create_entry({content: "Implemented lazy loading...",
+create_entry({ content: "Implemented lazy loading...",
   entry_type: "technical_achievement",
   tags: ["implementation"],
   workspace_id: "memory-journal-mcp",
@@ -758,7 +758,7 @@ create_entry({content: "Implemented lazy loading...",
 // (Link created via relationships array in Entry #101 payload)
 
 // 3. Documentation
-create_entry({content: "Documented lazy loading pattern...",
+create_entry({ content: "Documented lazy loading pattern...",
   entry_type: "other",
   tags: ["documentation"],
   workspace_id: "memory-journal-mcp",
@@ -780,7 +780,7 @@ visualize_relationships({ entry_id: 100, depth: 2 });
 
 ```javascript
 // 1. Bug report
-create_entry({content: "Bug: Slow startup...",
+create_entry({ content: "Bug: Slow startup...",
   entry_type: "bug_fix",
   tags: ["bug"],
   workspace_id: "memory-journal-mcp",
@@ -853,7 +853,7 @@ Track CI pipeline issues and fixes by linking entries to GitHub Actions workflow
 
 ```javascript
 // Document CI fix
-create_entry({content:
+create_entry({ content:
     "Fixed flaky test - was timing-dependent. Added retry logic and mocked external API calls.",
   entry_type: "bug_fix",
   tags: ["ci", "testing", "flaky-tests"],
@@ -1024,7 +1024,7 @@ move_kanban_item({
 **Document work on a Kanban item:**
 
 ```javascript
-create_entry({content:
+create_entry({ content:
     "Completed Kanban item: Implement backup tools. Added backup_journal, list_backups, restore_backup with safety features.",
   entry_type: "technical_achievement",
   tags: ["kanban", "backup", "complete"],
@@ -1054,16 +1054,16 @@ move_kanban_item({
 **Good tags:**
 
 ```javascript
-tags: ["performance", "bug-fix", "api-design"]  ✅
-tags: ["sprint-15", "optimization", "ml"]       ✅
+tags: ["performance", "bug-fix", "api-design"]  // ✅
+tags: ["sprint-15", "optimization", "ml"]       // ✅
 ```
 
 **Poor tags:**
 
 ```javascript
-tags: ["fix", "update", "change"]               ❌ Too generic
-tags: ["PerformanceOptimization"]               ❌ Use hyphens
-tags: ["work", "code", "stuff"]                 ❌ Not descriptive
+tags: ["fix", "update", "change"]               // ❌ Too generic
+tags: ["PerformanceOptimization"]               // ❌ Use hyphens
+tags: ["work", "code", "stuff"]                 // ❌ Not descriptive
 ```
 
 ### Link as You Go

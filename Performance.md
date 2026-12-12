@@ -185,8 +185,8 @@ CREATE INDEX idx_audit_runs_entry_id ON audit_runs(entry_id) WHERE entry_id IS N
 **Optimization:**
 
 - FTS5 (`fts_content`) BM25 ranking with compact `detail=none` `fts_trigram` (unescaped `fts.content LIKE ?`, `INDEX 32:L0` / `0:L0`, ~8.6× smaller index than `detail=full`, ~2× faster `createEntry` writes, paired with exact `ESCAPE '\'` token verification) and `fts_relaxed` multi-term OR fallback
-- Structural filter indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, `idx_memory_journal_ws_validation`) keep `anchor_path` prefix queries (`~0.9–1.0ms`) and batched 1-hop neighbor hydration (`~1.2–1.5ms` for 20 entries) sub-millisecond to low single-digit milliseconds
-- Proportional KNN over-fetching on selective workspace/project filters (`~3.6ms` at 2% selectivity) and length-sorted ONNX micro-batching (`MAX_ONNX_CHUNK_BATCH = 32`, `MAX_CHUNKS_PER_ENTRY = 6`, `HEAD_CHUNK_WEIGHT = 1.5`) for head-weighted chunk-pooled long-entry embeddings
+- Structural filter indexes (`idx_entry_anchors_path_entry`, `idx_entry_anchors_entry_status_path`, `idx_memory_journal_ws_validation`) keep `anchor_path` prefix queries (`~1.20ms`) and batched 1-hop neighbor hydration (`~1.04ms` for 20 entries) sub-millisecond to low single-digit milliseconds
+- Proportional KNN over-fetching on selective workspace/project filters (`~4.22ms` at 2% selectivity) and length-sorted ONNX micro-batching (`MAX_ONNX_CHUNK_BATCH = 32`, `MAX_CHUNKS_PER_ENTRY = 6`, `HEAD_CHUNK_WEIGHT = 1.5`) for head-weighted chunk-pooled long-entry embeddings
 - Query term escaping for safe search, result limits (default 10), and `LIKE` fallback only for punctuation-only or `< 3`-char zero-hit queries
 
 ---
@@ -320,9 +320,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec k-NN search    | ~1.86ms (1,000 rows + hydration) |
+| sqlite-vec k-NN search    | ~1.77ms (1,000 rows + hydration) |
 | Fetch entries & hydrate   | ~2-5ms       |
-| **Total (subsequent)**    | **~55-110ms** (or **~1.86ms** for pre-computed/entry-ID vector lookup) |
+| **Total (subsequent)**    | **~55-110ms** (or **~1.77ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 

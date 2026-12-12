@@ -336,31 +336,38 @@ CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, stat
 
 ### `audit_runs`
 
-Audit execution ledger (`STRICT` table added in Migration `036`) powering Git-anchored dynamic trust (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly.
+Audit execution ledger (`STRICT` table added in Migration `036`, with partial `entry_id` index added in Migration `037`) powering Git-anchored dynamic trust (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly; non-empty `workspace_id`, positive `project_number`, `audit_kind`, `scope_paths_json`, and `head_sha` invariants are enforced at the Zod/application layer.
 
 ```sql
-CREATE TABLE audit_runs (
+CREATE TABLE IF NOT EXISTS audit_runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    workspace_id TEXT NOT NULL CHECK(workspace_id != '' AND workspace_id != '*'),
-    project_number INTEGER CHECK(project_number IS NULL OR project_number > 0),
-    audit_kind TEXT NOT NULL CHECK(audit_kind != ''),
-    tier TEXT NOT NULL CHECK(tier IN ('core', 'supplementary', 'domain')),
-    scope_paths TEXT NOT NULL DEFAULT '["*"]' CHECK(scope_paths != ''),
-    head_sha TEXT NOT NULL CHECK(head_sha != ''),
-    pass_count INTEGER NOT NULL DEFAULT 1 CHECK(pass_count >= 1),
-    outcome TEXT NOT NULL CHECK(outcome IN ('converged', 'passed', 'findings_open')),
-    open_critical INTEGER NOT NULL DEFAULT 0 CHECK(open_critical >= 0),
-    open_high INTEGER NOT NULL DEFAULT 0 CHECK(open_high >= 0),
-    open_moderate INTEGER NOT NULL DEFAULT 0 CHECK(open_moderate >= 0),
-    open_low INTEGER NOT NULL DEFAULT 0 CHECK(open_low >= 0),
-    fixed_counts TEXT,
+    workspace_id TEXT NOT NULL,
+    project_number INTEGER,
+    audit_kind TEXT NOT NULL,
+    tier TEXT NOT NULL CHECK (tier IN ('core', 'supplementary', 'domain')),
+    scope_paths_json TEXT NOT NULL,
+    head_sha TEXT NOT NULL,
+    pass_count INTEGER NOT NULL CHECK (pass_count >= 1),
+    outcome TEXT NOT NULL CHECK (outcome IN ('converged', 'passed', 'findings_open')),
+    open_critical INTEGER NOT NULL DEFAULT 0 CHECK (open_critical >= 0),
+    open_high INTEGER NOT NULL DEFAULT 0 CHECK (open_high >= 0),
+    open_moderate INTEGER NOT NULL DEFAULT 0 CHECK (open_moderate >= 0),
+    open_low INTEGER NOT NULL DEFAULT 0 CHECK (open_low >= 0),
+    fixed_counts_json TEXT,
     entry_id INTEGER REFERENCES memory_journal(id) ON DELETE SET NULL,
     audited_at TEXT NOT NULL
 ) STRICT;
 
-CREATE INDEX idx_audit_runs_ws_kind_at ON audit_runs(workspace_id, audit_kind, audited_at DESC, id DESC);
-CREATE INDEX idx_audit_runs_ws_at ON audit_runs(workspace_id, audited_at DESC, id DESC);
-CREATE INDEX idx_audit_runs_entry_id ON audit_runs(entry_id) WHERE entry_id IS NOT NULL;
+-- Migration 036
+CREATE INDEX IF NOT EXISTS idx_audit_runs_ws_kind_at
+    ON audit_runs(workspace_id, audit_kind, audited_at DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_audit_runs_ws_at
+    ON audit_runs(workspace_id, audited_at DESC, id DESC);
+
+-- Migration 037 (037-add-audit-runs-entry-id-index.ts)
+CREATE INDEX IF NOT EXISTS idx_audit_runs_entry_id
+    ON audit_runs(entry_id)
+    WHERE entry_id IS NOT NULL;
 ```
 
 ---
@@ -636,7 +643,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`036` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **34** applied migrations (and a fresh team database records **36**).
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`037` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **35** applied migrations (and a fresh team database records **37**).
 
 ### Migration Strategy
 
@@ -686,7 +693,8 @@ The database schema is updated incrementally across sequential stages:
 | **33** | `033-add-unscoped-workflow-and-significant-indexes` | Adds partial unscoped covering recency indexes (`idx_memory_journal_workflow_recent`, `idx_memory_journal_significant_recent`) for `getWorkflowActionEntries` and `getSignificantEntries`. |
 | **34** | `034-add-anchor-reviewed-at` | Adds nullable `entry_anchors.reviewed_at` review baseline so `check_entry_staleness` counts semantic commits since `max(entry timestamp, reviewed_at)`; no backfill required. |
 | **35** | `035-canonicalize-relationships-and-covering-indexes` | Deletes legacy self-loops, canonicalizes 9 legacy relationship aliases (`relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`, `resolves` → `resolved`), deduplicates colliding `(from_entry_id, to_entry_id, relationship_type)` rows via `ROW_NUMBER()` (preferring non-null `description`, then lowest `id`), replaces single-column `idx_relationships_from`/`idx_relationships_to` with `UNIQUE INDEX idx_relationships_from_to_type` and covering `idx_relationships_to_from_type`, rebuilds 5-column covering `idx_relationships_created_at(..., relationship_type)`, and runs `PRAGMA optimize`. |
-| **36** | `036-add-audit-runs` | Creates `STRICT` `audit_runs` table (function-free `CHECK` constraints for `backup-ddl-validators` compatibility, `ON DELETE SET NULL` `entry_id` FK) and covering indexes (`idx_audit_runs_ws_kind_at`, `idx_audit_runs_ws_at`, partial `idx_audit_runs_entry_id`) for Git-anchored audit-driven trust scoring. |
+| **36** | `036-add-audit-runs` | Creates `STRICT` `audit_runs` table (function-free `CHECK` constraints for `backup-ddl-validators` compatibility, `ON DELETE SET NULL` `entry_id` FK) and covering indexes (`idx_audit_runs_ws_kind_at`, `idx_audit_runs_ws_at`) for Git-anchored audit-driven trust scoring. |
+| **37** | `037-add-audit-runs-entry-id-index` | Adds partial covering index `idx_audit_runs_entry_id` on `audit_runs(entry_id) WHERE entry_id IS NOT NULL` so `ON DELETE SET NULL` foreign-key enforcement avoids full table scans during `memory_journal` hard deletes and retention purges. |
 
 ---
 

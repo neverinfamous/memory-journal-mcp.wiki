@@ -63,8 +63,6 @@ npm install -g memory-journal-mcp
 
 - **[GitHub Projects](GitHub-Projects-Integration)** - Issue and project management
 
-
-
 ### AI Integration
 
 - **[Resources Guide](Resources)** - Multiple MCP resources

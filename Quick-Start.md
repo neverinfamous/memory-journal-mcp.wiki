@@ -481,7 +481,7 @@ Use `semantic_search` (passing `entry_id` to find similar entries without re-emb
 - **`resolved`** - Entry resolved/fixed another (causal; inline alias: `resolves`)
 - **`caused`** - Entry caused/led to another (causal)
 
-*(Note: Inline `relationships` payloads on `create_entry` automatically normalize aliases: `resolves` → `resolved`, `relates_to` → `references`, `depends_on` → `blocked_by`, and `builds_on` → `evolves_from`.)*
+*(Note: Inline `relationships` payloads on `create_entry` automatically normalize all 9 aliases: `resolves` → `resolved`, `relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, and `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`.)*
 
 ### Auto-Context Capture (Critical for AI Context)
 

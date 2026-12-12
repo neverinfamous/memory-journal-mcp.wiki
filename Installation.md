@@ -121,7 +121,7 @@ Run without installing globally:
 
 ---
 
-## Option 2: Docker (pinned image and a volume-mounted database).
+## Option 2: Docker (pinned image and a volume-mounted database)
 
 Single optimized Node.js Alpine-based image with all features included.
 

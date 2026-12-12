@@ -115,7 +115,7 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
   "autoRebuildIndex": false,
   "autoUpgradeVectors": false,
   "briefingEntries": 3,
-  "briefingCommits": 5,
+  "briefingCommits": 3,
   "briefingSummaries": 1,
   "briefingImportanceThreshold": 0.3,
   "briefingIncludeTeam": false,

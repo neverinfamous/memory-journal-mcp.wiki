@@ -205,7 +205,7 @@ memory-journal-mcp commit \
   --impact <0.0-1.0> \
   [--confidence <0.0-1.0>] \
   [--validation <passed|none|failed>] \
-  --add <path> [--add <path2>] \
+  --add <path> [--add <path2>] | --add-file <path> \
   [--no-history | --history "<summary>" | --history-file <path>] \
   [--journal] [--journal-project <number>] [--session-id <id>] \
   [--tags <tag>] [--relate <id[:type]>] [--significance <type>] \

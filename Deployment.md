@@ -60,7 +60,7 @@ Two protected environments must exist with appropriate approval rules:
 
 ## Version bump checklist (before deploying)
 
-Per the release process memory:
+Before tagging a release:
 
 1. Update `package.json` version
 2. Update `pnpm-lock.yaml` (run `pnpm install`)

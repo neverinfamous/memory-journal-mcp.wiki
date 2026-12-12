@@ -2,6 +2,9 @@
 
 `memory-journal-mcp` includes a high-throughput, symlink-hardened JSONL audit logging subsystem (`src/audit/`) that records mutating tool invocations, team operations, sensitive resource reads, identity context, timing, and token estimates. Mutating and privileged scopes (`write`, `admin`, `team`, `audit`) are always logged when enabled, while general `read` tools are opt-in via `--audit-reads`.
 
+> [!NOTE]
+> This page documents the **JSONL operational audit trail** (`memory://audit`, `search_audit_log`). For the separate **SQLite Audit-Driven Dynamic Trust ledger** (`record_audit_run`, `get_audit_trust`, `list_audit_runs`), see [Git Integration](Git-Integration) and the `Assurance` row in [Session Briefings](Session-Briefings).
+
 ---
 
 ## ⚡ Overview & Quick Start
@@ -228,3 +231,4 @@ When OAuth 2.1 (`--oauth-enabled`) or Bearer authentication is active, every aud
 - **[Maintenance & Optimization](Maintenance-and-Optimization)** — SQLite backups, `run_auto_prune`, and database health
 - **[Team Collaboration](Team-Collaboration)** — Team database RBAC and team audit coverage
 - **[Deployment](Deployment)** — Production container and Docker Compose patterns
+- **[Git Integration](Git-Integration)** — SQLite Audit-Driven Dynamic Trust ledger (`record_audit_run`, `get_audit_trust`, `list_audit_runs`) and [Session Briefings](Session-Briefings) `Assurance` row

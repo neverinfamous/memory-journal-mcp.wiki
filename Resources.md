@@ -20,13 +20,14 @@ Resources act as the read-only eyes of your AI. They provide instant, token-effi
 
 **Session Initialization Context**
 
-A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and the closing Directive footer.)
+A compact, high-value Markdown summary of the project state designed to be read by AI agents at the start of every session. (See **Usage** below for the rendered Markdown table sections `GitHub`, `Tracking`, `Journal`, `Assurance`, `Config`, `Insights`, `Graph`, `Git History`, optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and the closing Directive footer.)
 
 **Contains:**
 
 - Repository name, active branch (with ahead/behind sync indicators when non-zero), CI workflow status (controlled by `BRIEFING_WORKFLOW_COUNT`, `BRIEFING_WORKFLOW_STATUS`), local Git dirty indicator with high-signal anchored-decision overlap (`Dirty (XM, YU) · touches #id`, excluding `commit-narrative`, `maintenance`, and `session-summary` entries), and live navigation pointers (`Map: memory://repo-map/<repo>` when a local repo root is resolved, plus conditional `Code map: <path>` when `test-server/code-map.md`, `docs/code-map.md`, or `code-map.md` exists — 0 tokens when absent) (`GitHub` row)
 - Open issues, pull requests, active branch PR status, Copilot review summary, and milestones (`Tracking` row; controlled by `BRIEFING_ISSUE_COUNT`, `BRIEFING_PR_COUNT`, `BRIEFING_PR_STATUS`, `BRIEFING_MILESTONE_COUNT`, `BRIEFING_COPILOT_REVIEWS` / `BRIEFING_COPILOT`)
 - Recent personal (prioritizing non-commit-narrative entries when `Git History` is enabled) and optional team journal entry previews, workspace scope, and session summaries (`Journal` row; controlled by `BRIEFING_ENTRY_COUNT`, `BRIEFING_SUMMARY_COUNT`, `BRIEFING_IMPORTANCE_THRESHOLD`, `BRIEFING_INCLUDE_TEAM`)
+- Git-anchored audit trust score rollup formatted as `<score> ([🚨 Critical open | baseline | DB-only · ]<core>/4 Big4 · <supp>/<total> Supp[ · <N> drifted file(s)])` with an O(1) SQLite fast-path when no `audit_runs` exist (`Assurance` row)
 - Actionable config indicators only: read-only mode (when active), unset team/GitHub warnings when needed, and I/O root count — omitted completely when empty (`Config` row)
 - Repository insights (stars/forks/traffic) and analytics digest (`Insights` row; controlled by `BRIEFING_INSIGHTS`; relationship density moves here when `BRIEFING_GRAPH=false`)
 - Knowledge graph summary and 14-day pivots: node degrees, density (requires `BRIEFING_INSIGHTS=true`), recency-weighted active threads (with `0.35×` `evolves_from`/`resolved` supersession damping and unfenced `Latest:`/`Summary:` cross-section preview deduplication), unresolved `Blocked:` edges, unresolved `Decision conflicts:` (`#Newer ↔ #Older (<fenced anchor_path>[ +N])`, 14-day un-superseded `project_decision` pairs sharing a `valid`/`pending` anchor without `evolves_from`/`resolved` links), `Stale anchors:` count (high-signal entries created or reviewed via `reviewed_at` in the last 14 days — `project_decision`, significant, or impact ≥ 0.7, excluding `maintenance`, `session-summary`, and auto-anchored `commit-narrative` entries — decisions listed first, preferring IDs not already in `Latest:`, `Summary:`, or `Active threads`; older stale anchors stay in storage and `memory://repo-map`), commit→entry links, and linkage rate (`Graph` row; setting `BRIEFING_GRAPH=false` disables 14-day pivots and restores legacy `Context Hubs`)
@@ -42,7 +43,7 @@ A compact, high-value Markdown summary of the project state designed to be read 
 
 **Usage:**
 
-- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, active threads, commit→entry links, and 14d linkage rate), optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
+- **AI Agents:** Read this when the user triggers the `load-briefing` prompt to ground yourself in the project context. Renders structured Markdown table sections (`GitHub`, `Tracking`, `Journal`, `Assurance`, `Config`, `Insights`, `Graph`, `Git History`), including compact Graph Pivots (entry link degrees, active threads, commit→entry links, and 14d linkage rate), optional Journal Health, Deprecation, and transient Vector Maintenance alerts, and a closing Directive footer. If no specific workspace context is matched in `PROJECT_REGISTRY`, this resource scopes `workspaceId` to the active directory / `DEFAULT_PROJECT_NUMBER` rather than implicitly falling back to the first project in `PROJECT_REGISTRY`.
 - **Users:** Auto-read via the `load-briefing` prompt.
 
 **Configurable via env vars / CLI flags:**
@@ -515,7 +516,7 @@ Lists all registered tool groups with descriptions and tool counts.
 
 **Contains:**
 
-- `totalTools`: Total number of tools across exposed groups (`112` across `11` groups under `full`)
+- `totalTools`: Total number of tools across exposed groups (`115` across `11` groups under `full`)
 - `totalGroups`: Number of exposed tool groups
 - `groups[]`: Array of `{ name, description, toolCount, readOnly, tools, helpUri }` objects
 - `staticTopics`: Supported static help topic slugs (`['gotchas', 'templates']`)

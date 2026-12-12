@@ -179,7 +179,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 036-add-audit-runs.ts
+│   │   ├── 001-init.ts ... 037-add-audit-runs-entry-id-index.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -417,6 +417,7 @@ src/ (TypeScript modules)
 │   │   │   ├── natural-language-synthesizer.ts # Natural language instruction healing
 │   │   │   ├── payload-byte-bounds.ts   # Pre-validation DAG-safe byte & depth bounds
 │   │   │   ├── payload-synthesizer.ts   # Payload synthesis from query/payload/entry
+│   │   │   ├── entry-synthesis-flags.ts # Control-flag synthesis helpers for recovered payloads
 │   │   │   ├── secure-dispatcher.ts     # Secure RPC method dispatcher
 │   │   │   ├── dispatch-scope.ts        # Pre-dispatch parameter scope & GitHub URL enrichment
 │   │   │   ├── dispatch-batch-scope.ts  # Batch dispatch scope & post-RBAC side-effect helpers
@@ -602,6 +603,7 @@ src/ (TypeScript modules)
 │   ├── entities.ts                      # Core entity types
 │   ├── error-types.ts                   # Error type interfaces & categories
 │   ├── errors.ts                        # Typed error classes
+│   ├── es-error-is-error.d.ts           # Ambient declaration for `Error.isError`
 │   ├── filtering.ts                     # Tool filtering types
 │   ├── github.ts                        # GitHub integration types
 │   └── server-and-health.ts             # `ServerConfig`, health & diagnostics types
@@ -655,9 +657,9 @@ src/ (TypeScript modules)
 │       └── suggestions.ts               # Error suggestions
 ├── vendor/                              # Vendored internal tooling & sync manifest
 │   ├── VENDOR.json                      # Upstream commit & sync manifest
-│   ├── commit/                          # Vendored conventional commit & journal linker CLI (`commit.ts`, `commit-cli-help.ts`, `commit-cli-normalize.ts`, `commit-cli-schema.ts`, `commit-git-paths.ts`, `commit-journal.ts`, `commit-journal-bridge.ts`, `commit-journal-config.ts`, `commit-security.ts`, `commit-win-cmd.ts`)
-│   ├── lib-agent-exec/                  # Safe command execution proxy & interceptors (148 files incl. `AGENT_README.md`, `agent-exec.ts`, `argv/`, `interceptors/`, `shell-ir/`)
-│   └── lib-git-history/                 # Deterministic git log/uncommitted extractor (20 files incl. `AGENT_README.md`, `cli.ts`, `git-runner.ts`, `parser*.ts`, `security-*.ts`, `uncommitted.ts`)
+│   ├── commit/                          # Vendored conventional commit & journal linker CLI (`commit.ts`, `commit-audit-trust.ts`, `commit-cli-help.ts`, `commit-cli-normalize.ts`, `commit-cli-schema.ts`, `commit-git-paths.ts`, `commit-journal.ts`, `commit-journal-bridge.ts`, `commit-journal-config.ts`, `commit-security.ts`, `commit-stage.ts`, `commit-win-cmd.ts`)
+│   ├── lib-agent-exec/                  # Safe command execution proxy & interceptors (149 files incl. `AGENT_README.md`, `agent-exec.ts`, `argv/`, `interceptors/`, `shell-ir/`)
+│   └── lib-git-history/                 # Deterministic git log/uncommitted extractor (21 files incl. `AGENT_README.md`, `cli.ts`, `git-runner.ts`, `parser*.ts`, `security-*.ts`, `uncommitted.ts`)
 └── vector/                              # ML/semantic search
     └── vector-search-manager/           # `sqlite-vec` + `@huggingface/transformers`
         ├── index.ts                     # Barrel re-export
@@ -817,7 +819,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 035) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 037) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
@@ -1235,6 +1237,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 **Additional Core & Team Tables:**
 
 - **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`, `reviewed_at`) extracted from entries to detect stale code references.
+- **`audit_runs`**: `STRICT` event-sourced audit execution ledger (`workspace_id`, `project_number`, `audit_kind`, `tier`, `scope_paths_json`, `head_sha`, `pass_count`, `outcome`, open severity counts, `fixed_counts_json`, `entry_id`, `audited_at`) powering Git-anchored dynamic trust scoring.
 - **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
 - **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
 - **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
@@ -1290,7 +1293,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypte
 ### Indexes
 
 ```sql
--- Active entry, workspace, project & entity partial covering indexes (migrations 001–035)
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–037)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
@@ -1328,6 +1331,11 @@ CREATE UNIQUE INDEX idx_relationships_from_to_type ON relationships(from_entry_i
 CREATE INDEX idx_relationships_to_from_type ON relationships(to_entry_id, from_entry_id, relationship_type);
 CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
+
+-- Audit run ledger lookups (Migrations 036 & 037)
+CREATE INDEX idx_audit_runs_ws_kind_at ON audit_runs(workspace_id, audit_kind, audited_at DESC, id DESC);
+CREATE INDEX idx_audit_runs_ws_at ON audit_runs(workspace_id, audited_at DESC, id DESC);
+CREATE INDEX idx_audit_runs_entry_id ON audit_runs(entry_id) WHERE entry_id IS NOT NULL;
 
 -- Team RBAC, mirror & author alias lookups (team_members and author_aliases exist on every database)
 CREATE INDEX idx_team_members_role ON team_members(role);
@@ -1517,7 +1525,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–035; migrations 007 and 020 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–037; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!

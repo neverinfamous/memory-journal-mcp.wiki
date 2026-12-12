@@ -24,7 +24,7 @@ Every repo map combines five bounded signals into one compact Markdown response:
 | Layer | Source | Freshness & Cost |
 | --- | --- | --- |
 | **Bounded Directory Tree & Counts** | Async filesystem walk (`MAX_WALK_ENTRIES = 5,000`, skips build/vendor/ignored dirs) | 60s private LRU cache (`max 32` entries), shared across `include_git`/`include_anchors`/`max_entries` pivots |
-| **Git Recency** | Single-pass `git log --no-optional-locks --no-renames --name-only -n 100` (`2 MiB` buffer, `8s` timeout) | 60s LRU cache (`gitAvailable: false` is never negative-cached; concurrent cold calls coalesce in-flight) |
+| **Git Recency** | Single-pass `git --no-optional-locks log --no-renames --name-only -n 100` (`2 MiB` buffer, `8s` timeout) | 60s LRU cache (`gitAvailable: false` is never negative-cached; concurrent cold calls coalesce in-flight) |
 | **Live SQLite `entry_anchors`** | Single indexed `queryRepoMapAnchors` query (`deleted_at IS NULL`, `is_archived = 0`, excludes `invalidated`/`unresolvable`) rolled up to ancestor directories (`📌 N #id1, #id2`) | **Always live** on every read — new journal anchors appear immediately without waiting for scan TTL expiry |
 | **Two-Tier File Labels** | Tier 1: curated `# purpose` comments from `AGENT_README.md` (`<!-- BEGIN: REPO_TREE -->`) or `REPO_MAP.md`. Tier 2: deterministic header fallback (`# H1`, `[INTENT]`, leading JSDoc, `package.json` `description`; max `40` files × `1 KB`) | Cached alongside the bounded scan (`60s` TTL) |
 | **`code-map.md` Discovery** | Parallel probe of `test-server/code-map.md`, `docs/code-map.md`, `code-map.md` (`64 KB` scan for `Last Updated` + top `##` sections) | Emits **0 tokens** when no code map exists |

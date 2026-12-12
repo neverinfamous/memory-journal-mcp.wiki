@@ -433,12 +433,12 @@ export_markdown({
 {
   "mj_id": 1,
   "entry_type": "technical_achievement",
-  "timestamp": "2026-04-08T12:00:00Z",
-  "workspace_id": "default",
   "tags": [
     "milestone",
     "performance"
   ],
+  "timestamp": "2026-04-08T12:00:00Z",
+  "workspace_id": "default",
   "source": "memory-journal-mcp"
 }
 ---

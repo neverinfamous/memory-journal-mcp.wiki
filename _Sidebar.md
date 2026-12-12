@@ -43,8 +43,6 @@
 - [Git Integration](Git-Integration)
 - [GitHub Projects](GitHub-Projects-Integration)
 
-
-
 ---
 
 ## 🤖 AI Integration
