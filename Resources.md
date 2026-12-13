@@ -342,7 +342,7 @@ Provides a streaming read of the most recent tool invocations from the JSONL aud
   - `session_summary`: `{ total_tokens, total_duration_ms, error_count, dropped_count, redact_mode }`
   - A YAML sequence of the last 50 entries: `{ timestamp, tool, scope, category, duration_ms, success, error, token_estimate, args }` (with `args` omitted when `AUDIT_REDACT` is enabled)
 
-See [Audit Trail](Audit-Trail) for schema details, `?workspace_id=`/`?project_number=` filtering, and `search_audit_log`.
+See [Audit Trail](Audit-Trail) for schema details, `?workspace_id=`/`?project_number=` filtering, and `search_audit_log`. For the separate SQLite `audit_runs` code/doc assurance ledger (`record_audit_run`, `get_audit_trust`, `list_audit_runs`, and `memory://briefing` `Assurance`), see [Audit-Driven Trust](Audit-Driven-Trust).
 
 ---
 
@@ -615,7 +615,7 @@ These resources require parameters in the URI.
 
 **14-Day Graph Neighborhood**
 
-- Compact `text/markdown` snapshot of the repository's recent knowledge graph (defaults `?days=14&limit=15`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label; previews fenced once as a block), `## Edges` (rendered with header summary `N edges (prioritized, newest first)`, driven by a workspace-scoped `UNION` over covering `idx_relationships_from_to_type` / `idx_relationships_to_from_type` so busy sibling workspaces never starve quieter workspaces, and ranked **Tier 0** open causal `blocked_by`/`caused` → **Tier 1** non-narrative `resolved`/structural → **Tier 2** dual-`commit-narrative`, then newest first as `#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
+- Compact `text/markdown` snapshot of the repository's recent knowledge graph (defaults `?days=14&limit=15`, max 90 days / 100 edges): `## Nodes` (`#id`, `entryType`, `↔degree`, date, short label; previews fenced once as a block), `## Edges` (rendered with header summary `N edges (prioritized, newest first)`, driven by a workspace-scoped `UNION` over covering `idx_relationships_from_to_type` / `idx_relationships_to_from_type` so busy sibling workspaces never starve quieter workspaces, and ranked **Tier 0** open causal `blocked_by`/`caused` → **Tier 1** non-dual-narrative `resolved`/structural → **Tier 2** dual-`commit-narrative`, then newest first as `#from -type-> #to`), and `## Unlinked (Nd)` entry IDs.
 - Example: `memory://graph/my-repo?days=14&limit=40` (unknown/duplicate query params and wildcard `*` fail closed with `InvalidParams`)
 
 **Usage:**

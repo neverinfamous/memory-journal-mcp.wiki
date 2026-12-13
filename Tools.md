@@ -116,11 +116,11 @@ Entry mutations, vector index management, tag maintenance, pruning, and audit lo
 | `run_auto_prune`       | Manually trigger the auto-pruning garbage collection process across `target` (`'personal' \| 'team' \| 'both'`). Supports `dry_run` mode to preview deletions without applying them. |
 | `optimize_database`    | Run physical SQLite integrity/foreign-key checks, prune dead zero-usage tags, clean stale vectors, compact FTS5 indexes, refresh query planner stats, checkpoint WAL, and conditionally `VACUUM` with automatic post-`VACUUM` WAL truncation (`target`: `'personal' \| 'team' \| 'both'`, `vacuum`: `'auto' \| 'always' \| 'never'`, `freelist_threshold`, `dry_run`). |
 | `search_audit_log`     | Search operational telemetry audit logs by tool name, user, date range, status, or category. Returns the most recent matches up to the limit.                          |
-| `register_project`     | Register a new project in the global registry (supports optional `audit_profile`). This is required before the agent can switch context to this repository. |
-| `update_project`       | Update the details (path, number, name, or optional `audit_profile`) of an existing project in the registry.                                                                                     |
+| `register_project`     | Register a new project in the global registry (supports optional `audit_profile?: string[]` of `1..32` lowercase slugs matching `/^[a-z][a-z0-9-]{1,63}$/`, default `["doc-audit"]`; see [Audit-Driven Trust](Audit-Driven-Trust)). This is required before the agent can switch context to this repository. |
+| `update_project`       | Update the details (path, number, name, or optional `audit_profile?: string[]` of `1..32` lowercase slugs matching `/^[a-z][a-z0-9-]{1,63}$/`, preserved automatically when omitted) of an existing project in the registry. |
 | `delete_project`       | Remove a project from the global registry.                                                                                                                             |
-| `get_project`          | Get details of a specific registered project.                                                                                                                          |
-| `list_projects`        | List all registered projects.                                                                                                                                          |
+| `get_project`          | Get details of a specific registered project (including optional `audit_profile?: string[]`).                                                                            |
+| `list_projects`        | List all registered projects (including each project's optional `audit_profile?: string[]`).                                                                             |
 
 ---
 
@@ -154,7 +154,7 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ## git
 
-Git integration — Commit history, search, release tracking, anchor staleness, and audit-driven dynamic trust (`9` tools).
+Git integration — Commit history, search, release tracking, anchor staleness, and [Audit-Driven Trust](Audit-Driven-Trust) (`9` tools).
 
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |

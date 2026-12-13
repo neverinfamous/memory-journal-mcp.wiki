@@ -879,6 +879,7 @@ Reading `memory://briefing` (or running the `load-briefing` prompt) returns a co
 | **GitHub** | **owner/repo**<br>main<br>✅ [CI](https://github.com/owner/repo/actions/runs/123) |
 | **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
 | **Journal** | 50 entries · Team: 12<br>Latest: #50 (bug_fix): Fixed flaky test - was timing-dependent... |
+| **Assurance** | 0.86 (4/4 Big4 · 1/1 Supp · 2 drifted files) |
 | **Graph** | 64 relationships · 🔗 density 1.28 · Unlinked (14d): 0/12<br>Active threads (14d): #140 (project_decision) Architecture Decision (+4)<br>Causal: resolved: 12<br>Expand: `visualize_relationships` · Neighborhood: `memory://graph/repo` |
 | **Git History** | Velocity (10): 2 high · 8 low<br>Recent: abc12345 fix: resolve timing-dependent test →#50 |
 
@@ -1105,6 +1106,37 @@ visualize_relationships({ tags: ["current-sprint"] });
 
 // Monthly: Review project progress
 visualize_relationships({ tags: ["project-x"], limit: 50 });
+```
+
+### Audit-Driven Trust & Auto-Computed Commit Confidence
+
+Record completed adversarial/domain audits in Code Mode and omit manual `--confidence` on `memory-journal-mcp commit` so `History-Confidence:` and `--journal` `trust_score` auto-resolve from staged file freshness (see [Audit-Driven Trust](Audit-Driven-Trust)):
+
+```javascript
+// 1. Inside mj_execute_code ({ workspace_id: "my-repo", project_number: 1 })
+await mj.git.recordAuditRun({
+  audit_kind: "code-quality",
+  scope_paths: ["src/handlers"],
+  head_sha: "abc1234",
+  pass_count: 2,
+  outcome: "converged",
+  open_counts: { critical: 0, high: 0, moderate: 0, low: 0 },
+  fixed_counts: { moderate: 2, low: 1 }
+});
+
+const trust = await mj.git.getAuditTrust({ paths: ["src/handlers/auth.ts"] });
+return trust;
+```
+
+```bash
+# 2. Commit staged files (omit --confidence so staged SHA-ancestry trust auto-computes)
+memory-journal-mcp commit \
+  --msg "fix(auth): harden token audience validation" \
+  --impact 0.7 \
+  --validation passed \
+  --history "Enforced strict audience check after 2-pass quality audit." \
+  --journal \
+  --add src/handlers/auth.ts
 ```
 
 ---

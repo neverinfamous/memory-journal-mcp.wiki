@@ -254,6 +254,9 @@ memory-journal-mcp project remove <name> [--config <path>] [--json]
 memory-journal-mcp project list [--config <path>] [--json]
 ```
 
+> [!NOTE]
+> Per-project `audit_profile` (`1..32` supplementary/domain audit slugs, default `["doc-audit"]`) is configured via `memory-journal.config.{json,yaml}` (`projectRegistry.<name>.audit_profile`) or MCP `register_project` / `update_project`, and is preserved automatically when running `memory-journal-mcp project update`. See [Audit-Driven Trust](Audit-Driven-Trust).
+
 ### Entry
 
 Manage journal entries directly from the command line without needing an MCP client connection. Content can be supplied via `--file` / `--content-file`, `-c` / `--content`, positional `[content...]`, `stdin` piping, or interactive TTY mode when invoked in a terminal without content flags.
@@ -298,5 +301,5 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 
 ### Standalone Audit-Trust Probe (`dist/cli/commands/audit-trust.js`)
 
-For low-latency pre-trailer trust evaluation from non-Node runtimes (such as Bun `commit.ts`, which cannot load native `better-sqlite3-multiple-ciphers` bindings directly), `memory-journal-mcp` compiles a lightweight standalone entrypoint (`dist/cli/commands/audit-trust.js`, isolated from ONNX/Commander/MCP SDK startup overhead). It exposes both `resolveStagedAuditTrustInProcess(...)` for Node `import()` callers and a `--stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --stdin-json`) returning `{ trust_score, critical_blocker, mode }` over `stdout`.
+For low-latency pre-trailer trust evaluation from non-Node runtimes (such as Bun `commit.ts`, which cannot load native `better-sqlite3-multiple-ciphers` bindings directly), `memory-journal-mcp` compiles a lightweight standalone entrypoint (`dist/cli/commands/audit-trust.js`, isolated from ONNX/Commander/MCP SDK startup overhead). It exposes both `resolveStagedAuditTrustInProcess(...)` for Node `import()` callers and a `--stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --stdin-json`) returning `{ trustScore, baselineScore, criticalBlocker, mode }` (`mode: 'git' | 'fast_baseline' | 'fallback'`) over `stdout`.
 

@@ -44,7 +44,7 @@ Fast keyword-based search with result highlighting - **use this when you know th
 - `tags`, `entry_type`, `start_date`, `end_date` (optional): Filtering
 - `anchor_path` (optional, `string`): Filter entries anchored to a file or directory prefix (case-sensitive BINARY prefix/exact match, backslash-normalized; supports `file#symbol`, or `file:line`/`file:Lstart-Lend`)
 - `exclude_invalidated_anchors` (optional, `boolean`): Exclude entries having any linked anchor marked `invalidated`
-- `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score` (unset defaults to `0.5`)
+- `min_trust_score` (optional, `0.0–1.0`): Filter entries with `trust_score >= min_trust_score` (while omitted raw DB `trust_score` defaults to `0.5` in SQL filters, unaudited `commit` entries carry an explicit `trust_score = 0.25` baseline — see [Audit-Driven Trust](Audit-Driven-Trust) — so `min_trust_score: 0.5` excludes unaudited commits)
 - `validation_status` (optional, `'passed' | 'none' | 'failed'`): Filter entries by verification state
 - `session_id` (optional, `string`): Explicitly filter entries from a specific conversation/session UUID (Code Mode never auto-injects the active top-level `session_id` into `search_entries`, `team_search`, or `cross_team_search`)
 - `compact` (optional, `boolean`): Strip nullable metadata fields and default `max_content_chars` to `300` for dense result scanning
@@ -430,7 +430,7 @@ Search across multiple configured team databases (`TEAM_DB_PATH`—automatically
 - `include_archived` (optional, boolean): Include archived entries (default: `false`)
 - `anchor_path` (optional, string): Filter by relative code anchor file, directory prefix, or `file#symbol`
 - `exclude_invalidated_anchors` (optional, boolean): Exclude entries having any `invalidated` anchor (default: `false`)
-- `min_trust_score` (optional, number): Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`)
+- `min_trust_score` (optional, number): Minimum `trust_score` (`0.0–1.0`; while omitted raw DB `trust_score` defaults to `0.5` in SQL filters, unaudited `commit` entries carry explicit `trust_score = 0.25`, so `min_trust_score: 0.5` excludes them)
 - `validation_status` (optional, string): Filter by `validation_status` (`'passed'`, `'none'`, or `'failed'`)
 - `session_id` (optional, string): Filter by originating agent `session_id`
 - `compact` (optional, boolean): Strip nullable metadata fields and truncate content (default: `false`, defaults `max_content_chars` to `300`)
@@ -496,7 +496,7 @@ search_by_date_range({
 
 ### How It Works
 
-When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (base score `0.0–1.0` from four core factors, scaled by anchor and trust/validation multipliers up to `2.0`):
+When `sort_by: "importance"` is used, each entry in the result set includes a computed `importanceScore` (base score `0.0–1.0` from four core factors, scaled by anchor and trust/validation multipliers up to `1.80`):
 
 | Factor               | Weight | Calculation                       |
 | -------------------- | ------ | --------------------------------- |
@@ -505,7 +505,7 @@ When `sort_by: "importance"` is used, each entry in the result set includes a co
 | Causal Relationships | 20%    | min(causalCount / 3, 1.0)         |
 | Recency              | 15%    | max(0, 1 − daysOld / 90)         |
 
-In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`), directly modifying runtime importance scoring. Across both search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`) and single-entry inspection (`calculateImportance` in `get_entry_by_id`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`). When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, the canonical formula is computed inline in SQL and rounded with `ROUND(..., 2)` to match 2-decimal JS rounding so `ORDER BY importanceScore DESC, timestamp DESC, id DESC` pagination never duplicates or skips rows across pages (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
+In the canonical importance engine, the base weighted sum is scaled by `anchorMultiplier * trustMultiplier` (derived from `entry_anchors`, `trust_score`, and `validation_status`, where `trustMultiplier = MAX(0.1, 0.65 + 1.15 * COALESCE(trust_score, 0.25) + (validation_status === 'failed' ? -0.55 : 0.0))` — scaling `0.9375x` at the `0.25` unaudited baseline up to `1.80x` at `trust_score = 1.0`, capping total `importanceScore` at `1.80`; see [Audit-Driven Trust](Audit-Driven-Trust)), directly modifying runtime importance scoring. Across both search rankings (`buildImportanceSqlExpression` / `getEntriesByIdsWithImportance`) and single-entry inspection (`calculateImportance` in `get_entry_by_id`), a set `significanceType` contributes a baseline raw score of `0.5` (`MAX(impact_score, 0.5)`). When inspecting an individual entry via `get_entry_by_id`, `importanceBreakdown` exposes the combined multiplier as `trustModifier` (`round2(anchorMultiplier * trustMultiplier)`). For FTS and date-range queries, the canonical formula is computed inline in SQL and rounded with `ROUND(..., 2)` to match 2-decimal JS rounding so `ORDER BY importanceScore DESC, timestamp DESC, id DESC` pagination never duplicates or skips rows across pages (zero N+1 overhead); for semantic and hybrid search modes, scores are computed post-fetch.
 
 ### Response Format
 

@@ -3,7 +3,7 @@
 `memory-journal-mcp` includes a high-throughput, symlink-hardened JSONL audit logging subsystem (`src/audit/`) that records mutating tool invocations, team operations, sensitive resource reads, identity context, timing, and token estimates. Mutating and privileged scopes (`write`, `admin`, `team`, `audit`) are always logged when enabled, while general `read` tools are opt-in via `--audit-reads`.
 
 > [!NOTE]
-> This page documents the **JSONL operational audit trail** (`memory://audit`, `search_audit_log`). For the separate **SQLite Audit-Driven Dynamic Trust ledger** (`record_audit_run`, `get_audit_trust`, `list_audit_runs`), see [Git Integration](Git-Integration) and the `Assurance` row in [Session Briefings](Session-Briefings).
+> This page documents the **JSONL operational audit trail** (`memory://audit`, `search_audit_log`). For the separate **SQLite Audit-Driven Dynamic Trust ledger** (`record_audit_run`, `get_audit_trust`, `list_audit_runs`), see [Audit-Driven Trust](Audit-Driven-Trust), [Git Integration](Git-Integration), and the `Assurance` row in [Session Briefings](Session-Briefings).
 
 ---
 
@@ -105,7 +105,7 @@ Each line written to the audit log is a self-contained JSON object (`AuditEntry`
 
 | Operation / Scope | Examples | Logged? | Notes |
 |---|---|---|---|
-| **`write`** | `create_entry`, `link_entries`, `unlink_entries`, `import_markdown` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope (excluded under `readonly` / `-write`) |
+| **`write`** | `create_entry`, `link_entries`, `unlink_entries`, `record_audit_run`, `import_markdown` | ✅ Always | Recorded with identity, timing, token estimate, and workspace/project scope (excluded under `readonly` / `-write`) |
 | **`admin`** | `update_entry`, `run_auto_prune`, `merge_tags`, `team_merge_tags`, `backup_journal`, `restore_backup`, `update_configuration`, admin prompts | ✅ Always | Always captured including failures |
 | **`team`** | `team_create_entry`, `team_link_entries`, `team_unlink_entries`, `memory://team/*`, team prompts | ✅ Always | Both team mutations (`team_unlink_entries` excluded under `readonly` / `-write`) and sensitive `memory://team/*` / `memory://insights/team-collaboration` reads |
 | **`audit`** | `search_audit_log`, `memory://audit`, `memory://metrics/users` | ✅ Always | Auditing and sensitive user/log reads are always recorded |
@@ -231,4 +231,4 @@ When OAuth 2.1 (`--oauth-enabled`) or Bearer authentication is active, every aud
 - **[Maintenance & Optimization](Maintenance-and-Optimization)** — SQLite backups, `run_auto_prune`, and database health
 - **[Team Collaboration](Team-Collaboration)** — Team database RBAC and team audit coverage
 - **[Deployment](Deployment)** — Production container and Docker Compose patterns
-- **[Git Integration](Git-Integration)** — SQLite Audit-Driven Dynamic Trust ledger (`record_audit_run`, `get_audit_trust`, `list_audit_runs`) and [Session Briefings](Session-Briefings) `Assurance` row
+- **[Audit-Driven Trust](Audit-Driven-Trust)** — SQLite `audit_runs` dynamic trust ledger (`record_audit_run`, `get_audit_trust`, `list_audit_runs`), [Git Integration](Git-Integration), and [Session Briefings](Session-Briefings) `Assurance` row

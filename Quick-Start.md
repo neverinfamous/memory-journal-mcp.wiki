@@ -88,9 +88,10 @@ For AI clients that don't auto-inject server instructions (or where injection is
 This provides:
 
 - Latest 3 non-commit journal entries and recent session summary with graph link degrees
+- Audit-driven **`Assurance`** trust rollup (`0.25` unaudited baseline up to `1.00`, Big Four + `audit_profile` coverage, open Critical blockers, and drifted-file counts; see [Audit-Driven Trust](Audit-Driven-Trust))
 - GitHub branch, CI, milestones, and tracking status (when configured and enabled)
 - Actionable config alerts (such as `mode: readonly`, missing optional config, or `IO: N roots`, omitted when clean)
-- Relationship graph pivots (active threads, 14-day linkage rate, and conditional `Blocked:` / `Stale anchors:` / `Dirty touches:` alerts)
+- Relationship graph pivots (active threads, 14-day linkage rate, and conditional `Blocked:` / `Decision conflicts:` / `Stale anchors:` / `Dirty touches:` alerts)
 - Recent git commits with `History-Impact` velocity and commit→entry cross-links
 - Full behavioral guidance lives in `memory://instructions` and server/DB health lives in `memory://health`
 - Highly customizable via CLI flags, env vars, and `memory-journal.config.json` (e.g., `--briefing-entries`, `--briefing-commits`, `--briefing-prs`, `--no-briefing-graph`, `--no-briefing-insights`)

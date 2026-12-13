@@ -89,7 +89,7 @@ CREATE TABLE memory_journal (
 | `workflow_name` | TEXT | Yes | Workflow name for quick reference |
 | `workflow_status` | TEXT | Yes | Workflow status: queued/in_progress/completed |
 | `workspace_id`      | TEXT    | Yes      | Workspace ID for data isolation. Bound to automated project registration via `memory-journal-mcp project create` or `registerProject` (default: 'default')             |
-| `trust_score`       | REAL    | Yes      | Content trust/veracity score (0.0 - 1.0)                         |
+| `trust_score`       | REAL    | Yes      | Content trust/veracity score (`0.0–1.0`; SQL DDL `DEFAULT 0.5` on raw entry inserts, whereas unaudited `commit` entries write an explicit `0.25` baseline and `importance.ts` evaluates `COALESCE(e.trust_score, 0.25)`; see [Audit-Driven Trust](Audit-Driven-Trust)) |
 | `validation_status` | TEXT    | Yes      | Code verification state (passed, none, failed)        |
 | `impact_score`      | REAL    | Yes      | Blast radius/significance multiplier (0.0+)                      |
 | `session_id`        | TEXT    | Yes      | Session identifier (Conversation ID)                             |
@@ -102,7 +102,7 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–035)
+-- Composite covering & partial indexes (migrations 001–037)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -336,7 +336,7 @@ CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, stat
 
 ### `audit_runs`
 
-Audit execution ledger (`STRICT` table added in Migration `036`, with partial `entry_id` index added in Migration `037`) powering Git-anchored dynamic trust (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly; non-empty `workspace_id`, positive `project_number`, `audit_kind`, `scope_paths_json`, and `head_sha` invariants are enforced at the Zod/application layer.
+Audit execution ledger (`STRICT` table added in Migration `036`, with partial `entry_id` index added in Migration `037`) powering [Audit-Driven Trust](Audit-Driven-Trust) (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly; non-empty `workspace_id`, positive `project_number`, `audit_kind`, `scope_paths_json`, and `head_sha` invariants are enforced at the Zod/application layer.
 
 ```sql
 CREATE TABLE IF NOT EXISTS audit_runs (

@@ -54,6 +54,7 @@
 - [Session Briefings](Session-Briefings)
 - [Repo Maps](Repo-Maps)
 - [Session Summaries](Session-Summaries)
+- [Audit-Driven Trust](Audit-Driven-Trust)
 - [Examples & Tutorials](Examples)
 
 ---
