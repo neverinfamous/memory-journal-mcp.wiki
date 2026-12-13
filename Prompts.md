@@ -158,7 +158,7 @@ Prompts are accessed through your MCP client's prompt palette (type `/` in Curso
 ## Git Operations
 
 ### `commit`
-**PRIMARY USE:** Guided high-integrity procedure for committing code changes via `memory-journal-mcp commit` (or `git commit` fallback). Directs validation gates (`lint` / `full` / `none`), required scoring trailers (`--impact`, `--confidence`, `--validation`), and optional `--journal` entry creation.
+**PRIMARY USE:** Guided high-integrity procedure for committing code changes via `memory-journal-mcp commit` (or `git commit` fallback). Directs validation gates (`lint` / `full` / `none`), required `--impact` and optional auto-computed `--confidence` / `--validation` scoring trailers (grounded in `audit_runs` + staged SHA-ancestry freshness with `0.25` unaudited baseline), and optional `--journal` entry creation.
 **Arguments:**
 
 - `validation` (optional): Validation level (`lint | none | full`, default: `lint`)

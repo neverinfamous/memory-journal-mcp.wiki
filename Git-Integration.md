@@ -615,6 +615,7 @@ Read the `memory://briefing` resource from your MCP client, or invoke it program
 | **GitHub** | **neverinfamous/memory-journal-mcp**<br>main<br>✅ [CI Tests](https://github.com/neverinfamous/memory-journal-mcp/actions/runs/123) |
 | **Tracking** | Issues: 2 open<br>PRs: 1 open<br>MS: v1.0 (75%) |
 | **Journal** | 128 entries · Team: 42<br>Latest: #128 (technical_achievement): Implemented check_entry_staleness... |
+| **Assurance** | 0.86 (4/4 Big4 · 1/1 Supp · 3 drifted files) |
 | **Git History** | Velocity (10): 2 high · 8 low<br>Recent: a1187e82 feat: add staleness check →#128 |
 
 > **Directive:** Context ingested. Await explicit user instruction before execution.
