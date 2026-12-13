@@ -191,7 +191,7 @@ Team collaboration with a separate shared database. Requires `TEAM_DB_PATH`.
 
 | Tool                   | Description                                                                                     |
 | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `author`, `significance_type`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, `validation_status`, and GitHub/CI linkage fields). |
+| `team_create_entry`    | Create an entry in the team database for sharing with collaborators (supports `workspace_id`, `author`, `anchors`, `auto_link`, `significance_type`, `auto_context`, `relationships`, `trust_score`, `impact_score`, `session_id`, `validation_status`, and GitHub/CI linkage fields). |
 | `team_get_entry_by_id` | Get a specific team entry by ID with full details including persisted code/file `anchors`, relationships, importance score, and optional `session_id` (silent team fallback parity). |
 | `team_get_recent`      | Get recent entries from the team database. Supports `sort_by` (`timestamp`, `importance`, or `blended`), `exclude_tags`, and cursor pagination.        |
 | `team_list_tags`       | List all tags used in the team database with usage counts (optional `limit` 1–5000, `workspace_id`, `project_number`). |
