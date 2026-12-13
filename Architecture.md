@@ -248,10 +248,12 @@ src/ (TypeScript modules)
 │   ├── audit-logger.ts
 │   ├── audit-arg-scrubber.ts            # Bounded recursive secret & size scrubbing for audit entries
 │   ├── audit-batch-scope.ts             # Batch & Code Mode effective workspace/project scope attribution
+│   ├── audit-codemode-scope.ts          # Outer mj_execute_code repo/project alias & container audit scope extraction
 │   ├── audit-entry-serializer.ts        # JSONL audit record serialization helpers
 │   ├── audit-file-helpers.ts            # Symlink-safe file ops, backward-seek search & rotation helpers
 │   ├── audit-filter-helpers.ts          # Pre-compiled JSONL audit search filter matching
 │   ├── audit-line-parser.ts             # Safe JSONL audit line parsing helpers
+│   ├── audit-prompt-codemode-scope.ts   # MCP prompt dispatch & target/topic audit scope attribution
 │   ├── audit-query-helpers.ts           # JSONL audit parsing & workspace/project scope extraction
 │   ├── audit-resource.ts                # `memory://audit` resource
 │   └── interceptor.ts
