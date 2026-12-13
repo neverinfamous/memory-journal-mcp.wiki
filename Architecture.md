@@ -364,6 +364,7 @@ src/ (TypeScript modules)
 │   │   │   ├── misc-tools.ts            # Tag merge & audit log search tools
 │   │   │   ├── lifecycle-tools.ts       # Auto-prune & lifecycle management
 │   │   │   ├── project-tools.ts         # Project registry management tools
+│   │   │   ├── project-registry-merge.ts # Precedence-preserving registry merge, validation & path redaction helpers
 │   │   │   ├── project-read-tools.ts    # `list_projects`, `get_project` & registry defaults helpers
 │   │   │   ├── update-configuration-preprocess.ts # Per-layer `config` unwrap & alias normalization
 │   │   │   └── update_configuration.ts  # Runtime `update_configuration`
@@ -429,6 +430,7 @@ src/ (TypeScript modules)
 │   │   │   └── dispatch-schema-introspection.ts # Zod/JSON Schema introspection for dispatch
 │   │   ├── git.ts                       # Git tools (`get_commit_history` .. `record_audit_run`, `get_audit_trust`, `list_audit_runs`)
 │   │   ├── audit-trust.ts               # `record_audit_run`, `get_audit_trust` & `list_audit_runs` MCP tool handlers
+│   │   ├── audit-trust-domain-matchers.ts # Domain touch matchers, rename walkback, prefix coverage & weight helpers
 │   │   ├── audit-trust-git.ts           # Single-pass `501`-commit SHA-ancestry scanner, rename tracker & `git ls-tree` new-file guard
 │   │   ├── audit-trust-paths.ts         # Big Four / domain audit constants, monotonic outcome guards & POSIX path validators
 │   │   ├── audit-trust-schemas.ts       # Audit-trust dual Zod input/output schemas & alias normalizers

@@ -88,7 +88,7 @@ To ensure high-fidelity context retrieval, every session summary MUST define the
 - `tags`: Must include `"session-summary"`, alongside 2-3 relevant domain tags (e.g., `"architecture"`, `"refactor"`). Include `"agent-friction"` when the session hit recurring tooling or workflow friction so it stays protected from auto-prune (when configured) and is picked up by optional daily `CMS-11` triage.
 - `project`: Positive integer GitHub Project number (e.g., `5` or `p5`; optional, auto-resolved from the active workspace; repository names go in `workspace` / `workspace_id`).
 - `impact`: Decimal score (0.0 - 1.0) analyzing blast radius (e.g., 0.9+ for core architecture, 0.1 for simple docs).
-- `trust`: Decimal score (0.0 - 1.0) analyzing testing rigor (e.g., 0.3-0.5 for unverified, 0.8-1.0 for rigorously tested).
+- `trust`: Decimal score (0.0 - 1.0) reflecting audit-driven verification rigor (`0.00` failed validation or open Critical findings, `0.25` unaudited baseline / `validation_status: "none"`, `0.6–0.8` partial/decayed audit coverage with passing gates, `0.85–1.0` converged Big Four + `audit_profile` runs; queryable via `get_audit_trust`).
 - `validation_status`: `"passed"`, `"none"`, or `"failed"`.
   Note: The schema DB field 'validation_status' (passed | none | failed) is distinct from the commit prompt's input argument 'validation' (none | lint | full).
 - `auto_context`: When sent with `session-summary`, must contain a non-empty `commits` array. For `memory://commits/{project_number}`, `memory://commits/{project_number}/by-issue`, and `memory://commits/{project_number}/by-pr` to index them, each SHA must be 7–40 hex characters. `branch`, `pr`, and `repo` are optional. `type` is not required.
