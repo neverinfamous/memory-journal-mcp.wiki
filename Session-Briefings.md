@@ -15,6 +15,13 @@ The briefing is **assembled on every read** from live state (GitHub, SQLite, loc
 
 Mid-session, prefer the much lighter `memory://agent-context/{+repo}` (scope + session entries) or `memory://graph/{+repo}` (recent relationship neighborhood, ~600 tokens) instead of reloading the full briefing. See [Resources](Resources) for every URI.
 
+> [!TIP]
+> **Recommended Thread Opener:** Passing the exact `memory://briefing/{repo}` URI lets an agent call `read_resource` in one step without probing templates, and specifying `memory://agent-context/{repo}` prevents ambiguous `default` resolution in multi-repo setups:
+> - **Everyday (same-repo):** `Read memory://briefing/{repo} once (if unavailable, continue and use memory://agent-context/{repo}?session_id=<id> for recovery).`
+> - **Cross-repo / explicit project scope:** `Read memory://briefing/{repo} once for \`{repo}\` (project #{project_number}). If the briefing fails, continue without blocking and use memory://agent-context/{repo}?session_id=<id> (not bare memory://agent-id) for scope recovery.`
+>
+> Replace `{repo}` in all three places (and `{project_number}` when using the cross-repo template).
+
 ---
 
 ## 🧱 Rows
