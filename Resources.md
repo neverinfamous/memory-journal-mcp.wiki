@@ -542,7 +542,7 @@ Detailed reference for a specific tool group, static help topic (`memory://help/
 
 - **MIME Type:** `application/json` for tool groups (`{ group, description, toolCount, tools, helpContent?, _meta }`) and `memory://help/audit` (`{ topic: 'audit', description, languages[], hint, _meta }`); `text/markdown` for static-only topics (`gotchas`, `templates`), which return the Markdown string as the resource body.
 - `description`, `toolCount`
-- `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld }, hasOutputSchema }` objects
+- `tools[]`: Array of `{ name, title, description, parameters: [{ name, type, required, description? }], annotations: { readOnly, destructive, idempotent, openWorld, sensitive }, hasOutputSchema }` objects
 
 **Usage:**
 

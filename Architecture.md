@@ -633,6 +633,7 @@ src/ (TypeScript modules)
 │   ├── workspace-registry-match.ts      # Registry matching & public keyword aliases
 │   ├── workspace-registry-paths.ts      # Cross-platform registry path containment & normalization
 │   ├── write-scope.ts                   # Shared write workspace/project scope enforcement
+│   ├── annotations.ts                   # Centralized frozen tool annotation presets (`READ_ONLY`, `WRITE`, `DESTRUCTIVE`, `CODEMODE`, etc.) & `toSDK()`
 │   ├── logger.ts                        # General logger
 │   ├── maintenance-lock.ts              # Background maintenance lock (`ServerRuntime`)
 │   ├── query-helpers.ts                 # Shared query helpers
