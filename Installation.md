@@ -329,12 +329,12 @@ docker run --rm -p 3000:3000 \
 | Mode                      | Progress Notifications | Legacy SSE | Sessionless HTTP |
 | ------------------------- | ---------------------- | ---------- | ---------- |
 | Stateful (default)        | ✅ Yes                 | ✅ Yes     | ❌ Requires session |
-| Stateless (`--stateless`) | ❌ No                  | ❌ No      | ✅ Per-request   |
+| Stateless (`--stateless`) | ✅ Yes (per-request SSE) | ❌ No      | ✅ Per-request   |
 
 **Choose Stateful when:**
 
 - Running on persistent infrastructure (VMs, containers)
-- Need progress notifications for long-running tools
+- Need real-time `resources/subscribe` notifications
 - Need SSE streaming for real-time notifications
 
 **Choose Stateless when:**

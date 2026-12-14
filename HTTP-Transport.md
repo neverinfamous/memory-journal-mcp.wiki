@@ -263,7 +263,7 @@ curl -X POST http://localhost:3000/mcp \
 
 | Feature                | Stateful (default) | Stateless (`--stateless`) |
 | ---------------------- | ------------------ | ------------------------- |
-| Progress Notifications | ✅ Yes             | ❌ No                     |
+| Progress Notifications | ✅ Yes             | ✅ Yes (per-request SSE) |
 | SSE Streaming          | ✅ Yes             | ❌ No                     |
 | Legacy SSE Protocol    | ✅ Yes             | ❌ No                     |
 | Session Management     | ✅ Yes             | ❌ No                     |
@@ -273,7 +273,7 @@ curl -X POST http://localhost:3000/mcp \
 **Choose Stateful when:**
 
 - Running on persistent infrastructure (VMs, containers, dedicated servers)
-- Need progress notifications for long-running tools
+- Need real-time `resources/subscribe` notifications or persistent `GET /mcp` SSE streams
 - Need Legacy SSE for backward compatibility
 
 **Choose Stateless when:**
