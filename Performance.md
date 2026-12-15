@@ -320,9 +320,9 @@ search_by_date_range({
 | ------------------------- | ------------ |
 | First search (model load) | ~5s          |
 | Generate embedding        | 50-100ms     |
-| sqlite-vec k-NN search    | ~1.77ms (1,000 rows + hydration) |
+| sqlite-vec k-NN search    | ~2.00ms (1,000 rows + hydration) |
 | Fetch entries & hydrate   | ~2-5ms       |
-| **Total (subsequent)**    | **~55-110ms** (or **~1.77ms** for pre-computed/entry-ID vector lookup) |
+| **Total (subsequent)**    | **~55-110ms** (or **~2.00ms** for pre-computed/entry-ID vector lookup) |
 
 **Optimization:**
 
