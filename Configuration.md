@@ -97,7 +97,10 @@ When `--config <path>` and `MEMORY_JOURNAL_CONFIG` are omitted, `ConfigResolver`
       "project_number": 1,
       "audit_profile": [
         "doc-audit"
-      ]
+      ],
+      "audit_matchers": {
+        "doc-audit": ["docs/", "README.md"]
+      }
     },
     "other-repo": {
       "path": "/path/to/projects/other-repo",
@@ -414,7 +417,7 @@ create_entry({
   project_number: 1,
   auto_context: JSON.stringify({ commits: ["abc1234"] }),
   impact_score: 0.5,
-  trust_score: 1.0,
+  trust_score: 0.25, // query mj.git.getAuditTrust() for live workspace/path assurance
   validation_status: "passed"
 });
 ```
@@ -553,7 +556,7 @@ Uses @huggingface/transformers (pure JS) instead of Python ML stack.
 - `MEMORY_JOURNAL_MCP_TOOL_FILTER` (CLI: `--tool-filter` / config file: `"toolFilter"`) - Comma-separated tool filter rules or preset name (see [Tool Filtering](Tool-Filtering))
 - `GITHUB_TOKEN` - GitHub Personal Access Token for Projects/Issues/PRs
 - `GITHUB_HOST` - Hostname used in constructed GitHub URLs (default: `github.com`; set for GitHub Enterprise)
-- `PROJECT_REGISTRY` - Still accepted as an environment or config mapping (JSON object mapping repository names to file paths, project numbers, and optional `audit_profile` arrays of `1..32` supplementary/domain audit slugs, default `["doc-audit"]`; see [Audit-Driven Trust](Audit-Driven-Trust)). Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is the primary path.
+- `PROJECT_REGISTRY` - Still accepted as an environment or config mapping (JSON object mapping repository names to file paths, project numbers, optional `audit_profile` arrays of `1..32` supplementary/domain audit slugs, default `["doc-audit"]`, and optional `audit_matchers` maps scoping supplementary/domain slugs to path prefixes; see [Audit-Driven Trust](Audit-Driven-Trust)). Dynamic registration (`memory-journal-mcp project create` or `mj.admin.registerProject`) is the primary path.
 - `ALLOWED_IO_ROOTS` - **Critical Security Boundary**: Comma-separated absolute paths granting filesystem access to Code Mode and `io` tools (CLI: `--allowed-io-roots`). **Mandatory in `http` transport mode** (terminates with a `FATAL` startup error if omitted); defaults to `[]` (no file access / fail-closed) in `stdio` mode.
 - `DEFAULT_PROJECT_NUMBER` - Default GitHub Project number (CLI: `--default-project`, config key: `defaultProjectNumber`, hot-reloadable via `update_configuration`) used as fallback for Kanban resources, GitHub issue tools, `team_*` tools/resources, and `mj_execute_code` when `projectRegistry` or an explicit `project_number` is unspecified
 - `GITHUB_REPO_PATH` - *(Removed — use dynamic project registration instead)* Path to a git repository for auto-detecting owner/repo
@@ -694,7 +697,7 @@ Instead of maintaining separate SQLite database files per project, Memory Journa
   6. Environment variable fallback (`DEFAULT_WORKSPACE_ID` / `--default-workspace-id` or schema-preprocessor `MCP_WORKSPACE_ID`, defaulting to `'default'`, with `DEFAULT_PROJECT_NUMBER` / `--default-project` applied via `resolveOwnedConfigDefaultProject()` only when the resolved workspace owns it and no other registered workspace claims that project).
 - **Strict Partitioning & Cross-Workspace Queries**: CRUD, Search, and Analytics tools scope queries to the active `workspace_id`. Read and search tools also accept `workspace_id: "*"` to query across all workspaces simultaneously.
 - **Immutability**: An entry's `workspace_id` is protected against accidental cross-workspace mutation by default (throwing `ConflictError` if an update attempts to access or modify an entry under a mismatched workspace), unless explicitly migrated via `target_workspace_id` with `workspace_id: "*"`.
-- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) dynamically updates and persists `tool_filter` (`toolFilter`), `workspace_id` (`defaultWorkspaceId`), `project_number` (`defaultProjectNumber`), and the 14 `briefingConfig` fields (seven integer counts `0–100`: `briefing_entries`, `briefing_summaries`, `briefing_issues`, `briefing_prs`, `briefing_milestones`, `briefing_workflows`, `briefing_commits`; `briefing_importance_threshold` `0–1`; and six booleans: `briefing_include_team`, `briefing_pr_status`, `briefing_workflow_status`, `briefing_copilot`, `briefing_graph`, `briefing_insights`) when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce, using file-baseline provenance tracking via `config-manager-provenance.ts` so CLI/env and `update_configuration` overrides are preserved across unrelated config-file reloads) dynamically reloads `toolFilter`, `defaultWorkspaceId`, `defaultProjectNumber`, `projectRegistry`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is config-file `fs.watch` hot-reloadable only (not writable via `update_configuration`) and is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime hot-reloads cannot escalate privileges to `true`.
+- **Dynamic Runtime Configuration (`update_configuration` & Hot-Reload)**: The `update_configuration` admin tool (which also unwraps nested `{ config: { ... } }` payloads and normalizes `filter` -> `tool_filter`) dynamically updates and persists `tool_filter` (`toolFilter`), `workspace_id` (`defaultWorkspaceId`), `project_number` (`defaultProjectNumber`), and the 14 `briefingConfig` fields (seven integer counts `0–100`: `briefing_entries`, `briefing_summaries`, `briefing_issues`, `briefing_prs`, `briefing_milestones`, `briefing_workflows`, `briefing_commits`; `briefing_importance_threshold` `0–1`; and six booleans: `briefing_include_team`, `briefing_pr_status`, `briefing_workflow_status`, `briefing_copilot`, `briefing_graph`, `briefing_insights`) when a configuration file is loaded (`--config`, `MEMORY_JOURNAL_CONFIG`, or auto-discovered config file), while configuration file hot-reloading (`fs.watch` with a 500ms debounce, using the pure 3-layer `ConfigManager` engine (`CliEnvLayer` / `DiskLayer` / `RuntimeOverrideLayer` across `config-manager-{layers,deriver,reducer,update-reducer,types}.ts`) so CLI/env and `update_configuration` overrides are preserved across unrelated config-file reloads) dynamically reloads `toolFilter`, `defaultWorkspaceId`, `defaultProjectNumber`, `projectRegistry`, `briefingConfig`, and `codemodeInternalFullAccess` at runtime (`logLevel` and `auditConfig` in the config file are startup-only settings). Note that `codemodeInternalFullAccess` is config-file `fs.watch` hot-reloadable only (not writable via `update_configuration`) and is governed by a one-way startup security ratchet (`initialCodemodeFullAccess`): if the server started with `codemodeInternalFullAccess: false`, runtime hot-reloads cannot escalate privileges to `true`.
 
 ### Multiple Databases
 

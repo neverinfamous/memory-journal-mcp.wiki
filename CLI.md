@@ -255,7 +255,7 @@ memory-journal-mcp project list [--config <path>] [--json]
 ```
 
 > [!NOTE]
-> Per-project `audit_profile` (`1..32` supplementary/domain audit slugs, default `["doc-audit"]`) is configured via `memory-journal.config.{json,yaml}` (`projectRegistry.<name>.audit_profile`) or MCP `register_project` / `update_project`, and is preserved automatically when running `memory-journal-mcp project update`. See [Audit-Driven Trust](Audit-Driven-Trust).
+> Per-project `audit_profile` (`1..32` supplementary/domain audit slugs, default `["doc-audit"]`) and optional `audit_matchers` (`Record<string, string[]>` scoping supplementary/domain slugs to repo-relative path prefixes) are configured via `memory-journal.config.{json,yaml}` (`projectRegistry.<name>.audit_profile` / `audit_matchers`) or MCP `register_project` / `update_project`, and both are preserved automatically when running `memory-journal-mcp project update`. See [Audit-Driven Trust](Audit-Driven-Trust).
 
 ### Entry
 
@@ -299,7 +299,7 @@ memory-journal-mcp entry update --id <number> --expected-version <number> [conte
 - `--team`: Route to team database
 - `--json`: Format output as structured JSON
 
-### Standalone Audit-Trust Probe (`dist/cli/commands/audit-trust.js`)
+### Standalone Audit-Trust Probe & External Recorder (`dist/cli/commands/audit-trust.js`)
 
-For low-latency pre-trailer trust evaluation from non-Node runtimes (such as Bun `commit.ts`, which cannot load native `better-sqlite3-multiple-ciphers` bindings directly), `memory-journal-mcp` compiles a lightweight standalone entrypoint (`dist/cli/commands/audit-trust.js`, isolated from ONNX/Commander/MCP SDK startup overhead). It exposes both `resolveStagedAuditTrustInProcess(...)` for Node `import()` callers and a `--stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --stdin-json`) returning `{ trustScore, baselineScore, criticalBlocker, mode }` (`mode: 'git' | 'fast_baseline' | 'fallback'`) over `stdout`.
+For low-latency pre-trailer trust evaluation from non-Node runtimes (such as Bun `commit.ts`, which cannot load native `better-sqlite3-multiple-ciphers` bindings directly), `memory-journal-mcp` compiles a lightweight standalone entrypoint (`dist/cli/commands/audit-trust.js`, isolated from ONNX/Commander/MCP SDK startup overhead). It exposes both `resolveStagedAuditTrustInProcess(...)` for Node `import()` callers and a `--stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --stdin-json`) returning `{ trustScore, baselineScore, criticalBlocker, mode }` (`mode: 'git' | 'fast_baseline' | 'fallback'`) over `stdout`. It also exposes a `--record-stdin-json` CLI mode (`node dist/cli/commands/audit-trust.js --record-stdin-json`, implemented in `src/cli/commands/audit-trust-record.ts`) so external audit adapters can persist validated `audit_runs` records in `< 100ms` with identical validation parity to MCP `record_audit_run`.
 

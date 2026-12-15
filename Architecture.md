@@ -105,7 +105,7 @@ src/ (TypeScript modules)
 │   ├── server-options-groups.ts         # Grouped briefing, auth & team option resolvers
 │   ├── server-options-parsers.ts        # Project registry, team DB & IO root parsers
 │   ├── server-options-scope.ts          # Startup workspace/project, CORS & JWKS scope resolvers
-│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `audit-trust.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
+│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `audit-trust-env.ts`, `audit-trust-record.ts`, `audit-trust.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
 ├── index.ts                             # Module exports
 ├── version.ts                           # Current package version
 ├── auth/                                # OAuth 2.1 authentication
@@ -179,7 +179,7 @@ src/ (TypeScript modules)
 │   │   ├── interfaces.ts                # `IDatabaseAdapter` interface (`ENTRY_COLUMNS` in `sqlite-adapter/entries/shared.ts`)
 │   │   └── vector-and-admin-interfaces.ts # Vector, insight, graph & backup interface contracts
 │   ├── migrations/                      # Version-controlled migrations
-│   │   ├── 001-init.ts ... 037-add-audit-runs-entry-id-index.ts
+│   │   ├── 001-init.ts ... 038-add-audit-runs-model.ts
 │   │   ├── legacy-commit-normalization.ts # Legacy commit hash normalization helper
 │   │   ├── migration.ts                 # Migration interface contract
 │   │   ├── migration-list.ts            # Sequential migration chain array registry
@@ -612,13 +612,14 @@ src/ (TypeScript modules)
 │   ├── github.ts                        # GitHub integration types
 │   └── server-and-health.ts             # `ServerConfig`, health & diagnostics types
 ├── utils/                               # Shared utilities
-│   ├── config-manager.ts                # Runtime configuration state manager
-│   ├── config-manager-baselines.ts      # CLI/env/file provenance baseline tracking
+│   ├── config-manager.ts                # Runtime configuration state manager (3-layer engine)
+│   ├── config-manager-deriver.ts        # Pure memoized `deriveEffectiveConfig` selector & zero-egress registry queries
 │   ├── config-manager-helpers.ts        # Briefing key map, bounds & reload diff helpers
-│   ├── config-manager-persist.ts        # Atomic `config.json` persistence & provenance sync
-│   ├── config-manager-provenance.ts     # Transactional file/CLI/env provenance snapshot & rollback helpers
-│   ├── config-manager-reload.ts         # Transactional config-file scope & registry hot-reload
-│   ├── config-manager-reload-codemode.ts # Transactional `codemodeInternalFullAccess` hot-reload & revocation helpers
+│   ├── config-manager-layers.ts         # Structural disk-registry parser & initial 3-layer `ConfigState` builder
+│   ├── config-manager-persist.ts        # Atomic `config.json` persistence & disk-layer sync
+│   ├── config-manager-reducer.ts        # Pure file hot-reload reducer (`reduceFileReload`) over immutable `ConfigState`
+│   ├── config-manager-types.ts          # Shared immutable 3-layer types, `BRIEFING_CONFIG_KEY_MAP` & primitive parsers
+│   ├── config-manager-update-reducer.ts # Pure `planRuntimeUpdate`, `reduceExternalDiskWrite` & startup scope seeding
 │   ├── config-file-safety.ts            # `O_NOFOLLOW` 5 MB regular-file config reader
 │   ├── config-resolver.ts               # 4-tier config & `.env`/`secrets.env` discovery
 │   ├── dotenv-allowlist.ts              # Fail-closed allowlist for `.env` / `secrets.env` keys
@@ -825,7 +826,7 @@ export async function initializeDependencies(options: ServerOptions): Promise<Se
 
 - Database initialization & schema setup (using better-sqlite3)
 - Connection management & transactions
-- Version-controlled schema migrations via `MigrationManager` (001 to 037) with self-healing legacy database retrofitting
+- Version-controlled schema migrations via `MigrationManager` (001 to 038) with self-healing legacy database retrofitting
 - Strict Zod validation across schemas and prompts (limit coercion, opaque cursor pagination, optimistic concurrency)
 - Dual-Schema Pattern (`XxxSchema` + `XxxSchemaMcp`) for LLM efficiency
 - Strict error handling with `ErrorCategory` union type and `ErrorFieldsMixin` on all outputs
@@ -1299,7 +1300,7 @@ PRAGMA mmap_size = 268435456;        -- 256MB memory-mapped I/O (when unencrypte
 ### Indexes
 
 ```sql
--- Active entry, workspace, project & entity partial covering indexes (migrations 001–037)
+-- Active entry, workspace, project & entity partial covering indexes (migrations 001–038)
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
@@ -1338,7 +1339,7 @@ CREATE INDEX idx_relationships_to_from_type ON relationships(to_entry_id, from_e
 CREATE INDEX idx_relationships_created_at ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id, relationship_type);
 CREATE INDEX idx_relationships_blocked_by ON relationships(created_at DESC, id DESC, from_entry_id, to_entry_id) WHERE relationship_type = 'blocked_by';
 
--- Audit run ledger lookups (Migrations 036 & 037)
+-- Audit run ledger lookups (Migrations 036 & 037; model provenance column added in Migration 038)
 CREATE INDEX idx_audit_runs_ws_kind_at ON audit_runs(workspace_id, audit_kind, audited_at DESC, id DESC);
 CREATE INDEX idx_audit_runs_ws_at ON audit_runs(workspace_id, audited_at DESC, id DESC);
 CREATE INDEX idx_audit_runs_entry_id ON audit_runs(entry_id) WHERE entry_id IS NOT NULL;
@@ -1531,7 +1532,7 @@ The refactoring is **100% backward compatible**:
 - All MCP tool signatures unchanged
 - All MCP prompt signatures unchanged
 - All MCP resource URIs unchanged
-- Existing database files are migrated in place on startup (migrations 001–037; migrations 007 and 020 only on team databases). No separate manual migration step.
+- Existing database files are migrated in place on startup (migrations 001–038; migrations 007 and 020 only on team databases). No separate manual migration step.
 - Environment variables unchanged
 
 **No action required** for existing users - simply upgrade and restart!

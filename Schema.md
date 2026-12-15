@@ -102,7 +102,7 @@ Create and update still write the documented defaults for columns that are nulla
 
 ```sql
 CREATE INDEX idx_memory_journal_deleted ON memory_journal(deleted_at);
--- Composite covering & partial indexes (migrations 001–037)
+-- Composite covering & partial indexes (migrations 001–038)
 CREATE INDEX idx_memory_journal_recent ON memory_journal(deleted_at, timestamp DESC, id DESC);
 CREATE INDEX idx_memory_journal_ws_active_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL AND is_archived = 0;
 CREATE INDEX idx_memory_journal_ws_recent ON memory_journal(workspace_id, timestamp DESC, id DESC) WHERE deleted_at IS NULL;
@@ -336,7 +336,7 @@ CREATE INDEX idx_entry_anchors_entry_status_path ON entry_anchors(entry_id, stat
 
 ### `audit_runs`
 
-Audit execution ledger (`STRICT` table added in Migration `036`, with partial `entry_id` index added in Migration `037`) powering [Audit-Driven Trust](Audit-Driven-Trust) (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly; non-empty `workspace_id`, positive `project_number`, `audit_kind`, `scope_paths_json`, and `head_sha` invariants are enforced at the Zod/application layer.
+Audit execution ledger (`STRICT` table added in Migration `036`, partial `entry_id` index added in Migration `037`, and nullable `model` provenance column added in Migration `038`) powering [Audit-Driven Trust](Audit-Driven-Trust) (`get_audit_trust`, `record_audit_run`, `list_audit_runs`), briefing `Assurance` rollups, and `commit` `--confidence` auto-resolution. Constraints intentionally omit SQL function calls inside `CHECK (...)` so `backup-ddl-validators.ts` restore allowlists validate cleanly; non-empty `workspace_id`, positive `project_number`, `audit_kind`, `scope_paths_json`, and `head_sha` invariants are enforced at the Zod/application layer.
 
 ```sql
 CREATE TABLE IF NOT EXISTS audit_runs (
@@ -355,7 +355,8 @@ CREATE TABLE IF NOT EXISTS audit_runs (
     open_low INTEGER NOT NULL DEFAULT 0 CHECK (open_low >= 0),
     fixed_counts_json TEXT,
     entry_id INTEGER REFERENCES memory_journal(id) ON DELETE SET NULL,
-    audited_at TEXT NOT NULL
+    audited_at TEXT NOT NULL,
+    model TEXT -- Migration 038 (038-add-audit-runs-model.ts)
 ) STRICT;
 
 -- Migration 036
@@ -643,7 +644,7 @@ LIMIT ?;
 
 ## Schema Migrations
 
-Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`037` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **35** applied migrations (and a fresh team database records **37**).
+Memory Journal implements a robust, version-controlled schema migrations framework managed by `MigrationManager` under `src/database/migrations/`. Migrations `001`–`038` exist, of which `007` and `020` are team-database-only, so a fresh personal database records **36** applied migrations (and a fresh team database records **38**).
 
 ### Migration Strategy
 
@@ -695,6 +696,7 @@ The database schema is updated incrementally across sequential stages:
 | **35** | `035-canonicalize-relationships-and-covering-indexes` | Deletes legacy self-loops, canonicalizes 9 legacy relationship aliases (`relates_to`/`related_to`/`duplicates` → `references`, `depends_on` → `blocked_by`, `builds_on`/`continues`/`evolves`/`supersedes` → `evolves_from`, `resolves` → `resolved`), deduplicates colliding `(from_entry_id, to_entry_id, relationship_type)` rows via `ROW_NUMBER()` (preferring non-null `description`, then lowest `id`), replaces single-column `idx_relationships_from`/`idx_relationships_to` with `UNIQUE INDEX idx_relationships_from_to_type` and covering `idx_relationships_to_from_type`, rebuilds 5-column covering `idx_relationships_created_at(..., relationship_type)`, and runs `PRAGMA optimize`. |
 | **36** | `036-add-audit-runs` | Creates `STRICT` `audit_runs` table (function-free `CHECK` constraints for `backup-ddl-validators` compatibility, `ON DELETE SET NULL` `entry_id` FK) and covering indexes (`idx_audit_runs_ws_kind_at`, `idx_audit_runs_ws_at`) for Git-anchored audit-driven trust scoring. |
 | **37** | `037-add-audit-runs-entry-id-index` | Adds partial covering index `idx_audit_runs_entry_id` on `audit_runs(entry_id) WHERE entry_id IS NOT NULL` so `ON DELETE SET NULL` foreign-key enforcement avoids full table scans during `memory_journal` hard deletes and retention purges. |
+| **38** | `038-add-audit-runs-model` | Adds nullable `audit_runs.model TEXT` provenance column (`"<model>"` or `"<model> (<effort>)"`, function-free DDL for `backup-ddl-validators` compatibility) for auditability metadata without altering deterministic trust scoring. |
 
 ---
 

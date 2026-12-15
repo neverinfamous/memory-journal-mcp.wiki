@@ -133,7 +133,7 @@ return await mj.git.getAuditTrust({ paths: ["src/auth/token.ts"] });
 - [Git Integration](Git-Integration) — full parameter schemas for `record_audit_run`, `get_audit_trust`, `list_audit_runs`, and `get_commit_history`
 - [Session Briefings](Session-Briefings) — live `Assurance` row format, `0`-run fast-path, and 60s LRU cache
 - [Prompts Guide](Prompts) — `adversarial-audit-*` closing `recordAuditRun` steps and `optimize-journal` Trust Calibration
-- [CLI Reference](CLI) — `memory-journal-mcp commit` auto `--confidence` and standalone `audit-trust.js --stdin-json` probe
-- [Schema](Schema) — `STRICT` `audit_runs` DDL (Migrations `036`–`037`) and `importanceScore` alignment
+- [CLI Reference](CLI) — `memory-journal-mcp commit` auto `--confidence` and standalone `audit-trust.js` (`--stdin-json` probe and `--record-stdin-json` external recorder)
+- [Schema](Schema) — `STRICT` `audit_runs` DDL (Migrations `036`–`038`) and `importanceScore` alignment
 - [Maintenance & Optimization](Maintenance-and-Optimization) — `CMS-02` NREM non-inflation invariants for `trust_score`
 - [Audit Trail](Audit-Trail) — separate operational JSONL MCP tool/resource invocation logging (`memory://audit`, `search_audit_log`)

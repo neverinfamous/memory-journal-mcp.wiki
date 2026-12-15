@@ -215,12 +215,13 @@ Persist a verified audit run in `audit_runs` (`write` OAuth scope; excluded unde
   - `pass_count` / `passCount` (`number`, required, `1`–`100`; Code Mode/internal alias: `passes`): Completed sequential audit passes
   - `outcome` (`'converged' | 'passed' | 'findings_open'`, required): Monotonic outcome (`converged` requires `pass_count >= 2` and `0` open findings; `passed` requires `pass_count >= 1` and `0` open findings; `findings_open` requires `>= 1` open finding)
   - `open_counts` / `openCounts` & `fixed_counts` / `fixedCounts` (`{ critical?, high?, moderate?, low? }`, optional): Finding counts (`fixed_counts` is telemetry-only and never penalized)
-  - `entry_id` / `entryId` (`number`, optional): Active same-workspace journal entry ID (verified inside the `.immediate()` write transaction)
+  - `entry_id` / `entryId` (`number`, optional): Active same-workspace journal entry ID (verified inside the `.immediate()` write transaction, returning an actionable same-workspace suggestion on mismatch)
   - `audited_at` / `auditedAt` (`string`, optional): ISO-8601 UTC timestamp (defaults to current time)
+  - `model` (`string`, optional): Free-form model provenance (`1..128` printable single-line chars, e.g. `"<model>"` or `"<model> (<effort>)"`, Migration `038`) — pure auditability metadata with zero impact on deterministic trust scoring
 
 ### 8. `get_audit_trust`
 
-Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.00–1.00`): `0.25` baseline + `0.55` Big Four (`0.1375` each across `code-quality`, `comments`, `performance`, `security`) + `0.20` supplementary/domain `audit_profile` (default `['doc-audit']`), with `0.00` hard cap on any open Critical finding. Uses a single-pass `501`-commit SHA-ancestry scan (`100% → 75% → 50% → 25% → 0%` across `0..4+` semantic commits since `head_sha`), backwards rename tracking, `git --no-optional-locks ls-tree -r --name-only -z <head_sha>` brand-new file guards, top-16 per-kind covering-run layering (so scoped runs never erase full-repo `['*']` baselines), and domain-path decay isolation (e.g., `doc-audit` decays only on Markdown/wiki edits). Falls back to `mode: 'db_only'` when no local Git working directory is available or over `networkTransport`.
+Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.00–1.00`): `0.25` baseline + `0.55` Big Four (`0.1375` each across `code-quality`, `comments`, `performance`, `security`) + `0.20` supplementary/domain `audit_profile` (default `['doc-audit']`), with `0.00` hard cap on any open Critical finding. Uses a single-pass `501`-commit SHA-ancestry scan (`100% → 75% → 50% → 25% → 0%` across `0..4+` semantic commits since `head_sha`), backwards rename tracking, `git --no-optional-locks ls-tree -r --name-only -z <head_sha>` brand-new file guards, top-16 per-kind covering-run layering (so scoped runs never erase full-repo `['*']` baselines), and domain-path decay isolation (including per-project `audit_matchers` path-prefix scoping; e.g., `doc-audit` decays only on Markdown/wiki edits). Surfaces `by_audit_kind.*.latest_model` provenance across both `git` and `db_only` modes (falling back to `mode: 'db_only'` when no local Git working directory is available or over `networkTransport`).
 
 - **Parameters:** Optional `{ workspace_id, workspaceId, project_number, projectNumber, paths }` (Code Mode/internal aliases: `repo`, `repo_name`; direct MCP `.strict()` schemas reject those short aliases; `workspace_id: '*'` is rejected fail-closed; `paths` accepts `1`–`500` repo-relative POSIX paths and enables `file_scores`).
 
@@ -228,7 +229,7 @@ Compute workspace-level or file-scoped (`paths`) audit-driven dynamic trust (`0.
 
 List recorded `audit_runs` rows in reverse chronological order (`audited_at DESC, id DESC`) with total count and pagination.
 
-- **Parameters:** Optional `{ workspace_id, workspaceId, project_number, projectNumber, audit_kind, auditKind, tier, outcome, limit, offset }` (Code Mode/internal aliases: `repo`, `repo_name`, `kind`; direct MCP `.strict()` schemas reject those short aliases; `workspace_id: '*'` lists runs across all workspaces; `limit` `1`–`500`, default `50`; `offset >= 0`, default `0`).
+- **Parameters:** Optional `{ workspace_id, workspaceId, project_number, projectNumber, audit_kind, auditKind, tier, outcome, model, limit, offset }` (Code Mode/internal aliases: `repo`, `repo_name`, `kind`; direct MCP `.strict()` schemas reject those short aliases; `workspace_id: '*'` lists runs across all workspaces; `limit` `1`–`500`, default `50`; `offset >= 0`, default `0`).
 
 ---
 
