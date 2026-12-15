@@ -105,7 +105,7 @@ src/ (TypeScript modules)
 │   ├── server-options-groups.ts         # Grouped briefing, auth & team option resolvers
 │   ├── server-options-parsers.ts        # Project registry, team DB & IO root parsers
 │   ├── server-options-scope.ts          # Startup workspace/project, CORS & JWKS scope resolvers
-│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `audit-trust-env.ts`, `audit-trust-record.ts`, `audit-trust.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
+│   └── commands/                        # Modular CLI command definitions (`admin-repo-map.ts`, `admin.ts`, `analytics.ts`, `audit-trust-env.ts`, `audit-trust-record.ts`, `audit-trust.ts`, `cli-input-reader.ts`, `cli-output.ts`, `db-core.ts`, `db-helper.ts`, `entry-link-helpers.ts`, `entry-payload-helpers.ts`, `entry-payload-parsers.ts`, `entry-payload.ts`, `entry-update-action.ts`, `entry-update-helpers.ts`, `entry.ts`, `exec.ts`, `io-external-helpers.ts`, `io.ts`, `project-config-helper.ts`, `project.ts`, `search.ts`, `serve.ts`, `visualize.ts`)
 ├── index.ts                             # Module exports
 ├── version.ts                           # Current package version
 ├── auth/                                # OAuth 2.1 authentication
