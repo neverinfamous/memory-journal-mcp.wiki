@@ -248,7 +248,7 @@ These settings provide:
 **Optimization:**
 
 - Non-blocking background eager warming of the vector embedding model on startup
-- Startup time: 2-3 seconds
+- Startup time: <1s (non-blocking background model warm-up completes in ~2-5s)
 - Warm semantic search: <1s (or ~5s if queried before background warm-up completes)
 
 **Note:** Semantic search is included by default.
