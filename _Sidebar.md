@@ -49,6 +49,7 @@
 
 - [Resources](Resources)
 - [Prompts Guide](Prompts)
+- [Agent Rules](Agent-Rules)
 - [Agent Skills](Skills)
 - [Automations](Automations)
 - [Session Briefings](Session-Briefings)

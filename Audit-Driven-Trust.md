@@ -70,9 +70,9 @@ Audit assurance decays deterministically as code evolves after an audit's `head_
 
 ---
 
-## ⚙️ Configuring `audit_profile`
+## ⚙️ Configuring `audit_profile` & `audit_matchers`
 
-Configure `1..32` lowercase supplementary/domain audit slugs (`/^[a-z][a-z0-9-]{1,63}$/`, default `["doc-audit"]`) per project via `memory-journal.config.{json,yaml}`, the `PROJECT_REGISTRY` JSON environment variable, or MCP `admin` tools:
+Configure `1..32` lowercase supplementary/domain audit slugs (`/^[a-z][a-z0-9-]{1,63}$/`, default `["doc-audit"]`) and optional data-driven `audit_matchers` (repo-relative POSIX path-prefix overrides for non-core `audit_profile` slugs; Big Four core slugs, wildcards `*`, and `..` are rejected fail-closed) per project via `memory-journal.config.{json,yaml}`, `PROJECT_REGISTRY`, or MCP `admin` tools:
 
 ```json
 {
@@ -80,13 +80,18 @@ Configure `1..32` lowercase supplementary/domain audit slugs (`/^[a-z][a-z0-9-]{
     "my-repo": {
       "path": "/workspace/repos/my-repo",
       "project_number": 1,
-      "audit_profile": ["doc-audit", "seo-audit", "a11y-audit"]
+      "audit_profile": ["doc-audit", "cf-security-audit"],
+      "audit_matchers": {
+        "cf-security-audit": ["src/workers", "wrangler.toml"]
+      }
     }
   }
 }
 ```
 
-- **MCP Registry Tools (`admin` / `mj.admin.*`):** `register_project` and `update_project` accept optional `audit_profile?: string[]` (omitting `audit_profile` on `update_project` or CLI `memory-journal-mcp project update` preserves the existing profile); `get_project` and `list_projects` return `audit_profile?: string[]` and immediately invalidate cached briefing `Assurance` rollups on change.
+- **MCP Registry Tools (`admin` / `mj.admin.*`):** `register_project` and `update_project` accept optional `audit_profile?: string[]` and `audit_matchers?: Record<string, string[]>` (omitting either field on `update_project` or CLI `memory-journal-mcp project update` preserves the existing configuration; passing `audit_matchers: null` on `update_project` clears custom matchers). `get_project` and `list_projects` return both fields and immediately invalidate cached briefing `Assurance` rollups on change.
+- **Model Provenance (`Migration 038`):** `record_audit_run` accepts an optional free-form `model` string (`1..128` printable single-line chars using `"<model>"` or `"<model> (<effort>)"`, e.g., `"gemini-4-carbon (medium)"`) as pure auditability metadata with zero impact on deterministic `0.00–1.00` trust scoring. `get_audit_trust` surfaces `by_audit_kind.*.latest_model` (across both `git` and `db_only` modes), and `list_audit_runs` supports exact `model` filtering.
+- **External Audit Ingestion (`--record-stdin-json`):** `dist/cli/commands/audit-trust.js --record-stdin-json` provides a lightweight `< 100ms` Node/SQLCipher CLI endpoint (zero ONNX/Commander/MCP SDK imports) so third-party audit adapters can persist validated `audit_runs` records with identical validation parity to MCP `record_audit_run`.
 
 ---
 
@@ -95,7 +100,7 @@ Configure `1..32` lowercase supplementary/domain audit slugs (`/^[a-z][a-z0-9-]{
 | Surface | Component | Behavior |
 | --- | --- | --- |
 | **MCP Tools (`git` / `mj.git.*`)** | `record_audit_run`, `get_audit_trust`, `list_audit_runs` | `record_audit_run` (`write` scope; blocked in `readonly`/`-write`) validates SHA, monotonic outcome/counts, POSIX `scope_paths`, and same-workspace `entry_id` inside an `.immediate()` transaction; `get_audit_trust` computes workspace or `paths`-scoped (`1..500`) scores; `list_audit_runs` paginates (`workspace_id: '*'` supported). |
-| **Session Briefing** | `memory://briefing` **`Assurance`** row | Renders `0.86 (4/4 Big4 · 1/1 Supp · N drifted files)` or `0.00 (🚨 Critical open · ...)`. Uses an `O(1)` synchronous SQLite `0`-run fast-path (skipping `git` spawns when `audit_runs` is empty) + 60s `(db_path, repo_root, workspace_id, latest_audit_run_id, audit_profile, head_token)` LRU cache. |
+| **Session Briefing** | `memory://briefing` **`Assurance`** row | Renders `0.86 (4/4 Big4 · 1/1 Supp · N drifted files)` or `0.00 (🚨 Critical open · ...)`. Uses an `O(1)` synchronous SQLite `0`-run fast-path (skipping `git` spawns when `audit_runs` is empty) + 60s `(db_path, repo_root, workspace_id, latest_audit_run_id, audit_profile, audit_matchers, head_token)` LRU cache. |
 | **Commit CLI & Probe** | `memory-journal-mcp commit` & `dist/cli/commands/audit-trust.js` | When `--confidence` is omitted, auto-computes staged trust pre-trailer with `+1` pending semantic edit decay on modified files, `0.25` baseline/new-file fallback, and `0.00` on `--validation failed`. Non-Node runtimes invoke `node dist/cli/commands/audit-trust.js --stdin-json` (`{ trustScore, baselineScore, criticalBlocker, mode }`). |
 | **Importance Engine** | SQLite & JS `importanceScore` (`0.0–1.80`) | Scales base importance by `anchorMultiplier * trustMultiplier`, where `trustMultiplier = MAX(0.1, 0.65 + 1.15 * COALESCE(trust_score, 0.25) + (validation_status === 'failed' ? -0.55 : 0.0))` (`0.9375x` at `0.25` baseline up to `1.80x` at `1.00`, max total `1.80`). |
 | **Tech-Debt Mining** | `get_commit_history({ techDebtAudit: true })` | Surfaces high-impact commits (`impact >= 0.5`) whose audit-grounded trust/confidence is below `0.8` (`meta.trust ?? meta.confidence < 0.8`) or `validation === 'failed'`. |
@@ -114,7 +119,8 @@ await mj.git.recordAuditRun({
   pass_count: 2,
   outcome: "converged",
   open_counts: { critical: 0, high: 0, moderate: 0, low: 0 },
-  fixed_counts: { high: 1, moderate: 2 }
+  fixed_counts: { high: 1, moderate: 2 },
+  model: "gemini-4-carbon (medium)"
 });
 
 return await mj.git.getAuditTrust({ paths: ["src/auth/token.ts"] });

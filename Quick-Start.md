@@ -504,6 +504,7 @@ Pass `auto_context: JSON.stringify({ branch: "main", commits: ["abc1234"] })` (o
 
 - **[Tools Reference](Tools)** - Complete guide to all tools
 - **[Tool Filtering](Tool-Filtering)** - Reduce token usage
+- **[Agent Rules](Agent-Rules)** - Copy-pasteable `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` starter ruleset
 - **[Prompts Guide](Prompts)** - All workflow prompts
 - **[Visualization](Visualization)** - Relationship graphs
 - **[Examples](Examples)** - Real-world usage patterns
