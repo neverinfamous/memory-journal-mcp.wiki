@@ -13,7 +13,7 @@ Memory Journal supports **both major MCP transport protocols** simultaneously wh
 
 | Protocol            | Spec Version | Endpoints                    | Session Management      |
 | ------------------- | ------------ | ---------------------------- | ----------------------- |
-| **Streamable HTTP** | 2025-03-26   | `POST/GET/DELETE /mcp`       | `mcp-session-id` header |
+| **Streamable HTTP** | 2025-03-26 / 2025-11-25 / 2026-07-28 | `POST/GET/DELETE /mcp` | `mcp-session-id` header |
 | **Legacy SSE**      | 2024-11-05   | `GET /sse`, `POST /messages` | `sessionId` query param |
 
 **Why both?** By supporting dual protocols natively, Memory Journal bridges one-request-per-call stateless HTTP with stateful, long-running deployments. Streamable HTTP is the current MCP standard. Legacy SSE ensures backward compatibility with older MCP clients (e.g., MCP Inspector, older SDK versions). Stateless mode keeps no session map and rejects Legacy SSE. It still needs a Node process with a local SQLite file.
@@ -78,7 +78,7 @@ docker run --rm -p 3000:3000 \
 | `POST /mcp`                                | JSON-RPC requests (initialize, tools/call, etc.)  | Both     |
 | `GET /mcp`                                 | SSE stream for server-to-client notifications     | Stateful |
 | `DELETE /mcp`                              | Session termination (`204 No Content` in stateful mode, stateless mode, and for unknown/expired session IDs; `400 Bad Request` `{"error":{"message":"Missing sessionId parameter"}}` if `mcp-session-id` is omitted in stateful mode) | Both |
-| `GET / POST /sse`                          | Legacy SSE connection (MCP 2024-11-05) & JSON-RPC POST dispatch | GET: Stateful / POST: Both |
+| `GET / POST /sse`                          | Legacy SSE connection (MCP 2024-11-05) & JSON-RPC POST dispatch | Stateful |
 | `POST /messages`                           | Legacy SSE message endpoint                       | Stateful |
 | `GET /health`                              | Health check (`{ status: "healthy", timestamp }`) | Both     |
 | `GET /metrics`                             | Prometheus metrics export (when enabled). Bearer mode: requires the static Bearer token (`Authorization: Bearer <token>`), including per-user breakdown only when `audit` scope is granted. OAuth: requires a valid access token with `audit` scope (`requireScope('audit')`). Standalone `--metrics-port` (default `127.0.0.1:9465`) requires the Bearer token whenever `--auth-token` / `MCP_AUTH_TOKEN` is set, refuses to bind to non-loopback hosts without an auth token (fail-closed), and is skipped fail-closed when OAuth 2.1 is enabled without a static token (scrape OAuth-protected `GET /metrics` on the HTTP transport instead). | Both     |
@@ -94,7 +94,7 @@ Returns server metadata and available endpoints:
   "version": "x.x.x",
   "description": "Project context management for AI-assisted development",
   "endpoints": {
-    "POST /mcp": "JSON-RPC requests (Streamable HTTP, MCP 2025-03-26)",
+    "POST /mcp": "JSON-RPC requests (Streamable HTTP, MCP 2025-03-26 / 2025-11-25 / 2026-07-28)",
     "GET /mcp": "SSE stream for server-to-client notifications",
     "DELETE /mcp": "Session termination",
     "GET /sse": "Legacy SSE connection (MCP 2024-11-05)",
@@ -121,7 +121,7 @@ Always public (no authentication required). In Bearer mode (`--auth-token` / `MC
 
 ## Security Features
 
-Every HTTP response includes the following security headers:
+Every HTTP response disables `X-Powered-By` and includes the following security headers:
 
 | Header                    | Value                                        |
 | ------------------------- | -------------------------------------------- |
@@ -164,7 +164,7 @@ memory-journal-mcp --transport http --allowed-io-roots "/path/to/workspace" --co
 ALLOWED_IO_ROOTS=/path/to/workspace CORS_ORIGIN=http://localhost:3000 memory-journal-mcp --transport http
 ```
 
-Default: `blank` (strict opt-in). Use specific origins to enable CORS access. Requests with a disallowed `Origin` header receive an explicit `403 Forbidden` response (`{"error":"CORS policy violation"}`).
+Default: `blank` (strict opt-in). Use specific origins to enable CORS access (allowed headers include `Content-Type`, `Authorization`, `mcp-session-id`, `Last-Event-ID`, `mcp-protocol-version`, `mcp-method`, and `mcp-name`). Requests with a disallowed `Origin` header receive an explicit `403 Forbidden` response (`{"error":"CORS policy violation"}`).
 
 > [!IMPORTANT]
 > **Wildcard CORS (`*`) Requires Authentication:** Setting `--cors-origin "*"` (or `MCP_CORS_ORIGIN="*"` / `CORS_ORIGIN="*"`) requires authentication (`MCP_AUTH_TOKEN` / `--auth-token` or `--oauth-enabled` / `OAUTH_ENABLED=true`). Otherwise, the server refuses to start (fail-closed).
@@ -191,12 +191,12 @@ Unknown paths return a structured JSON response:
 
 In `src/transports/http/server/protocol-handlers.ts` and `protocol-route-handlers.ts`, stateful sessions store `NodeStreamableHTTPServerTransport` and `LegacySSEServerTransport` instances and route requests across `/mcp`, `/sse`, and `/messages` while enforcing principal ownership (`verifySessionOwner`, returning `403 Forbidden` on cross-principal session reuse):
 
-- **Stateful session initialization (`POST /mcp`)**: Initializing a new stateful session on `POST /mcp` requires the `Accept` header to include `text/event-stream` (e.g., `Accept: application/json, text/event-stream`). Otherwise, un-sessioned `POST /mcp` requests route to `statelessMcpHandler`.
+- **Stateful session initialization (`POST /mcp`)**: Initializing a new stateful session on `POST /mcp` requires the `Accept` header to include `text/event-stream` (e.g., `Accept: application/json, text/event-stream`), except `2026-07-28` requests (`mcp-protocol-version: 2026-07-28`, `mcp-method`, or `server/discover`), which route directly to `statelessMcpHandler` even when `Accept: text/event-stream` is present. Otherwise, un-sessioned `POST /mcp` requests route to `statelessMcpHandler`.
 - **Shared `POST` handling**: `POST` requests across `/mcp`, `/sse`, and `/messages` share unified JSON-RPC message dispatch for active stateful sessions
 - **Duplicate Legacy SSE `GET` streams**: Opening a duplicate `GET /sse` stream for an already active session ID returns `409 Conflict`
 - **Legacy `/messages` validation**: `POST /messages?sessionId=<id>` responds with `202 Accepted` while delivering the JSON-RPC response over the `GET /sse` stream; missing or unknown `sessionId` query parameters on `POST /messages` return `400 Bad Request`
-- **Streamable HTTP `/mcp` validation**: `POST /mcp`, `GET /mcp`, and `DELETE /mcp` extract the session ID strictly from the `mcp-session-id` header (unlike `/messages` and `/sse`, which accept `?sessionId=`). Missing session IDs return `405 Method Not Allowed` (`{"error":"Method Not Allowed (Streamable HTTP requires POST initialization)"}`) on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
-- **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, `GET /sse` returns `404 Not Found`, and `POST /messages` returns `400 Bad Request`
+- **Streamable HTTP `/mcp` validation & cross-protocol `400` guard**: `POST /mcp`, `GET /mcp`, and `DELETE /mcp` extract the session ID strictly from the `mcp-session-id` header (unlike `/messages` and `/sse`, which accept `?sessionId=`). Using a Legacy SSE session ID on `/mcp` or a Streamable HTTP session ID on `/messages` returns `400 Bad Request` (`{"error":{"message":"Session belongs to a different transport protocol"}}`). Missing session IDs return `405 Method Not Allowed` (`{"error":"Method Not Allowed (Streamable HTTP requires POST initialization)"}`) on `GET /mcp` and `400 Bad Request` (`{"error":{"message":"Missing sessionId parameter"}}`) on `DELETE /mcp`; active stateful sessions return `204 No Content` on `DELETE /mcp`, whereas unknown or expired session IDs return `400 Bad Request` (`{"error":{"message":"Session not found"}}`) on `GET /mcp` and `POST /mcp`, and `204 No Content` on `DELETE /mcp`
+- **Stateless mode (`--stateless`)**: `DELETE /mcp` returns `204 No Content` as a graceful no-op, `GET /mcp` returns `405 Method Not Allowed`, and `GET /sse`, `POST /sse`, and `POST /messages` all return `404 Not Found` (`{"error":"Not found"}`)
 
 This prevents session confusion and cross-principal hijacking when both protocols are active simultaneously.
 
@@ -211,6 +211,8 @@ This prevents session confusion and cross-principal hijacking when both protocol
 - **Principal-bound sessions (`verifySessionOwner`)** — binds each stateful session to the authenticated caller principal (`403 Forbidden` on cross-principal reuse)
 - **Active & per-principal session caps (`MAX_ACTIVE_SESSIONS = 100`, `MAX_SESSIONS_PER_PRINCIPAL = 20`)** — enforces tenant-isolated idle (`> 5s`) LRU eviction at capacity, returning `429 Too Many Requests` when a principal hits 20 active sessions and `503 Service Unavailable` when global capacity is saturated
 - **1-minute sweep interval** for expired sessions and subscription listeners
+- **Streamable HTTP SSE resumability (`BoundedInMemoryEventStore`)**: Each stateful Streamable HTTP session attaches a per-session `BoundedInMemoryEventStore` (FIFO-capped at `512` events, omitting `getStreamIdForEventId` for graceful unknown-`Last-Event-ID` reattach to `'_GET_stream'`, cleared on session teardown) and `retryInterval: 5000` (5-second SSE reconnect hint)
+- **Legacy SSE heartbeats & backpressure**: `LegacySSEServerTransport` emits `unref()`'d 15-second `: keep-alive\n\n` heartbeats and handles stream `drain` backpressure
 
 
 **Streamable HTTP sessions:**
@@ -296,6 +298,7 @@ src/transports/http/
   server/           — HTTP server implementations
     index.ts        — Barrel re-exports
     context-middleware.ts — Request-context & principal AsyncLocalStorage middleware
+    event-store.ts  — BoundedInMemoryEventStore (512-event per-session SSE resumability)
     http-oauth-setup.ts — OAuth 2.1 metadata & middleware bootstrap
     http-transport.ts — HttpTransport class (Express app, DNS rebinding protection, CORS, security headers, rate limiting, auth)
     protocol-handlers.ts — Streamable HTTP stateful/stateless + Legacy SSE transport dispatch and sweep timer

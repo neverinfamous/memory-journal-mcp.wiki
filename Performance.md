@@ -216,7 +216,7 @@ function updateEntry(...) {
     // Use same synchronous connection inside transaction
     db.prepare("INSERT OR IGNORE INTO tags ...").run(...);
   });
-  tx();
+  tx.immediate();
   // No nested connections = no locks
 }
 ```

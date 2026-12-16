@@ -896,11 +896,11 @@ gh issue list
 **Fix:**
 
 ```bash
-# Install gh CLI
-brew install gh  # macOS
-winget install GitHub.cli  # Windows
+# Configure GITHUB_TOKEN for the MCP server (with repo and project/read:project scopes)
+export GITHUB_TOKEN="your_token_here"  # Linux/macOS
+$env:GITHUB_TOKEN="your_token_here"  # Windows PowerShell
 
-# Authenticate
+# Optional: authenticate standalone terminal `gh` CLI (does not authenticate the MCP server)
 gh auth login
 ```
 
@@ -932,7 +932,7 @@ gh pr list
 export GITHUB_TOKEN="your_token_here"  # Linux/macOS
 $env:GITHUB_TOKEN="your_token_here"  # Windows PowerShell
 
-# Or authenticate with gh CLI (fallback)
+# Optional: authenticate standalone terminal `gh` CLI (MCP server uses GITHUB_TOKEN only)
 gh auth login
 ```
 

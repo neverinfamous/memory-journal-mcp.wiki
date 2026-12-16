@@ -516,7 +516,7 @@ Lists all registered tool groups with descriptions and tool counts.
 
 **Contains:**
 
-- `totalTools`: Total number of tools across exposed groups (`115` across `11` groups under `full`)
+- `totalTools`: Total number of tools across exposed groups under the active tool filter
 - `totalGroups`: Number of exposed tool groups
 - `groups[]`: Array of `{ name, description, toolCount, readOnly, tools, helpUri }` objects
 - `staticTopics`: Supported static help topic slugs (`['gotchas', 'templates']`)
@@ -736,4 +736,20 @@ To prevent errors when AI agents hallucinate URIs, the server dynamically regist
 | `memory://agent-id` | `memory://agent-context` | Safe fallback for active-scope agent context (resolves via active session/server workspace without pinning `'default'`; avoid bare URI in multi-repo setups and prefer `memory://agent-context/{+repo}`) |
 | `memory://agent-id/{+repo}` | `memory://agent-context/{+repo}` | Dynamic repo-scoped fallback for `memory://agent-context/{+repo}` |
 | `memory://agent-context` | `memory://agent-context` | Lightweight active-scope agent context (use `memory://agent-context/default` only to explicitly pin `'default'` scope) |
+
+---
+
+## Resource Subscriptions
+
+Memory Journal supports MCP resource subscriptions (`resources/subscribe` and `resources/unsubscribe`) in **stateful** sessions (`stdio` and stateful HTTP). In `--stateless` HTTP mode, `resources.subscribe` and `resources.listChanged` capabilities are disabled and subscription requests fail closed with `ProtocolError(InvalidRequest)`.
+
+### Validation & Capacity Bounds
+
+- **URI validation (`validateResourceSubscription`)**: Rejects URIs exceeding `8,192` bytes, path traversal segments, unknown/duplicate query parameters (including fail-closed `?pin_session` on `memory://repo-map` and any query/fragment parameters on `memory://help*`), and unauthorized OAuth or Team RBAC targets before registering a subscription.
+- **Bounded tracking (`SubscriptionManager`)**: Enforces `MAX_SUBSCRIPTIONS_PER_SESSION = 100`, `MAX_TRACKED_SESSIONS = 1,000`, and `MAX_TRACKED_URIS = 1,000` (returning `InvalidRequest` when limits are exceeded).
+
+### Mutation Fan-Out & Coalescing
+
+- **Microtask coalescing**: Rapid back-to-back mutations to the same URI within a single tick are coalesced into a single `notifications/resources/updated` notification.
+- **O(1) alias & prefix-family matching**: Subscribing to canonical aliases (e.g., `memory://journal/recent`, `memory://status`, `memory://tools`) or prefix-family roots (`memory://briefing`, `memory://graph`, `memory://staleness`) automatically receives notifications when derived concrete resources (such as `memory://briefing/{+repo}` or `memory://graph/{+repo}`) are updated by mutating tools.
 

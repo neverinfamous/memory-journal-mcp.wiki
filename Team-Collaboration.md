@@ -87,6 +87,7 @@ Clients that support subscriptions (like Cursor and Claude Desktop) will automat
 
 - `memory://team/recent`
 - `memory://team/statistics`
+- `memory://insights/team-collaboration`
 - `memory://briefing`
 
 This enables seamless collaboration, ensuring you're instantly notified when teammates add or update shared entries, without needing to manually refresh.
@@ -274,7 +275,7 @@ Search team entries by text, tags, or both.
 | `workspace_id` | string | ❌   | Filter by workspace ID    |
 | `anchor_path` | string | ❌    | Filter by relative code anchor file, directory prefix, `file#symbol`, or `file:line`/`file:Lstart-Lend` |
 | `exclude_invalidated_anchors` | boolean | ❌ | Exclude entries having any `invalidated` anchor (default: `false`) |
-| `min_trust_score` | number | ❌ | Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`) |
+| `min_trust_score` | number | ❌ | Minimum `trust_score` (`0.0–1.0`, unset defaults to `0.5`; note that unaudited `commit` entries carry `trust_score = 0.25` and are excluded by the default `0.5` threshold) |
 | `validation_status` | string | ❌ | Filter by `validation_status` (`'passed'`, `'none'`, or `'failed'`) |
 | `session_id` | string | ❌     | Filter by originating agent `session_id` |
 | `compact` | boolean | ❌       | Strip null metadata fields and truncate content for token efficiency (default: `false`, defaults `max_content_chars` to `300`) |
@@ -1215,7 +1216,7 @@ Team data is surfaced in several existing resources:
 | Resource            | Team Integration                                                         |
 | ------------------- | ------------------------------------------------------------------------ |
 | `memory://briefing` | Includes `Team: N` count and previews inside the `Journal` row (`team: no (TEAM_DB_PATH unset)` inside `Config` when team briefing is enabled without `TEAM_DB_PATH`), plus a transient one-line `Vector Maintenance` alert while the team index has `formatVersionStale && itemCount > 0 && !rebuildInProgress` (gated by Team RBAC + tool filter, disappearing once upgraded) |
-| `memory://health`   | Includes `teamDatabase` block with `{ configured: true, database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup }, vectorIndex: { available, itemCount, modelName, isReady, formatVersionStale, rebuildInProgress, rebuildProgress? } \| null }` (or `{ configured: false }` when `TEAM_DB_PATH` is unset) |
+| `memory://health`   | Includes `teamDatabase` block with `{ configured: true, database: { path, sizeBytes, entryCount, deletedEntryCount, relationshipCount, tagCount }, backups: { directory, count, lastBackup }, vectorIndex: { available, itemCount, modelName, isReady, formatVersionStale, rebuildInProgress, rebuildProgress? } \| null }` (redacted to `{ configured: true }` when the caller lacks team health detail visibility, or `{ configured: false }` when `TEAM_DB_PATH` is unset) |
 
 ## 🎨 Use Cases
 

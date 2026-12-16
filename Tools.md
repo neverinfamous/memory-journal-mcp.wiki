@@ -74,7 +74,7 @@ Statistics, cross-project insights, and analytics.
 
 ## relationships
 
-Link/unlink entries and visualize knowledge graphs (`3` tools).
+Link/unlink entries and visualize knowledge graphs.
 
 | Tool                      | Description                                                      |
 | ------------------------- | ---------------------------------------------------------------- |
@@ -154,7 +154,7 @@ GitHub integration — Issues, PRs, context, Kanban boards, Milestones, Insights
 
 ## git
 
-Git integration — Commit history, search, release tracking, anchor staleness, and [Audit-Driven Trust](Audit-Driven-Trust) (`9` tools).
+Git integration — Commit history, search, release tracking, anchor staleness, and [Audit-Driven Trust](Audit-Driven-Trust).
 
 | Tool                      | Description                                                                 |
 | ------------------------- | --------------------------------------------------------------------------- |

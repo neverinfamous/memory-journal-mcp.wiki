@@ -128,7 +128,8 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="full,+update_entry,-admin"
 # Result: update_entry is disabled (along with all admin tools)
 ```
 
-> **Important:** Filter rules are evaluated left-to-right. Starting with a leading `-` begins from all tools and also supports subsequent `+tool` re-inclusions (e.g., `-admin,+update_entry` enables `update_entry` while excluding the rest of `admin`); prefixing `full,` (e.g., `full,-admin,+update_entry`) is equivalent and optional for clarity.
+> [!IMPORTANT]
+> Filter rules are evaluated left-to-right. Starting with a leading `-` begins from all tools and also supports subsequent `+tool` re-inclusions (e.g., `-admin,+update_entry` enables `update_entry` while excluding the rest of `admin`); prefixing `full,` (e.g., `full,-admin,+update_entry`) is equivalent and optional for clarity.
 
 ### Custom Tool Selection
 
@@ -165,7 +166,8 @@ This is useful for scripted or automated clients that need a minimal, precise se
 | `backup`        | Database backup and restoration.                                                                        |
 | `team`          | Shared collaborative team database functions.                                                           |
 
-> **Note:** The legacy group name `export` is transparently mapped to `io` for backward compatibility (e.g., `--tool-filter=export` or `-export`).
+> [!NOTE]
+> The legacy group name `export` is transparently mapped to `io` for backward compatibility (e.g., `--tool-filter=export` or `-export`).
 >
 > For a complete list of individual tools within each group, refer to the **[Tools Reference](Tools)**.
 
@@ -200,7 +202,8 @@ MEMORY_JOURNAL_MCP_TOOL_FILTER="readonly"
 MEMORY_JOURNAL_MCP_TOOL_FILTER="full,-admin"
 ```
 
-> **Note:** Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all tools enabled.
+> [!NOTE]
+> Meta-groups without a `+`/`-` prefix activate whitelist mode. Subsequent `-tool` or `-group` rules subtract from the preset. This differs from blacklist mode (starting with `-`), which begins with all tools enabled.
 
 ---
 

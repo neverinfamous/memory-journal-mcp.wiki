@@ -354,7 +354,7 @@ src/ (TypeScript modules)
 │   │   ├── admin/                       # Admin tools (modularized)
 │   │   │   ├── index.ts                 # Admin tools barrel
 │   │   │   ├── schemas.ts               # Admin Zod schemas barrel
-│   │   │   ├── schemas/                 # Modular admin input/output schemas (`batch-preprocessors.ts`, `crud-batch-schemas.ts`, `project-and-ops-schemas.ts`)
+│   │   │   ├── schemas/                 # Modular admin input/output schemas (`batch-preprocessors.ts`, `crud-batch-schemas.ts`, `project-and-ops-schemas.ts`, `project-schemas.ts`)
 │   │   │   ├── core-tools.ts            # Entry update, delete, restore
 │   │   │   ├── restore-entry-tool.ts    # Entry restore tool & schema
 │   │   │   ├── update-scope-helpers.ts  # Scope resolution & cross-workspace move helpers
@@ -432,6 +432,7 @@ src/ (TypeScript modules)
 │   │   │   └── dispatch-schema-introspection.ts # Zod/JSON Schema introspection for dispatch
 │   │   ├── git.ts                       # Git tools (`get_commit_history` .. `record_audit_run`, `get_audit_trust`, `list_audit_runs`)
 │   │   ├── audit-trust.ts               # `record_audit_run`, `get_audit_trust` & `list_audit_runs` MCP tool handlers
+│   │   ├── audit-trust-ancestry-index.ts # Precomputed Git ancestry index & accumulator interfaces shared by `audit-trust-{scoring,domain-matchers,summary}.ts`
 │   │   ├── audit-trust-domain-matchers.ts # Domain touch matchers, rename walkback, prefix coverage & weight helpers
 │   │   ├── audit-trust-git.ts           # Single-pass `501`-commit SHA-ancestry scanner, rename tracker & `git ls-tree` new-file guard
 │   │   ├── audit-trust-paths.ts         # Big Four / domain audit constants, monotonic outcome guards & POSIX path validators
@@ -595,6 +596,7 @@ src/ (TypeScript modules)
 │       └── server/                      # HTTP server implementations
 │           ├── index.ts                 # Barrel re-exports
 │           ├── context-middleware.ts    # Request-context & principal AsyncLocalStorage middleware
+│           ├── event-store.ts           # `BoundedInMemoryEventStore` (FIFO-512 per-session SSE resumability store)
 │           ├── http-oauth-setup.ts      # OAuth 2.1 metadata & middleware bootstrap
 │           ├── http-transport.ts        # `HttpTransport` class (Express app, security headers, rate limiting, auth)
 │           ├── protocol-handlers.ts     # Stateful/stateless Streamable HTTP & Legacy SSE dispatch + sweep timer
@@ -625,6 +627,7 @@ src/ (TypeScript modules)
 │   ├── dotenv-allowlist.ts              # Fail-closed allowlist for `.env` / `secrets.env` keys
 │   ├── registry-config-file.ts          # Registry config file load/persist helpers
 │   ├── project-registry-guards.ts       # Project registry path & key security validation
+│   ├── audit-profile-guards.ts          # `AUDIT_PROFILE_SLUG_RE`, `parseAuditProfileArray`, `parseAuditMatchersRecord`
 │   ├── mcp-logger.ts                    # MCP logging utility
 │   ├── issue-logger.ts                  # Autonomous healing telemetry logger
 │   ├── workspace-resolver.ts            # Multi-tenant workspace & project context resolver
@@ -1244,7 +1247,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS vec_embeddings USING vec0(
 **Additional Core & Team Tables:**
 
 - **`entry_anchors`**: Tracks filesystem path anchors (`entry_id`, `anchor_path`, `anchor_type`, `status`, `last_checked_at`, `reviewed_at`) extracted from entries to detect stale code references.
-- **`audit_runs`**: `STRICT` event-sourced audit execution ledger (`workspace_id`, `project_number`, `audit_kind`, `tier`, `scope_paths_json`, `head_sha`, `pass_count`, `outcome`, open severity counts, `fixed_counts_json`, `entry_id`, `audited_at`) powering Git-anchored dynamic trust scoring.
+- **`audit_runs`**: `STRICT` event-sourced audit execution ledger (`workspace_id`, `project_number`, `audit_kind`, `tier`, `scope_paths_json`, `head_sha`, `pass_count`, `outcome`, open severity counts, `fixed_counts_json`, `entry_id`, `audited_at`, `model`) powering Git-anchored dynamic trust scoring.
 - **`entry_revisions`**: Stores content history snapshots (`entry_id`, `revision_number`, `content_snapshot`, `changed_at`, `changed_by`), retaining up to 10 revisions per entry.
 - **`analytics_snapshots`**: Persists computed digest and analytics snapshots (`snapshot_type`, `created_at`, `data`) across server restarts.
 - **`team_members`**: Created on every database. Stores RBAC roles (`author COLLATE NOCASE`, `role` in `'admin' | 'member' | 'viewer'`, `display_name`, `added_by`).
